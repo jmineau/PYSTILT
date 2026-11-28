@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../_static/documentation_options.js?v=37709237"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -817,7 +817,7 @@ edge needs a wider grid.</p>
 </dd>
 <dt>The length of the run</dt><dd><p><code class="docutils literal notranslate"><span class="pre">n_hours</span></code> sets how far back the particles go. Particles also stop
 early when they all leave the met’s domain or its crop, and the run is
-still complete. <code class="docutils literal notranslate"><span class="pre">sim.particles[&quot;age&quot;].abs().max()</span> <span class="pre">/</span> <span class="pre">60</span></code> is how many
+still complete. <code class="docutils literal notranslate"><span class="pre">sim.particles[&quot;age&quot;].abs().max()</span> <span class="pre">/</span> <span class="pre">3600</span></code> is how many
 hours they went. If that is short and the footprint needs more, widen
 <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code>.</p>
 </dd>

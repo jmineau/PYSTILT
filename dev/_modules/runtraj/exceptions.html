@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -575,12 +575,25 @@
 
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">SchedulerError</span><span class="p">(</span><span class="n">RuntrajError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A scheduler refused a job, could not be reached, or stopped answering.</span>
+
+<span class="sd">    Raised when ``sbatch``, ``qsub`` or ``kubectl`` is missing or refuses the</span>
+<span class="sd">    job (an invalid account, a limit, a quota), and when ``sacct`` or</span>
+<span class="sd">    ``qstat`` stops answering while a run waits. The message is the</span>
+<span class="sd">    scheduler's own. ``runtraj submit`` and ``runtraj run`` end with exit</span>
+<span class="sd">    code 2 and that message alone, as they do for a setting they refuse.</span>
+<span class="sd">    """</span>
+
+
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"HYSPLITNotFoundError"</span><span class="p">,</span>
     <span class="s2">"MeteorologyError"</span><span class="p">,</span>
     <span class="s2">"MissingClass"</span><span class="p">,</span>
     <span class="s2">"SimulationError"</span><span class="p">,</span>
     <span class="s2">"RuntrajError"</span><span class="p">,</span>
+    <span class="s2">"SchedulerError"</span><span class="p">,</span>
     <span class="s2">"WorkerDied"</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>

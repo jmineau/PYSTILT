@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -633,7 +633,7 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.run.html">runtraj.execution.run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.submit.html">runtraj.execution.submit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.pending.html">runtraj.execution.pending</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.wait.html">runtraj.execution.wait</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.wait.html">runtraj.execution.slurm.wait</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.task_share.html">runtraj.execution.task_share</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.runner.resolve_compute_root.html">runtraj.execution.runner.resolve_compute_root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_result.html">runtraj.execution.worker.run_result</a></li>
@@ -641,10 +641,9 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_stages.html">runtraj.execution.worker.run_stages</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_release.html">runtraj.execution.worker.run_release</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_releases.html">runtraj.execution.worker.run_releases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.job_script.html">runtraj.execution.job_script</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.fetch_script.html">runtraj.execution.fetch_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.job_script.html">runtraj.execution.slurm.job_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.fetch_script.html">runtraj.execution.slurm.fetch_script</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.models.TransportModel.html">runtraj.models.TransportModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.batched.html">runtraj.models.TransportModel.batched</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.config_class.html">runtraj.models.TransportModel.config_class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.met_config_class.html">runtraj.models.TransportModel.met_config_class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.name.html">runtraj.models.TransportModel.name</a></li>
@@ -655,7 +654,6 @@
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.result.html">runtraj.models.TransportModel.result</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.result_files.html">runtraj.models.TransportModel.result_files</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.run.html">runtraj.models.TransportModel.run</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.run_many.html">runtraj.models.TransportModel.run_many</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.sha256.html">runtraj.models.TransportModel.sha256</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.version.html">runtraj.models.TransportModel.version</a></li>
 </ul>
@@ -669,7 +667,6 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.ModelRun.html">runtraj.models.ModelRun</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.get_model.html">runtraj.models.get_model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.run_model.html">runtraj.models.run_model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.models.run_model_many.html">runtraj.models.run_model_many</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.html">runtraj.models.hysplit.HysplitModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.name.html">runtraj.models.hysplit.HysplitModel.name</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.check_releases.html">runtraj.models.hysplit.HysplitModel.check_releases</a></li>
@@ -786,7 +783,6 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../project.html">Project And Output</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.output.Output.html">runtraj.output.Output</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.clear_failure.html">runtraj.output.Output.clear_failure</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.complete.html">runtraj.output.Output.complete</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.failure.html">runtraj.output.Output.failure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.failures.html">runtraj.output.Output.failures</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.folder.html">runtraj.output.Output.folder</a></li>
@@ -920,9 +916,13 @@
 at. For a column release it is the center of the particle’s slab: the
 column is split into slabs of equal depth, one per release row, and the
 slab is what the particle stands for, not the random height inside it.
-So the release rows must hold every particle released, including any
-missing from <em>particles</em>, such as one that left the met’s domain before
-its first row.</p>
+A column’s rows come from <em>release_rows</em> whenever it is given, even when
+the particles have rows at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>: a particle does not start at the
+height its row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code> reports, so near a slab’s edge that row can
+fall in the next slab, which then holds two particles while its own
+holds none. So the release rows must hold every particle released,
+including any missing from <em>particles</em>, such as one that left the met’s
+domain before its first row.</p>
 <p>A point release’s particles are returned as they are.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -933,9 +933,10 @@ its first row.</p>
 <code class="xref py py-data docutils literal notranslate"><span class="pre">RELEASE_ROW_COLUMNS</span></code>, one row per particle released: where it
 started, its <code class="docutils literal notranslate"><span class="pre">height</span></code> in the release’s vertical reference. It
 holds each particle of <em>particles</em> once, and may hold particles
-released but not in <em>particles</em>. Used when the particles have no
-row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>, or their heights above sea level cannot be known
-without <code class="docutils literal notranslate"><span class="pre">zsfc</span></code>. It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when it does not know, as
+released but not in <em>particles</em>. Used for a column always, and for
+a multipoint release when the particles have no row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>,
+or their heights above sea level cannot be known without <code class="docutils literal notranslate"><span class="pre">zsfc</span></code>.
+It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when it does not know, as
 <a class="reference internal" href="runtraj.models.TransportModel.release_rows.html#runtraj.models.TransportModel.release_rows" title="runtraj.models.TransportModel.release_rows"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.TransportModel.release_rows()</span></code></a> does by default.</p></li>
 </ul>
 </dd>

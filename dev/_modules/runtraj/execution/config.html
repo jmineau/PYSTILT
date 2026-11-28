@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -592,7 +592,35 @@
 <span class="n">TASKS_PER_WORKER</span> <span class="o">=</span> <span class="mi">10</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">SlurmConfig</span><span class="p">(</span><span class="n">BackendConfig</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_ArrayConfig</span><span class="p">(</span><span class="n">BackendConfig</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    What the ``slurm`` and ``pbs`` blocks share: a job array of tasks, ``n_workers`` of them at once.</span>
+
+<span class="sd">    Each block declares its own ``n_workers``, ``n_tasks`` and ``setup``,</span>
+<span class="sd">    in its scheduler's words. ``setup`` stays out of this class's annotations</span>
+<span class="sd">    so that it keeps its place among the block's settings.</span>
+<span class="sd">    """</span>
+
+    <span class="n">n_workers</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">n_tasks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"setup"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">,</span> <span class="n">check_fields</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_one_command</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Accept one setup command as a string."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The most array tasks (subjobs on PBS): ``n_tasks``, or ten per worker when it is unset. An array has fewer when there are fewer releases (:func:`runtraj.execution.runner.array_size`)."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="n">TASKS_PER_WORKER</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_workers</span>
+        <span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SlurmConfig</span><span class="p">(</span><span class="n">_ArrayConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The Slurm job array a project's releases run as: the ``slurm`` block of ``execution``.</span>
 
@@ -700,12 +728,6 @@
 <span class="w">        </span><span class="sd">"""Read ``fetch: true`` (or an empty ``fetch:``) as a fetch job with the array's resources."""</span>
         <span class="k">return</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">True</span> <span class="ow">or</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">value</span>
 
-    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"setup"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_one_command</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Accept one setup command as a string."""</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span>
-
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_slurm_time</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -718,15 +740,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">options</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""The other ``sbatch`` options, by name: every key of the block that is not one of its settings."""</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_extra</span> <span class="ow">or</span> <span class="p">{})</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The most array tasks: ``n_tasks``, or ten per worker when it is unset. An array has fewer when there are fewer releases (:func:`runtraj.execution.slurm.array_size`)."""</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="k">else</span> <span class="n">TASKS_PER_WORKER</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_workers</span>
-        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Raise when the array has no time limit."""</span>
@@ -742,7 +755,7 @@
 <span class="n">_PBS_WALLTIME</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"\d+(:[0-5]?\d){0,2}"</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">PbsConfig</span><span class="p">(</span><span class="n">BackendConfig</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PbsConfig</span><span class="p">(</span><span class="n">_ArrayConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The PBS job array a project's releases run as: the ``pbs`` block of ``execution``.</span>
 
@@ -836,12 +849,6 @@
                     <span class="p">)</span>
         <span class="k">return</span> <span class="n">data</span>
 
-    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"setup"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_one_command</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Accept one setup command as a string."""</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span>
-
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"walltime"</span><span class="p">)</span>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_pbs_walltime</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -856,15 +863,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">resources</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""The other PBS resources, by name: every key of the block that is not one of its settings."""</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_extra</span> <span class="ow">or</span> <span class="p">{})</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The number of subjobs, ``n_tasks``, or ten per worker when it is unset; fewer when there are fewer releases."""</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="k">else</span> <span class="n">TASKS_PER_WORKER</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_workers</span>
-        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Raise when the subjobs have no walltime."""</span>
@@ -1201,41 +1199,6 @@
     <span class="k">return</span> <span class="sa">f</span><span class="s2">" Did you mean </span><span class="si">{</span><span class="n">close</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}{</span><span class="n">names</span><span class="p">[</span><span class="n">close</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="si">}</span><span class="s2">?"</span> <span class="k">if</span> <span class="n">close</span> <span class="k">else</span> <span class="s2">""</span>
 
 
-<span class="c1">#: The blocks of the backends built in, by the name ``backend`` gives them.</span>
-<span class="n">BUILT_IN_BLOCKS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">BackendConfig</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"local"</span><span class="p">:</span> <span class="n">LocalConfig</span><span class="p">,</span>
-    <span class="s2">"slurm"</span><span class="p">:</span> <span class="n">SlurmConfig</span><span class="p">,</span>
-    <span class="s2">"pbs"</span><span class="p">:</span> <span class="n">PbsConfig</span><span class="p">,</span>
-    <span class="s2">"kubernetes"</span><span class="p">:</span> <span class="n">KubernetesConfig</span><span class="p">,</span>
-<span class="p">}</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">block_name</span><span class="p">(</span><span class="n">backend</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the name of the block under ``execution`` that holds *backend*'s settings.</span>
-
-<span class="sd">    A built-in backend's block has its name. A backend named by its import</span>
-<span class="sd">    path has the block of its class's ``name``, so the class is imported.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; block_name("slurm")</span>
-<span class="sd">    'slurm'</span>
-
-<span class="sd">    Raises</span>
-<span class="sd">    ------</span>
-<span class="sd">    ValueError</span>
-<span class="sd">        If *backend* is not a built-in backend and not an import path.</span>
-<span class="sd">    MissingClass</span>
-<span class="sd">        If *backend* is an import path that cannot be imported here.</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">backend</span> <span class="ow">in</span> <span class="n">BUILT_IN_BLOCKS</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">backend</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.execution.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_backend</span>
-
-    <span class="k">return</span> <span class="n">get_backend</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
-
-
 <div class="viewcode-block" id="ExecutionConfig">
 <a class="viewcode-back" href="../../../reference/_api/stilt.ExecutionConfig.html#stilt.ExecutionConfig">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ExecutionConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -1336,11 +1299,11 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">data</span>
-        <span class="n">blocks</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">BUILT_IN_BLOCKS</span><span class="p">)</span>
-        <span class="n">backend</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"backend"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">backend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">BUILT_IN_BLOCKS</span><span class="p">:</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.execution.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_backend</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.execution.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">BACKENDS</span><span class="p">,</span> <span class="n">get_backend</span>
 
+        <span class="n">blocks</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">get_backend</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">config_class</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">BACKENDS</span><span class="p">}</span>
+        <span class="n">backend</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"backend"</span><span class="p">,</span> <span class="s2">"local"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">backend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">BACKENDS</span><span class="p">:</span>
             <span class="n">found</span> <span class="o">=</span> <span class="n">get_backend</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">found</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1383,8 +1346,10 @@
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">block</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BackendConfig</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The block of the backend ``backend`` names, the one a run reads."""</span>
-        <span class="n">name</span> <span class="o">=</span> <span class="n">block_name</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">BUILT_IN_BLOCKS</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.execution.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_backend</span>
+
+        <span class="n">name</span> <span class="o">=</span> <span class="n">get_backend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ExecutionConfig</span><span class="o">.</span><span class="n">model_fields</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_extra</span> <span class="ow">or</span> <span class="p">{})[</span><span class="n">name</span><span class="p">]</span>
 
@@ -1449,7 +1414,6 @@
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"BUILT_IN_BLOCKS"</span><span class="p">,</span>
     <span class="s2">"BackendConfig"</span><span class="p">,</span>
     <span class="s2">"ExecutionConfig"</span><span class="p">,</span>
     <span class="s2">"FetchConfig"</span><span class="p">,</span>
@@ -1459,7 +1423,6 @@
     <span class="s2">"SlurmConfig"</span><span class="p">,</span>
     <span class="s2">"TASKS_PER_WORKER"</span><span class="p">,</span>
     <span class="s2">"Volume"</span><span class="p">,</span>
-    <span class="s2">"block_name"</span><span class="p">,</span>
     <span class="s2">"check_url"</span><span class="p">,</span>
     <span class="s2">"slurm_minutes"</span><span class="p">,</span>
 <span class="p">]</span>

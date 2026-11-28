@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -550,7 +550,7 @@
 <span class="sd">    The mixed-layer height comes from *pbl_height*. Unset, a ``mlht``</span>
 <span class="sd">    column is used as it is, with ``samt``; without one, the met's</span>
 <span class="sd">    boundary-layer height is sampled. Set, ``mlht`` is replaced with the</span>
-<span class="sd">    height it names, and ``samt``, which counts the minutes below the</span>
+<span class="sd">    height it names, and ``samt``, which counts the seconds below the</span>
 <span class="sd">    model's own layer, is not used. Every model moved its particles with</span>
 <span class="sd">    its own mixed layer, so a height found here can differ from the one the</span>
 <span class="sd">    particles were moved with.</span>
@@ -566,7 +566,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    particles : pandas.DataFrame</span>
 <span class="sd">        Particle table with ``time``, the release time plus ``age``</span>
-<span class="sd">        minutes. A ``mlht`` column (m above ground) is used as it is</span>
+<span class="sd">        seconds. A ``mlht`` column (m above ground) is used as it is</span>
 <span class="sd">        unless *pbl_height* is set.</span>
 <span class="sd">    met : iterable of path-like, or xarray.Dataset</span>
 <span class="sd">        ARL met files that cover the particles' times, such as the files</span>
@@ -639,11 +639,11 @@
     <span class="n">pres</span> <span class="o">=</span> <span class="n">sample_met</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pres"</span><span class="p">],</span> <span class="n">z_top</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="s2">"pres"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="n">air</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">pres</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)]</span> <span class="o">-</span> <span class="n">pres</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="p">:])</span> <span class="o">/</span> <span class="n">_GRAVITY</span>  <span class="c1"># kg m⁻²</span>
     <span class="k">if</span> <span class="n">own_mlht</span> <span class="ow">and</span> <span class="s2">"samt"</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="n">minutes</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">seconds</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">below</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"zagl"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">depth</span>
-        <span class="n">minutes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">below</span><span class="p">,</span> <span class="n">_step_minutes</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
-    <span class="n">out</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">*</span> <span class="n">minutes</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">/</span> <span class="n">air</span>
+        <span class="n">seconds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">below</span><span class="p">,</span> <span class="n">_step_seconds</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">*</span> <span class="n">seconds</span> <span class="o">/</span> <span class="n">air</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
 
@@ -669,8 +669,8 @@
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">particles</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">pbl_height</span><span class="p">))</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_step_minutes</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return each row's minutes since the particle's previous row, or since its release for its first."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_step_seconds</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return each row's seconds since the particle's previous row, or since its release for its first."""</span>
     <span class="n">elapsed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">particles</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
     <span class="n">number</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">lexsort</span><span class="p">((</span><span class="n">elapsed</span><span class="p">,</span> <span class="n">number</span><span class="p">))</span>
@@ -678,9 +678,9 @@
     <span class="n">step</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">walked</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
     <span class="n">first</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="n">number</span><span class="p">[</span><span class="n">order</span><span class="p">][</span><span class="mi">1</span><span class="p">:]</span> <span class="o">!=</span> <span class="n">number</span><span class="p">[</span><span class="n">order</span><span class="p">][:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
     <span class="n">step</span><span class="p">[</span><span class="n">first</span><span class="p">]</span> <span class="o">=</span> <span class="n">walked</span><span class="p">[</span><span class="n">first</span><span class="p">]</span>
-    <span class="n">minutes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
-    <span class="n">minutes</span><span class="p">[</span><span class="n">order</span><span class="p">]</span> <span class="o">=</span> <span class="n">step</span>
-    <span class="k">return</span> <span class="n">minutes</span>
+    <span class="n">seconds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+    <span class="n">seconds</span><span class="p">[</span><span class="n">order</span><span class="p">]</span> <span class="o">=</span> <span class="n">step</span>
+    <span class="k">return</span> <span class="n">seconds</span>
 
 
 <div class="viewcode-block" id="correct_near_field">
@@ -745,9 +745,11 @@
     <span class="n">p</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">p</span><span class="p">[</span><span class="s2">"foot_no_hnf_dilution"</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span>
 
-    <span class="n">abs_time_s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="n">abs_time_s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">])</span>
+    <span class="c1"># STILT-R's plume growth takes samt in minutes.</span>
     <span class="n">p</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">p</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">]</span>
+        <span class="o">/</span> <span class="mi">60</span>
         <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
         <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"sigw"</span><span class="p">]</span>
         <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span>
@@ -779,7 +781,7 @@
     <span class="p">)</span>
     <span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
         <span class="n">p</span><span class="p">[</span><span class="s2">"plume"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">[</span><span class="s2">"pbl_mixing"</span><span class="p">],</span>
-        <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"plume"</span><span class="p">]</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"dens"</span><span class="p">])</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span>
+        <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"plume"</span><span class="p">]</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"dens"</span><span class="p">])</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">],</span>
         <span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">],</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">,</span> <span class="s2">"pbl_mixing"</span><span class="p">,</span> <span class="s2">"plume"</span><span class="p">,</span> <span class="s2">"elapsed"</span><span class="p">])</span></div>

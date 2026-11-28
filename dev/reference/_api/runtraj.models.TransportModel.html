@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,13 +59,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="runtraj.models.TransportModel.batched" href="runtraj.models.TransportModel.batched.html" />
-    <link rel="prev" title="runtraj.execution.fetch_script" href="runtraj.execution.fetch_script.html" />
+    <link rel="next" title="runtraj.models.TransportModel.config_class" href="runtraj.models.TransportModel.config_class.html" />
+    <link rel="prev" title="runtraj.execution.slurm.fetch_script" href="runtraj.execution.slurm.fetch_script.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -633,7 +633,7 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.run.html">runtraj.execution.run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.submit.html">runtraj.execution.submit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.pending.html">runtraj.execution.pending</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.wait.html">runtraj.execution.wait</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.wait.html">runtraj.execution.slurm.wait</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.task_share.html">runtraj.execution.task_share</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.runner.resolve_compute_root.html">runtraj.execution.runner.resolve_compute_root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_result.html">runtraj.execution.worker.run_result</a></li>
@@ -641,10 +641,9 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_stages.html">runtraj.execution.worker.run_stages</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_release.html">runtraj.execution.worker.run_release</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_releases.html">runtraj.execution.worker.run_releases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.job_script.html">runtraj.execution.job_script</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.fetch_script.html">runtraj.execution.fetch_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.job_script.html">runtraj.execution.slurm.job_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.fetch_script.html">runtraj.execution.slurm.fetch_script</a></li>
 <li class="toctree-l2 current active has-children"><a aria-current="page" class="current reference internal" href="#">runtraj.models.TransportModel</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.batched.html">runtraj.models.TransportModel.batched</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.config_class.html">runtraj.models.TransportModel.config_class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.met_config_class.html">runtraj.models.TransportModel.met_config_class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.name.html">runtraj.models.TransportModel.name</a></li>
@@ -655,7 +654,6 @@
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.result.html">runtraj.models.TransportModel.result</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.result_files.html">runtraj.models.TransportModel.result_files</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.run.html">runtraj.models.TransportModel.run</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.run_many.html">runtraj.models.TransportModel.run_many</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.sha256.html">runtraj.models.TransportModel.sha256</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.version.html">runtraj.models.TransportModel.version</a></li>
 </ul>
@@ -669,7 +667,6 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.ModelRun.html">runtraj.models.ModelRun</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.get_model.html">runtraj.models.get_model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.run_model.html">runtraj.models.run_model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.models.run_model_many.html">runtraj.models.run_model_many</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.html">runtraj.models.hysplit.HysplitModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.name.html">runtraj.models.hysplit.HysplitModel.name</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.check_releases.html">runtraj.models.hysplit.HysplitModel.check_releases</a></li>
@@ -786,7 +783,6 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../project.html">Project And Output</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.output.Output.html">runtraj.output.Output</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.clear_failure.html">runtraj.output.Output.clear_failure</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.complete.html">runtraj.output.Output.complete</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.failure.html">runtraj.output.Output.failure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.failures.html">runtraj.output.Output.failures</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.folder.html">runtraj.output.Output.folder</a></li>
@@ -910,7 +906,7 @@
 <h1>runtraj.models.TransportModel<a class="headerlink" href="#runtraj-models-transportmodel" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="runtraj.models.TransportModel">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">runtraj.models.</span></span><span class="sig-name descname"><span class="pre">TransportModel</span></span><a class="reference internal" href="../../_modules/runtraj/models.html#TransportModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.models.TransportModel" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">runtraj.models.</span></span><span class="sig-name descname"><span class="pre">TransportModel</span></span><a class="reference internal" href="../../_modules/runtraj/models/base.html#TransportModel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.models.TransportModel" title="Link to this definition">#</a></dt>
 <dd><p>A transport model that follows particles from a release: the class a model subclasses.</p>
 <p>A model sets <a class="reference internal" href="runtraj.models.TransportModel.name.html#runtraj.models.TransportModel.name" title="runtraj.models.TransportModel.name"><code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code></a>, <a class="reference internal" href="runtraj.models.TransportModel.config_class.html#runtraj.models.TransportModel.config_class" title="runtraj.models.TransportModel.config_class"><code class="xref py py-attr docutils literal notranslate"><span class="pre">config_class</span></code></a> and
 <a class="reference internal" href="runtraj.models.TransportModel.met_config_class.html#runtraj.models.TransportModel.met_config_class" title="runtraj.models.TransportModel.met_config_class"><code class="xref py py-attr docutils literal notranslate"><span class="pre">met_config_class</span></code></a>, and implements <a class="reference internal" href="runtraj.models.TransportModel.run.html#runtraj.models.TransportModel.run" title="runtraj.models.TransportModel.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a>. Every other
@@ -929,19 +925,16 @@ no arguments and holds no state.</p>
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.batched.html#runtraj.models.TransportModel.batched" title="runtraj.models.TransportModel.batched"><code class="xref py py-obj docutils literal notranslate"><span class="pre">batched</span></code></a></p></td>
-<td><p>Whether the model runs many releases in one call (<code class="xref py py-meth docutils literal notranslate"><span class="pre">run_many()</span></code>), such as an emulator on a GPU.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.config_class.html#runtraj.models.TransportModel.config_class" title="runtraj.models.TransportModel.config_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">config_class</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.config_class.html#runtraj.models.TransportModel.config_class" title="runtraj.models.TransportModel.config_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">config_class</span></code></a></p></td>
 <td><p>The model's config, a <a class="reference internal" href="runtraj.models.TransportConfig.html#runtraj.models.TransportConfig" title="runtraj.models.TransportConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransportConfig</span></code></a>, which validates its parameters.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.met_config_class.html#runtraj.models.TransportModel.met_config_class" title="runtraj.models.TransportModel.met_config_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">met_config_class</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.met_config_class.html#runtraj.models.TransportModel.met_config_class" title="runtraj.models.TransportModel.met_config_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">met_config_class</span></code></a></p></td>
 <td><p>The model's met config, a <code class="xref py py-class docutils literal notranslate"><span class="pre">MetConfig</span></code>, which validates an entry under <code class="docutils literal notranslate"><span class="pre">mets:</span></code> and checks, gets and opens its files.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.name.html#runtraj.models.TransportModel.name" title="runtraj.models.TransportModel.name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">name</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.name.html#runtraj.models.TransportModel.name" title="runtraj.models.TransportModel.name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">name</span></code></a></p></td>
 <td><p>The model's short name, such as <code class="docutils literal notranslate"><span class="pre">&quot;hysplit&quot;</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.needs_workdir.html#runtraj.models.TransportModel.needs_workdir" title="runtraj.models.TransportModel.needs_workdir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">needs_workdir</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.needs_workdir.html#runtraj.models.TransportModel.needs_workdir" title="runtraj.models.TransportModel.needs_workdir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">needs_workdir</span></code></a></p></td>
 <td><p>Whether <code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code> is handed an empty directory for its files.</p></td>
 </tr>
 </tbody>
@@ -958,7 +951,7 @@ no arguments and holds no state.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.data_files.html#runtraj.models.TransportModel.data_files" title="runtraj.models.TransportModel.data_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">data_files</span></code></a>(config)</p></td>
 <td><p>Return the checksum of each data file a run with <em>config</em> reads, by file name; <code class="docutils literal notranslate"><span class="pre">None</span></code> here.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.release_rows.html#runtraj.models.TransportModel.release_rows" title="runtraj.models.TransportModel.release_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">release_rows</span></code></a>(particles, release)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.release_rows.html#runtraj.models.TransportModel.release_rows" title="runtraj.models.TransportModel.release_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">release_rows</span></code></a>(particles, release, config)</p></td>
 <td><p>Return where each particle of a column or multipoint release started, <code class="docutils literal notranslate"><span class="pre">None</span></code> here.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.result.html#runtraj.models.TransportModel.result" title="runtraj.models.TransportModel.result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">result</span></code></a>(config)</p></td>
@@ -970,13 +963,10 @@ no arguments and holds no state.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.run.html#runtraj.models.TransportModel.run" title="runtraj.models.TransportModel.run"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run</span></code></a>(release, config, met, window[, workdir, ...])</p></td>
 <td><p>Run one release and return what it made.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.run_many.html#runtraj.models.TransportModel.run_many" title="runtraj.models.TransportModel.run_many"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_many</span></code></a>(releases, config, met, windows[, ...])</p></td>
-<td><p>Run many releases with one config, and return their particles as one table, for a model with <code class="xref py py-attr docutils literal notranslate"><span class="pre">batched</span></code> set.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.sha256.html#runtraj.models.TransportModel.sha256" title="runtraj.models.TransportModel.sha256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256</span></code></a>(config)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.sha256.html#runtraj.models.TransportModel.sha256" title="runtraj.models.TransportModel.sha256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256</span></code></a>(config)</p></td>
 <td><p>Return the SHA-256 of the executable <em>config</em> would run, <code class="docutils literal notranslate"><span class="pre">None</span></code> here, for a model that runs none.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="runtraj.models.TransportModel.version.html#runtraj.models.TransportModel.version" title="runtraj.models.TransportModel.version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">version</span></code></a>(config)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="runtraj.models.TransportModel.version.html#runtraj.models.TransportModel.version" title="runtraj.models.TransportModel.version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">version</span></code></a>(config)</p></td>
 <td><p>Return the version the build <em>config</em> would run reports, recorded with the run but not part of its identity; <code class="docutils literal notranslate"><span class="pre">None</span></code> here.</p></td>
 </tr>
 </tbody>
@@ -996,20 +986,20 @@ no arguments and holds no state.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="runtraj.execution.fetch_script.html"
+       href="runtraj.execution.slurm.fetch_script.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">runtraj.execution.fetch_script</p>
+        <p class="prev-next-title">runtraj.execution.slurm.fetch_script</p>
       </div>
     </a>
     <a class="right-next"
-       href="runtraj.models.TransportModel.batched.html"
+       href="runtraj.models.TransportModel.config_class.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">runtraj.models.TransportModel.batched</p>
+        <p class="prev-next-title">runtraj.models.TransportModel.config_class</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

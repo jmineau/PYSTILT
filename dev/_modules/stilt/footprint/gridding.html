@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -529,7 +529,7 @@
 <span class="sd">    Refused: an infinite ``foot``; two rows of one particle at one ``age``</span>
 <span class="sd">    (a table concatenated twice, or several releases' particles); a</span>
 <span class="sd">    ``time`` column that does not equal the release time plus ``age``</span>
-<span class="sd">    (another release's time, or ``age`` in hours or seconds); and first</span>
+<span class="sd">    (another release's time, or ``age`` in minutes or hours); and first</span>
 <span class="sd">    positions farther from every release point than the particles could</span>
 <span class="sd">    have gone by then (another release's place). Rows with no ``particle``,</span>
 <span class="sd">    ``age``, ``lon``, ``lat`` or ``foot`` are left out of the footprint, with a</span>
@@ -576,7 +576,7 @@
     <span class="n">time</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-    <span class="n">released</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">particles</span><span class="p">[</span><span class="s2">"age"</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"min"</span><span class="p">))</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">released</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">particles</span><span class="p">[</span><span class="s2">"age"</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">))</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">released</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="n">release_time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
@@ -593,7 +593,7 @@
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"age does not agree with time on </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">off</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">off</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> "</span>
         <span class="s2">"particle rows: time is the release time plus age, and age is in "</span>
-        <span class="s2">"minutes since release. Is age in hours or seconds?"</span>
+        <span class="s2">"seconds since release. Is age in minutes or hours?"</span>
     <span class="p">)</span>
 
 
@@ -612,7 +612,7 @@
         <span class="n">points</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span>
     <span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">median</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">distance</span><span class="p">))</span>
-    <span class="n">minutes</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="s2">"_age"</span><span class="p">]))</span>
+    <span class="n">minutes</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="s2">"_age"</span><span class="p">]))</span> <span class="o">/</span> <span class="mi">60</span>
     <span class="k">if</span> <span class="n">median</span> <span class="o">&gt;</span> <span class="n">_RELEASE_MARGIN_KM</span> <span class="o">+</span> <span class="n">_MAX_KM_PER_MINUTE</span> <span class="o">*</span> <span class="n">minutes</span><span class="p">:</span>
         <span class="n">where</span> <span class="o">=</span> <span class="s2">"release point"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"nearest release point"</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1284,7 +1284,7 @@
 <span class="sd">    table concatenated with itself, or several releases' particles) is</span>
 <span class="sd">    refused, as is an infinite ``foot``. When the table has a ``time``</span>
 <span class="sd">    column, ``time`` minus ``age`` must be the release time, which catches</span>
-<span class="sd">    another release's particles and an ``age`` in hours or seconds; without</span>
+<span class="sd">    another release's particles and an ``age`` in minutes or hours; without</span>
 <span class="sd">    one, the time is not checked. Each particle's first row must be within</span>
 <span class="sd">    10 km of a release point, plus 6 km (100 m/s) for each minute since</span>
 <span class="sd">    release. Rows with no ``particle``, ``age``, ``lon``, ``lat`` or</span>
@@ -1294,7 +1294,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    particles : pandas.DataFrame</span>
 <span class="sd">        Particle table, such as :func:`stilt.run_trajectories` returns or</span>
-<span class="sd">        ``sim.particles``, with columns ``particle``, ``age`` (minutes since</span>
+<span class="sd">        ``sim.particles``, with columns ``particle``, ``age`` (seconds since</span>
 <span class="sd">        release), ``lon``, ``lat``, and ``foot``.</span>
 <span class="sd">    release : Release</span>
 <span class="sd">        Release the particles were released from.</span>
@@ -1309,8 +1309,8 @@
 <span class="sd">    tres : str or timedelta, default "1h"</span>
 <span class="sd">        Length of each time layer from the release time, a duration in</span>
 <span class="sd">        whole minutes such as ``"15min"``, ``"1h"`` or ``"1D"``. A particle</span>
-<span class="sd">        row at ``age`` minutes falls in layer ``floor(age / minutes)`` on a</span>
-<span class="sd">        backward run and ``ceil(age / minutes) - 1`` on a forward one, so a</span>
+<span class="sd">        row ``age`` from release falls in layer ``floor(age / tres)`` on a</span>
+<span class="sd">        backward run and ``ceil(age / tres) - 1`` on a forward one, so a</span>
 <span class="sd">        row on the far edge of a layer is in it.</span>
 <span class="sd">    hnf_plume : bool, default True</span>
 <span class="sd">        Correct ``foot`` for the thin plume near the release first</span>
@@ -1407,6 +1407,8 @@
 
     <span class="c1"># Only the columns the footprint is made from, as STILT-R passes them.</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="nb">list</span><span class="p">(</span><span class="n">_FOOTPRINT_INPUTS</span><span class="p">)]</span>
+    <span class="c1"># The footprint works in minutes since release, as STILT-R does.</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">age</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">60</span><span class="p">)</span>
     <span class="n">n_particles</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
     <span class="c1"># time_sign: -1 for backward runs, +1 for forward.</span>
     <span class="n">time_sign</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()))</span>

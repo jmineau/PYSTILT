@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../_static/documentation_options.js?v=37709237"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -503,8 +503,8 @@ in the footprint made from it. Changing a setting never overwrites a result:
 it hashes to a new folder. <a class="reference internal" href="../reference/layout.html"><span class="doc">Output Layout</span></a> describes the files.</p>
 <p>Whether a simulation is complete is decided by the files in the output
 directory, by <code class="docutils literal notranslate"><span class="pre">runtraj.output.completed</span></code>: the particles exist, and the
-footprint when the variant has a grid. <code class="docutils literal notranslate"><span class="pre">Output.complete</span></code>,
-<code class="docutils literal notranslate"><span class="pre">Simulation.is_complete</span></code>, and <code class="docutils literal notranslate"><span class="pre">Project.status</span></code> all apply it.
+footprint when the variant has a grid. <code class="docutils literal notranslate"><span class="pre">Simulation.is_complete</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Project.status</span></code> both apply it.
 <a class="reference internal" href="#finished-work"><span class="std std-ref">How PYSTILT tracks finished work</span></a> explains the consequences.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Project</span></code> reads, and the workers write results. <code class="docutils literal notranslate"><span class="pre">Project(path)</span></code> opens a
 project directory: its config, its releases, the simulations they define,
@@ -668,10 +668,8 @@ file is remade with it. <code class="docutils literal notranslate"><span class="
 itself, under a temporary name the worker moves into place, and the worker
 never looks inside. The stage’s earlier file is removed before it runs, so
 a stage that fails leaves none, old or half-written. A stage whose input
-failed is left for the next run. A batched model (<code class="docutils literal notranslate"><span class="pre">batched</span> <span class="pre">=</span> <span class="pre">True</span></code>,
-with <code class="docutils literal notranslate"><span class="pre">run_many</span></code>) is the exception: <code class="docutils literal notranslate"><span class="pre">run_releases</span></code> first runs each of its
-variant groups once for all the releases that need particles, then the
-per-release loop does the rest. HYSPLIT is not batched.</p>
+failed is left for the next run. A transport model runs one release per
+call.</p>
 <p>HYSPLIT has to run in a local folder that holds its input files, the run’s
 workdir. Each run’s workdir is a new path in the compute root
 (<code class="docutils literal notranslate"><span class="pre">_new_workdir</span></code> in the worker: the release id, the variant, the

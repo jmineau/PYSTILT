@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -820,7 +820,7 @@ are. Rename <code class="docutils literal notranslate"><span class="pre">run_tim
 <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, and <code class="docutils literal notranslate"><span class="pre">xhgt</span></code> are <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code>,
 <code class="docutils literal notranslate"><span class="pre">particle</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code>, and <code class="docutils literal notranslate"><span class="pre">release_height</span></code>. PYSTILT’s <code class="docutils literal notranslate"><span class="pre">time</span></code> column is
 the UTC time of each row, so a script that filters on STILT-R’s <code class="docutils literal notranslate"><span class="pre">time</span></code>
-in minutes must use <code class="docutils literal notranslate"><span class="pre">age</span></code>.</p>
+in minutes must use <code class="docutils literal notranslate"><span class="pre">age</span></code>, which is in seconds.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,long,lati,zagl
 2015-07-05 00:00:00,-111.8472,40.7665,21
 </pre></div>
@@ -862,8 +862,10 @@ folder at a time:</p>
 </div>
 <p>Each run’s release comes from two files in its folder. The release points are
 the ones in <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code>, the numbers HYSPLIT read, so a point release’s id is
-the folder’s name. The time is the one in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_traj.rds</span></code>, which keeps the
-seconds that <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> drops. A folder without <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> stops the read
+the folder’s name. The time is the one in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_traj.rds</span></code>, floored to the
+minute: a release time is to the minute, and <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code>, which HYSPLIT ran
+from, has only the minute too. <code class="docutils literal notranslate"><span class="pre">import_stilt_r</span></code> prints how many runs had
+seconds, in a comment above its YAML. A folder without <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> stops the read
 with an error that names it.</p>
 <p>A footprint’s <code class="docutils literal notranslate"><span class="pre">smooth_factor</span></code> is not in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_foot.nc</span></code>. When STILT-R ran
 through Slurm, rslurm kept every run’s settings in

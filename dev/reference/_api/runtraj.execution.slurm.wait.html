@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>runtraj.output.Output.complete &#8212; PYSTILT dev</title>
+    <title>runtraj.execution.slurm.wait &#8212; PYSTILT dev</title>
   
   
   
@@ -42,13 +42,13 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=3a76775f"></script>
+    <script src="../../_static/documentation_options.js?v=37709237"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../_static/design-tabs.js?v=f930bc37"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/_api/runtraj.output.Output.complete';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/_api/runtraj.execution.slurm.wait';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/PYSTILT/switcher.json';
@@ -59,13 +59,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="runtraj.output.Output.failure" href="runtraj.output.Output.failure.html" />
-    <link rel="prev" title="runtraj.output.Output.clear_failure" href="runtraj.output.Output.clear_failure.html" />
+    <link rel="next" title="runtraj.execution.task_share" href="runtraj.execution.task_share.html" />
+    <link rel="prev" title="runtraj.execution.pending" href="runtraj.execution.pending.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev26+g861fa683c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev27+gf8c108cd1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PYSTILT">
-  <meta property="og:title" content="runtraj.output.Output.complete">
+  <meta property="og:title" content="runtraj.execution.slurm.wait">
   <meta property="og:description" content="A Python implementation of the STILT Lagrangian atmospheric transport model.">
 
   </head>
@@ -629,11 +629,11 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../execution.html">Execution</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../execution.html">Execution</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.run.html">runtraj.execution.run</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.submit.html">runtraj.execution.submit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.pending.html">runtraj.execution.pending</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.wait.html">runtraj.execution.wait</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">runtraj.execution.slurm.wait</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.task_share.html">runtraj.execution.task_share</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.runner.resolve_compute_root.html">runtraj.execution.runner.resolve_compute_root</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_result.html">runtraj.execution.worker.run_result</a></li>
@@ -641,10 +641,9 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_stages.html">runtraj.execution.worker.run_stages</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_release.html">runtraj.execution.worker.run_release</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.execution.worker.run_releases.html">runtraj.execution.worker.run_releases</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.job_script.html">runtraj.execution.job_script</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.fetch_script.html">runtraj.execution.fetch_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.job_script.html">runtraj.execution.slurm.job_script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.execution.slurm.fetch_script.html">runtraj.execution.slurm.fetch_script</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.models.TransportModel.html">runtraj.models.TransportModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.batched.html">runtraj.models.TransportModel.batched</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.config_class.html">runtraj.models.TransportModel.config_class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.met_config_class.html">runtraj.models.TransportModel.met_config_class</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.name.html">runtraj.models.TransportModel.name</a></li>
@@ -655,7 +654,6 @@
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.result.html">runtraj.models.TransportModel.result</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.result_files.html">runtraj.models.TransportModel.result_files</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.run.html">runtraj.models.TransportModel.run</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.run_many.html">runtraj.models.TransportModel.run_many</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.sha256.html">runtraj.models.TransportModel.sha256</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.TransportModel.version.html">runtraj.models.TransportModel.version</a></li>
 </ul>
@@ -669,7 +667,6 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.ModelRun.html">runtraj.models.ModelRun</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.get_model.html">runtraj.models.get_model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.run_model.html">runtraj.models.run_model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.models.run_model_many.html">runtraj.models.run_model_many</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.html">runtraj.models.hysplit.HysplitModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.name.html">runtraj.models.hysplit.HysplitModel.name</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitModel.check_releases.html">runtraj.models.hysplit.HysplitModel.check_releases</a></li>
@@ -783,10 +780,9 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.observations.modelled_column.html">stilt.observations.modelled_column</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="../project.html">Project And Output</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2 current active has-children"><a class="reference internal" href="runtraj.output.Output.html">runtraj.output.Output</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../project.html">Project And Output</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.output.Output.html">runtraj.output.Output</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.clear_failure.html">runtraj.output.Output.clear_failure</a></li>
-<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">runtraj.output.Output.complete</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.failure.html">runtraj.output.Output.failure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.failures.html">runtraj.output.Output.failures</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.output.Output.folder.html">runtraj.output.Output.folder</a></li>
@@ -887,12 +883,9 @@
     <li class="breadcrumb-item"><a href="../index.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../project.html" class="nav-link">Project And Output</a></li>
+    <li class="breadcrumb-item"><a href="../execution.html" class="nav-link">Execution</a></li>
     
-    
-    <li class="breadcrumb-item"><a href="runtraj.output.Output.html" class="nav-link">runtraj.output.Output</a></li>
-    
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">runtraj.output.Output.complete</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">runtraj.execution.slurm.wait</span></li>
   </ul>
 </nav>
 </div>
@@ -909,24 +902,42 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="runtraj-output-output-complete">
-<h1>runtraj.output.Output.complete<a class="headerlink" href="#runtraj-output-output-complete" title="Link to this heading">#</a></h1>
-<dl class="py method">
-<dt class="sig sig-object py" id="runtraj.output.Output.complete">
-<span class="sig-prename descclassname"><span class="pre">Output.</span></span><span class="sig-name descname"><span class="pre">complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variant</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">release_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">realization</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/output.html#Output.complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.output.Output.complete" title="Link to this definition">#</a></dt>
-<dd><p>Return the releases whose simulations under <em>variant</em> are complete (<a class="reference internal" href="runtraj.output.completed.html#runtraj.output.completed" title="runtraj.output.completed"><code class="xref py py-func docutils literal notranslate"><span class="pre">completed()</span></code></a>).</p>
-<p>Only the releases with the model’s result are looked for in each
-stage’s folder.</p>
+  <section id="runtraj-execution-slurm-wait">
+<h1>runtraj.execution.slurm.wait<a class="headerlink" href="#runtraj-execution-slurm-wait" title="Link to this heading">#</a></h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="runtraj.execution.slurm.wait">
+<span class="sig-prename descclassname"><span class="pre">runtraj.execution.slurm.</span></span><span class="sig-name descname"><span class="pre">wait</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">poll</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cluster</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/execution/slurm.html#wait"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.execution.slurm.wait" title="Link to this definition">#</a></dt>
+<dd><p>Wait until every task of a Slurm job array has ended, and return how each ended.</p>
+<p>Polls <code class="docutils literal notranslate"><span class="pre">sacct</span></code> every <em>poll</em> seconds. A task that ended other than
+complete, or with failed simulations (exit 1) or interrupted ones
+(exit 3), is logged with its state; its simulations stay pending in the
+status table. When <code class="docutils literal notranslate"><span class="pre">sacct</span></code> gives no answer, as on a cluster without
+Slurm’s accounting database, it asks <code class="docutils literal notranslate"><span class="pre">squeue</span></code>: while that lists a
+task it goes on waiting, and when it lists none the job has ended and
+this returns <code class="docutils literal notranslate"><span class="pre">{}</span></code>, the status table saying what finished. When
+neither answers for
+<code class="xref py py-data docutils literal notranslate"><span class="pre">SILENT_SCHEDULER_SECONDS</span></code> it stops
+waiting with an error; the job itself runs on.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">frozenset</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
-</dd>
-<dt class="field-even">Parameters<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><strong>variant</strong> (<em>Variant</em>)</p></li>
-<li><p><strong>release_ids</strong> (<em>Iterable</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>)</p></li>
-<li><p><strong>realization</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>job_id</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The job array’s id.</p></li>
+<li><p><strong>poll</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Seconds between <code class="docutils literal notranslate"><span class="pre">sacct</span></code> calls.</p></li>
+<li><p><strong>cluster</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The Slurm cluster the job is on, when it is not the default one
+(<code class="docutils literal notranslate"><span class="pre">clusters</span></code> in the Slurm options).</p></li>
 </ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">{task:</span> <span class="pre">(state,</span> <span class="pre">exit</span> <span class="pre">code)}</span></code> as <code class="docutils literal notranslate"><span class="pre">sacct</span></code> gives them, such as
+<code class="docutils literal notranslate"><span class="pre">{&quot;123_0&quot;:</span> <span class="pre">(&quot;COMPLETED&quot;,</span> <span class="pre">&quot;0:0&quot;)}</span></code>; empty when only <code class="docutils literal notranslate"><span class="pre">squeue</span></code>
+answered.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>SchedulerError</strong> – If neither <code class="docutils literal notranslate"><span class="pre">sacct</span></code> nor <code class="docutils literal notranslate"><span class="pre">squeue</span></code> gave an answer about the job for
+    <code class="xref py py-data docutils literal notranslate"><span class="pre">SILENT_SCHEDULER_SECONDS</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -944,20 +955,20 @@ stage’s folder.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="runtraj.output.Output.clear_failure.html"
+       href="runtraj.execution.pending.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">runtraj.output.Output.clear_failure</p>
+        <p class="prev-next-title">runtraj.execution.pending</p>
       </div>
     </a>
     <a class="right-next"
-       href="runtraj.output.Output.failure.html"
+       href="runtraj.execution.task_share.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">runtraj.output.Output.failure</p>
+        <p class="prev-next-title">runtraj.execution.task_share</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -980,14 +991,14 @@ stage’s folder.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.output.Output.complete"><code class="docutils literal notranslate"><span class="pre">Output.complete()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.execution.slurm.wait"><code class="docutils literal notranslate"><span class="pre">wait()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../../_sources/reference/_api/runtraj.output.Output.complete.rst.txt">
+    <a href="../../_sources/reference/_api/runtraj.execution.slurm.wait.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>
