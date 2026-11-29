@@ -91,6 +91,33 @@ jobs:
       - name: Test
         run: uv run just test
 
+  # openghg is in no dependency group (it supports Python 3.13 at most), so
+  # the tests that read the PARIS export back with its parser skip elsewhere.
+  openghg:
+    name: openghg / Python 3.13
+    runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"  # `uv run` keeps the openghg installed below
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # setuptools-scm reads the version from tags
+
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.23"
+          python-version: "3.13"
+
+      - name: Install
+        run: |
+          uv sync --locked
+          uv pip install openghg
+
+      - name: Read the PARIS export with openghg
+        run: uv run pytest tests/footprint/test_paris_openghg.py --no-cov -n 0
+
   integration:
     name: Integration tests
     runs-on: ubuntu-latest  # STILT-R's hycs_std is linux_x64
