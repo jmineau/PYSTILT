@@ -7,7 +7,7 @@ import pytest
 import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError
 from runtraj.config import ProjectConfig
-from runtraj.exceptions import MissingClass
+from runtraj.exceptions import MissingClassError
 from runtraj.transforms import (
     AveragingKernel,
     FirstOrderLifetime,
@@ -155,7 +155,7 @@ def test_a_stage_block_names_the_footprint_stage_as_its_class(tmp_path, grid):
             variants={"hrrr": {}},
         )
     with pytest.raises(
-        MissingClass,
+        MissingClassError,
         match="config.yaml names mypkg.WindRose, but mypkg is not installed here",
     ):
         ProjectConfig(

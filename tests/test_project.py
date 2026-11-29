@@ -378,7 +378,7 @@ def test_add_releases_appends_in_the_files_own_columns(tmp_path, column_release)
     """A hand-written file keeps its columns, its group values, and extra columns."""
     project = _project(tmp_path)
     text = (
-        "group,time,lati,long,zagl,scene\n"
+        "group,time,latitude,longitude,altitude,scene\n"
         "1155,2023-01-01 12:00:00,40.77,-111.85,5.0,A\n"
     )
     project.releases_path.write_text(text)
@@ -394,7 +394,7 @@ def test_add_releases_appends_in_the_files_own_columns(tmp_path, column_release)
 
 def test_add_releases_refuses_a_group_without_a_group_column(tmp_path, column_release):
     project = _project(tmp_path)
-    project.releases_path.write_text("time,lati,long,zagl\n")
+    project.releases_path.write_text("time,latitude,longitude,altitude\n")
     with pytest.raises(ValueError, match="group"):
         project.add_releases([column_release])
 

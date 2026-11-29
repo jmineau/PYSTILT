@@ -106,7 +106,7 @@ The import contract in `pyproject.toml` (`just imports`) is an exhaustive
 `layers` contract: a new top-level module fails until placed.
 
 **runtraj comes from PyPI**, one alpha at a time while it is in pre-release
-(`runtraj>=0.1.0a5,<0.1.0a6`), which may break a stage; a change needing an unreleased runtraj takes it from
+(`runtraj>=0.1.0a7,<0.1.0a8`), which may break a stage; a change needing an unreleased runtraj takes it from
 its commit (`[tool.uv.sources]`) until the release. STILT-R parity runs on
 every pull request and on each change of the runtraj requirement.
 

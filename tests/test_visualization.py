@@ -150,7 +150,7 @@ def test_trajectories_map_color_by_foot_without_foot_says_how_to_get_one(
     minimal_trajectories,
 ):
     particles = minimal_trajectories.drop(columns="foot")
-    with pytest.raises(ValueError, match="no 'foot' column"):
+    with pytest.raises(ValueError, match="no numeric column 'foot'"):
         particles.stilt.plot.map(color_by="foot")
 
 

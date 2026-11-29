@@ -4246,7 +4246,7 @@ requires-dist = [
     { name = "pystilt", extras = ["visualization"], marker = "extra == 'complete'" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rdata", marker = "extra == 'stilt-r'", specifier = ">=1.0" },
-    { name = "runtraj", specifier = ">=0.1.0a6,<0.1.0a7" },
+    { name = "runtraj", specifier = ">=0.1.0a7,<0.1.0a8" },
     { name = "runtraj", extras = ["download"], marker = "extra == 'download'" },
     { name = "s3fs", marker = "extra == 's3'", specifier = ">=2024.12" },
     { name = "scipy", specifier = ">=1.10" },
@@ -4585,7 +4585,7 @@ wheels = [
 
 [[package]]
 name = "runtraj"
-version = "0.1.0a6"
+version = "0.1.0a7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arlmet" },
@@ -4595,8 +4595,6 @@ dependencies = [
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "pydantic" },
-    { name = "pyproj", version = "3.7.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "pyproj", version = "3.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pyyaml" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -4604,9 +4602,9 @@ dependencies = [
     { name = "universal-pathlib" },
     { name = "xarray" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/da/d2/34fe249e81979a9b3a3e6205c4cd7bdb45dee4e8b807af9c573b21dfc2a4/runtraj-0.1.0a6.tar.gz", hash = "sha256:0e31ab16f2945492240d06b3d95dd7f0eb61afece95e673b1e4c71d410936c42", size = 1376871, upload-time = "2026-11-28T04:43:52.563Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/4a/81ed4b6301282a2a2c7f508e49cdf1c4e84ac829e3a93f2c9473b3a2609a/runtraj-0.1.0a7.tar.gz", hash = "sha256:982f2e9f3913fbfbd165775b064388e730a506bd00cb38a3b76ea2768f257e3d", size = 1384269, upload-time = "2026-11-29T20:53:21.96Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/75/faf68fa17426557b4a3919e29962299215f94077bb03ebbf2c96dcc3daed/runtraj-0.1.0a6-py3-none-any.whl", hash = "sha256:01b042ca07ea097b5dda0a59528c353a5dfceb84167f270a0aa999f481274d95", size = 355769, upload-time = "2026-11-28T04:43:51.358Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/b1/b991bbd6103e5875a40c85538612bdc7d5884b5927d186d6fe7c1b6183eb/runtraj-0.1.0a7-py3-none-any.whl", hash = "sha256:7704971a05881533958e309162e64bb7b1f18344708fe3039898b8d75fcb119b", size = 358427, upload-time = "2026-11-29T20:53:20.627Z" },
 ]
 
 [package.optional-dependencies]
