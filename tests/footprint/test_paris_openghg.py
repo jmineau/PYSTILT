@@ -4,7 +4,7 @@ The PARIS export read back by openghg's own parser.
 openghg is not a dependency (it needs Python 3.13 or older and pins old pandas
 and numpy), so these tests skip unless it is installed: ``pip install
 openghg`` in an environment with Python 3.13 or older, and PYSTILT with its
-test tools.
+test tools. The ``openghg`` job of ``tests.yml`` does that on every pull request.
 """
 
 import numpy as np
