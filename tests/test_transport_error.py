@@ -212,7 +212,7 @@ def test_percentile_clips_the_top_of_each_level():
 
     assert abs(clipped.levels.loc[0, "dvar"]) < 2.0
     assert raw.levels.loc[0, "dvar"] > 1e4
-    # the mean is never clipped, so the modelled enhancement is the same
+    # the mean is never clipped, so the modeled enhancement is the same
     assert clipped.enhancement == raw.enhancement
 
 

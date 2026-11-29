@@ -83,7 +83,7 @@ The workflow side by side
        units: give the projected corners, (``xmn``, ``ymn``) and
        (``xmx``, ``ymx``), and the grid has STILT-R's cells
    * - ``xres``, ``yres``, ``projection``
-     - ``grid: xres``, ``yres``, ``crs`` (``projection`` is read too)
+     - ``grid: xres``, ``yres``, ``crs`` (STILT-R's ``projection`` is named ``crs`` here)
    * - ``smooth_factor``, ``hnf_plume``
      - same names, in the footprint's block under ``stages:``
    * - ``time_integrate``

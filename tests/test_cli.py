@@ -2,6 +2,7 @@
 
 import errno
 import json
+import re
 from dataclasses import replace
 
 import pandas as pd
@@ -247,6 +248,23 @@ def test_cli_help_lists_current_commands():
         for cmd in app.registered_commands
     }
     assert registered == expected
+
+
+@pytest.mark.parametrize(
+    "command", ["check", "fetch", "run", "schedule", "status", "submit", "tick"]
+)
+def test_the_help_names_stilt_commands_not_runtraj_ones(command):
+    result = runner.invoke(app, [command, "--help"])
+
+    assert result.exit_code == 0
+    text = " ".join(result.output.replace("│", " ").split())
+    assert not re.search(
+        r"runtraj (check|fetch|run|submit|schedule|tick|status)\b", text
+    )
+    if command == "run":
+        assert "use stilt submit to return" in text
+    if command == "submit":
+        assert "Check on them with stilt status" in text
 
 
 def test_the_particle_commands_are_the_stilt_commands_but_init():

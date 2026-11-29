@@ -128,7 +128,7 @@ project whose ``stages`` block names the footprint.
      exceptions.py      EmptyFootprint, the exception PYSTILT adds to runtraj's
      observations/      the X-STILT port: product readers and SOUNDING_SCHEMA,
                         overpass grouping and sounding selection, slant
-                        geometry and releases_from_soundings, modelled_column,
+                        geometry and releases_from_soundings, modeled_column,
                         plume backgrounds; releases_from_track for the
                         track of a moving platform; arrays in, plain
                         values out

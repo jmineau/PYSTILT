@@ -807,21 +807,6 @@ def test_a_footprint_file_without_its_settings_is_refused(tmp_path):
         read_footprint(path)
 
 
-def test_a_footprint_folder_stored_with_projection_is_found_by_crs(tmp_path):
-    """Folders written when the grid said ``projection`` are found by a ``crs`` config."""
-    variant = output_variant(footprint=FootprintConfig(grid=GRID))
-    out = Output(tmp_path / "output")
-    store_empty_footprint(out, variant, release_at())
-    folder = out.folder("footprint", variant)
-    record_path = folder / "_settings.yaml"
-    record = yaml.safe_load(record_path.read_text())
-    grid = record["settings"]["grid"]
-    grid["projection"] = grid.pop("crs")
-    record_path.write_text(yaml.safe_dump(record))
-
-    assert Output(tmp_path / "output").folder("footprint", variant) == folder
-
-
 def test_a_footprint_folder_reads_its_particles_folder_once(tmp_path, monkeypatch):
     out = Output(tmp_path / "output")
     store_empty_footprint(out, FEET, release_at())

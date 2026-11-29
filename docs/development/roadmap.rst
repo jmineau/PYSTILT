@@ -133,7 +133,7 @@ feature.
      - Implemented
    * - Background from a mole-fraction field at the trajectory endpoints (``sim.background``)
      - Implemented
-   * - The retrieval's prior term in a modeled column (``modelled_column``)
+   * - The retrieval's prior term in a modeled column (``modeled_column``)
      - Implemented
    * - Satellite-derived plume background (forward trajectories)
      - Implemented (see :ref:`plume-background`)

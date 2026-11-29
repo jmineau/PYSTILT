@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Self
 
 import numpy as np
 import pandas as pd
-from pydantic import AliasChoices, ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 from runtraj.spatial import Bounds
 
 if TYPE_CHECKING:
@@ -238,12 +238,10 @@ class Grid(Bounds):
     )
     crs: str = Field(
         "+proj=longlat",
-        validation_alias=AliasChoices("crs", "projection"),
         description=(
             "Coordinate reference system of the grid, such as a PROJ "
             "string or ``EPSG:32612``. The bounds and resolution are in its "
-            "units, and particles are projected to it before gridding. Also "
-            "read as ``projection``."
+            "units, and particles are projected to it before gridding."
         ),
     )
 
@@ -252,10 +250,15 @@ class Grid(Bounds):
     def _no_unknown_keys(cls, data: object) -> object:
         """Refuse a key that is no grid setting, naming the nearest one, so ``csr`` is not dropped."""
         if isinstance(data, dict):
-            known = [*cls.model_fields, "projection"]
+            known = list(cls.model_fields)
             for key in data:
                 if key not in known:
-                    close = difflib.get_close_matches(str(key), known, n=1)
+                    # STILT-R's name for crs is no near spelling of it.
+                    close = (
+                        ["crs"]
+                        if key == "projection"
+                        else difflib.get_close_matches(str(key), known, n=1)
+                    )
                     hint = f" Did you mean {close[0]!r}?" if close else ""
                     raise ValueError(f"{key!r} is not a grid setting.{hint}")
         return data
