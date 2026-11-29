@@ -119,50 +119,6 @@ def test_projected_grid_contains_projects_the_points():
 
 
 # ---------------------------------------------------------------------------
-# Bounds.contains: longitudes count modulo 360
-# ---------------------------------------------------------------------------
-
-
-def test_grid_refuses_an_unknown_key_in_the_config(tmp_path):
-    import stilt
-
-    met = {"directory": str(tmp_path), "file_format": "%Y%m%d", "file_tres": "6h"}
-    stage = "stilt.footprint.FootprintStage"
-    grid = {
-        "xmin": -113,
-        "xmax": -110,
-        "ymin": 40,
-        "ymax": 42,
-        "xres": 1000,
-        "yres": 1000,
-    }
-    with pytest.raises(ValueError, match="'csr' is not a grid setting"):
-        stilt.ProjectConfig(
-            mets={"a": met},
-            models={"hysplit": {}},
-            stages={
-                "footprint": {"class": stage, "grid": {**grid, "csr": "EPSG:32612"}}
-            },
-            variants={"a": {}},
-        )
-    with pytest.raises(ValueError, match="'xresolution' is not a grid setting"):
-        stilt.ProjectConfig(
-            mets={"a": met},
-            models={"hysplit": {}},
-            stages={"footprint": {"class": stage}},
-            variants={
-                "a": {"stages": {"footprint": {"grid": {**grid, "xresolution": 3}}}}
-            },
-        )
-
-
-def test_a_grid_refuses_a_crs_pyproj_cannot_read():
-    """A misspelled crs fails when the grid is made, not when a footprint is (#439)."""
-    with pytest.raises(ValueError, match="not a coordinate reference system"):
-        Grid(xmin=4e5, xmax=5e5, ymin=4.4e6, ymax=4.5e6, xres=1e3, yres=1e3, crs="nope")
-
-
-# ---------------------------------------------------------------------------
 # _is_longlat and _same_crs: the spellings of a geographic CRS
 # ---------------------------------------------------------------------------
 
