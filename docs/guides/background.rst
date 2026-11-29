@@ -275,7 +275,7 @@ Pass the soundings of the overpass and the plume to
 
    from stilt.observations import plume_background, read_tropomi_ch4
 
-   obs = read_tropomi_ch4(path, lon_range=(-113.5, -110.5), lat_range=(39.5, 42.0))
+   obs = read_tropomi_ch4(path, bbox=(-113.5, 39.5, -110.5, 42.0))
    obs = obs[obs["good"]]
 
    bg = plume_background(

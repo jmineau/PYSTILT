@@ -9,14 +9,13 @@ import numpy as np
 import pandas as pd
 from netCDF4 import Dataset
 
-from ._common import _float, _in_ranges, _rows, _seconds_since, _span, _wrap_azimuth
+from ._common import _float, _in_bbox, _rows, _seconds_since, _span, _wrap_azimuth
 
 
 def read_oco2(
     path: str | Path,
     *,
-    lon_range: tuple[float, float] | None = None,
-    lat_range: tuple[float, float] | None = None,
+    bbox: tuple[float, float, float, float] | None = None,
 ) -> pd.DataFrame:
     """
     Read an OCO-2 or OCO-3 L2 Lite XCO2 file into a table of soundings.
@@ -28,9 +27,10 @@ def read_oco2(
     ----------
     path : str or Path
         The Lite file.
-    lon_range, lat_range : tuple of float, optional
-        ``(min, max)`` longitude and latitude, in degrees. Only soundings
-        inside the box are read.
+    bbox : tuple of float, optional
+        ``(west, south, east, north)`` in degrees, with longitudes as the
+        product stores them (-180 to 180), so a box cannot cross the
+        dateline. Only soundings inside the box are read.
 
     Returns
     -------
@@ -44,12 +44,18 @@ def read_oco2(
         ``apriori_column`` the prior XCO2. ``zenith`` and ``azimuth`` are the
         sensor angles toward the satellite, and ``solar_zenith`` and
         ``solar_azimuth`` the solar angles.
+
+    Raises
+    ------
+    ValueError
+        If *bbox* is not four numbers with ``west < east`` and
+        ``-90 <= south < north <= 90``.
     """
     path = Path(path)
     with Dataset(path) as ds:
         lat = _float(ds["latitude"])
         lon = _float(ds["longitude"])
-        keep = _in_ranges(lon, lat, lon_range, lat_range)
+        keep = _in_bbox(lon, lat, bbox)
         (ii,) = np.nonzero(keep)
         block, ri = _span(ii)
 
