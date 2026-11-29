@@ -66,7 +66,7 @@ with one row per pixel. Its columns are the same for every reader
 
    df = read_tropomi_ch4(
        "S5P_OFFL_L2__CH4____20231019T192749_20231019T210918_31176_03_020500_20231021T113213.nc",
-       lon_range=(-113.5, -110.5), lat_range=(39.5, 42.0),
+       bbox=(-113.5, 39.5, -110.5, 42.0),
    )
    df = df[df.good]
 

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=582c98d1"></script>
+    <script src="../_static/documentation_options.js?v=51fb1128"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev30+gded10c8a2" />
+  <meta name="docsearch:version" content="0.1.0a32.dev31+g69163be50" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -530,7 +530,7 @@ of the workflow (<a class="reference internal" href="../tutorials/satellite_colu
 
 <span class="n">df</span> <span class="o">=</span> <span class="n">read_tropomi_ch4</span><span class="p">(</span>
     <span class="s2">"S5P_OFFL_L2__CH4____20231019T192749_20231019T210918_31176_03_020500_20231021T113213.nc"</span><span class="p">,</span>
-    <span class="n">lon_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">113.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">110.5</span><span class="p">),</span> <span class="n">lat_range</span><span class="o">=</span><span class="p">(</span><span class="mf">39.5</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">),</span>
+    <span class="n">bbox</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">113.5</span><span class="p">,</span> <span class="mf">39.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">110.5</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">),</span>
 <span class="p">)</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">good</span><span class="p">]</span>
 </pre></div>
@@ -594,8 +594,9 @@ GEOMS files. The committed test run is synthetic.</p></td>
 </tbody>
 </table>
 </div>
-<p>The satellite readers take <code class="docutils literal notranslate"><span class="pre">lon_range</span></code> and <code class="docutils literal notranslate"><span class="pre">lat_range</span></code> to keep only the
-pixels inside a box. Use them on a whole orbit. The GGG and EM27/SUN readers take a
+<p>The satellite readers take a <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, <code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">south,</span> <span class="pre">east,</span> <span class="pre">north)</span></code> in degrees,
+to keep only the pixels inside a box. A box cannot cross the dateline.
+Use it on a whole orbit. The GGG and EM27/SUN readers take a
 <code class="docutils literal notranslate"><span class="pre">species</span></code> (<code class="docutils literal notranslate"><span class="pre">xco2</span></code>, <code class="docutils literal notranslate"><span class="pre">xch4</span></code>, <code class="docutils literal notranslate"><span class="pre">xco</span></code>, …), and the netCDF readers also
 take a <code class="docutils literal notranslate"><span class="pre">time_range</span></code> for multi-year site files. The readers do not filter
 anything else. Quality flags become the <code class="docutils literal notranslate"><span class="pre">good</span></code> column, and you decide
@@ -772,7 +773,7 @@ sounding becomes a slant release on the retrieval’s own levels, up to
 
 <span class="n">project</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"./xch4"</span><span class="p">)</span>      <span class="c1"># made with stilt init or Project.init</span>
 
-<span class="n">df</span> <span class="o">=</span> <span class="n">read_tropomi_ch4</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">lon_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">113.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">110.5</span><span class="p">),</span> <span class="n">lat_range</span><span class="o">=</span><span class="p">(</span><span class="mf">39.5</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">))</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">read_tropomi_ch4</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">113.5</span><span class="p">,</span> <span class="mf">39.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">110.5</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">))</span>
 <span class="n">releases</span><span class="p">,</span> <span class="n">kernels</span> <span class="o">=</span> <span class="n">releases_from_soundings</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="o">.</span><span class="n">good</span><span class="p">],</span> <span class="s2">"slant"</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mi">3000</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">add_releases</span><span class="p">(</span><span class="n">releases</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">add_table</span><span class="p">(</span><span class="s2">"kernels"</span><span class="p">,</span> <span class="n">kernels</span><span class="p">)</span>    <span class="c1"># tables/kernels.parquet</span>
