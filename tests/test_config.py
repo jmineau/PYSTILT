@@ -295,15 +295,17 @@ def test_model_config_yaml_roundtrip_with_footprint(tmp_path, grid):
 
 
 @pytest.mark.parametrize("where", ["block", "variant"])
-def test_time_integrate_is_refused_saying_what_to_do_instead(tmp_path, grid, where):
-    """The footprint's config class refuses the setting it once had, wherever its settings are written."""
+def test_the_removed_time_integrate_is_refused_as_an_unknown_setting(
+    tmp_path, grid, where
+):
+    """A project refuses the setting the footprint once had like any unknown key, wherever its settings are written."""
     stage = {"class": FOOTPRINT_STAGE, "grid": grid}
     own = {}
     if where == "block":
         stage["time_integrate"] = True
     else:
         own = {"stages": {"footprint": {"time_integrate": True}}}
-    with pytest.raises(ValueError, match=r"time_integrate was removed.*sum\('time'\)"):
+    with pytest.raises(ValueError, match="'time_integrate' is not a setting"):
         ProjectConfig(
             mets=_met_config(tmp_path),
             models={"hysplit": {"n_hours": -24}},
@@ -466,11 +468,13 @@ def test_a_variant_turns_the_footprint_off_with_null(tmp_path, grid):
         without_grid.resolve()
 
 
-def test_a_stored_record_with_time_integrate_true_is_refused():
-    """A footprint summed over time is not read back as an hourly one."""
-    with pytest.raises(ValueError, match="time_integrate was removed"):
-        FootprintConfig.model_validate({"time_integrate": True})
-    assert FootprintConfig.model_validate({"time_integrate": False}).tres == "1h"
+def test_a_stored_record_with_the_removed_time_integrate_reads_like_any_unknown_key(
+    grid,
+):
+    """Reading a stored mapping tolerates unknown keys; so an old time-integrated record reads as hourly."""
+    old = FootprintConfig.model_validate({"grid": grid, "time_integrate": True})
+    assert old == FootprintConfig.model_validate({"grid": grid})
+    assert old.tres == "1h"
 
 
 def test_a_misspelled_footprint_setting_is_refused():
@@ -489,8 +493,8 @@ def test_a_misspelled_footprint_setting_is_refused():
         FootprintConfig(grid=box, smooth_facter=5)
     with pytest.raises(ValueError, match="'hnf_plum'.*Did you mean 'hnf_plume'"):
         FootprintConfig(grid=box, hnf_plum=False)
-    with pytest.raises(ValueError, match="time_integrate was removed"):
-        FootprintConfig(time_integrate=True)
+    with pytest.raises(ValueError, match="'time_integrate' is not a setting"):
+        FootprintConfig(grid=box, time_integrate=True)
 
 
 @pytest.mark.parametrize(

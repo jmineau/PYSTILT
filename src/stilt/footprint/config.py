@@ -127,14 +127,6 @@ GeometrySpec = Annotated[
 """Any geometry spec accepted by ``FootprintConfig.geometry``."""
 
 
-#: What to do instead of ``time_integrate``, which was removed.
-TIME_INTEGRATE_REMOVED = (
-    "time_integrate was removed. Sum the layers instead: foot.sum('time'), "
-    "or project.footprints().foot.sum('hour') (the layer dimension is named for tres's unit). For one layer as long as the "
-    "run, set tres to the run's length (tres: 1D for a 24-hour run)."
-)
-
-
 def _minutes(tres: str | timedelta) -> int:
     """
     Return the length of a footprint time layer, *tres*, in whole minutes.
@@ -388,19 +380,6 @@ class FootprintConfig(BaseModel):
         if minutes % 60 == 0:
             return f"{minutes // 60}h"
         return f"{minutes}min"
-
-    @model_validator(mode="before")
-    @classmethod
-    def _no_time_integrate(cls, data: Any) -> Any:
-        """
-        Refuse ``time_integrate: true``, which was removed.
-
-        A stored record of an hourly footprint may still hold
-        ``time_integrate: false``, which is ignored, so its folder is found.
-        """
-        if isinstance(data, dict) and data.get("time_integrate"):
-            raise ValueError(TIME_INTEGRATE_REMOVED)
-        return data
 
     @field_validator("pbl_height")
     @classmethod
