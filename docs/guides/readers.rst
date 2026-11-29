@@ -15,7 +15,7 @@ of the workflow (:doc:`../tutorials/satellite_column`) is too.
 
    df = read_tropomi_ch4(
        "S5P_OFFL_L2__CH4____20231019T192749_20231019T210918_31176_03_020500_20231021T113213.nc",
-       lon_range=(-113.5, -110.5), lat_range=(39.5, 42.0),
+       bbox=(-113.5, 39.5, -110.5, 42.0),
    )
    df = df[df.good]
 
@@ -64,8 +64,9 @@ The readers
      - A run on KIT's example data, whose kernels and priors match its
        GEOMS files. The committed test run is synthetic.
 
-The satellite readers take ``lon_range`` and ``lat_range`` to keep only the
-pixels inside a box. Use them on a whole orbit. The GGG and EM27/SUN readers take a
+The satellite readers take a ``bbox``, ``(west, south, east, north)`` in degrees,
+to keep only the pixels inside a box. A box cannot cross the dateline.
+Use it on a whole orbit. The GGG and EM27/SUN readers take a
 ``species`` (``xco2``, ``xch4``, ``xco``, ...), and the netCDF readers also
 take a ``time_range`` for multi-year site files. The readers do not filter
 anything else. Quality flags become the ``good`` column, and you decide
@@ -217,7 +218,7 @@ sounding becomes a slant release on the retrieval's own levels, up to
 
    project = stilt.Project("./xch4")      # made with stilt init or Project.init
 
-   df = read_tropomi_ch4(path, lon_range=(-113.5, -110.5), lat_range=(39.5, 42.0))
+   df = read_tropomi_ch4(path, bbox=(-113.5, 39.5, -110.5, 42.0))
    releases, kernels = releases_from_soundings(df[df.good], "slant", top=3000)
    project.add_releases(releases)
    project.add_table("kernels", kernels)    # tables/kernels.parquet

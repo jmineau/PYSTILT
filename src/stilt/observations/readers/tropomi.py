@@ -9,14 +9,13 @@ import numpy as np
 import pandas as pd
 from netCDF4 import Dataset
 
-from ._common import _float, _in_ranges, _orbit_from_name, _rows, _span, _wrap_azimuth
+from ._common import _float, _in_bbox, _orbit_from_name, _rows, _span, _wrap_azimuth
 
 
 def read_tropomi_ch4(
     path: str | Path,
     *,
-    lon_range: tuple[float, float] | None = None,
-    lat_range: tuple[float, float] | None = None,
+    bbox: tuple[float, float, float, float] | None = None,
 ) -> pd.DataFrame:
     """
     Read a TROPOMI (Sentinel-5P) L2 methane file into a table of soundings.
@@ -28,9 +27,10 @@ def read_tropomi_ch4(
     ----------
     path : str or Path
         The product file.
-    lon_range, lat_range : tuple of float, optional
-        ``(min, max)`` longitude and latitude, in degrees. Only pixels inside
-        the box are read, which saves time on a whole orbit.
+    bbox : tuple of float, optional
+        ``(west, south, east, north)`` in degrees, with longitudes as the
+        product stores them (-180 to 180), so a box cannot cross the
+        dateline. Only pixels inside the box are read, which saves time on a whole orbit.
 
     Returns
     -------
@@ -46,12 +46,18 @@ def read_tropomi_ch4(
         profile as a mole fraction per layer, in ppb. ``zenith`` and
         ``azimuth`` are the viewing angles toward the satellite. Blended
         files have no viewing angles and no ``altitude_levels``.
+
+    Raises
+    ------
+    ValueError
+        If *bbox* is not four numbers with ``west < east`` and
+        ``-90 <= south < north <= 90``.
     """
     path = Path(path)
     with Dataset(path) as ds:
         if "PRODUCT" in ds.groups:
-            return _tropomi_operational(ds, path, lon_range, lat_range)
-        return _tropomi_blended(ds, path, lon_range, lat_range)
+            return _tropomi_operational(ds, path, bbox)
+        return _tropomi_blended(ds, path, bbox)
 
 
 def _tropomi_layers(
@@ -67,8 +73,7 @@ def _tropomi_layers(
 def _tropomi_operational(
     ds: Dataset,
     path: Path,
-    lon_range: tuple[float, float] | None,
-    lat_range: tuple[float, float] | None,
+    bbox: tuple[float, float, float, float] | None,
 ) -> pd.DataFrame:
     """Read an operational S5P L2 CH4 orbit file."""
     p = ds["PRODUCT"]
@@ -78,7 +83,7 @@ def _tropomi_operational(
 
     lat = _float(p["latitude"])[0]
     lon = _float(p["longitude"])[0]
-    keep = _in_ranges(lon, lat, lon_range, lat_range)
+    keep = _in_bbox(lon, lat, bbox)
     sl, gp = np.nonzero(keep)
     lines, si = _span(sl)
     pixels, gi = _span(gp)
@@ -140,13 +145,12 @@ def _tropomi_operational(
 def _tropomi_blended(
     ds: Dataset,
     path: Path,
-    lon_range: tuple[float, float] | None,
-    lat_range: tuple[float, float] | None,
+    bbox: tuple[float, float, float, float] | None,
 ) -> pd.DataFrame:
     """Read a TROPOMI+GOSAT blended file."""
     lat = _float(ds["latitude"])
     lon = _float(ds["longitude"])
-    keep = _in_ranges(lon, lat, lon_range, lat_range)
+    keep = _in_bbox(lon, lat, bbox)
     (ii,) = np.nonzero(keep)
     block, ri = _span(ii)
 

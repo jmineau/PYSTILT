@@ -305,9 +305,7 @@ def releases_from_soundings(
 
     Examples
     --------
-    >>> df = read_tropomi_ch4(
-    ...     path, lon_range=(-113.5, -110.5), lat_range=(39.5, 42)
-    ... )  # doctest: +SKIP
+    >>> df = read_tropomi_ch4(path, bbox=(-113.5, 39.5, -110.5, 42.0))  # doctest: +SKIP
     >>> releases, kernels = releases_from_soundings(
     ...     df[df.good], "slant", top=3000
     ... )  # doctest: +SKIP

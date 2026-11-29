@@ -23,19 +23,37 @@ def _wrap_azimuth(a: np.ndarray) -> np.ndarray:
     return np.mod(a, 360.0)
 
 
-def _in_ranges(
+def _in_bbox(
     lon: np.ndarray,
     lat: np.ndarray,
-    lon_range: tuple[float, float] | None,
-    lat_range: tuple[float, float] | None,
+    bbox: tuple[float, float, float, float] | None,
 ) -> np.ndarray:
-    """Return a mask of the points inside the longitude and latitude ranges."""
+    """
+    Return a mask of the points inside *bbox*, ``(west, south, east, north)``.
+
+    Raises
+    ------
+    ValueError
+        If *bbox* is not four numbers with west < east and
+        -90 <= south < north <= 90.
+    """
     keep = np.isfinite(lon) & np.isfinite(lat)
-    if lon_range is not None:
-        keep &= (lon >= lon_range[0]) & (lon <= lon_range[1])
-    if lat_range is not None:
-        keep &= (lat >= lat_range[0]) & (lat <= lat_range[1])
-    return keep
+    if bbox is None:
+        return keep
+    try:
+        west, south, east, north = (float(x) for x in bbox)
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"bbox must be four numbers (west, south, east, north); got {bbox!r}."
+        ) from None
+    # shortcut: no box across the dateline (west > east), the products' longitudes
+    # run -180 to 180; split the box in two reads when a use needs it.
+    if not (west < east and -90.0 <= south < north <= 90.0):
+        raise ValueError(
+            "bbox is (west, south, east, north) in degrees with west < east and "
+            f"-90 <= south < north <= 90; got {bbox!r}."
+        )
+    return keep & (lon >= west) & (lon <= east) & (lat >= south) & (lat <= north)
 
 
 def _span(rows: np.ndarray) -> tuple[slice, np.ndarray]:

@@ -115,13 +115,30 @@ def test_tropomi_box_filter(tropomi):
     lon0, lat0 = tropomi.longitude.median(), tropomi.latitude.median()
     sub = read_tropomi_ch4(
         TROPOMI,
-        lon_range=(lon0 - 0.05, lon0 + 0.05),
-        lat_range=(lat0 - 0.05, lat0 + 0.05),
+        bbox=(lon0 - 0.05, lat0 - 0.05, lon0 + 0.05, lat0 + 0.05),
     )
     assert 0 < len(sub) < len(tropomi)
     assert sub.longitude.between(lon0 - 0.05, lon0 + 0.05).all()
-    empty = read_tropomi_ch4(TROPOMI, lon_range=(0.0, 1.0))
+    empty = read_tropomi_ch4(TROPOMI, bbox=(0.0, -90.0, 1.0, 90.0))
     assert len(empty) == 0 and "value" in empty.columns
+
+
+@pytest.mark.parametrize("read, path", [(read_tropomi_ch4, TROPOMI), (read_oco2, OCO2)])
+def test_readers_refuse_the_old_ranges_and_a_bad_bbox(read, path):
+    with pytest.raises(TypeError):
+        read(path, lon_range=(0.0, 1.0))
+    with pytest.raises(TypeError):
+        read(path, lat_range=(0.0, 1.0))
+    for bad in [
+        (0.0, 1.0, 2.0),  # not four numbers
+        ("a", 0.0, 1.0, 1.0),
+        (1.0, 0.0, 0.0, 1.0),  # west > east
+        (0.0, 1.0, 1.0, 0.0),  # south > north
+        (0.0, -91.0, 1.0, 0.0),
+        (0.0, 0.0, 1.0, 91.0),
+    ]:
+        with pytest.raises(ValueError, match="bbox"):
+            read(path, bbox=bad)
 
 
 def test_tropomi_recipe_to_releases_and_kernels(tropomi):
@@ -266,7 +283,7 @@ def test_oco2_lite_layout():
     assert np.sum(row.pressure_weight) == pytest.approx(1.0, abs=1e-3)
     assert 400 < row.value < 450 and 400 < row.apriori_column < 450
     assert len(row.longitude_bounds) == 4 and len(row.latitude_bounds) == 4
-    sub = read_oco2(OCO2, lat_range=(29.25, 29.35))
+    sub = read_oco2(OCO2, bbox=(-180.0, 29.25, 180.0, 29.35))
     assert len(sub) == 2
 
 
