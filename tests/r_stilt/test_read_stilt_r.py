@@ -18,12 +18,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import rdata  # noqa: F401  (a missing stilt-r extra fails here, it does not skip)
 import xarray as xr
 
 from stilt.migration import read_stilt_r
 
 pytestmark = [pytest.mark.r_only]
-pytest.importorskip("rdata")
 
 _R_HELPERS = Path(__file__).parents[1] / "fixtures" / "r_helpers"
 

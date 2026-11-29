@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import rdata
 import xarray as xr
 import yaml
 from runtraj.particles import particles_metadata
@@ -48,8 +49,6 @@ SAMPLE = PROJECT / "out" / "by-id"
 PARAMS = PROJECT / "_rslurm_stilt_r_project" / "params.RDS"
 POINT = "201507050000_-111.85_40.77_5"
 COLUMN = "201507051800_-111.9_40.7_X"
-
-rdata = pytest.importorskip("rdata")
 
 
 def _read(by_id: Path = SAMPLE, **kwargs) -> dict[str, tuple]:
