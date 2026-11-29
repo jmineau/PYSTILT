@@ -287,8 +287,9 @@ class SimulationPlotAccessor:
             Colormap of the footprint.
         particles_cmap : str, default "viridis_r"
             Colormap of the particles.
-        particles_color_by : {"age", "zagl", "foot"}, default "age"
-            Particle variable to color by.
+        particles_color_by : str, default "age"
+            The numeric particle column to color by, such as ``zagl``,
+            ``foot`` or ``mlht``.
         particles_s : float, default 1.0
             Particle marker size.
         particles_alpha : float, default 0.3

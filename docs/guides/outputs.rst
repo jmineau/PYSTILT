@@ -59,7 +59,7 @@ look at ``project.simulations``, a DataFrame with one row per simulation:
    project.simulations[["release", "variant"]]
 
 Plotting needs the ``visualization`` extra. If cartopy is installed, maps
-also show coastlines and state borders. There are a few other plots:
+also show coastlines and country borders. There are a few other plots:
 
 - ``foot.stilt.plot.facet()`` draws one panel per hour.
 - ``release.plot.map()`` shows where the release is.
