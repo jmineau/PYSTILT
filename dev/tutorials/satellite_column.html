@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=3bb64c13"></script>
+    <script src="../_static/documentation_options.js?v=81f3bec4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev34+g9d10cebc3" />
+  <meta name="docsearch:version" content="0.1.0a32.dev35+gaa36fe445" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -658,9 +658,9 @@ the prior’s share cancels in the difference.</p>
 <h3>Comparing absolute columns<a class="headerlink" href="#comparing-absolute-columns" title="Link to this heading">#</a></h3>
 <p>To compare the retrieved value itself, with a background from a model
 field, add the prior the retrieval carries where it is not sensitive.
-<a class="reference internal" href="../reference/_api/stilt.observations.modelled_column.html#stilt.observations.modelled_column" title="stilt.observations.modelled_column"><code class="xref py py-func docutils literal notranslate"><span class="pre">modelled_column()</span></code></a> does that:</p>
+<a class="reference internal" href="../reference/_api/stilt.observations.modeled_column.html#stilt.observations.modeled_column" title="stilt.observations.modeled_column"><code class="xref py py-func docutils literal notranslate"><span class="pre">modeled_column()</span></code></a> does that:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">modelled_column</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">modeled_column</span>
 
 <span class="n">cams</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataarray</span><span class="p">(</span><span class="s2">"cams_ch4.nc"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"pres"</span><span class="p">)</span>   <span class="c1"># (time, pres, lat, lon), ppb</span>
 
@@ -675,7 +675,7 @@ field, add the prior the retrieval carries where it is not sensitive.
 <span class="n">profile</span> <span class="o">=</span> <span class="n">cams</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">lat</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">latitude</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">longitude</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
 <span class="n">above</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">w</span> <span class="o">*</span> <span class="n">row</span><span class="o">.</span><span class="n">ak</span> <span class="o">*</span> <span class="n">profile</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">pres</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">ak_pressure</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)[</span><span class="n">up</span><span class="p">]))</span>
 
-<span class="n">column</span> <span class="o">=</span> <span class="n">modelled_column</span><span class="p">(</span>
+<span class="n">column</span> <span class="o">=</span> <span class="n">modeled_column</span><span class="p">(</span>
     <span class="mi">1000</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">footprint</span><span class="o">.</span><span class="n">stilt</span><span class="o">.</span><span class="n">enhancement</span><span class="p">(</span><span class="n">flux</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
     <span class="n">sim</span><span class="o">.</span><span class="n">background</span><span class="p">(</span><span class="n">cams</span><span class="p">)</span><span class="o">.</span><span class="n">value</span> <span class="o">+</span> <span class="n">above</span><span class="p">,</span>
     <span class="n">ak</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">ak</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">apriori</span><span class="p">,</span> <span class="n">pressure_weight</span><span class="o">=</span><span class="n">w</span><span class="p">,</span>

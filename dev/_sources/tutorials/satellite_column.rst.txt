@@ -200,12 +200,12 @@ Comparing absolute columns
 
 To compare the retrieved value itself, with a background from a model
 field, add the prior the retrieval carries where it is not sensitive.
-:func:`~stilt.observations.modelled_column` does that:
+:func:`~stilt.observations.modeled_column` does that:
 
 .. code-block:: python
 
    import numpy as np
-   from stilt.observations import modelled_column
+   from stilt.observations import modeled_column
 
    cams = xr.open_dataarray("cams_ch4.nc").rename(level="pres")   # (time, pres, lat, lon), ppb
 
@@ -220,7 +220,7 @@ field, add the prior the retrieval carries where it is not sensitive.
    profile = cams.sel(time=row.time, lat=row.latitude, lon=row.longitude, method="nearest")
    above = float(np.sum((w * row.ak * profile.interp(pres=row.ak_pressure).values)[up]))
 
-   column = modelled_column(
+   column = modeled_column(
        1000 * float(sim.footprint.stilt.enhancement(flux).sum()),
        sim.background(cams).value + above,
        ak=row.ak, prior=row.apriori, pressure_weight=w,

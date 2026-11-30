@@ -1,0 +1,6 @@
+﻿stilt.observations.modeled\_column
+==================================
+
+.. currentmodule:: stilt.observations
+
+.. autofunction:: modeled_column
