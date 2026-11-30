@@ -21,7 +21,7 @@ import warnings
 from collections.abc import Sequence
 from datetime import timedelta
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -244,7 +244,7 @@ def _interpolate_early_timesteps(
     the longitudes as written, so a step across the seam is taken through
     the other side of the earth.
     """
-    early = cast(pd.DataFrame, p[np.abs(p["age"]) < 100])
+    early = p.loc[np.abs(p["age"]) < 100]
     if early.empty:
         return p
 
@@ -260,16 +260,11 @@ def _interpolate_early_timesteps(
             sorted_early["lon"].to_numpy(), sorted_early["lat"].to_numpy()
         )
         sorted_early = sorted_early.assign(lon=x, lat=y)
-    diffs = cast(
-        pd.DataFrame,
-        sorted_early.groupby("particle", sort=False)[["lon", "lat"]].diff().abs(),
-    )
+    diffs = sorted_early.groupby("particle", sort=False)[["lon", "lat"]].diff().abs()
     if _is_longlat(crs):
         # A step across the seam is the short way round, not nearly 360 degrees.
         diffs["lon"] = diffs["lon"].where(diffs["lon"] <= 180.0, 360.0 - diffs["lon"])
-    per_particle_med = cast(
-        pd.DataFrame, diffs.groupby(sorted_early["particle"]).median()
-    )
+    per_particle_med = diffs.groupby(sorted_early["particle"]).median()
     dx_values = per_particle_med["lon"].dropna().to_numpy()
     dy_values = per_particle_med["lat"].dropna().to_numpy()
     dx_med = float(np.median(dx_values)) if dx_values.size else np.nan
@@ -592,16 +587,13 @@ def _filter_and_rasterize_particles(
                 p["lon"], west=xmin - xbufh * xres, east=xmax + xbufh * xres
             )
         )
-    filtered = cast(
-        pd.DataFrame,
-        p[
-            (p["foot"] > 0)
-            & (p["lon"] >= xmin - xbufh * xres)
-            & (p["lon"] < xmax + xbufh * xres)
-            & (p["lat"] >= ymin - ybufh * yres)
-            & (p["lat"] < ymax + ybufh * yres)
-        ].copy(),
-    )
+    filtered = p.loc[
+        (p["foot"] > 0)
+        & (p["lon"] >= xmin - xbufh * xres)
+        & (p["lon"] < xmax + xbufh * xres)
+        & (p["lat"] >= ymin - ybufh * yres)
+        & (p["lat"] < ymax + ybufh * yres)
+    ].copy()
 
     if filtered.empty:
         return filtered, np.zeros(0, dtype=int)
@@ -623,10 +615,7 @@ def _filter_and_rasterize_particles(
         - 1
     )
     # Sum foot for particles in the same cell at the same time step.
-    p = cast(
-        pd.DataFrame,
-        filtered.groupby(["loi", "lai", "age", "rtime"], as_index=False)["foot"].sum(),
-    )
+    p = filtered.groupby(["loi", "lai", "age", "rtime"])[["foot"]].sum().reset_index()
 
     # Bin the time steps into layers of layer_minutes (tres).
     # A row holds the step that ends at its age, so a row on a layer's far edge
@@ -733,8 +722,7 @@ def _accumulate_smoothed_footprint(
     kernel_cache: dict[float, np.ndarray] = {}
 
     layer_index = {int(layer): i for i, layer in enumerate(layers)}
-    for key, step in p.groupby(["layer", "rtime"], sort=False):
-        layer, rtime_val = cast(tuple[Any, Any], key)
+    for (layer, rtime_val), step in p.groupby(["layer", "rtime"], sort=False):
         i = layer_index[int(layer)]
 
         # Nearest-neighbor kernel bandwidth for this rtime.
