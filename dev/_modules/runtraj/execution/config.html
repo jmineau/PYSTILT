@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -470,6 +470,39 @@
 <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_slurm_time</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raise on a time limit sbatch would not take."""</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">slurm_minutes</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>  <span class="c1"># raises on a form sbatch would not take</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_refuse_misspelled</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">fields</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">block</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">cutoff</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">accepted</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Raise when a key of *data* reads as a misspelled name in *fields*, as ``execution.&lt;block&gt;`` has it.</span>
+
+<span class="sd">    The block takes other keys too (an ``sbatch`` option, a ``qsub``</span>
+<span class="sd">    resource): a key is refused only when it is as close as *cutoff* to a</span>
+<span class="sd">    setting, and never when it is one of *accepted*.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">fields</span> <span class="ow">or</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">accepted</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">close</span> <span class="o">=</span> <span class="n">difflib</span><span class="o">.</span><span class="n">get_close_matches</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">fields</span><span class="p">),</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">cutoff</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">close</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2"> is not a setting of execution.</span><span class="si">{</span><span class="n">block</span><span class="si">}</span><span class="s2">. Did you "</span>
+                <span class="sa">f</span><span class="s2">"mean </span><span class="si">{</span><span class="n">close</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}</span><span class="s2">?"</span>
+            <span class="p">)</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">FetchConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The Slurm resources of the job that gets the met files before a job array.</span>
@@ -514,13 +547,7 @@
         <span class="n">description</span><span class="o">=</span><span class="s2">"Memory of the fetch job, such as ``4G``. Unset is the array's."</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_slurm_time</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Raise on a time limit sbatch would not take."""</span>
-        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">slurm_minutes</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>  <span class="c1"># raises on a form sbatch would not take</span>
-        <span class="k">return</span> <span class="n">value</span>
+    <span class="n">_slurm_time</span> <span class="o">=</span> <span class="n">field_validator</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)(</span><span class="n">_check_slurm_time</span><span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">BackendConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -708,18 +735,10 @@
                     <span class="s2">"array_parallelism is now n_workers, the most array tasks "</span>
                     <span class="s2">"running at once; n_tasks is the number of tasks."</span>
                 <span class="p">)</span>
-            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
-                <span class="c1"># ntasks is sbatch's own option, spelled almost like n_tasks.</span>
-                <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span> <span class="ow">or</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"ntasks"</span><span class="p">:</span>
-                    <span class="k">continue</span>
-                <span class="n">close</span> <span class="o">=</span> <span class="n">difflib</span><span class="o">.</span><span class="n">get_close_matches</span><span class="p">(</span>
-                    <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">),</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">0.8</span>
-                <span class="p">)</span>
-                <span class="k">if</span> <span class="n">close</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2"> is not a setting of execution.slurm. Did you "</span>
-                        <span class="sa">f</span><span class="s2">"mean </span><span class="si">{</span><span class="n">close</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}</span><span class="s2">?"</span>
-                    <span class="p">)</span>
+            <span class="c1"># ntasks is sbatch's own option, spelled almost like n_tasks.</span>
+            <span class="n">_refuse_misspelled</span><span class="p">(</span>
+                <span class="n">data</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">,</span> <span class="s2">"slurm"</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="n">accepted</span><span class="o">=</span><span class="p">(</span><span class="s2">"ntasks"</span><span class="p">,)</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">data</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"fetch"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
@@ -728,13 +747,7 @@
 <span class="w">        </span><span class="sd">"""Read ``fetch: true`` (or an empty ``fetch:``) as a fetch job with the array's resources."""</span>
         <span class="k">return</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">True</span> <span class="ow">or</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">value</span>
 
-    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_slurm_time</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Raise on a time limit sbatch would not take."""</span>
-        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">slurm_minutes</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>  <span class="c1"># raises on a form sbatch would not take</span>
-        <span class="k">return</span> <span class="n">value</span>
+    <span class="n">_slurm_time</span> <span class="o">=</span> <span class="n">field_validator</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)(</span><span class="n">_check_slurm_time</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">options</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
@@ -835,18 +848,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_no_misspelled_setting</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Refuse a key that reads as a misspelled setting, which would otherwise go to ``qsub`` as a resource."""</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">:</span>
-                    <span class="k">continue</span>
-                <span class="c1"># 0.9, so PBS's own vmem, pmem, ncpus and min_walltime pass.</span>
-                <span class="n">close</span> <span class="o">=</span> <span class="n">difflib</span><span class="o">.</span><span class="n">get_close_matches</span><span class="p">(</span>
-                    <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">),</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mf">0.9</span>
-                <span class="p">)</span>
-                <span class="k">if</span> <span class="n">close</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2"> is not a setting of execution.pbs. Did you "</span>
-                        <span class="sa">f</span><span class="s2">"mean </span><span class="si">{</span><span class="n">close</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}</span><span class="s2">?"</span>
-                    <span class="p">)</span>
+            <span class="c1"># 0.9, so PBS's own vmem, pmem, ncpus and min_walltime pass.</span>
+            <span class="n">_refuse_misspelled</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">,</span> <span class="s2">"pbs"</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">data</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"walltime"</span><span class="p">)</span>

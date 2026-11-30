@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -483,13 +483,13 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj._process</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_log</span><span class="p">,</span> <span class="n">run_program</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">HYSPLITNotFoundError</span><span class="p">,</span> <span class="n">SimulationError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FailureReason</span><span class="p">,</span> <span class="n">HYSPLITNotFoundError</span><span class="p">,</span> <span class="n">SimulationError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit.config</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">CONCENTRATION_ONLY_SETTINGS</span><span class="p">,</span>
     <span class="n">FIXED_SETUP</span><span class="p">,</span>
     <span class="n">FIXED_TRAJECTORY_SETUP</span><span class="p">,</span>
     <span class="n">PARTICLE_COLUMNS</span><span class="p">,</span>
-    <span class="n">PARTICLES_SETTINGS</span><span class="p">,</span>
+    <span class="n">PARTICLE_SETTINGS</span><span class="p">,</span>
     <span class="n">TRAJECTORY_ONLY_SETTINGS</span><span class="p">,</span>
     <span class="n">TRAJECTORY_SETUP_SETTINGS</span><span class="p">,</span>
     <span class="n">WIND_ERROR_SETTINGS</span><span class="p">,</span>
@@ -499,7 +499,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit.control</span><span class="w"> </span><span class="kn">import</span> <span class="n">ControlFile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit.failures</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">PARTICLE_LIMIT_PHRASE</span><span class="p">,</span>
-    <span class="n">FailureReason</span><span class="p">,</span>
     <span class="n">failure_in</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit.namelist</span><span class="w"> </span><span class="kn">import</span> <span class="n">NameList</span>
@@ -541,6 +540,10 @@
 <span class="c1">#: 5.1.0). Before it ``hycs_std`` draws them as ``KRAND=4`` without saying so</span>
 <span class="c1">#: (:func:`krand_refusal`).</span>
 <span class="n">KRAND_10_TO_13</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="c1">#: The first HYSPLIT version whose ``hycs_std`` fills ``dswf``. Before it the</span>
+<span class="c1">#: flux is computed only for resistance deposition, so the column is 0 in</span>
+<span class="c1">#: every row (:func:`dswf_refusal`).</span>
+<span class="n">DSWF_FILLED</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 <span class="c1">#: The file ``hycs_std`` reads the conversions of ``ICHEM=2`` from.</span>
 <span class="n">CHEMRATE_FILE</span> <span class="o">=</span> <span class="s2">"CHEMRATE.TXT"</span>
 <span class="n">LOG_FILE</span> <span class="o">=</span> <span class="s2">"hysplit.log"</span>
@@ -827,7 +830,9 @@
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">workdir</span><span class="p">)</span> <span class="o">/</span> <span class="n">MESSAGE_FILE</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">found</span> <span class="o">=</span> <span class="n">_INTERNAL_GRID_LINE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">))</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">_INTERNAL_GRID_LINE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">nlvl</span><span class="p">,</span> <span class="n">aa</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">cc</span> <span class="o">=</span> <span class="n">found</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
@@ -912,7 +917,7 @@
 <span class="sd">    Then every setting not in :data:`NOT_IN_SETUP`, in declaration order,</span>
 <span class="sd">    under their own names (``DSWF`` in ``VARSIWANT`` in upper case, which</span>
 <span class="sd">    ``hycs_std`` 5.2 and later needs to fill it); the concentration mode leaves out the particle</span>
-<span class="sd">    file's settings (:data:`PARTICLES_SETTINGS`), and its ``ICHEM`` is the</span>
+<span class="sd">    file's settings (:data:`PARTICLE_SETTINGS`), and its ``ICHEM`` is the</span>
 <span class="sd">    config's ``ichem``, 0 unless set. The driver adds</span>
 <span class="sd">    ``KMSL``, ``IVMAX`` (in the particle mode), and ``WINDERRTF``, and ``MAXPAR`` when ``maxpar``</span>
 <span class="sd">    is unset, which depend on the release locations or follow from other</span>
@@ -933,7 +938,7 @@
         <span class="k">return</span> <span class="n">entries</span>
     <span class="n">particles</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"particle"</span>
     <span class="n">entries</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">FIXED_SETUP</span><span class="p">)</span> <span class="k">if</span> <span class="n">particles</span> <span class="k">else</span> <span class="p">{}</span>
-    <span class="n">skip</span> <span class="o">=</span> <span class="n">NOT_IN_SETUP</span> <span class="k">if</span> <span class="n">particles</span> <span class="k">else</span> <span class="n">NOT_IN_SETUP</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">PARTICLES_SETTINGS</span><span class="p">)</span>
+    <span class="n">skip</span> <span class="o">=</span> <span class="n">NOT_IN_SETUP</span> <span class="k">if</span> <span class="n">particles</span> <span class="k">else</span> <span class="n">NOT_IN_SETUP</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">PARTICLE_SETTINGS</span><span class="p">)</span>
     <span class="n">entries</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
         <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">HysplitConfig</span><span class="o">.</span><span class="n">model_fields</span>
@@ -1213,8 +1218,9 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return why a ``hycs_std`` cannot run *params*, one message for each setting it would ignore or change without a word.</span>
 
-<span class="sd">    The settings are ``krand`` 10 to 13 and the wind error in the concentration</span>
-<span class="sd">    mode (:func:`krand_refusal`, :func:`wind_error_refusal`). *version* returns</span>
+<span class="sd">    The settings are ``krand`` 10 to 13, ``dswf`` in ``varsiwant``, and the</span>
+<span class="sd">    wind error in the concentration mode (:func:`krand_refusal`,</span>
+<span class="sd">    :func:`dswf_refusal`, :func:`wind_error_refusal`). *version* returns</span>
 <span class="sd">    the version the program prints; it is called only when a setting depends</span>
 <span class="sd">    on it, and at most once for each of them (the program is asked once per</span>
 <span class="sd">    file). The trajectory mode has neither setting.</span>
@@ -1229,7 +1235,11 @@
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">params</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"trajectory"</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[]</span>
-    <span class="n">found</span> <span class="o">=</span> <span class="p">(</span><span class="n">krand_refusal</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">version</span><span class="p">),</span> <span class="n">wind_error_refusal</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">version</span><span class="p">))</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">krand_refusal</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">version</span><span class="p">),</span>
+        <span class="n">dswf_refusal</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">version</span><span class="p">),</span>
+        <span class="n">wind_error_refusal</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">version</span><span class="p">),</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">message</span> <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">found</span> <span class="k">if</span> <span class="n">message</span><span class="p">]</span>
 
 
@@ -1266,6 +1276,82 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">dswf_refusal</span><span class="p">(</span>
+    <span class="n">params</span><span class="p">:</span> <span class="n">HysplitConfig</span><span class="p">,</span> <span class="n">version</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return why a ``hycs_std`` that prints *version* cannot fill a ``varsiwant`` that asks for ``dswf``, or ``None``.</span>
+
+<span class="sd">    Before HYSPLIT 5.2.0 (:data:`DSWF_FILLED`) ``hycs_std`` computes the</span>
+<span class="sd">    shortwave flux only for resistance deposition, so the column would be 0</span>
+<span class="sd">    in every row, which looks like a night-time flux. Only a ``varsiwant``</span>
+<span class="sd">    the config sets is refused: the default's ``dswf`` is left out of the</span>
+<span class="sd">    run on such a version (:func:`without_unfilled_dswf`). A version runtraj</span>
+<span class="sd">    cannot read, or none, is taken to be older. *version* is called only</span>
+<span class="sd">    when the particle mode's ``varsiwant`` is set and holds ``dswf``.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; config = HysplitConfig(</span>
+<span class="sd">    ...     n_hours=-24, varsiwant=["time", "indx", "long", "lati", "zagl", "dswf"]</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; dswf_refusal(config, lambda: "hysplit.v5.2.3") is None</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; dswf_refusal(config, lambda: "hysplit.v5.0.2")</span>
+<span class="sd">    'dswf is not filled before HYSPLIT 5.2.0: ... hysplit.v5.0.2 ...'</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">params</span><span class="o">.</span><span class="n">mode</span> <span class="o">!=</span> <span class="s2">"particle"</span>
+        <span class="ow">or</span> <span class="s2">"varsiwant"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">model_fields_set</span>
+        <span class="ow">or</span> <span class="s2">"dswf"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">varsiwant</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">version</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">version_at_least</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="n">DSWF_FILLED</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="s2">"dswf is not filled before HYSPLIT 5.2.0: the hycs_std here "</span>
+        <span class="sa">f</span><span class="s2">"prints </span><span class="si">{</span><span class="n">found</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'no version'</span><span class="si">}</span><span class="s2"> and would write 0 in every row. "</span>
+        <span class="s2">"Leave dswf out of varsiwant, or use HYSPLIT 5.2.0 or later."</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">without_unfilled_dswf</span><span class="p">(</span>
+    <span class="n">params</span><span class="p">:</span> <span class="n">HysplitConfig</span><span class="p">,</span> <span class="n">version</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HysplitConfig</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return *params* with ``dswf`` out of the default ``varsiwant`` when the ``hycs_std`` that prints *version* would not fill it.</span>
+
+<span class="sd">    Only the particle mode's default list, which a config that sets no</span>
+<span class="sd">    ``varsiwant`` has, is changed: a default run on HYSPLIT before 5.2.0</span>
+<span class="sd">    (:data:`DSWF_FILLED`) gets no ``dswf`` column, not a column of zeros</span>
+<span class="sd">    (:func:`dswf_refusal` refuses one asked for). A version runtraj cannot</span>
+<span class="sd">    read, or none, leaves the default as it is. *version* is called only</span>
+<span class="sd">    when the default applies.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; config = HysplitConfig(n_hours=-24)</span>
+<span class="sd">    &gt;&gt;&gt; "dswf" in without_unfilled_dswf(config, lambda: "hysplit.v5.0.2").varsiwant</span>
+<span class="sd">    False</span>
+<span class="sd">    &gt;&gt;&gt; without_unfilled_dswf(config, lambda: "hysplit.v5.2.3") is config</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">params</span><span class="o">.</span><span class="n">mode</span> <span class="o">!=</span> <span class="s2">"particle"</span>
+        <span class="ow">or</span> <span class="s2">"varsiwant"</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">model_fields_set</span>
+        <span class="ow">or</span> <span class="s2">"dswf"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">varsiwant</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="n">params</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">version</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">_VERSION_NUMBER</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">found</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">version_at_least</span><span class="p">(</span>
+        <span class="n">found</span><span class="p">,</span> <span class="n">DSWF_FILLED</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="n">params</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">varsiwant</span> <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"dswf"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">params</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"varsiwant"</span><span class="p">:</span> <span class="n">kept</span><span class="p">})</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">wind_error_refusal</span><span class="p">(</span>
     <span class="n">params</span><span class="p">:</span> <span class="n">HysplitConfig</span><span class="p">,</span> <span class="n">version</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -1276,7 +1362,7 @@
 <span class="sd">    wind error only with ``IDSP=2``, which the concentration mode does not</span>
 <span class="sd">    set, and otherwise prints ``IDSP must be set to 2 to use WINDERRTF=1``</span>
 <span class="sd">    and runs without it, so the settings would do nothing. Earlier versions</span>
-<span class="sd">    apply it, and the particles mode sets ``IDSP=2``. A version runtraj</span>
+<span class="sd">    apply it, and the particle mode sets ``IDSP=2``. A version runtraj</span>
 <span class="sd">    cannot read, or none, is taken to be older. *version* is called only</span>
 <span class="sd">    when *params* set the wind error in the concentration mode.</span>
 
@@ -1308,7 +1394,7 @@
         <span class="sa">f</span><span class="s2">"nothing in the concentration mode on </span><span class="si">{</span><span class="n">found</span><span class="si">}</span><span class="s2">: HYSPLIT 5.3.0 "</span>
         <span class="s2">"and later apply the wind error only with IDSP=2, which this "</span>
         <span class="s2">"mode does not set, so the run would go on without it. Remove "</span>
-        <span class="s2">"them, use the particles mode, or run HYSPLIT 5.2.3 or earlier."</span>
+        <span class="s2">"them, use the particle mode, or run HYSPLIT 5.2.3 or earlier."</span>
     <span class="p">)</span>
 
 
@@ -1469,14 +1555,11 @@
 
 <div class="viewcode-block" id="run_hycs_std">
 <a class="viewcode-back" href="../../../../reference/_api/runtraj.models.hysplit.run_hycs_std.html#runtraj.models.hysplit.run_hycs_std">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">run_hycs_std</span><span class="p">(</span>
-    <span class="n">workdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">program</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">HYCS_STD_FILE</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_hycs_std</span><span class="p">(</span><span class="n">workdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Run the ``hycs_std`` in *workdir*, writing its output to ``hysplit.log``.</span>
 
-<span class="sd">    *workdir* holds the inputs :func:`write_inputs` wrote. *program* names</span>
-<span class="sd">    another HYSPLIT program linked there, ``hyts_std`` for a trajectory run. With *timeout*</span>
+<span class="sd">    *workdir* holds the inputs :func:`write_inputs` wrote. With *timeout*</span>
 <span class="sd">    seconds the run is stopped when it takes longer; without it, it may run</span>
 <span class="sd">    as long as HYSPLIT does. If this process is interrupted while it waits</span>
 <span class="sd">    (``KeyboardInterrupt`` or ``SystemExit``), the run is stopped too.</span>
@@ -1485,15 +1568,36 @@
 <span class="sd">    ------</span>
 <span class="sd">    SimulationError</span>
 <span class="sd">        With ``reason`` ``TIMEOUT`` when the run exceeded *timeout*</span>
-<span class="sd">        seconds, the :class:`FailureReason` of a known failure message in</span>
-<span class="sd">        the log or HYSPLIT's ``WARNING`` file, such as ``no more</span>
-<span class="sd">        meteorology`` (``MET_COVERAGE``), or ``EXIT_STATUS`` when</span>
+<span class="sd">        seconds, the :class:`FailureReason` of a known</span>
+<span class="sd">        failure message in the log or HYSPLIT's ``WARNING`` file, such as</span>
+<span class="sd">        ``no more meteorology`` (``MET_COVERAGE``), or ``EXIT_STATUS`` when</span>
 <span class="sd">        ``hycs_std`` ended with a non-zero exit status or was killed by a</span>
 <span class="sd">        signal, such as the kernel's out-of-memory killer, and the log has</span>
 <span class="sd">        no known message. Its log then ends with the last lines of</span>
 <span class="sd">        HYSPLIT's ``MESSAGE`` file. Particles that all left the met's</span>
 <span class="sd">        domain are not a failure.</span>
 <span class="sd">    """</span>
+    <span class="n">_run_program</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="n">timeout</span><span class="p">,</span> <span class="n">HYCS_STD_FILE</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_hyts_std</span><span class="p">(</span><span class="n">workdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run the ``hyts_std`` in *workdir*, writing its output to ``hysplit.log``.</span>
+
+<span class="sd">    As :func:`run_hycs_std`, for the trajectory program: *workdir* holds the</span>
+<span class="sd">    inputs :func:`write_inputs` wrote for ``mode: trajectory``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    SimulationError</span>
+<span class="sd">        As :func:`run_hycs_std` does.</span>
+<span class="sd">    """</span>
+    <span class="n">_run_program</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="n">timeout</span><span class="p">,</span> <span class="n">HYTS_STD_FILE</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_program</span><span class="p">(</span><span class="n">workdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">program</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Run the HYSPLIT *program* linked in *workdir*, and raise what :func:`run_hycs_std` raises."""</span>
     <span class="n">log_path</span> <span class="o">=</span> <span class="n">workdir</span> <span class="o">/</span> <span class="n">LOG_FILE</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">status</span> <span class="o">=</span> <span class="n">run_program</span><span class="p">(</span>
@@ -1517,8 +1621,7 @@
         <span class="n">reason</span><span class="p">,</span> <span class="n">line</span> <span class="o">=</span> <span class="n">found</span>
         <span class="k">raise</span> <span class="n">SimulationError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"HYSPLIT: </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">reason</span><span class="o">=</span><span class="n">reason</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">_exit_status_error</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="n">status</span><span class="p">)</span></div>
-
+        <span class="k">raise</span> <span class="n">_exit_status_error</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="n">status</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_exit_status_error</span><span class="p">(</span><span class="n">workdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SimulationError</span><span class="p">:</span>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,12 +60,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="runtraj.RuntrajError" href="_api/runtraj.RuntrajError.html" />
-    <link rel="prev" title="runtraj.models.hysplit.FailureReason" href="_api/runtraj.models.hysplit.FailureReason.html" />
+    <link rel="prev" title="runtraj.exceptions.FailureReason" href="_api/runtraj.exceptions.FailureReason.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -580,6 +580,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.Bounds.html">stilt.Bounds</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Bounds.contains.html">stilt.Bounds.contains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_api/stilt.Bounds.from_bbox.html">stilt.Bounds.from_bbox</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.Grid.html">stilt.Grid</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -826,16 +827,16 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/runtraj.models.hysplit.write_inputs.html">runtraj.models.hysplit.write_inputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/runtraj.models.hysplit.run_hycs_std.html">runtraj.models.hysplit.run_hycs_std</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/runtraj.models.hysplit.read_particle_dat.html">runtraj.models.hysplit.read_particle_dat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="_api/runtraj.models.hysplit.FailureReason.html">runtraj.models.hysplit.FailureReason</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.FailureReason.html">runtraj.exceptions.FailureReason</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Exceptions</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="_api/runtraj.RuntrajError.html">runtraj.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.SimulationError.html">runtraj.exceptions.SimulationError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.MeteorologyError.html">runtraj.exceptions.MeteorologyError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.WorkerDied.html">runtraj.exceptions.WorkerDied</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.WorkerDiedError.html">runtraj.exceptions.WorkerDiedError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.HYSPLITNotFoundError.html">runtraj.exceptions.HYSPLITNotFoundError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.MissingClass.html">runtraj.exceptions.MissingClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/runtraj.exceptions.MissingClassError.html">runtraj.exceptions.MissingClassError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -932,7 +933,7 @@ a negative particle count, raise <code class="docutils literal notranslate"><spa
 <p>A worker records a <a class="reference internal" href="_api/runtraj.exceptions.SimulationError.html#runtraj.exceptions.SimulationError" title="runtraj.exceptions.SimulationError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimulationError</span></code></a> as a failed
 simulation (<code class="xref py py-attr docutils literal notranslate"><span class="pre">stilt.Simulation.failure</span></code>). Its <code class="docutils literal notranslate"><span class="pre">reason</span></code> is a short
 name for the cause: for HYSPLIT, one of
-<a class="reference internal" href="_api/runtraj.models.hysplit.FailureReason.html#runtraj.models.hysplit.FailureReason" title="runtraj.models.hysplit.FailureReason"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.FailureReason</span></code></a>, such as <code class="docutils literal notranslate"><span class="pre">MET_COVERAGE</span></code>,
+<a class="reference internal" href="_api/runtraj.exceptions.FailureReason.html#runtraj.exceptions.FailureReason" title="runtraj.exceptions.FailureReason"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.exceptions.FailureReason</span></code></a>, such as <code class="docutils literal notranslate"><span class="pre">MET_COVERAGE</span></code>,
 <code class="docutils literal notranslate"><span class="pre">NO_PARTICLE_DATA</span></code>, or <code class="docutils literal notranslate"><span class="pre">TIMEOUT</span></code>. A run that the meteorology does not
 cover fails as <code class="docutils literal notranslate"><span class="pre">MET_COVERAGE</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -949,12 +950,12 @@ cover fails as <code class="docutils literal notranslate"><span class="pre">MET_
 </section>
 <section id="stopped-runs">
 <h2>Stopped runs<a class="headerlink" href="#stopped-runs" title="Link to this heading">#</a></h2>
-<p>A run on <code class="docutils literal notranslate"><span class="pre">cpus</span></code> above 1 raises <a class="reference internal" href="_api/runtraj.exceptions.WorkerDied.html#runtraj.exceptions.WorkerDied" title="runtraj.exceptions.WorkerDied"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkerDied</span></code></a> when a
+<p>A run on <code class="docutils literal notranslate"><span class="pre">cpus</span></code> above 1 raises <a class="reference internal" href="_api/runtraj.exceptions.WorkerDiedError.html#runtraj.exceptions.WorkerDiedError" title="runtraj.exceptions.WorkerDiedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkerDiedError</span></code></a> when a
 worker process is killed outright, as the out-of-memory killer does. It is not
 a failed simulation: nothing is recorded, and running again continues.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="_api/runtraj.exceptions.WorkerDied.html#runtraj.exceptions.WorkerDied" title="runtraj.exceptions.WorkerDied"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runtraj.exceptions.WorkerDied</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="_api/runtraj.exceptions.WorkerDiedError.html#runtraj.exceptions.WorkerDiedError" title="runtraj.exceptions.WorkerDiedError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runtraj.exceptions.WorkerDiedError</span></code></a></p></td>
 <td><p>A worker process died without Python's say, and the run stopped.</p></td>
 </tr>
 </tbody>
@@ -965,7 +966,7 @@ a failed simulation: nothing is recorded, and running again continues.</p>
 <h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">#</a></h2>
 <p>A project does not open on a machine where a class its <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>
 names by import path is not installed
-(<a class="reference internal" href="_api/runtraj.exceptions.MissingClass.html#runtraj.exceptions.MissingClass" title="runtraj.exceptions.MissingClass"><code class="xref py py-class docutils literal notranslate"><span class="pre">MissingClass</span></code></a>, an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code>): a transport
+(<a class="reference internal" href="_api/runtraj.exceptions.MissingClassError.html#runtraj.exceptions.MissingClassError" title="runtraj.exceptions.MissingClassError"><code class="xref py py-class docutils literal notranslate"><span class="pre">MissingClassError</span></code></a>, an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code>): a transport
 model or a stage in another package. The message names the package to
 install, and the <code class="docutils literal notranslate"><span class="pre">stilt</span></code> commands exit with 2.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -973,7 +974,7 @@ install, and the <code class="docutils literal notranslate"><span class="pre">st
 <tr class="row-odd"><td><p><a class="reference internal" href="_api/runtraj.exceptions.HYSPLITNotFoundError.html#runtraj.exceptions.HYSPLITNotFoundError" title="runtraj.exceptions.HYSPLITNotFoundError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runtraj.exceptions.HYSPLITNotFoundError</span></code></a></p></td>
 <td><p>The HYSPLIT executable (<code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>) is missing, or cannot run.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="_api/runtraj.exceptions.MissingClass.html#runtraj.exceptions.MissingClass" title="runtraj.exceptions.MissingClass"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runtraj.exceptions.MissingClass</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="_api/runtraj.exceptions.MissingClassError.html#runtraj.exceptions.MissingClassError" title="runtraj.exceptions.MissingClassError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runtraj.exceptions.MissingClassError</span></code></a></p></td>
 <td><p>A class that <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> names cannot be imported here.</p></td>
 </tr>
 </tbody>
@@ -1008,12 +1009,12 @@ empty (<a class="reference internal" href="layout.html"><span class="doc">Output
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="_api/runtraj.models.hysplit.FailureReason.html"
+       href="_api/runtraj.exceptions.FailureReason.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">runtraj.models.hysplit.FailureReason</p>
+        <p class="prev-next-title">runtraj.exceptions.FailureReason</p>
       </div>
     </a>
     <a class="right-next"

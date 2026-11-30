@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -520,7 +520,7 @@
 
 <span class="c1">#: The ``ICHEM`` of the particle mode, the only value with which</span>
 <span class="c1">#: ``hycs_std`` writes the particle file.</span>
-<span class="n">PARTICLES_ICHEM</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">PARTICLE_ICHEM</span> <span class="o">=</span> <span class="mi">8</span>
 
 <span class="c1">#: The ``ICHEM`` values of a concentration run that runtraj writes and</span>
 <span class="c1">#: reads, and what each makes HYSPLIT do. The file has the same form with</span>
@@ -579,7 +579,7 @@
 <span class="c1">#: concentration mode each pollutant has its own ``hours``). A concentration</span>
 <span class="c1">#: run leaves them out: neither written nor recorded, so a ``hysplit`` block</span>
 <span class="c1">#: that sets them for its particle variants serves a concentration variant too.</span>
-<span class="n">PARTICLES_SETTINGS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"varsiwant"</span><span class="p">,</span> <span class="s2">"outdt"</span><span class="p">,</span> <span class="s2">"veght"</span><span class="p">,</span> <span class="s2">"emisshrs"</span><span class="p">)</span>
+<span class="n">PARTICLE_SETTINGS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"varsiwant"</span><span class="p">,</span> <span class="s2">"outdt"</span><span class="p">,</span> <span class="s2">"veght"</span><span class="p">,</span> <span class="s2">"emisshrs"</span><span class="p">)</span>
 
 <span class="c1">#: Settings only the concentration mode reads, and needs at least one of.</span>
 <span class="n">CONCENTRATION_SETTINGS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"pollutants"</span><span class="p">,</span> <span class="s2">"grids"</span><span class="p">)</span>
@@ -958,7 +958,7 @@
 <span class="sd">    are refused with the reason (:data:`ICHEM_REFUSED`), and so are the</span>
 <span class="sd">    settings HYSPLIT would change, ignore or stop on with the one set. A concentration</span>
 <span class="sd">    run leaves out the particle file's settings</span>
-<span class="sd">    (:data:`PARTICLES_SETTINGS`), which a ``hysplit`` block may set for</span>
+<span class="sd">    (:data:`PARTICLE_SETTINGS`), which a ``hysplit`` block may set for</span>
 <span class="sd">    its particle variants; ``pollutants``, ``grids`` and ``conversions``</span>
 <span class="sd">    without ``mode: concentration`` are refused. A particle-mode run</span>
 <span class="sd">    records no ``mode``, ``pollutants`` or ``grids``, so its settings</span>
@@ -1095,7 +1095,10 @@
             <span class="s2">"the particle table needs; the other modes do not read it. ``zcfx`` is the vertical "</span>
             <span class="s2">"displacement by convective flux along the trajectory, in m. "</span>
             <span class="s2">"``SETUP.CFG`` gets ``dswf`` as ``DSWF``, as HYSPLIT 5.2 and later "</span>
-            <span class="s2">"fills it only then. The default is HYSPLIT's own list of 20."</span>
+            <span class="s2">"fills it only then. Earlier versions do not fill ``dswf`` at all "</span>
+            <span class="s2">"(it is 0 in every row), so a ``varsiwant`` you set that holds "</span>
+            <span class="s2">"``dswf`` is refused on them. The default is HYSPLIT's own list "</span>
+            <span class="s2">"of 20; on HYSPLIT before 5.2.0 a run leaves ``dswf`` out of it."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">capemin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
@@ -1500,7 +1503,9 @@
             <span class="s2">"Trajectory output interval, in minutes: the time between the "</span>
             <span class="s2">"rows of a trajectory. Read only in ``mode: trajectory``, where "</span>
             <span class="s2">"it is 60 by default, and under an hour must divide 60 (HYSPLIT "</span>
-            <span class="s2">"lowers any other to one that does)."</span>
+            <span class="s2">"lowers any other to one that does). Another mode refuses it when "</span>
+            <span class="s2">"set: that mode does not read it, and it would only change the "</span>
+            <span class="s2">"settings folder."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">tm_tpot</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
@@ -1644,7 +1649,8 @@
             <span class="s2">"the release (at most 150), and later hours are unscaled. HYSPLIT "</span>
             <span class="s2">"applies ``kmix0`` after the factor, so the mixed layer never drops "</span>
             <span class="s2">"below ``kmix0``. A negative value uses the meteorology's own PBL "</span>
-            <span class="s2">"height where the met files carry one."</span>
+            <span class="s2">"height where the met files carry one. A number and a list of that "</span>
+            <span class="s2">"number run alike but are two settings folders."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">siguverr</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
@@ -1733,7 +1739,9 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_validate_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Refuse the settings of another mode, a concentration run without a pollutant or a grid, and a trajectory run HYSPLIT would change."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">!=</span> <span class="s2">"trajectory"</span><span class="p">:</span>
-            <span class="n">used</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">TRAJECTORY_ONLY_SETTINGS</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">)]</span>
+            <span class="c1"># tout is not in TRAJECTORY_ONLY_SETTINGS: other modes record it (0), so it</span>
+            <span class="c1"># stays in their settings folder; it is refused only when set.</span>
+            <span class="n">used</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">TRAJECTORY_ONLY_SETTINGS</span><span class="p">,</span> <span class="s2">"tout"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">)]</span>
             <span class="k">if</span> <span class="n">used</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">used</span><span class="p">)</span><span class="si">}</span><span class="s2"> are settings of HYSPLIT's mode: "</span>
@@ -1760,10 +1768,10 @@
                 <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"trajectory"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_validate_trajectory</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"particle"</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">ichem</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">PARTICLES_ICHEM</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"particle"</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">ichem</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">PARTICLE_ICHEM</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"ichem=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ichem</span><span class="si">}</span><span class="s2"> is not a setting of mode: particle, "</span>
-                <span class="sa">f</span><span class="s2">"which is HYSPLIT's ICHEM=</span><span class="si">{</span><span class="n">PARTICLES_ICHEM</span><span class="si">}</span><span class="s2">: with another "</span>
+                <span class="sa">f</span><span class="s2">"which is HYSPLIT's ICHEM=</span><span class="si">{</span><span class="n">PARTICLE_ICHEM</span><span class="si">}</span><span class="s2">: with another "</span>
                 <span class="s2">"value HYSPLIT writes no particles. Set mode: concentration "</span>
                 <span class="s2">"on the variant that counts on a grid, with ichem there, or "</span>
                 <span class="s2">"leave ichem out."</span>
@@ -1921,7 +1929,7 @@
 <span class="sd">        A particle-mode record has no ``mode``, ``ichem``, ``pollutants``,</span>
 <span class="sd">        ``grids``, ``conversions`` or ``tm_`` setting, so it is the record (and the settings folder) a</span>
 <span class="sd">        run had before the modes existed. A concentration-mode record has</span>
-<span class="sd">        no :data:`PARTICLES_SETTINGS`, and a trajectory-mode record only</span>
+<span class="sd">        no :data:`PARTICLE_SETTINGS`, and a trajectory-mode record only</span>
 <span class="sd">        :data:`TRAJECTORY_SETTINGS`.</span>
 <span class="sd">        """</span>
         <span class="n">record</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">settings</span><span class="p">()</span>
@@ -1930,7 +1938,7 @@
         <span class="n">drop</span> <span class="o">=</span> <span class="p">(</span>
             <span class="p">(</span><span class="s2">"mode"</span><span class="p">,</span> <span class="s2">"ichem"</span><span class="p">,</span> <span class="o">*</span><span class="n">CONCENTRATION_ONLY_SETTINGS</span><span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"particle"</span>
-            <span class="k">else</span> <span class="n">PARTICLES_SETTINGS</span>
+            <span class="k">else</span> <span class="n">PARTICLE_SETTINGS</span>
         <span class="p">)</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">drop</span><span class="p">,</span> <span class="o">*</span><span class="n">TRAJECTORY_ONLY_SETTINGS</span><span class="p">):</span>
             <span class="n">record</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -2104,7 +2112,7 @@
     <span class="s2">"CONCENTRATION_SETTINGS"</span><span class="p">,</span>
     <span class="s2">"CPACK_READ"</span><span class="p">,</span>
     <span class="s2">"ICHEM_REFUSED"</span><span class="p">,</span>
-    <span class="s2">"PARTICLES_ICHEM"</span><span class="p">,</span>
+    <span class="s2">"PARTICLE_ICHEM"</span><span class="p">,</span>
     <span class="s2">"FIXED_SETUP"</span><span class="p">,</span>
     <span class="s2">"FIXED_TRAJECTORY_SETUP"</span><span class="p">,</span>
     <span class="s2">"TRAJECTORY_DEFAULTS"</span><span class="p">,</span>
@@ -2113,7 +2121,7 @@
     <span class="s2">"TRAJECTORY_ONLY_SETTINGS"</span><span class="p">,</span>
     <span class="s2">"TRAJECTORY_SETTINGS"</span><span class="p">,</span>
     <span class="s2">"TRAJECTORY_SETUP_SETTINGS"</span><span class="p">,</span>
-    <span class="s2">"PARTICLES_SETTINGS"</span><span class="p">,</span>
+    <span class="s2">"PARTICLE_SETTINGS"</span><span class="p">,</span>
     <span class="s2">"PARTICLE_COLUMNS"</span><span class="p">,</span>
     <span class="s2">"PARTICLE_REQUIRED"</span><span class="p">,</span>
     <span class="s2">"SAMPLING_TYPES"</span><span class="p">,</span>

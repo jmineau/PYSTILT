@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -581,6 +581,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Bounds.html">stilt.Bounds</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.Bounds.contains.html">stilt.Bounds.contains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stilt.Bounds.from_bbox.html">stilt.Bounds.from_bbox</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Grid.html">stilt.Grid</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -827,16 +828,16 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.write_inputs.html">runtraj.models.hysplit.write_inputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.run_hycs_std.html">runtraj.models.hysplit.run_hycs_std</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.read_particle_dat.html">runtraj.models.hysplit.read_particle_dat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.FailureReason.html">runtraj.models.hysplit.FailureReason</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.FailureReason.html">runtraj.exceptions.FailureReason</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../exceptions.html">Exceptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.RuntrajError.html">runtraj.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.SimulationError.html">runtraj.exceptions.SimulationError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MeteorologyError.html">runtraj.exceptions.MeteorologyError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDied.html">runtraj.exceptions.WorkerDied</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDiedError.html">runtraj.exceptions.WorkerDiedError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.HYSPLITNotFoundError.html">runtraj.exceptions.HYSPLITNotFoundError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MissingClass.html">runtraj.exceptions.MissingClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MissingClassError.html">runtraj.exceptions.MissingClassError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -907,7 +908,7 @@
 <h1>runtraj.transforms.dry_deposition_survival<a class="headerlink" href="#runtraj-transforms-dry-deposition-survival" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="runtraj.transforms.dry_deposition_survival">
-<span class="sig-prename descclassname"><span class="pre">runtraj.transforms.</span></span><span class="sig-name descname"><span class="pre">dry_deposition_survival</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">particles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">velocity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">surface_layer_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/transforms/deposition.html#dry_deposition_survival"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.transforms.dry_deposition_survival" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">runtraj.transforms.</span></span><span class="sig-name descname"><span class="pre">dry_deposition_survival</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">particles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">velocity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">surface_layer_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/transforms/deposition.html#dry_deposition_survival"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.transforms.dry_deposition_survival" title="Link to this definition">#</a></dt>
 <dd><p>Return the fraction of a depositing tracer that survives from each row to the release.</p>
 <p>A particle below <code class="docutils literal notranslate"><span class="pre">surface_layer_depth</span></code> loses tracer at the rate
 <code class="docutils literal notranslate"><span class="pre">velocity</span> <span class="pre">/</span> <span class="pre">surface_layer_depth</span></code>, HYSPLIT’s dry deposition rule.
@@ -919,8 +920,10 @@ includes its own step and every step between it and the release.</p>
 <li><p><strong>particles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – The particle table, with <code class="docutils literal notranslate"><span class="pre">particle</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code> (seconds) and
 <code class="docutils literal notranslate"><span class="pre">zagl</span></code> (m) columns and a row at every time step (HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">outdt:</span> <span class="pre">0</span></code>).</p></li>
 <li><p><strong>velocity</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The dry deposition velocity, in m/s.</p></li>
-<li><p><strong>surface_layer_depth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The depth of the layer the tracer deposits from, in meters above
-ground.</p></li>
+<li><p><strong>surface_layer_depth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The depth of the layer the tracer deposits from, in meters above
+ground. Unset, it is HYSPLIT’s surface layer, the highest internal
+level at or below 75 m, of the internal grid the particles record
+(<code class="docutils literal notranslate"><span class="pre">particles.attrs[&quot;internal_grid&quot;]</span></code>, as a HYSPLIT run’s do).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -931,8 +934,9 @@ ground.</p></li>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Series</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a column is missing or a particle’s rows are more than
-    <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_STEP_SECONDS</span></code> apart.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a column is missing, a particle’s rows are more than
+    <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_STEP_SECONDS</span></code> apart, or <em>surface_layer_depth</em> is unset and
+    the particles record no internal grid.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -952,7 +956,9 @@ weight.</p>
 <span class="gp">... </span>        <span class="s2">"zagl"</span><span class="p">:</span> <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">],</span>
 <span class="gp">... </span>    <span class="p">}</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dry_deposition_survival</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">velocity</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dry_deposition_survival</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">velocity</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">surface_layer_depth</span><span class="o">=</span><span class="mf">50.0</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="mi">4</span>
+<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 <span class="go">[0.9881, 0.9881, 0.9763]</span>
 </pre></div>
 </div>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -481,7 +481,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -748,6 +748,29 @@
             <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_recorded_model</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">setting</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">old</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the transport model *particles* record (``attrs["transport_model"]``), which *setting*'s default follows; raise naming *old*, the way to the former default, when they record none."""</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"transport_model"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"The particles do not record the transport model that made them "</span>
+            <span class="sa">f</span><span class="s2">"(particles.attrs['transport_model']), so </span><span class="si">{</span><span class="n">setting</span><span class="si">}</span><span class="s2"> has no default. "</span>
+            <span class="sa">f</span><span class="s2">"Give it: </span><span class="si">{</span><span class="n">old</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_default_z_top</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the *z_top* :func:`sample_met` takes by default: HYSPLIT's levels for HYSPLIT's particles, else the met's."""</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">_recorded_model</span><span class="p">(</span>
+        <span class="n">particles</span><span class="p">,</span>
+        <span class="s2">"z_top"</span><span class="p">,</span>
+        <span class="s2">"z_top=25000, the default before, or the run's z_top, for HYSPLIT's "</span>
+        <span class="s2">"internal levels, or z_top=None for the met's own levels"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_DEFAULT_Z_TOP</span> <span class="k">if</span> <span class="n">model</span> <span class="o">==</span> <span class="s2">"hysplit"</span> <span class="k">else</span> <span class="kc">None</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_recorded_internal_grid</span><span class="p">(</span>
     <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -786,9 +809,6 @@
     <span class="s2">"pres"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"PRES"</span><span class="p">,),</span>
     <span class="s2">"zsfc"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"SHGT"</span><span class="p">,),</span>
 <span class="p">}</span>
-
-<span class="c1">#: Gas constant of dry air, J kg⁻¹ K⁻¹, the value HYSPLIT uses.</span>
-<span class="n">_R_DRY</span> <span class="o">=</span> <span class="mf">287.04</span>
 
 <span class="c1">#: The top of the domain of a HYSPLIT run that does not set one, in meters</span>
 <span class="c1">#: (``HysplitConfig.z_top``, which a test keeps this equal to: this module does</span>
@@ -833,9 +853,7 @@
             <span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">indexes</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">times</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-        <span class="n">times</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+        <span class="n">times</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_utc</span><span class="p">(</span><span class="n">index</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">times</span><span class="p">))</span>
 
 
@@ -887,7 +905,7 @@
     <span class="n">met</span><span class="p">:</span> <span class="n">Met</span><span class="p">,</span>
     <span class="n">columns</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"mlht"</span><span class="p">,</span> <span class="s2">"dens"</span><span class="p">,</span> <span class="s2">"pres"</span><span class="p">,</span> <span class="s2">"zsfc"</span><span class="p">),</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">_DEFAULT_Z_TOP</span><span class="p">,</span>
+    <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return the particles with met columns sampled at each particle's position.</span>
@@ -937,14 +955,19 @@
 <span class="sd">        (:meth:`runtraj.models.MetConfig.open`, or an arlmet converter's output).</span>
 <span class="sd">    columns : iterable of str, default ("mlht", "dens", "pres", "zsfc")</span>
 <span class="sd">        The columns to add.</span>
-<span class="sd">    z_top : float or None, default 25000</span>
+<span class="sd">    z_top : float, None or "auto", default "auto"</span>
 <span class="sd">        The top of the run's domain in meters (``z_top`` of</span>
 <span class="sd">        :class:`runtraj.models.hysplit.HysplitConfig`), since HYSPLIT's</span>
 <span class="sd">        internal levels depend on it. A stored run records it:</span>
 <span class="sd">        ``particles_metadata(path).settings["z_top"]``. ``None`` reads the</span>
 <span class="sd">        met's own levels, for a transport model that is not HYSPLIT (a recorded</span>
 <span class="sd">        internal grid is then not used); a row below their lowest or above</span>
-<span class="sd">        their top is then NaN.</span>
+<span class="sd">        their top is then NaN. ``"auto"`` follows the transport model the</span>
+<span class="sd">        particles record (``particles.attrs["transport_model"]``, as a run's</span>
+<span class="sd">        and a particle file's do): HYSPLIT's internal levels, for 25000 m when</span>
+<span class="sd">        they record no internal grid, for HYSPLIT's particles, and the met's</span>
+<span class="sd">        own levels for another model's. Particles that record no model need</span>
+<span class="sd">        *z_top* given.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -957,7 +980,8 @@
 <span class="sd">    ValueError</span>
 <span class="sd">        If a column is not one of the four or is in *particles* already</span>
 <span class="sd">        (drop it first), *particles* has no ``time`` column, a row is outside</span>
-<span class="sd">        the files' times, or *z_top* is not positive or is below a particle.</span>
+<span class="sd">        the files' times, *z_top* is not positive or is below a particle, or</span>
+<span class="sd">        *z_top* is ``"auto"`` and the particles record no transport model.</span>
 <span class="sd">    KeyError</span>
 <span class="sd">        If the met lacks a variable a column needs.</span>
 
@@ -990,6 +1014,7 @@
 <span class="sd">    &gt;&gt;&gt; (sampled["pres"] - hysplit["pres"]).describe()  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">R_D</span>
 
     <span class="n">columns</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">columns</span><span class="p">))</span>
     <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">columns</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_MET_VARIABLES</span><span class="p">]</span>
@@ -997,6 +1022,8 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"sample_met cannot sample </span><span class="si">{</span><span class="n">unknown</span><span class="si">}</span><span class="s2">; it samples </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">_MET_VARIABLES</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
+    <span class="k">if</span> <span class="n">z_top</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
+        <span class="n">z_top</span> <span class="o">=</span> <span class="n">_default_z_top</span><span class="p">(</span><span class="n">particles</span><span class="p">)</span>
     <span class="n">_check_z_top</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">z_top</span><span class="p">)</span>
     <span class="n">internal_grid</span> <span class="o">=</span> <span class="n">_recorded_internal_grid</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">z_top</span><span class="p">)</span>
     <span class="n">present</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">columns</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
@@ -1042,6 +1069,7 @@
             <span class="n">names</span><span class="p">,</span>
             <span class="n">z_kind</span><span class="o">=</span><span class="s2">"agl"</span><span class="p">,</span>
             <span class="n">model_top</span><span class="o">=</span><span class="n">z_top</span><span class="p">,</span>
+            <span class="n">file_levels</span><span class="o">=</span><span class="n">z_top</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">internal_grid</span><span class="o">=</span><span class="n">internal_grid</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -1059,7 +1087,7 @@
         <span class="k">if</span> <span class="n">column</span> <span class="o">==</span> <span class="s2">"dens"</span><span class="p">:</span>
             <span class="n">sphu</span> <span class="o">=</span> <span class="n">values_at</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"SPHU"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
             <span class="n">virtual_temperature</span> <span class="o">=</span> <span class="n">values_at</span><span class="p">[</span><span class="s2">"TEMP"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.61</span> <span class="o">*</span> <span class="n">sphu</span><span class="p">)</span>
-            <span class="n">out</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">values_at</span><span class="p">[</span><span class="s2">"PRES"</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">_R_DRY</span> <span class="o">*</span> <span class="n">virtual_temperature</span><span class="p">)</span>
+            <span class="n">out</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">values_at</span><span class="p">[</span><span class="s2">"PRES"</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">R_D</span> <span class="o">*</span> <span class="n">virtual_temperature</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">out</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">values_at</span><span class="p">[</span><span class="n">_MET_VARIABLES</span><span class="p">[</span><span class="n">column</span><span class="p">][</span><span class="mi">0</span><span class="p">]]</span>
     <span class="k">return</span> <span class="n">out</span>
@@ -1095,9 +1123,9 @@
     <span class="k">return</span> <span class="n">t0</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">t1</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">weight</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
 
 
-<span class="c1">#: HYSPLIT's constants for the mixed layer (``stbcon.f``): gravity in m s⁻²,</span>
-<span class="c1">#: von Kármán's constant, and the heat capacity of air in J kg⁻¹ K⁻¹.</span>
-<span class="n">_HYSPLIT_GRAV</span> <span class="o">=</span> <span class="mf">9.80616</span>
+<span class="c1">#: HYSPLIT's constants for the mixed layer (``stbcon.f``): von Kármán's</span>
+<span class="c1">#: constant, and the heat capacity of air in J kg⁻¹ K⁻¹. Its gravity and the</span>
+<span class="c1">#: gas constant of dry air are arlmet's ``G`` and ``R_D``.</span>
 <span class="n">_VON_KARMAN</span> <span class="o">=</span> <span class="mf">0.4</span>
 <span class="n">_CP</span> <span class="o">=</span> <span class="mf">1005.0</span>
 <span class="c1">#: The top of HYSPLIT's surface layer, in m above ground (``metlvl.f``).</span>
@@ -1145,7 +1173,7 @@
     <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">met</span><span class="p">:</span> <span class="n">Met</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"hysplit"</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_DEFAULT_Z_TOP</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -1155,7 +1183,7 @@
 <span class="sd">    mixed in, and each transport model finds it in its own way. Choose the</span>
 <span class="sd">    *method* of the run the particles came from:</span>
 
-<span class="sd">    - ``"hysplit"`` (the default): HYSPLIT's default, ``kmixd: 3``. Going</span>
+<span class="sd">    - ``"hysplit"``: HYSPLIT's default, ``kmixd: 3``. Going</span>
 <span class="sd">      up the column, the mixed layer ends where the bulk Richardson number</span>
 <span class="sd">      between the lowest level and the level reached passes 0.25 (below).</span>
 <span class="sd">    - ``"hysplit_temperature"``: HYSPLIT's ``kmixd: 1``. The top is the</span>
@@ -1233,8 +1261,12 @@
 <span class="sd">        - ``"flexpart"``: ``TEMP``, ``SPHU``, ``UWND``, ``VWND``, the</span>
 <span class="sd">          pressure, and at the ground ``PRSS``, ``T02M``, ``DP2M``,</span>
 <span class="sd">          ``U10M``, ``V10M``, ``USTR`` and ``SHTF``.</span>
-<span class="sd">    method : {"hysplit", "hysplit_temperature", "met", "flexpart"}, default "hysplit"</span>
+<span class="sd">    method : {"hysplit", "hysplit_temperature", "met", "flexpart"}, optional</span>
 <span class="sd">        How the mixed layer is found: the transport model and its method.</span>
+<span class="sd">        Unset, it follows the transport model the particles record</span>
+<span class="sd">        (``particles.attrs["transport_model"]``): ``"hysplit"`` for HYSPLIT's</span>
+<span class="sd">        particles. Another model's, or particles that record none, need it</span>
+<span class="sd">        given.</span>
 <span class="sd">    z_top : float, default 25000</span>
 <span class="sd">        The top of the domain in meters, which sets HYSPLIT's internal</span>
 <span class="sd">        levels (``z_top`` of :class:`runtraj.models.hysplit.HysplitConfig`).</span>
@@ -1256,8 +1288,9 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If *method* is not one of the four, *particles* has no ``time``</span>
-<span class="sd">        column, or a row is outside the files' times.</span>
+<span class="sd">        If *method* is not one of the four, or is unset and the particles are</span>
+<span class="sd">        not HYSPLIT's, *particles* has no ``time`` column, or a row is</span>
+<span class="sd">        outside the files' times.</span>
 <span class="sd">    KeyError</span>
 <span class="sd">        If the met lacks a variable the method needs.</span>
 
@@ -1301,6 +1334,17 @@
 <span class="sd">    ...     particles, met, method="flexpart"</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">method</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">_recorded_model</span><span class="p">(</span>
+            <span class="n">particles</span><span class="p">,</span> <span class="s2">"method"</span><span class="p">,</span> <span class="s2">"method='hysplit', the default before"</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">model</span> <span class="o">!=</span> <span class="s2">"hysplit"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The particles are </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">'s, so calc_pbl_height has no default "</span>
+                <span class="s2">"method. Give it: 'flexpart' for FLEXPART on ERA5 model levels, "</span>
+                <span class="s2">"'met' for the met's PBLH."</span>
+            <span class="p">)</span>
+        <span class="n">method</span> <span class="o">=</span> <span class="s2">"hysplit"</span>
     <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_PBL_VARIABLES</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"calc_pbl_height has no method </span><span class="si">{</span><span class="n">method</span><span class="si">!r}</span><span class="s2">; choose one of "</span>
@@ -1462,6 +1506,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the mixed-layer height of each grid point and met time in *columns*, as HYSPLIT's *method* finds it."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">R_D</span>
 
     <span class="n">momentum</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"USTR"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"USTR"</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">else</span> <span class="p">[</span><span class="s2">"UMOF"</span><span class="p">,</span> <span class="s2">"VMOF"</span><span class="p">]</span>
     <span class="n">ground_variables</span> <span class="o">=</span> <span class="p">{</span>
@@ -1522,7 +1567,7 @@
 
     <span class="n">uu</span><span class="p">,</span> <span class="n">vv</span> <span class="o">=</span> <span class="n">grid</span><span class="p">(</span><span class="s2">"UWND"</span><span class="p">),</span> <span class="n">grid</span><span class="p">(</span><span class="s2">"VWND"</span><span class="p">)</span>
     <span class="n">sphu</span> <span class="o">=</span> <span class="n">grid</span><span class="p">(</span><span class="s2">"SPHU"</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"SPHU"</span> <span class="ow">in</span> <span class="n">profile_variables</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">temp</span><span class="p">)</span>
-    <span class="n">density</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">pres</span> <span class="o">/</span> <span class="p">(</span><span class="n">_R_DRY</span> <span class="o">*</span> <span class="n">temp</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.61</span> <span class="o">*</span> <span class="n">sphu</span><span class="p">))</span>
+    <span class="n">density</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">pres</span> <span class="o">/</span> <span class="p">(</span><span class="n">R_D</span> <span class="o">*</span> <span class="n">temp</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="mf">0.61</span> <span class="o">*</span> <span class="n">sphu</span><span class="p">))</span>
     <span class="n">ks</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">levels</span><span class="o">.</span><span class="n">heights</span> <span class="o">&lt;=</span> <span class="n">_SURFACE_LAYER_TOP</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
     <span class="k">if</span> <span class="s2">"USTR"</span> <span class="ow">in</span> <span class="n">momentum</span><span class="p">:</span>
         <span class="n">ustar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">ground</span><span class="p">[</span><span class="s2">"USTR"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="mf">0.0001</span><span class="p">)</span>
@@ -1755,12 +1800,14 @@
 <span class="sd">    comes from the fluxes, and the temperature excess from it in unstable</span>
 <span class="sd">    air.</span>
 <span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">G</span>
+
     <span class="n">n_col</span><span class="p">,</span> <span class="n">n_lev</span> <span class="o">=</span> <span class="n">zz</span><span class="o">.</span><span class="n">shape</span>
     <span class="n">heat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="o">-</span><span class="mf">25.0</span><span class="p">,</span> <span class="n">heat</span><span class="p">)</span>
     <span class="n">tstar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="o">-</span><span class="n">heat</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span>
         <span class="mf">0.0001</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">heat</span> <span class="o">/</span> <span class="p">(</span><span class="n">density</span><span class="p">[:,</span> <span class="n">ks</span><span class="p">]</span> <span class="o">*</span> <span class="n">_CP</span> <span class="o">*</span> <span class="n">ustar</span><span class="p">))</span>
     <span class="p">)</span>
-    <span class="n">zl</span> <span class="o">=</span> <span class="n">zz</span><span class="p">[:,</span> <span class="n">ks</span><span class="p">]</span> <span class="o">*</span> <span class="n">_VON_KARMAN</span> <span class="o">*</span> <span class="n">_HYSPLIT_GRAV</span> <span class="o">*</span> <span class="n">tstar</span> <span class="o">/</span> <span class="p">(</span><span class="n">ustar</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">theta</span><span class="p">[:,</span> <span class="n">ks</span><span class="p">])</span>
+    <span class="n">zl</span> <span class="o">=</span> <span class="n">zz</span><span class="p">[:,</span> <span class="n">ks</span><span class="p">]</span> <span class="o">*</span> <span class="n">_VON_KARMAN</span> <span class="o">*</span> <span class="n">G</span> <span class="o">*</span> <span class="n">tstar</span> <span class="o">/</span> <span class="p">(</span><span class="n">ustar</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">theta</span><span class="p">[:,</span> <span class="n">ks</span><span class="p">])</span>
     <span class="n">unstable</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">zl</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span>
 
     <span class="c1"># Up the column until Ri passes 0.25, interpolating to where it is 0.25.</span>
@@ -1773,7 +1820,7 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="n">go</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
             <span class="k">break</span>
         <span class="n">tstk</span> <span class="o">=</span> <span class="n">tstar</span> <span class="o">*</span> <span class="n">density</span><span class="p">[:,</span> <span class="n">ks</span><span class="p">]</span> <span class="o">/</span> <span class="n">density</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span>
-        <span class="n">wstar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">_HYSPLIT_GRAV</span> <span class="o">*</span> <span class="n">ustar</span> <span class="o">*</span> <span class="n">tstk</span> <span class="o">*</span> <span class="n">zz</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="n">wstar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">G</span> <span class="o">*</span> <span class="n">ustar</span> <span class="o">*</span> <span class="n">tstk</span> <span class="o">*</span> <span class="n">zz</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
         <span class="n">excess</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
             <span class="n">unstable</span><span class="p">,</span>
             <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="mf">8.5</span> <span class="o">*</span> <span class="n">ustar</span> <span class="o">*</span> <span class="n">tstk</span> <span class="o">/</span> <span class="p">(</span><span class="n">ustar</span><span class="o">**</span><span class="mi">3</span> <span class="o">+</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">wstar</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)),</span>
@@ -1782,7 +1829,7 @@
         <span class="n">t1</span> <span class="o">=</span> <span class="n">theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">excess</span>
         <span class="n">du</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.0001</span><span class="p">,</span> <span class="p">(</span><span class="n">uu</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">uu</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">vv</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">vv</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
         <span class="n">old</span> <span class="o">=</span> <span class="n">ri</span>
-        <span class="n">new</span> <span class="o">=</span> <span class="n">_HYSPLIT_GRAV</span> <span class="o">*</span> <span class="p">(</span><span class="n">theta</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">t1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">zz</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">zz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">t1</span> <span class="o">/</span> <span class="n">du</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="n">G</span> <span class="o">*</span> <span class="p">(</span><span class="n">theta</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">t1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">zz</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">zz</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">t1</span> <span class="o">/</span> <span class="n">du</span>
         <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
             <span class="n">crossed</span> <span class="o">=</span> <span class="p">(</span><span class="n">zz</span><span class="p">[:,</span> <span class="n">k</span><span class="p">]</span> <span class="o">-</span> <span class="n">zz</span><span class="p">[:,</span> <span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="n">new</span> <span class="o">-</span> <span class="n">old</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span>
                 <span class="n">_CRITICAL_RICHARDSON</span> <span class="o">-</span> <span class="n">old</span>

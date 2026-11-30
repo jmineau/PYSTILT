@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -464,11 +464,39 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
+
 
 <div class="viewcode-block" id="RuntrajError">
 <a class="viewcode-back" href="../../reference/_api/runtraj.RuntrajError.html#runtraj.RuntrajError">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RuntrajError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Base class for every exception runtraj raises."""</span></div>
+
+
+
+<div class="viewcode-block" id="FailureReason">
+<a class="viewcode-back" href="../../reference/_api/runtraj.exceptions.FailureReason.html#runtraj.FailureReason">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FailureReason</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Why a simulation failed, for every transport model.</span>
+
+<span class="sd">    A transport model or runtraj raises a :class:`SimulationError` with one</span>
+<span class="sd">    as its ``reason``, and the worker records it, by its string value, with</span>
+<span class="sd">    the simulation. HYSPLIT's driver reads most from its log and ``WARNING``</span>
+<span class="sd">    file, or knows them (a timeout, no output, its exit status).</span>
+<span class="sd">    """</span>
+
+    <span class="n">MET_COVERAGE</span> <span class="o">=</span> <span class="s2">"MET_COVERAGE"</span>
+    <span class="n">VARYING_MET_INTERVAL</span> <span class="o">=</span> <span class="s2">"VARYING_MET_INTERVAL"</span>
+    <span class="n">NO_PARTICLE_DATA</span> <span class="o">=</span> <span class="s2">"NO_PARTICLE_DATA"</span>
+    <span class="n">NO_CONCENTRATION_DATA</span> <span class="o">=</span> <span class="s2">"NO_CONCENTRATION_DATA"</span>
+    <span class="n">NO_TRAJECTORIES_DATA</span> <span class="o">=</span> <span class="s2">"NO_TRAJECTORIES_DATA"</span>
+    <span class="n">NO_RELEASE_ROWS</span> <span class="o">=</span> <span class="s2">"NO_RELEASE_ROWS"</span>
+    <span class="n">FORTRAN_RUNTIME_ERROR</span> <span class="o">=</span> <span class="s2">"FORTRAN_RUNTIME_ERROR"</span>
+    <span class="n">TIMEOUT</span> <span class="o">=</span> <span class="s2">"TIMEOUT"</span>
+    <span class="n">PARTICLE_LIMIT</span> <span class="o">=</span> <span class="s2">"PARTICLE_LIMIT"</span>
+    <span class="n">EXIT_STATUS</span> <span class="o">=</span> <span class="s2">"EXIT_STATUS"</span>
+    <span class="n">RELEASE_REFUSED</span> <span class="o">=</span> <span class="s2">"RELEASE_REFUSED"</span></div>
 
 
 
@@ -487,8 +515,8 @@
 <span class="sd">        What went wrong.</span>
 <span class="sd">    reason : str, optional</span>
 <span class="sd">        A short name for the cause, such as ``"MET_COVERAGE"`` or</span>
-<span class="sd">        ``"TIMEOUT"`` (:class:`runtraj.models.hysplit.FailureReason` lists</span>
-<span class="sd">        HYSPLIT's). ``runtraj status`` counts failures by it.</span>
+<span class="sd">        ``"TIMEOUT"`` (:class:`FailureReason` lists them).</span>
+<span class="sd">        ``runtraj status`` counts failures by it.</span>
 <span class="sd">    log : str, optional</span>
 <span class="sd">        The transport model's log of the failed run, kept with the</span>
 <span class="sd">        simulation (:attr:`runtraj.Simulation.log`).</span>
@@ -544,9 +572,9 @@
 
 
 
-<div class="viewcode-block" id="MissingClass">
-<a class="viewcode-back" href="../../reference/_api/runtraj.exceptions.MissingClass.html#runtraj.MissingClass">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">MissingClass</span><span class="p">(</span><span class="n">RuntrajError</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">):</span>
+<div class="viewcode-block" id="MissingClassError">
+<a class="viewcode-back" href="../../reference/_api/runtraj.exceptions.MissingClassError.html#runtraj.MissingClassError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MissingClassError</span><span class="p">(</span><span class="n">RuntrajError</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A class that ``config.yaml`` names cannot be imported here.</span>
 
@@ -559,9 +587,9 @@
 
 
 
-<div class="viewcode-block" id="WorkerDied">
-<a class="viewcode-back" href="../../reference/_api/runtraj.exceptions.WorkerDied.html#runtraj.WorkerDied">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">WorkerDied</span><span class="p">(</span><span class="n">RuntrajError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">):</span>
+<div class="viewcode-block" id="WorkerDiedError">
+<a class="viewcode-back" href="../../reference/_api/runtraj.exceptions.WorkerDiedError.html#runtraj.WorkerDiedError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WorkerDiedError</span><span class="p">(</span><span class="n">RuntrajError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A worker process died without Python's say, and the run stopped.</span>
 
@@ -588,13 +616,14 @@
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"FailureReason"</span><span class="p">,</span>
     <span class="s2">"HYSPLITNotFoundError"</span><span class="p">,</span>
     <span class="s2">"MeteorologyError"</span><span class="p">,</span>
-    <span class="s2">"MissingClass"</span><span class="p">,</span>
+    <span class="s2">"MissingClassError"</span><span class="p">,</span>
     <span class="s2">"SimulationError"</span><span class="p">,</span>
     <span class="s2">"RuntrajError"</span><span class="p">,</span>
     <span class="s2">"SchedulerError"</span><span class="p">,</span>
-    <span class="s2">"WorkerDied"</span><span class="p">,</span>
+    <span class="s2">"WorkerDiedError"</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>
 

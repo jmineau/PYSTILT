@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -462,6 +462,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Literal</span>
 
@@ -482,12 +483,53 @@
 <span class="n">MAX_STEP_SECONDS</span> <span class="o">=</span> <span class="mf">60.0</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_hysplit_surface_layer</span><span class="p">(</span><span class="n">internal_grid</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the depth in meters of HYSPLIT's surface layer, for the internal grid a run printed.</span>
+
+<span class="sd">    It is the height of the highest internal level at or below 75 m</span>
+<span class="sd">    (``metlvl.f``), where level ``k`` is ``aa k**2 + bb k + cc``: 50 m</span>
+<span class="sd">    on HRRR, 75 m on HYSPLIT's default grid.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; _hysplit_surface_layer((41, 15.0, -5.0, 0.0))</span>
+<span class="sd">    50.0</span>
+<span class="sd">    &gt;&gt;&gt; _hysplit_surface_layer((25, 30.0, -25.0, 5.0))</span>
+<span class="sd">    75.0</span>
+<span class="sd">    """</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">aa</span><span class="p">,</span> <span class="n">bb</span><span class="p">,</span> <span class="n">cc</span> <span class="o">=</span> <span class="n">internal_grid</span>
+    <span class="n">dist</span> <span class="o">=</span> <span class="n">bb</span> <span class="o">*</span> <span class="n">bb</span> <span class="o">-</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">aa</span> <span class="o">*</span> <span class="p">(</span><span class="n">cc</span> <span class="o">-</span> <span class="mf">75.0</span><span class="p">)</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="o">-</span><span class="n">bb</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">dist</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">aa</span><span class="p">))</span> <span class="k">if</span> <span class="n">dist</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">aa</span> <span class="o">*</span> <span class="n">k</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">bb</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">cc</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"The internal grid </span><span class="si">{</span><span class="n">internal_grid</span><span class="si">}</span><span class="s2"> has no level between the ground "</span>
+            <span class="s2">"and 75 m; give surface_layer_depth in meters."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">depth</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_surface_layer_depth</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return *depth*, or HYSPLIT's surface layer for the internal grid *particles* record."""</span>
+    <span class="k">if</span> <span class="n">depth</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">depth</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"internal_grid"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"The particles record no HYSPLIT internal grid, so the depth of the "</span>
+            <span class="s2">"surface layer is not known. Give surface_layer_depth in meters (it "</span>
+            <span class="s2">"was 50 by default, HYSPLIT's on HRRR)."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_hysplit_surface_layer</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="dry_deposition_survival">
 <a class="viewcode-back" href="../../../reference/_api/runtraj.transforms.dry_deposition_survival.html#runtraj.transforms.dry_deposition_survival">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">dry_deposition_survival</span><span class="p">(</span>
     <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">velocity</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-    <span class="n">surface_layer_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">50.0</span><span class="p">,</span>
+    <span class="n">surface_layer_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Return the fraction of a depositing tracer that survives from each row to the release.</span>
@@ -504,9 +546,11 @@
 <span class="sd">        ``zagl`` (m) columns and a row at every time step (HYSPLIT's ``outdt: 0``).</span>
 <span class="sd">    velocity : float</span>
 <span class="sd">        The dry deposition velocity, in m/s.</span>
-<span class="sd">    surface_layer_depth : float, default 50.0</span>
+<span class="sd">    surface_layer_depth : float, optional</span>
 <span class="sd">        The depth of the layer the tracer deposits from, in meters above</span>
-<span class="sd">        ground.</span>
+<span class="sd">        ground. Unset, it is HYSPLIT's surface layer, the highest internal</span>
+<span class="sd">        level at or below 75 m, of the internal grid the particles record</span>
+<span class="sd">        (``particles.attrs["internal_grid"]``, as a HYSPLIT run's do).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -517,8 +561,9 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If a column is missing or a particle's rows are more than</span>
-<span class="sd">        :data:`MAX_STEP_SECONDS` apart.</span>
+<span class="sd">        If a column is missing, a particle's rows are more than</span>
+<span class="sd">        :data:`MAX_STEP_SECONDS` apart, or *surface_layer_depth* is unset and</span>
+<span class="sd">        the particles record no internal grid.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -540,7 +585,9 @@
 <span class="sd">    ...         "zagl": [10.0, 100.0, 10.0],</span>
 <span class="sd">    ...     }</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; dry_deposition_survival(p, velocity=0.01).round(4).tolist()</span>
+<span class="sd">    &gt;&gt;&gt; dry_deposition_survival(p, velocity=0.01, surface_layer_depth=50.0).round(</span>
+<span class="sd">    ...     4</span>
+<span class="sd">    ... ).tolist()</span>
 <span class="sd">    [0.9881, 0.9881, 0.9763]</span>
 <span class="sd">    """</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"particle"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"zagl"</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">]</span>
@@ -556,8 +603,9 @@
             <span class="sa">f</span><span class="s2">"these rows are up to </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> seconds apart. Have the "</span>
             <span class="s2">"transport model write a row every minute (HYSPLIT: outdt: 0)."</span>
         <span class="p">)</span>
-    <span class="n">below</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="s2">"zagl"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">surface_layer_depth</span>
-    <span class="k">return</span> <span class="n">survival</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">below</span><span class="p">,</span> <span class="n">velocity</span> <span class="o">/</span> <span class="n">surface_layer_depth</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span></div>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">_surface_layer_depth</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">surface_layer_depth</span><span class="p">)</span>
+    <span class="n">below</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="s2">"zagl"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">depth</span>
+    <span class="k">return</span> <span class="n">survival</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">below</span><span class="p">,</span> <span class="n">velocity</span> <span class="o">/</span> <span class="n">depth</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span></div>
 
 
 
@@ -577,13 +625,14 @@
 
     <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dry_deposition"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dry_deposition"</span>
     <span class="n">velocity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Dry deposition velocity, in m/s."</span><span class="p">)</span>
-    <span class="n">surface_layer_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="mf">50.0</span><span class="p">,</span>
+    <span class="n">surface_layer_depth</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span>
         <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
             <span class="s2">"Depth of the layer the tracer deposits from, in meters above "</span>
-            <span class="s2">"ground. HYSPLIT uses its lowest internal level at or below 75 m, "</span>
-            <span class="s2">"50 m on HRRR."</span>
+            <span class="s2">"ground. Unset, it is HYSPLIT's: the highest internal level at or "</span>
+            <span class="s2">"below 75 m of the run's internal grid, 50 m on HRRR. Particles "</span>
+            <span class="s2">"that record no internal grid need it set."</span>
         <span class="p">),</span>
     <span class="p">)</span>
 

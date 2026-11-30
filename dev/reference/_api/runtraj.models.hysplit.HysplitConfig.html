@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -580,6 +580,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Bounds.html">stilt.Bounds</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.Bounds.contains.html">stilt.Bounds.contains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stilt.Bounds.from_bbox.html">stilt.Bounds.from_bbox</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Grid.html">stilt.Grid</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -826,16 +827,16 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.write_inputs.html">runtraj.models.hysplit.write_inputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.run_hycs_std.html">runtraj.models.hysplit.run_hycs_std</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.read_particle_dat.html">runtraj.models.hysplit.read_particle_dat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.FailureReason.html">runtraj.models.hysplit.FailureReason</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.FailureReason.html">runtraj.exceptions.FailureReason</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../exceptions.html">Exceptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.RuntrajError.html">runtraj.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.SimulationError.html">runtraj.exceptions.SimulationError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MeteorologyError.html">runtraj.exceptions.MeteorologyError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDied.html">runtraj.exceptions.WorkerDied</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDiedError.html">runtraj.exceptions.WorkerDiedError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.HYSPLITNotFoundError.html">runtraj.exceptions.HYSPLITNotFoundError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MissingClass.html">runtraj.exceptions.MissingClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MissingClassError.html">runtraj.exceptions.MissingClassError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -942,7 +943,7 @@ count (<code class="xref py py-data docutils literal notranslate"><span class="p
 are refused with the reason (<code class="xref py py-data docutils literal notranslate"><span class="pre">ICHEM_REFUSED</span></code>), and so are the
 settings HYSPLIT would change, ignore or stop on with the one set. A concentration
 run leaves out the particle file’s settings
-(<code class="xref py py-data docutils literal notranslate"><span class="pre">PARTICLES_SETTINGS</span></code>), which a <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block may set for
+(<code class="xref py py-data docutils literal notranslate"><span class="pre">PARTICLE_SETTINGS</span></code>), which a <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block may set for
 its particle variants; <code class="docutils literal notranslate"><span class="pre">pollutants</span></code>, <code class="docutils literal notranslate"><span class="pre">grids</span></code> and <code class="docutils literal notranslate"><span class="pre">conversions</span></code>
 without <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">concentration</span></code> are refused. A particle-mode run
 records no <code class="docutils literal notranslate"><span class="pre">mode</span></code>, <code class="docutils literal notranslate"><span class="pre">pollutants</span></code> or <code class="docutils literal notranslate"><span class="pre">grids</span></code>, so its settings
@@ -1013,7 +1014,7 @@ refused, since nothing in a trajectory run is random.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">varsiwant</span></code></p></td>
-<td><p>Particle variables <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> writes to the trajectory output, by the lowercase four-letter names HYSPLIT reads. Each is a column of the particles under the same name, except <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, and <code class="docutils literal notranslate"><span class="pre">lati</span></code>. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">particle</span></code> it must hold <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code>, which the particle table needs; the other modes do not read it. <code class="docutils literal notranslate"><span class="pre">zcfx</span></code> is the vertical displacement by convective flux along the trajectory, in m. <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> gets <code class="docutils literal notranslate"><span class="pre">dswf</span></code> as <code class="docutils literal notranslate"><span class="pre">DSWF</span></code>, as HYSPLIT 5.2 and later fills it only then. The default is HYSPLIT’s own list of 20.</p></td>
+<td><p>Particle variables <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> writes to the trajectory output, by the lowercase four-letter names HYSPLIT reads. Each is a column of the particles under the same name, except <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, and <code class="docutils literal notranslate"><span class="pre">lati</span></code>. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">particle</span></code> it must hold <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code>, which the particle table needs; the other modes do not read it. <code class="docutils literal notranslate"><span class="pre">zcfx</span></code> is the vertical displacement by convective flux along the trajectory, in m. <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> gets <code class="docutils literal notranslate"><span class="pre">dswf</span></code> as <code class="docutils literal notranslate"><span class="pre">DSWF</span></code>, as HYSPLIT 5.2 and later fills it only then. Earlier versions do not fill <code class="docutils literal notranslate"><span class="pre">dswf</span></code> at all (it is 0 in every row), so a <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> you set that holds <code class="docutils literal notranslate"><span class="pre">dswf</span></code> is refused on them. The default is HYSPLIT’s own list of 20; on HYSPLIT before 5.2.0 a run leaves <code class="docutils literal notranslate"><span class="pre">dswf</span></code> out of it.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">['time',</span> <span class="pre">'indx',</span> <span class="pre">'long',</span> <span class="pre">'lati',</span> <span class="pre">'zagl',</span> <span class="pre">'sigw',</span> <span class="pre">'tlgr',</span> <span class="pre">'zsfc',</span> <span class="pre">'temp',</span> <span class="pre">'samt',</span> <span class="pre">'foo...</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">capemin</span></code></p></td>
@@ -1241,7 +1242,7 @@ refused, since nothing in a trajectory run is random.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tout</span></code></p></td>
-<td><p>Trajectory output interval, in minutes: the time between the rows of a trajectory. Read only in <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code>, where it is 60 by default, and under an hour must divide 60 (HYSPLIT lowers any other to one that does).</p></td>
+<td><p>Trajectory output interval, in minutes: the time between the rows of a trajectory. Read only in <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code>, where it is 60 by default, and under an hour must divide 60 (HYSPLIT lowers any other to one that does). Another mode refuses it when set: that mode does not read it, and it would only change the settings folder.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tm_tpot</span></code></p></td>
@@ -1329,7 +1330,7 @@ refused, since nothing in a trajectory run is random.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">25000.0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ziscale</span></code></p></td>
-<td><p>Factor applied to the mixed-layer height, written to HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">ZICONTROL</span></code> file. 1.0 leaves it unscaled. A single value applies to every hour of the run. A list gives one factor per hour from the release (at most 150), and later hours are unscaled. HYSPLIT applies <code class="docutils literal notranslate"><span class="pre">kmix0</span></code> after the factor, so the mixed layer never drops below <code class="docutils literal notranslate"><span class="pre">kmix0</span></code>. A negative value uses the meteorology’s own PBL height where the met files carry one.</p></td>
+<td><p>Factor applied to the mixed-layer height, written to HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">ZICONTROL</span></code> file. 1.0 leaves it unscaled. A single value applies to every hour of the run. A list gives one factor per hour from the release (at most 150), and later hours are unscaled. HYSPLIT applies <code class="docutils literal notranslate"><span class="pre">kmix0</span></code> after the factor, so the mixed layer never drops below <code class="docutils literal notranslate"><span class="pre">kmix0</span></code>. A negative value uses the meteorology’s own PBL height where the met files carry one. A number and a list of that number run alike but are two settings folders.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">siguverr</span></code></p></td>

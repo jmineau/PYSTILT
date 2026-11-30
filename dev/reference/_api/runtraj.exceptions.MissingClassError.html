@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>runtraj.models.hysplit.FailureReason &#8212; PYSTILT dev</title>
+    <title>runtraj.exceptions.MissingClassError &#8212; PYSTILT dev</title>
   
   
   
@@ -42,13 +42,13 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../_static/design-tabs.js?v=f930bc37"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/_api/runtraj.models.hysplit.FailureReason';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/_api/runtraj.exceptions.MissingClassError';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/PYSTILT/switcher.json';
@@ -59,13 +59,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Exceptions" href="../exceptions.html" />
-    <link rel="prev" title="runtraj.models.hysplit.read_particle_dat" href="runtraj.models.hysplit.read_particle_dat.html" />
+    <link rel="next" title="stilt.exceptions.EmptyFootprint" href="stilt.exceptions.EmptyFootprint.html" />
+    <link rel="prev" title="runtraj.exceptions.HYSPLITNotFoundError" href="runtraj.exceptions.HYSPLITNotFoundError.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PYSTILT">
-  <meta property="og:title" content="runtraj.models.hysplit.FailureReason">
+  <meta property="og:title" content="runtraj.exceptions.MissingClassError">
   <meta property="og:description" content="A Python implementation of the STILT Lagrangian atmospheric transport model.">
 
   </head>
@@ -580,6 +580,7 @@
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Bounds.html">stilt.Bounds</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.Bounds.contains.html">stilt.Bounds.contains</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stilt.Bounds.from_bbox.html">stilt.Bounds.from_bbox</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Grid.html">stilt.Grid</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -812,7 +813,7 @@
 </details></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="../hysplit.html">HYSPLIT Integration</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../hysplit.html">HYSPLIT Integration</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="runtraj.models.hysplit.HysplitConfig.html">runtraj.models.hysplit.HysplitConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitConfig.UNRECORDED.html">runtraj.models.hysplit.HysplitConfig.UNRECORDED</a></li>
 <li class="toctree-l3"><a class="reference internal" href="runtraj.models.hysplit.HysplitConfig.hourly_ziscale.html">runtraj.models.hysplit.HysplitConfig.hourly_ziscale</a></li>
@@ -826,16 +827,16 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.write_inputs.html">runtraj.models.hysplit.write_inputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.run_hycs_std.html">runtraj.models.hysplit.run_hycs_std</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.read_particle_dat.html">runtraj.models.hysplit.read_particle_dat</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">runtraj.models.hysplit.FailureReason</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.FailureReason.html">runtraj.exceptions.FailureReason</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../exceptions.html">Exceptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../exceptions.html">Exceptions</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="runtraj.RuntrajError.html">runtraj.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.SimulationError.html">runtraj.exceptions.SimulationError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MeteorologyError.html">runtraj.exceptions.MeteorologyError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDied.html">runtraj.exceptions.WorkerDied</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDiedError.html">runtraj.exceptions.WorkerDiedError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.HYSPLITNotFoundError.html">runtraj.exceptions.HYSPLITNotFoundError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MissingClass.html">runtraj.exceptions.MissingClass</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">runtraj.exceptions.MissingClassError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -883,9 +884,9 @@
     <li class="breadcrumb-item"><a href="../index.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../hysplit.html" class="nav-link">HYSPLIT Integration</a></li>
+    <li class="breadcrumb-item"><a href="../exceptions.html" class="nav-link">Exceptions</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">runtraj.models.hysplit.FailureReason</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">runtraj.exceptions.MissingClassError</span></li>
   </ul>
 </nav>
 </div>
@@ -902,63 +903,17 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="runtraj-models-hysplit-failurereason">
-<h1>runtraj.models.hysplit.FailureReason<a class="headerlink" href="#runtraj-models-hysplit-failurereason" title="Link to this heading">#</a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">runtraj.models.hysplit.</span></span><span class="sig-name descname"><span class="pre">FailureReason</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/models/hysplit/failures.html#FailureReason"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.models.hysplit.FailureReason" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/enum.html#enum.StrEnum" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></a></p>
-<p>Why a HYSPLIT run failed.</p>
-<p>The driver reads it from HYSPLIT’s log and <code class="docutils literal notranslate"><span class="pre">WARNING</span></code> file when the
-run ends, or knows it (a timeout, no particle, concentration or
-trajectory output, its exit status), and raises a
-<a class="reference internal" href="runtraj.exceptions.SimulationError.html#runtraj.exceptions.SimulationError" title="runtraj.exceptions.SimulationError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SimulationError</span></code></a> with it as <code class="docutils literal notranslate"><span class="pre">reason</span></code>. The
-worker records it with the simulation.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.MET_COVERAGE">
-<span class="sig-name descname"><span class="pre">MET_COVERAGE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'MET_COVERAGE'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.MET_COVERAGE" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.VARYING_MET_INTERVAL">
-<span class="sig-name descname"><span class="pre">VARYING_MET_INTERVAL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'VARYING_MET_INTERVAL'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.VARYING_MET_INTERVAL" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.NO_PARTICLE_DATA">
-<span class="sig-name descname"><span class="pre">NO_PARTICLE_DATA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'NO_PARTICLE_DATA'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.NO_PARTICLE_DATA" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.NO_CONCENTRATION_DATA">
-<span class="sig-name descname"><span class="pre">NO_CONCENTRATION_DATA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'NO_CONCENTRATION_DATA'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.NO_CONCENTRATION_DATA" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.NO_TRAJECTORIES_DATA">
-<span class="sig-name descname"><span class="pre">NO_TRAJECTORIES_DATA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'NO_TRAJECTORIES_DATA'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.NO_TRAJECTORIES_DATA" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.FORTRAN_RUNTIME_ERROR">
-<span class="sig-name descname"><span class="pre">FORTRAN_RUNTIME_ERROR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'FORTRAN_RUNTIME_ERROR'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.FORTRAN_RUNTIME_ERROR" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.TIMEOUT">
-<span class="sig-name descname"><span class="pre">TIMEOUT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'TIMEOUT'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.TIMEOUT" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.PARTICLE_LIMIT">
-<span class="sig-name descname"><span class="pre">PARTICLE_LIMIT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'PARTICLE_LIMIT'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.PARTICLE_LIMIT" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="runtraj.models.hysplit.FailureReason.EXIT_STATUS">
-<span class="sig-name descname"><span class="pre">EXIT_STATUS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'EXIT_STATUS'</span></span><a class="headerlink" href="#runtraj.models.hysplit.FailureReason.EXIT_STATUS" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
+  <section id="runtraj-exceptions-missingclasserror">
+<h1>runtraj.exceptions.MissingClassError<a class="headerlink" href="#runtraj-exceptions-missingclasserror" title="Link to this heading">#</a></h1>
+<dl class="py exception">
+<dt class="sig sig-object py" id="runtraj.exceptions.MissingClassError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">runtraj.exceptions.</span></span><span class="sig-name descname"><span class="pre">MissingClassError</span></span><a class="reference internal" href="../../_modules/runtraj/exceptions.html#MissingClassError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.exceptions.MissingClassError" title="Link to this definition">#</a></dt>
+<dd><p>A class that <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> names cannot be imported here.</p>
+<p>A transport model or a stage in another package is named by its import
+path (<code class="docutils literal notranslate"><span class="pre">class:</span> <span class="pre">mypkg.models.MyModel</span></code>), and every machine that opens the
+project needs that package: a settings folder is named from the class’s
+own settings, defaults included. The message names the package to
+install. The <code class="docutils literal notranslate"><span class="pre">runtraj</span></code> commands end with exit code 2.</p>
 </dd></dl>
 
 </section>
@@ -974,20 +929,20 @@ worker records it with the simulation.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="runtraj.models.hysplit.read_particle_dat.html"
+       href="runtraj.exceptions.HYSPLITNotFoundError.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">runtraj.models.hysplit.read_particle_dat</p>
+        <p class="prev-next-title">runtraj.exceptions.HYSPLITNotFoundError</p>
       </div>
     </a>
     <a class="right-next"
-       href="../exceptions.html"
+       href="stilt.exceptions.EmptyFootprint.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Exceptions</p>
+        <p class="prev-next-title">stilt.exceptions.EmptyFootprint</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1010,25 +965,14 @@ worker records it with the simulation.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason"><code class="docutils literal notranslate"><span class="pre">FailureReason</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.MET_COVERAGE"><code class="docutils literal notranslate"><span class="pre">FailureReason.MET_COVERAGE</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.VARYING_MET_INTERVAL"><code class="docutils literal notranslate"><span class="pre">FailureReason.VARYING_MET_INTERVAL</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.NO_PARTICLE_DATA"><code class="docutils literal notranslate"><span class="pre">FailureReason.NO_PARTICLE_DATA</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.NO_CONCENTRATION_DATA"><code class="docutils literal notranslate"><span class="pre">FailureReason.NO_CONCENTRATION_DATA</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.NO_TRAJECTORIES_DATA"><code class="docutils literal notranslate"><span class="pre">FailureReason.NO_TRAJECTORIES_DATA</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.FORTRAN_RUNTIME_ERROR"><code class="docutils literal notranslate"><span class="pre">FailureReason.FORTRAN_RUNTIME_ERROR</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.TIMEOUT"><code class="docutils literal notranslate"><span class="pre">FailureReason.TIMEOUT</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.PARTICLE_LIMIT"><code class="docutils literal notranslate"><span class="pre">FailureReason.PARTICLE_LIMIT</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.models.hysplit.FailureReason.EXIT_STATUS"><code class="docutils literal notranslate"><span class="pre">FailureReason.EXIT_STATUS</span></code></a></li>
-</ul>
-</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.exceptions.MissingClassError"><code class="docutils literal notranslate"><span class="pre">MissingClassError</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../../_sources/reference/_api/runtraj.models.hysplit.FailureReason.rst.txt">
+    <a href="../../_sources/reference/_api/runtraj.exceptions.MissingClassError.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

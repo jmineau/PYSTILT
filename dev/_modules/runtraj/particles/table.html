@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -698,10 +698,11 @@
 <span class="sd">    It needs nothing but the file: the release time in its metadata gives</span>
 <span class="sd">    the ``time`` column (UTC) back, from ``age``. ``age``, ``particle``, and any</span>
 <span class="sd">    float32 column come back as float64, whatever the model stored.</span>
-<span class="sd">    :func:`particles_metadata` reads the release and settings. A HYSPLIT</span>
-<span class="sd">    run's internal grid, which the file records, comes back in</span>
-<span class="sd">    ``attrs["internal_grid"]`` (``(nlvl, aa, bb, cc)``), where</span>
-<span class="sd">    :func:`runtraj.sampling.sample_met` reads it.</span>
+<span class="sd">    :func:`particles_metadata` reads the release and settings. The name of</span>
+<span class="sd">    the transport model that made them comes back in</span>
+<span class="sd">    ``attrs["transport_model"]``, and a HYSPLIT run's internal grid, which</span>
+<span class="sd">    the file records, in ``attrs["internal_grid"]`` (``(nlvl, aa, bb,</span>
+<span class="sd">    cc)``): :mod:`runtraj.sampling` reads both.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -715,12 +716,20 @@
 <span class="sd">    pandas.DataFrame</span>
 <span class="sd">        One row per particle per output step.</span>
 
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    FileNotFoundError</span>
+<span class="sd">        If there is no file at *path*.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; particles = runtraj.read_particles(sim.particles_path)  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; particles.runtraj.endpoints()  # doctest: +SKIP</span>
 <span class="sd">    """</span>
-    <span class="k">with</span> <span class="n">readable</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">source</span><span class="p">:</span>
+    <span class="n">where</span> <span class="o">=</span> <span class="n">location</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">where</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No particle file at </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">readable</span><span class="p">(</span><span class="n">where</span><span class="p">)</span> <span class="k">as</span> <span class="n">source</span><span class="p">:</span>
         <span class="n">pf</span> <span class="o">=</span> <span class="n">pq</span><span class="o">.</span><span class="n">ParquetFile</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
         <span class="n">stored</span> <span class="o">=</span> <span class="n">pf</span><span class="o">.</span><span class="n">schema_arrow</span><span class="o">.</span><span class="n">names</span>
         <span class="n">meta</span> <span class="o">=</span> <span class="n">pf</span><span class="o">.</span><span class="n">schema_arrow</span><span class="o">.</span><span class="n">metadata</span> <span class="ow">or</span> <span class="p">{}</span>
@@ -737,6 +746,10 @@
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_INT_COLUMNS</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="sa">b</span><span class="s2">"runtraj:settings"</span> <span class="ow">in</span> <span class="n">meta</span><span class="p">:</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="sa">b</span><span class="s2">"runtraj:settings"</span><span class="p">])</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"transport_model"</span><span class="p">]</span> <span class="o">=</span> <span class="n">model</span>
     <span class="k">if</span> <span class="sa">b</span><span class="s2">"runtraj:internal_grid"</span> <span class="ow">in</span> <span class="n">meta</span><span class="p">:</span>
         <span class="n">data</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"internal_grid"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="sa">b</span><span class="s2">"runtraj:internal_grid"</span><span class="p">]))</span>
     <span class="k">if</span> <span class="n">want_time</span> <span class="ow">and</span> <span class="s2">"age"</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>runtraj.exceptions.MissingClass &#8212; PYSTILT dev</title>
+    <title>stilt.Bounds.from_bbox &#8212; PYSTILT dev</title>
   
   
   
@@ -42,13 +42,13 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
     <script src="../../_static/design-tabs.js?v=f930bc37"></script>
-    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/_api/runtraj.exceptions.MissingClass';</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/_api/stilt.Bounds.from_bbox';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/PYSTILT/switcher.json';
@@ -59,13 +59,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="stilt.exceptions.EmptyFootprint" href="stilt.exceptions.EmptyFootprint.html" />
-    <link rel="prev" title="runtraj.exceptions.HYSPLITNotFoundError" href="runtraj.exceptions.HYSPLITNotFoundError.html" />
+    <link rel="next" title="stilt.Grid" href="stilt.Grid.html" />
+    <link rel="prev" title="stilt.Bounds.contains" href="stilt.Bounds.contains.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PYSTILT">
-  <meta property="og:title" content="runtraj.exceptions.MissingClass">
+  <meta property="og:title" content="stilt.Bounds.from_bbox">
   <meta property="og:description" content="A Python implementation of the STILT Lagrangian atmospheric transport model.">
 
   </head>
@@ -543,7 +543,7 @@
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../layout.html">Output Layout</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../configuration.html">Configuration</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../configuration.html">Configuration</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.ProjectConfig.html">stilt.ProjectConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.ProjectConfig.from_yaml.html">stilt.ProjectConfig.from_yaml</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.ProjectConfig.met_config.html">stilt.ProjectConfig.met_config</a></li>
@@ -578,8 +578,9 @@
 <li class="toctree-l3"><a class="reference internal" href="stilt.ExecutionConfig.fetch.html">stilt.ExecutionConfig.fetch</a></li>
 </ul>
 </details></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Bounds.html">stilt.Bounds</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="stilt.Bounds.html">stilt.Bounds</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="stilt.Bounds.contains.html">stilt.Bounds.contains</a></li>
+<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">stilt.Bounds.from_bbox</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Grid.html">stilt.Grid</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -826,16 +827,16 @@
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.write_inputs.html">runtraj.models.hysplit.write_inputs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.run_hycs_std.html">runtraj.models.hysplit.run_hycs_std</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.read_particle_dat.html">runtraj.models.hysplit.read_particle_dat</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.models.hysplit.FailureReason.html">runtraj.models.hysplit.FailureReason</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.FailureReason.html">runtraj.exceptions.FailureReason</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="../exceptions.html">Exceptions</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../exceptions.html">Exceptions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.RuntrajError.html">runtraj.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.SimulationError.html">runtraj.exceptions.SimulationError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MeteorologyError.html">runtraj.exceptions.MeteorologyError</a></li>
-<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDied.html">runtraj.exceptions.WorkerDied</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.WorkerDiedError.html">runtraj.exceptions.WorkerDiedError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.HYSPLITNotFoundError.html">runtraj.exceptions.HYSPLITNotFoundError</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">runtraj.exceptions.MissingClass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runtraj.exceptions.MissingClassError.html">runtraj.exceptions.MissingClassError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -883,9 +884,12 @@
     <li class="breadcrumb-item"><a href="../index.html" class="nav-link">API Reference</a></li>
     
     
-    <li class="breadcrumb-item"><a href="../exceptions.html" class="nav-link">Exceptions</a></li>
+    <li class="breadcrumb-item"><a href="../configuration.html" class="nav-link">Configuration</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">runtraj.exceptions.MissingClass</span></li>
+    
+    <li class="breadcrumb-item"><a href="stilt.Bounds.html" class="nav-link">stilt.Bounds</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">stilt.Bounds.from_bbox</span></li>
   </ul>
 </nav>
 </div>
@@ -902,17 +906,31 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="runtraj-exceptions-missingclass">
-<h1>runtraj.exceptions.MissingClass<a class="headerlink" href="#runtraj-exceptions-missingclass" title="Link to this heading">#</a></h1>
-<dl class="py exception">
-<dt class="sig sig-object py" id="runtraj.exceptions.MissingClass">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">runtraj.exceptions.</span></span><span class="sig-name descname"><span class="pre">MissingClass</span></span><a class="reference internal" href="../../_modules/runtraj/exceptions.html#MissingClass"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#runtraj.exceptions.MissingClass" title="Link to this definition">#</a></dt>
-<dd><p>A class that <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> names cannot be imported here.</p>
-<p>A transport model or a stage in another package is named by its import
-path (<code class="docutils literal notranslate"><span class="pre">class:</span> <span class="pre">mypkg.models.MyModel</span></code>), and every machine that opens the
-project needs that package: a settings folder is named from the class’s
-own settings, defaults included. The message names the package to
-install. The <code class="docutils literal notranslate"><span class="pre">runtraj</span></code> commands end with exit code 2.</p>
+  <section id="stilt-bounds-from-bbox">
+<h1>stilt.Bounds.from_bbox<a class="headerlink" href="#stilt-bounds-from-bbox" title="Link to this heading">#</a></h1>
+<dl class="py method">
+<dt class="sig sig-object py" id="stilt.Bounds.from_bbox">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Bounds.</span></span><span class="sig-name descname"><span class="pre">from_bbox</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bbox</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/spatial.html#Bounds.from_bbox"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.Bounds.from_bbox" title="Link to this definition">#</a></dt>
+<dd><p>Return the box of a <code class="docutils literal notranslate"><span class="pre">bbox</span></code>, <code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">south,</span> <span class="pre">east,</span> <span class="pre">north)</span></code> in degrees.</p>
+<p>This is the order of shapely’s <code class="docutils literal notranslate"><span class="pre">bounds</span></code>, and of the <code class="docutils literal notranslate"><span class="pre">bbox</span></code> argument
+of the other packages. It is not the order of a map’s <code class="docutils literal notranslate"><span class="pre">extent</span></code>,
+<code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">east,</span> <span class="pre">south,</span> <span class="pre">north)</span></code>. The box is checked as <code class="docutils literal notranslate"><span class="pre">Bounds(...)</span></code>
+checks its edges.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>bbox</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">(west,</span> <span class="pre">south,</span> <span class="pre">east,</span> <span class="pre">north)</span></code>: <code class="docutils literal notranslate"><span class="pre">(xmin,</span> <span class="pre">ymin,</span> <span class="pre">xmax,</span> <span class="pre">ymax)</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Self</span></code></a></span></p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">runtraj</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">utah</span> <span class="o">=</span> <span class="n">runtraj</span><span class="o">.</span><span class="n">Bounds</span><span class="o">.</span><span class="n">from_bbox</span><span class="p">((</span><span class="o">-</span><span class="mi">114</span><span class="p">,</span> <span class="mi">37</span><span class="p">,</span> <span class="o">-</span><span class="mi">109</span><span class="p">,</span> <span class="mi">42</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">utah</span> <span class="o">==</span> <span class="n">runtraj</span><span class="o">.</span><span class="n">Bounds</span><span class="p">(</span><span class="n">xmin</span><span class="o">=-</span><span class="mi">114</span><span class="p">,</span> <span class="n">xmax</span><span class="o">=-</span><span class="mi">109</span><span class="p">,</span> <span class="n">ymin</span><span class="o">=</span><span class="mi">37</span><span class="p">,</span> <span class="n">ymax</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
 </dd></dl>
 
 </section>
@@ -928,20 +946,20 @@ install. The <code class="docutils literal notranslate"><span class="pre">runtra
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="runtraj.exceptions.HYSPLITNotFoundError.html"
+       href="stilt.Bounds.contains.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">runtraj.exceptions.HYSPLITNotFoundError</p>
+        <p class="prev-next-title">stilt.Bounds.contains</p>
       </div>
     </a>
     <a class="right-next"
-       href="stilt.exceptions.EmptyFootprint.html"
+       href="stilt.Grid.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">stilt.exceptions.EmptyFootprint</p>
+        <p class="prev-next-title">stilt.Grid</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -964,14 +982,14 @@ install. The <code class="docutils literal notranslate"><span class="pre">runtra
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtraj.exceptions.MissingClass"><code class="docutils literal notranslate"><span class="pre">MissingClass</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stilt.Bounds.from_bbox"><code class="docutils literal notranslate"><span class="pre">Bounds.from_bbox()</span></code></a></li>
 </ul>
   </nav></div>
 
   <div class="sidebar-secondary-item">
 
   <div class="tocsection sourcelink">
-    <a href="../../_sources/reference/_api/runtraj.exceptions.MissingClass.rst.txt">
+    <a href="../../_sources/reference/_api/stilt.Bounds.from_bbox.rst.txt">
       <i class="fa-solid fa-file-lines"></i> Show Source
     </a>
   </div>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=2c279592"></script>
+    <script src="../../_static/documentation_options.js?v=ed91cbbd"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev32+g8f27b03d8" />
+  <meta name="docsearch:version" content="0.1.0a32.dev33+ge9153ccfa" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -815,13 +815,15 @@ new folder and the old one stays until you delete it (see
 <section id="releases-receptors">
 <h2>Releases (receptors)<a class="headerlink" href="#releases-receptors" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">releases.csv</span></code> holds the same information as STILT-R’s <code class="docutils literal notranslate"><span class="pre">receptors</span></code> data
-frame. PYSTILT says <em>release</em> where STILT-R says <em>receptor</em>. STILT-R’s column names <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code> work as they
-are. Rename <code class="docutils literal notranslate"><span class="pre">run_time</span></code> to <code class="docutils literal notranslate"><span class="pre">time</span></code>. In the particle table, STILT-R’s
+frame. PYSTILT says <em>release</em> where STILT-R says <em>receptor</em>. Rename STILT-R’s
+<code class="docutils literal notranslate"><span class="pre">run_time</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code> to <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>,
+<code class="docutils literal notranslate"><span class="pre">latitude</span></code>, and <code class="docutils literal notranslate"><span class="pre">altitude</span></code>: a file with STILT-R’s names is refused,
+naming the column to use. In the particle table, STILT-R’s
 <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, and <code class="docutils literal notranslate"><span class="pre">xhgt</span></code> are <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code>,
 <code class="docutils literal notranslate"><span class="pre">particle</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code>, and <code class="docutils literal notranslate"><span class="pre">release_height</span></code>. PYSTILT’s <code class="docutils literal notranslate"><span class="pre">time</span></code> column is
 the UTC time of each row, so a script that filters on STILT-R’s <code class="docutils literal notranslate"><span class="pre">time</span></code>
 in minutes must use <code class="docutils literal notranslate"><span class="pre">age</span></code>, which is in seconds.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,long,lati,zagl
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,altitude
 2015-07-05 00:00:00,-111.8472,40.7665,21
 </pre></div>
 </div>
