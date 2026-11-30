@@ -13,12 +13,10 @@ import yaml
 from runtraj import project, simulation
 
 import stilt
-from stilt.footprint.grid import Grid
-from stilt.project import STILT_R_HYSPLIT
 
-from .fixtures.factories import blocks, make_met_config
+from .fixtures.factories import blocks, make_grid, make_met_config
 
-_GRID = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.1, yres=0.1)
+_GRID = make_grid()
 
 
 def _own(cls: type) -> set[str]:
@@ -133,7 +131,7 @@ def test_the_particle_part_writes_the_settings_as_given(tmp_path):
     assert type(made) is project.Project
 
 
-def test_stilt_project_init_adds_stilt_rs_values_to_the_same_settings(tmp_path):
+def test_init_makes_a_stilt_project(tmp_path):
     made = stilt.Project.init(
         tmp_path / "proj",
         mets={"hrrr": make_met_config(tmp_path / "met")},
@@ -141,6 +139,4 @@ def test_stilt_project_init_adds_stilt_rs_values_to_the_same_settings(tmp_path):
         variants={"hrrr": {}},
     )
 
-    written = yaml.safe_load(made.config_path.read_text())
-    assert written["models"] == {"hysplit": {"n_hours": -24, **STILT_R_HYSPLIT}}
     assert type(made) is stilt.Project

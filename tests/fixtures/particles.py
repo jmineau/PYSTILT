@@ -5,7 +5,32 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from runtraj.particles import add_release_heights
-from runtraj.releases import PointRelease, Release
+from runtraj.releases import ColumnRelease, PointRelease, Release
+
+from .factories import make_release
+
+#: A release that gives no release height of its own: a column.
+NO_POINT = ColumnRelease(
+    time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, bottom=0, top=1000
+)
+
+
+def particles_basic() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "age": [-3600, -7200],
+            "particle": [1, 1],
+            "lon": [-111.9, -112.0],
+            "lat": [40.7, 40.6],
+            "zagl": [10.0, 20.0],
+            "foot": [1e-5, 2e-5],
+            "dens": [1.2, 1.2],
+            "samt": [60.0, 60.0],
+            "sigw": [0.1, 0.1],
+            "tlgr": [10.0, 10.0],
+            "mlht": [500.0, 500.0],
+        }
+    )
 
 
 def finished(particles: pd.DataFrame, release: Release) -> pd.DataFrame:
@@ -20,9 +45,7 @@ def finished(particles: pd.DataFrame, release: Release) -> pd.DataFrame:
 
 def point_at(altitude: float) -> PointRelease:
     """Return a point release at *altitude* m above ground, for the near-field correction."""
-    return PointRelease(
-        time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, altitude=altitude
-    )
+    return make_release(altitude=altitude)
 
 
 def random_walk(

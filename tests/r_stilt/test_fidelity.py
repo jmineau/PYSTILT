@@ -34,6 +34,7 @@ import xarray as xr
 from runtraj.models.hysplit.driver import find_hycs_std, setup_seed
 
 from ..fixtures.r_stilt_reference import (
+    ALL_SCENARIOS,
     ReferenceScenario,
     as_stilt_r,
     stilt_r_bounds,
@@ -301,6 +302,16 @@ def _r_footprint_from_traj(
 # ---------------------------------------------------------------------------
 
 
+def _only(keep) -> pytest.MarkDecorator:
+    """Run a test for the scenarios *keep* accepts, so a skip means something is missing."""
+    return pytest.mark.parametrize(
+        "scenario_outputs",
+        [s for s in ALL_SCENARIOS if keep(s)],
+        indirect=True,
+        ids=lambda s: s.name,
+    )
+
+
 def test_setup_cfg_pins_krand_and_seed(scenario_outputs: dict) -> None:
     """SETUP.CFG written by PYSTILT contains the expected RNG controls."""
     s: ReferenceScenario = scenario_outputs["scenario"]
@@ -320,6 +331,7 @@ def test_hysplit_binary_matches_r(r_stilt_dir: Path) -> None:
     _assert_hysplit_binary_matches_r(r_stilt_dir)
 
 
+@_only(lambda s: s.altitude_ref == "msl" and s.hnf_plume)
 def test_msl_hnf_foot_intentionally_differs_from_r(
     scenario_outputs: dict,
     r_stilt_dir: Path,
@@ -334,8 +346,6 @@ def test_msl_hnf_foot_intentionally_differs_from_r(
     "restoring parity" by reintroducing the bug.
     """
     s: ReferenceScenario = scenario_outputs["scenario"]
-    if not (s.altitude_ref == "msl" and s.hnf_plume):
-        pytest.skip("only the msl hnf_plume scenario diverges from STILT-R")
     _assert_hysplit_binary_matches_r(r_stilt_dir)
 
     cols = ("particle", "age", "foot", "foot_no_hnf_dilution")
@@ -356,6 +366,7 @@ def test_msl_hnf_foot_intentionally_differs_from_r(
     )
 
 
+@_only(lambda s: s.n_hours > 0 and not s.time_integrate)
 def test_forward_layers_intentionally_differ_from_r(
     scenario_outputs: dict,
     rscript: str,
@@ -370,8 +381,6 @@ def test_forward_layers_intentionally_differ_from_r(
     next hour's. PYSTILT's has six layers (#509).
     """
     s: ReferenceScenario = scenario_outputs["scenario"]
-    if s.n_hours <= 0 or s.time_integrate:
-        pytest.skip("only a forward run in hourly layers differs")
     py_ds = xr.open_dataset(scenario_outputs["foot"])
     r_ds = _r_footprint_from_traj(
         tmp_path / s.name,
@@ -385,6 +394,7 @@ def test_forward_layers_intentionally_differ_from_r(
     assert r_ds.sizes["time"] == s.n_hours + 1
 
 
+@_only(lambda s: "+proj=longlat" not in s.projection)
 def test_projected_smoothing_intentionally_differs_from_r(
     scenario_outputs: dict,
     rscript: str,
@@ -408,8 +418,6 @@ def test_projected_smoothing_intentionally_differs_from_r(
     import stilt
 
     s: ReferenceScenario = scenario_outputs["scenario"]
-    if "+proj=longlat" in s.projection:
-        pytest.skip("only the projected scenario smooths differently from STILT-R")
     smoothed = dataclasses.replace(s, smooth_factor=1.0)
 
     particles = stilt.read_particles(scenario_outputs["traj"])
@@ -440,6 +448,7 @@ def test_projected_smoothing_intentionally_differs_from_r(
     assert py.max() < r.max(), f"[{s.name}] smoothing no longer lowers the peak."
 
 
+@_only(lambda s: s.shares_trajectory_with is None)
 def test_trajectory_matches_r(
     scenario_outputs: dict,
     r_stilt_dir: Path,
@@ -455,11 +464,6 @@ def test_trajectory_matches_r(
     paying a second HYSPLIT invocation.
     """
     s: ReferenceScenario = scenario_outputs["scenario"]
-    if scenario_outputs["r_traj"] is None:
-        pytest.skip(
-            f"[{s.name}] trajectory identical to '{s.shares_trajectory_with}'; "
-            "covered by that scenario's test_trajectory_matches_r"
-        )
     _assert_hysplit_binary_matches_r(r_stilt_dir)
     compare_columns = _trajectory_compare_columns(s)
 
@@ -532,6 +536,7 @@ def test_footprint_matches_r(
     _assert_footprint_deep(py_ds, r_ds, s)
 
 
+@_only(lambda s: s.error_variant is not None and s.shares_trajectory_with is None)
 def test_error_trajectory_matches_r(
     scenario_outputs: dict,
     r_stilt_dir: Path,
@@ -545,9 +550,9 @@ def test_error_trajectory_matches_r(
     should agree at the same tolerance as the main trajectory.
     """
     s: ReferenceScenario = scenario_outputs["scenario"]
-    if scenario_outputs.get("r_error_traj") is None:
-        pytest.skip(f"[{s.name}] No WINDERR params — not a WINDERR scenario")
-
+    assert scenario_outputs["r_error_traj"] is not None, (
+        f"[{s.name}] STILT-R wrote no error trajectory"
+    )
     _assert_hysplit_binary_matches_r(r_stilt_dir)
 
     error_traj_path = scenario_outputs.get("error_traj_hnf")

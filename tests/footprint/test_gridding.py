@@ -28,7 +28,7 @@ from stilt.footprint.gridding import (
 )
 from stilt.footprint.io import read_footprint, write_footprint
 
-from ..fixtures.factories import projected_grid
+from ..fixtures.factories import make_grid, make_release, projected_grid
 
 
 def _in_seconds(particles: pd.DataFrame) -> pd.DataFrame:
@@ -64,10 +64,6 @@ def _particles_in_domain(n: int = 30, seed: int = 42) -> pd.DataFrame:
     )
 
 
-def _grid(xres=0.1, yres=0.1):
-    return Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=xres, yres=yres)
-
-
 def _moved(release: PointRelease, longitude: float, latitude: float) -> PointRelease:
     """*release* at another place: the one test particles were released from."""
     return release.model_copy(update={"longitude": longitude, "latitude": latitude})
@@ -96,7 +92,7 @@ def _interior_particles(n: int = 40, seed: int = 55) -> pd.DataFrame:
 
 
 def _interior_footprint(particles, release, smooth_factor: float = 0.0):
-    return calc_footprint(particles, release, _grid(), smooth_factor=smooth_factor)
+    return calc_footprint(particles, release, make_grid(), smooth_factor=smooth_factor)
 
 
 def _first_hour_particles(n: int = 20, seed: int = 0) -> pd.DataFrame:
@@ -128,14 +124,14 @@ def test_make_gauss_kernel_sigma_zero():
 
 def test_calc_footprint_returns_footprint_instance(point_release):
     particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, _grid())
+    foot = calc_footprint(particles, point_release, make_grid())
     assert foot is not None
     assert isinstance(foot, xr.DataArray)
 
 
 def test_calc_footprint_dims_are_time_lat_lon(point_release):
     particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, _grid())
+    foot = calc_footprint(particles, point_release, make_grid())
     assert foot is not None
     assert tuple(foot.dims) == ("time", "lat", "lon")
 
@@ -153,12 +149,12 @@ def test_calc_footprint_raises_when_particles_outside_domain(
 def test_calc_footprint_raises_when_there_are_no_particles(point_release):
     particles = _particles_in_domain().iloc[0:0]
     with pytest.raises(EmptyFootprint):
-        calc_footprint(particles, point_release, _grid())
+        calc_footprint(particles, point_release, make_grid())
 
 
 def test_calc_footprint_assigns_name(point_release):
     particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, _grid(), name="test")
+    foot = calc_footprint(particles, point_release, make_grid(), name="test")
     assert foot is not None
     assert foot.stilt.name == "test"
 
@@ -185,8 +181,8 @@ def test_ten_minute_layers_are_stamped_every_ten_minutes_and_sum_to_the_hours(
     """Each 10-minute layer holds its own particle rows; six of them make the hour."""
     particles = _particles_every_ten_minutes()
     point_release = _moved(point_release, -113.5, 39.5)
-    hourly = calc_footprint(particles, point_release, _grid())
-    tens = calc_footprint(particles, point_release, _grid(), tres="10min")
+    hourly = calc_footprint(particles, point_release, make_grid())
+    tens = calc_footprint(particles, point_release, make_grid(), tres="10min")
 
     expected = [
         pd.Timestamp(point_release.time) - pd.Timedelta(minutes=10 * k)
@@ -204,8 +200,8 @@ def test_ten_minute_layers_are_stamped_every_ten_minutes_and_sum_to_the_hours(
 def test_two_hour_layers_hold_two_hourly_layers(point_release):
     particles = _particles_every_ten_minutes()
     point_release = _moved(point_release, -113.5, 39.5)
-    hourly = calc_footprint(particles, point_release, _grid())
-    two = calc_footprint(particles, point_release, _grid(), tres="2h")
+    hourly = calc_footprint(particles, point_release, make_grid())
+    two = calc_footprint(particles, point_release, make_grid(), tres="2h")
 
     assert len(two.time) == 1
     assert two.time.values[0] == np.datetime64(
@@ -217,7 +213,7 @@ def test_two_hour_layers_hold_two_hourly_layers(point_release):
 @pytest.mark.parametrize("tres", ["0min", "-10min", "90s", 15])
 def test_a_layer_length_must_be_positive_whole_minutes(point_release, tres):
     with pytest.raises(ValueError, match="tres"):
-        calc_footprint(_particles_in_domain(), point_release, _grid(), tres=tres)
+        calc_footprint(_particles_in_domain(), point_release, make_grid(), tres=tres)
 
 
 @pytest.mark.parametrize(
@@ -240,7 +236,7 @@ def test_a_layer_length_is_written_one_way(tres, written):
 def test_calc_footprint_nonnegative_foot_values(point_release):
     """Footprint values should be non-negative."""
     particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, _grid())
+    foot = calc_footprint(particles, point_release, make_grid())
     assert foot is not None
     assert float(foot.values.min()) >= 0.0
 
@@ -248,7 +244,7 @@ def test_calc_footprint_nonnegative_foot_values(point_release):
 def test_calc_footprint_smooth_factor_zero(point_release):
     """smooth_factor=0 is equivalent to no smoothing (identity kernel)."""
     particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, _grid(), smooth_factor=0.0)
+    foot = calc_footprint(particles, point_release, make_grid(), smooth_factor=0.0)
     assert foot is not None
 
 
@@ -256,7 +252,7 @@ def test_calc_footprint_irregular_grid_uses_complete_cells(point_release):
     particles = _particles_in_domain()
 
     foot = calc_footprint(
-        particles, point_release, _grid(xres=0.3, yres=0.4), smooth_factor=0.0
+        particles, point_release, make_grid(xres=0.3, yres=0.4), smooth_factor=0.0
     )
 
     np.testing.assert_allclose(foot.lon.values, [-113.85, -113.55, -113.25])
@@ -267,7 +263,7 @@ def test_calc_footprint_irregular_grid_uses_complete_cells(point_release):
 def test_calc_footprint_non_square_resolution_is_finite(point_release):
     particles = _particles_in_domain()
 
-    foot = calc_footprint(particles, point_release, _grid(xres=0.01, yres=0.05))
+    foot = calc_footprint(particles, point_release, make_grid(xres=0.01, yres=0.05))
 
     assert foot.sizes["lon"] == 100
     assert foot.sizes["lat"] == 20
@@ -277,7 +273,7 @@ def test_calc_footprint_non_square_resolution_is_finite(point_release):
 
 def test_calc_footprint_grid_property(point_release):
     particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, _grid())
+    foot = calc_footprint(particles, point_release, make_grid())
     assert foot is not None
     assert foot.stilt.grid.xres == pytest.approx(0.1)
 
@@ -684,7 +680,7 @@ def test_calc_footprint_smooth_zero_assigns_exact_cells(point_release):
     operation distributes sensitivity to wrong cells, corrupting the spatial pattern
     of all no-smooth footprints.
     """
-    grid = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.1, yres=0.1)
+    grid = make_grid()
 
     # 10 identical particles exactly at the centre of cell (start=-113.9, centre=-113.85)
     n = 10
@@ -738,7 +734,7 @@ def test_concentration_reconstruction_from_known_footprint(point_release):
     Expected concentration:
       c = F_A * q_A + F_B * q_B = 1e-4 * 5 + 1.5e-4 * 8 = 1.7e-3 ppm ≈ 1.7 ppb
     """
-    grid = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.1, yres=0.1)
+    grid = make_grid()
 
     n_a, n_b = 10, 10
     n_total = n_a + n_b
@@ -1312,11 +1308,17 @@ def test_longlat_kernel_of_particles_that_circled_the_globe_is_the_kernel_of_the
 
 
 @pytest.mark.parametrize(
-    "grid_bounds",
-    [(40.0, 100.0), (-30.0, 30.0), (-180.0, 180.0)],
-    ids=["asia", "around_0", "global"],
+    ("grid_bounds", "cloud_lon"),
+    [
+        # A cloud more than 5 degrees off the grid leaves no footprint to compare.
+        pytest.param((40.0, 100.0), 68.15, id="68.15-asia"),
+        pytest.param((40.0, 100.0), 68.3, id="68.3-asia"),
+        pytest.param((-30.0, 30.0), 0.2, id="0.2-around_0"),
+        pytest.param((-180.0, 180.0), 68.15, id="68.15-global"),
+        pytest.param((-180.0, 180.0), 68.3, id="68.3-global"),
+        pytest.param((-180.0, 180.0), 0.2, id="0.2-global"),
+    ],
 )
-@pytest.mark.parametrize("cloud_lon", [68.15, 68.3, 0.2])
 def test_footprint_does_not_depend_on_where_the_release_was(
     point_release, grid_bounds, cloud_lon
 ):
@@ -1328,8 +1330,6 @@ def test_footprint_does_not_depend_on_where_the_release_was(
     the nonzero cells it has at 60 degrees.
     """
     west, east = grid_bounds
-    if not west - 5 < cloud_lon < east + 5:
-        pytest.skip("a cloud this far from the grid leaves no footprint")
     xres = 0.25 if east - west > 100 else 0.1
     grid = Grid(xmin=west, xmax=east, ymin=20.0, ymax=70.0, xres=xres, yres=xres)
     feet = []
@@ -1888,7 +1888,7 @@ def test_projected_footprint_on_cells_that_are_not_square_keeps_its_total(
 
 def test_calc_footprint_returns_a_named_dataarray_with_its_release(point_release):
     particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, _grid(), name="hrrr")
+    foot = calc_footprint(particles, point_release, make_grid(), name="hrrr")
     assert isinstance(foot, xr.DataArray)
     assert foot.name == "foot"
     assert foot["release"].item() == str(point_release.id)
@@ -1953,9 +1953,7 @@ _NEAR_GRID = Grid(xmin=-112.0, xmax=-111.7, ymin=40.7, ymax=40.9, xres=0.01, yre
 
 
 def test_calc_footprint_applies_the_near_field_correction_with_hnf_plume():
-    release = PointRelease(
-        time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, altitude=5.0
-    )
+    release = make_release()
     particles = _near_field_particles()
     corrected = calc_footprint(particles, release, _NEAR_GRID, smooth_factor=0)
     plain = calc_footprint(
@@ -1978,9 +1976,7 @@ def test_calc_footprint_applies_the_near_field_correction_with_hnf_plume():
 
 
 def test_calc_footprint_records_the_footprint_depth_it_used():
-    release = PointRelease(
-        time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, altitude=5.0
-    )
+    release = make_release()
     foot = calc_footprint(
         _near_field_particles(), release, _NEAR_GRID, footprint_depth=100.0
     )
@@ -1988,9 +1984,7 @@ def test_calc_footprint_records_the_footprint_depth_it_used():
 
 
 def test_calc_footprint_reads_footprint_depth_for_the_near_field_correction():
-    release = PointRelease(
-        time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, altitude=5.0
-    )
+    release = make_release()
     particles = _near_field_particles()
     deep = calc_footprint(particles, release, _NEAR_GRID, smooth_factor=0)
     shallow = calc_footprint(

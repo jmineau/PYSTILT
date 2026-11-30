@@ -13,32 +13,10 @@ from runtraj.particles import (
     read_particles,
     write_particles,
 )
-from runtraj.releases import ColumnRelease, PointRelease
+from runtraj.releases import PointRelease
 
-from ..fixtures.particles import finished
-
-#: A release that gives no release height of its own: a column.
-_NO_POINT = ColumnRelease(
-    time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, bottom=0, top=1000
-)
-
-
-def _particles_basic() -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            "age": [-3600, -7200],
-            "particle": [1, 1],
-            "lon": [-111.9, -112.0],
-            "lat": [40.7, 40.6],
-            "zagl": [10.0, 20.0],
-            "foot": [1e-5, 2e-5],
-            "dens": [1.2, 1.2],
-            "samt": [60.0, 60.0],
-            "sigw": [0.1, 0.1],
-            "tlgr": [10.0, 10.0],
-            "mlht": [500.0, 500.0],
-        }
-    )
+from ..fixtures.factories import make_grid
+from ..fixtures.particles import finished, particles_basic
 
 
 def _params(tmp_path) -> HysplitConfig:
@@ -67,7 +45,7 @@ def test_parquet_roundtrip_preserves_naive_utc_from_tz_aware_release(tmp_path):
     # Release normalizes tz-aware input to naive UTC.
     assert aware_release.time.tzinfo is None
 
-    traj = finished(_particles_basic(), aware_release)
+    traj = finished(particles_basic(), aware_release)
 
     path = tmp_path / "traj.parquet"
     params = _params(tmp_path)
@@ -104,9 +82,9 @@ def _finish(particles, release):
 
 def test_finished_particles_keep_the_uncorrected_foot(point_release):
     """A run's particles are stored as the model left them; the footprint applies the correction."""
-    traj = finished(_particles_basic(), point_release)
+    traj = finished(particles_basic(), point_release)
     assert "foot_no_hnf_dilution" not in traj.columns
-    assert traj["foot"].tolist() == _particles_basic()["foot"].tolist()
+    assert traj["foot"].tolist() == particles_basic()["foot"].tolist()
 
 
 def test_footprint_calculate_from_trajectory(point_release, tmp_path):
@@ -114,7 +92,7 @@ def test_footprint_calculate_from_trajectory(point_release, tmp_path):
     from stilt.footprint import calc_footprint
     from stilt.footprint.grid import Grid
 
-    traj = finished(_particles_basic(), point_release)
+    traj = finished(particles_basic(), point_release)
     grid = Grid(xmin=-115.0, xmax=-110.0, ymin=38.0, ymax=43.0, xres=0.1, yres=0.1)
     # particles are at [-111.9, -112.0] x [40.7, 40.6] - inside the grid
     result = calc_footprint(traj, point_release, grid)
@@ -124,7 +102,6 @@ def test_footprint_calculate_from_trajectory(point_release, tmp_path):
 def test_calc_footprint_regenerates_a_footprint_on_a_new_grid(tmp_path):
     """calc_footprint makes a footprint on any grid from stored particles."""
     from stilt.footprint import calc_footprint
-    from stilt.footprint.grid import Grid
 
     rng = np.random.default_rng(0)
     n = 20
@@ -142,7 +119,7 @@ def test_calc_footprint_regenerates_a_footprint_on_a_new_grid(tmp_path):
         time="2023-01-01 12:00:00", longitude=-113.5, latitude=39.5, altitude=5.0
     )
     traj = finished(particles, release)
-    grid = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.1, yres=0.1)
+    grid = make_grid()
     from runtraj.transforms import FirstOrderLifetime
 
     fp = calc_footprint(traj, release, grid, name="coarse")

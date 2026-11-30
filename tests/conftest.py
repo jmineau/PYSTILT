@@ -6,11 +6,11 @@ import shutil
 from pathlib import Path
 
 import pytest
-from runtraj.releases import ColumnRelease, PointRelease
+from runtraj.releases import ColumnRelease
 
 from stilt.footprint.grid import Grid
 
-from .fixtures.factories import make_hysplit_dir
+from .fixtures.factories import make_hysplit_dir, make_release
 
 # ---------------------------------------------------------------------------
 # Marker - apply to every test that needs real met + HYSPLIT
@@ -179,12 +179,7 @@ def met_dir() -> Path:
 @pytest.fixture
 def point_release():
     """A simple single-point release."""
-    return PointRelease(
-        time=dt.datetime(2023, 1, 1, 12, 0),
-        longitude=-111.85,
-        latitude=40.77,
-        altitude=5.0,
-    )
+    return make_release()
 
 
 @pytest.fixture
