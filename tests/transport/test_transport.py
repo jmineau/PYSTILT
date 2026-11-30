@@ -70,31 +70,6 @@ def test_stilt_r_settings_are_particle_mode_only():
         StiltRConfig.model_validate({**settings, "ichem": 2})
 
 
-def _fake_hysplit(monkeypatch) -> dict:
-    """Stand in for writing the inputs, running hycs_std, and reading its particles; return what they were given."""
-    from runtraj.models.hysplit import model as model_module
-
-    seen: dict = {}
-
-    def write_inputs(workdir, release_time, locations, config, met_files, kmsl):
-        workdir.mkdir(parents=True)
-        seen.update(workdir=workdir, met_files=met_files)
-
-    def run_hycs_std(workdir, timeout):
-        seen["timeout"] = timeout
-        (workdir / "stilt.log").write_text("")
-        (workdir / "PARTICLE_STILT.DAT").write_text("")
-
-    monkeypatch.setattr(model_module, "write_inputs", write_inputs)
-    monkeypatch.setattr(model_module, "run_hycs_std", run_hycs_std)
-    monkeypatch.setattr(
-        model_module,
-        "read_particle_dat",
-        lambda path, columns: pd.DataFrame({"particle": [1]}),
-    )
-    return seen
-
-
 class _EchoModel(TransportModel):
     """A transport model that records what it was given and returns one particle."""
 

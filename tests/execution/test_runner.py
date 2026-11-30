@@ -15,11 +15,6 @@ from runtraj.project import Project
 from ..fixtures.factories import make_project_config
 
 # ---------------------------------------------------------------------------
-# The job array script
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
 # Submitting to Slurm
 # ---------------------------------------------------------------------------
 
@@ -55,39 +50,6 @@ def commands(monkeypatch):
 
 def _out(stdout: str = "", returncode: int = 0, stderr: str = "") -> SimpleNamespace:
     return SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
-
-
-# ---------------------------------------------------------------------------
-# A task that is told to stop
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# Time limits
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# A share of the releases: --releases and --task
-# ---------------------------------------------------------------------------
-
-
-def _hourly_project(tmp_path, n: int) -> Project:
-    import datetime as dt
-
-    from runtraj.releases import PointRelease
-
-    config = make_project_config(tmp_path)
-    releases = [
-        PointRelease(
-            time=dt.datetime(2023, 1, 1, h),
-            longitude=-111.85,
-            latitude=40.77,
-            altitude=5.0,
-        )
-        for h in range(n)
-    ]
-    return Project.init(tmp_path / "hourly", config=config, releases=releases)
 
 
 # ---------------------------------------------------------------------------

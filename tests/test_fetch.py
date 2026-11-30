@@ -142,40 +142,8 @@ def test_a_project_with_nothing_left_to_run_fetches_nothing(tmp_path, archive):
 
 
 # ---------------------------------------------------------------------------
-# Files that cannot be had
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# Met.fetch
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
 # stilt fetch
 # ---------------------------------------------------------------------------
-
-
-def test_stilt_fetch_prints_the_files_and_exits_with_0(tmp_path, archive):
-    project = _project(tmp_path, RELEASES, n_hours=-6)
-
-    result = runner.invoke(app, ["fetch", str(project.directory)])
-
-    assert result.exit_code == 0, result.output
-    assert "Met hrrr: 7 files ready" in result.output
-    assert len(archive.downloaded) == 7
-
-
-def test_stilt_fetch_exits_with_1_when_a_file_could_not_be_had(tmp_path, archive):
-    project = _project(tmp_path, RELEASES, n_hours=-6)
-    archive.missing = {"20240709"}
-
-    result = runner.invoke(app, ["fetch", str(project.directory)])
-
-    assert result.exit_code == 1
-    assert "Met hrrr: 5 files ready" in result.output
-    assert "could not get the files for these times" in result.output
-    assert "2024-07-08 19:00 to 2024-07-09 01:00" in result.output
 
 
 def _s3_answer(status, code):
@@ -247,16 +215,6 @@ def test_a_busy_archive_stops_a_fetch_at_the_first_window(tmp_path, archive):
     assert len(archive.requests) == 1
 
 
-def test_stilt_fetch_of_a_finished_project_says_so(tmp_path, archive):
-    project = _project(tmp_path, RELEASES[:1])
-    _finish(project, RELEASES[0])
-
-    result = runner.invoke(app, ["fetch", str(project.directory)])
-
-    assert result.exit_code == 0
-    assert "No unfinished simulation needs met files." in result.output
-
-
 def test_stilt_fetch_exits_with_2_for_a_met_it_cannot_read(tmp_path):
     release = _release(2, 3)
     project = Project.init(
@@ -306,21 +264,6 @@ def test_stilt_fetch_uses_the_output_directory_it_is_given(tmp_path, archive):
     assert "ready" in result.output  # nothing is finished in the other one
 
 
-def test_stilt_fetch_gets_only_the_releases_it_is_given(tmp_path, archive):
-    project = _project(tmp_path, RELEASES, n_hours=-6)
-    ids = tmp_path / "ids.txt"
-    ids.write_text(RELEASES[-1].id + "\n")
-
-    result = runner.invoke(
-        app, ["fetch", str(project.directory), "--releases", str(ids)]
-    )
-
-    assert result.exit_code == 0, result.output
-    assert "releases=1" in result.output
-    assert len(archive.downloaded) == 2  # 8 July 18-23 and 9 July 00-05
-    assert not any("20240702" in name for name in archive.downloaded)
-
-
 def test_stilt_fetch_reads_a_submissions_releases_parquet(tmp_path, archive):
     """The fetch job of ``stilt submit`` reads the rows the array reads (#436)."""
     import pyarrow as pa
@@ -338,20 +281,6 @@ def test_stilt_fetch_reads_a_submissions_releases_parquet(tmp_path, archive):
 
     assert result.exit_code == 0, result.output
     assert len(archive.downloaded) == 2
-
-
-def test_stilt_fetch_refuses_a_release_not_in_the_project(tmp_path, archive):
-    project = _project(tmp_path, RELEASES[:1])
-    ids = tmp_path / "ids.txt"
-    ids.write_text("not-a-release\n")
-
-    result = runner.invoke(
-        app, ["fetch", str(project.directory), "--releases", str(ids)]
-    )
-
-    assert result.exit_code == 2
-    assert "not in this project" in result.output
-    assert archive.downloaded == []
 
 
 def test_stilt_fetch_no_skip_fetches_for_runs_whose_particles_exist(

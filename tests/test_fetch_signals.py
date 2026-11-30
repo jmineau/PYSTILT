@@ -124,8 +124,3 @@ def test_fetching_again_after_a_stop_gets_the_files_and_exits_with_0(tmp_path):
     assert again.returncode == 0, output
     assert "Met hrrr: 1 file ready" in output
     assert [p.name for p in met.iterdir()] == ["20240702_00-05_hrrr"]
-
-
-# ---------------------------------------------------------------------------
-# _stop_once, in this process
-# ---------------------------------------------------------------------------

@@ -46,11 +46,6 @@ def test_settings_hash_ignores_key_order_and_number_spelling():
 
 
 # ---------------------------------------------------------------------------
-# the model build
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
 # what a run's settings hold
 # ---------------------------------------------------------------------------
 
@@ -141,8 +136,3 @@ def test_footprints_written_before_tres_are_hourly_and_still_found(tmp_path):
     out = Output(tmp_path / "out")
     assert out.folder("footprint", hourly) == folder
     assert out.folder("footprint", quarters) is None
-
-
-# ---------------------------------------------------------------------------
-# data files
-# ---------------------------------------------------------------------------
