@@ -188,7 +188,7 @@ class Simulation(simulation.Simulation):
         grid = grid if grid is not None else own.grid
         if grid is None:
             raise TypeError(f"{self} has no footprint settings; give a grid.")
-        particles = simulation_particles(self, own)
+        particles = self._footprint_particles
         try:
             foot = gridding.calc_footprint(
                 particles,
@@ -213,6 +213,11 @@ class Simulation(simulation.Simulation):
             key: mine[key] for key in ("pbl_height", "pbl_height_min")
         }
         return foot.assign_attrs(stilt_footprint=json.dumps(made))
+
+    @cached_property
+    def _footprint_particles(self) -> pd.DataFrame:
+        """The particles with the ``foot`` and ``mlht`` the footprint uses (:func:`stilt.footprint.footprint_particles`), read once per simulation."""
+        return simulation_particles(self, self._footprint_config)
 
     @property
     def _footprint_config(self) -> FootprintConfig:
@@ -255,7 +260,7 @@ class Simulation(simulation.Simulation):
         >>> sim.enhancement(flux).mean()  # doctest: +SKIP
         """
         config = self._footprint_config
-        particles = simulation_particles(self, config)
+        particles = self._footprint_particles
         if config.hnf_plume:
             particles = _near_field(particles, self.release, config.footprint_depth)
         weighted = _weighted(particles, config.transforms, self.release, self.directory)
@@ -328,7 +333,7 @@ class Simulation(simulation.Simulation):
             "footprint_depth": config.footprint_depth,
         }
         return transport_error(
-            simulation_particles(self, config),
+            self._footprint_particles,
             [simulation_particles(e, config) for e in sims],
             flux,
             transforms=config.transforms,

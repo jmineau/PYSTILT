@@ -452,3 +452,9 @@ def test_enhancement_uses_the_foot_the_footprint_uses(
     np.testing.assert_allclose(
         sim.particles.stilt.enhancement(flux).mean(), got.mean() / 5
     )
+    # sim._footprint_particles is the table the footprint grids: its foot and
+    # its mlht (pbl_height's 200 m, which the near-field correction reads).
+    used = sim._footprint_particles
+    assert (used["mlht"] == 200.0).all()
+    assert (sim.particles["mlht"] == 1000.0).all()
+    np.testing.assert_allclose(used.stilt.enhancement(flux).mean(), got.mean())
