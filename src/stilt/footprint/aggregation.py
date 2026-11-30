@@ -2,7 +2,7 @@
 Summing footprints onto the cells of another grid or set of polygons, per time bin.
 
 :func:`aggregate` does it for one footprint (``foot.stilt.aggregate``) and
-:func:`jacobian` for many at once. Both hand one footprint's cells, each
+:meth:`stilt.Project.jacobian` for many at once. Both hand one footprint's cells, each
 with its time bin, to :func:`_row`, which applies the overlap weights and
 returns that footprint's row of the Jacobian.
 """
@@ -219,26 +219,6 @@ def _release_row(
     return _row(weights, len(edges[0]), bin_idx, cell, table.column("foot").to_numpy())
 
 
-def _by_release(table: pa.Table) -> dict[str, pa.Table]:
-    """Return the rows of *table* split by release id, in one pass."""
-    if not table.num_rows:
-        return {}
-    release = table.column("release")
-    if not pa.types.is_dictionary(release.type):
-        release = release.dictionary_encode()
-    release = release.unify_dictionaries().combine_chunks()
-    ids: list[str] = release.dictionary.to_pylist()
-    idx = release.indices.to_numpy()
-    order = np.argsort(idx, kind="stable")
-    bounds = np.searchsorted(idx[order], np.arange(len(ids) + 1))
-    ordered = table.take(order)
-    return {
-        rid: ordered.slice(bounds[k], bounds[k + 1] - bounds[k])
-        for k, rid in enumerate(ids)
-        if bounds[k + 1] > bounds[k]
-    }
-
-
 class Jacobian(NamedTuple):
     """
     Footprints of many releases summed onto a target, as one sparse matrix.
@@ -355,69 +335,6 @@ class Jacobian(NamedTuple):
         )
 
 
-def jacobian(
-    table: pa.Table,
-    config: FootprintConfig,
-    target: Geometry,
-    time_bins: pd.IntervalIndex,
-    releases: list[str],
-    missing: list[str] | None = None,
-) -> Jacobian:
-    """
-    Sum the footprints in *table* onto a target, per time bin, as one sparse matrix.
-
-    The same operation as ``foot.stilt.aggregate``, for many footprints at
-    once. *table* is what :meth:`runtraj.output.Output.table` reads: the
-    stored non-zero cells of each release, all on the grid of *config*.
-    :meth:`stilt.Project.jacobian` reads a project's footprints one
-    release at a time instead, so a selection of any size fits in memory.
-
-    Parameters
-    ----------
-    table : pyarrow.Table
-        Footprint cells, with ``release``, ``layer``, ``y``, ``x``, ``foot``.
-        A table read from a file written by an earlier version has ``hour``
-        for ``layer``, which is read the same.
-    config : FootprintConfig
-        The footprints' settings, whose grid the cells index. When it names
-        the geometry the grid was derived for (``geometry_hash``), a
-        *target* that is another mesh gets a warning.
-    target : Grid, Mesh, or Zones
-        Cells to sum onto.
-    time_bins : pandas.IntervalIndex
-        Time intervals, closed on the left and each as long as the
-        footprints' layers (``tres``) or longer. A layer that crosses a bin
-        edge still goes into the bin where it starts.
-    releases : list of str
-        Releases to give rows, in row order. Those with no cells in *table*
-        are empty footprints and get none.
-    missing : list of str, optional
-        Releases asked for that have no footprint file, to report.
-
-    Returns
-    -------
-    Jacobian
-
-    Raises
-    ------
-    TypeError
-        If *time_bins* is not a :class:`pandas.IntervalIndex`.
-    ValueError
-        If *time_bins* is not closed on the left, or a bin is shorter than
-        the footprints' layers (use a shorter ``tres``).
-    """
-    cells = _by_release(table)
-    none = table.schema.empty_table()
-    return _jacobian(
-        lambda release_id: cells.get(release_id, none),
-        releases,
-        config,
-        target,
-        time_bins,
-        missing=missing,
-    )
-
-
 def _jacobian(
     read: Callable[[str], pa.Table],
     releases: list[str],
@@ -504,8 +421,8 @@ def aggregate(
     """
     Sum a footprint onto the cells of a target, per time bin.
 
-    The body of ``foot.stilt.aggregate``, which documents it. :func:`jacobian`
-    does the same for many footprints at once.
+    The body of ``foot.stilt.aggregate``, which documents it.
+    :meth:`stilt.Project.jacobian` does the same for many footprints at once.
     """
     edges = _bin_edges(time_bins)  # raises for bins not closed on the left
     y_dim, x_dim = horizontal_dims(foot)

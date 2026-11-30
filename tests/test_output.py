@@ -11,7 +11,8 @@ from runtraj.identity import settings_hash, stage_hash
 from runtraj.output import Output, completed
 from scipy import sparse
 
-from stilt.footprint import Jacobian, jacobian, open_footprints
+from stilt.footprint import Jacobian, open_footprints
+from stilt.footprint.aggregation import _jacobian
 from stilt.footprint.config import FootprintConfig, footprint_settings
 from stilt.footprint.grid import Grid
 from stilt.footprint.stage import store_empty_footprint, store_footprint
@@ -333,6 +334,18 @@ def _bins():
     return pd.IntervalIndex.from_breaks(edges, closed="left")
 
 
+def jacobian(out, variant, target, bins, releases, missing=None):
+    """Sum the stored footprints of *releases* onto *target*, as ``Project.jacobian`` does."""
+    return _jacobian(
+        lambda release: out.read("footprint", variant, release),
+        releases,
+        variant.stages.get("footprint"),
+        target,
+        bins,
+        missing=missing,
+    )
+
+
 @pytest.mark.parametrize(
     "target",
     [
@@ -344,10 +357,7 @@ def _bins():
 def test_jacobian_matches_footprint_aggregate(written_footprints, target):
     out, feet_by_id, empty_id = written_footprints
     bins = _bins()
-    table = out.table("footprint", FEET)
-    H = jacobian(
-        table, FEET.stages.get("footprint"), target, bins, [*feet_by_id, empty_id]
-    )
+    H = jacobian(out, FEET, target, bins, [*feet_by_id, empty_id])
 
     assert list(H.releases) == list(feet_by_id)
     assert H.empty == [empty_id]
@@ -377,13 +387,7 @@ def test_jacobian_of_fifteen_minute_layers_matches_footprint_aggregate(tmp_path)
     bins = pd.IntervalIndex.from_breaks(edges, closed="left")
     target = Grid(xmin=-112.0, xmax=-111.5, ymin=40.5, ymax=41.0, xres=0.25, yres=0.25)
 
-    H = jacobian(
-        out.table("footprint", QUARTERS),
-        QUARTERS.stages.get("footprint"),
-        target,
-        bins,
-        [str(release.id)],
-    )
+    H = jacobian(out, QUARTERS, target, bins, [str(release.id)])
 
     expected = foot.stilt.aggregate(target, bins)
     # The layer at 10:45 is in the first bin, so not every bin is empty.
@@ -398,38 +402,15 @@ def test_jacobian_sparse_row_matches_dense(written_footprints, monkeypatch):
 
     out, feet_by_id, empty_id = written_footprints
     target = Mesh.from_windows([(-111.85, 40.75), (-111.65, 40.9)], (0.3, 0.3))
-    table = out.table("footprint", FEET)
-    dense = jacobian(
-        table, FEET.stages.get("footprint"), target, _bins(), [*feet_by_id, empty_id]
-    )
+    dense = jacobian(out, FEET, target, _bins(), [*feet_by_id, empty_id])
     monkeypatch.setattr(aggregation, "_DENSE_ROW_MAX", 0)
-    sparse = jacobian(
-        table, FEET.stages.get("footprint"), target, _bins(), [*feet_by_id, empty_id]
-    )
+    sparse = jacobian(out, FEET, target, _bins(), [*feet_by_id, empty_id])
 
     assert list(sparse.releases) == list(dense.releases)
     assert sparse.empty == dense.empty == [empty_id]
     np.testing.assert_allclose(
         sparse.data.toarray(), dense.data.toarray(), rtol=1e-12, atol=0
     )
-
-
-def test_jacobian_takes_a_plain_release_column(written_footprints):
-    """The release column may be strings rather than dictionary-encoded."""
-    import pyarrow as pa
-
-    out, feet_by_id, _ = written_footprints
-    table = out.table("footprint", FEET)
-    plain = table.set_column(
-        table.schema.get_field_index("release"),
-        "release",
-        table.column("release").cast(pa.string()),
-    )
-    ids = list(feet_by_id)
-    H = jacobian(table, FEET.stages.get("footprint"), GRID, _bins(), ids)
-    H_plain = jacobian(plain, FEET.stages.get("footprint"), GRID, _bins(), ids)
-    assert list(H_plain.releases) == ids
-    np.testing.assert_array_equal(H_plain.data.toarray(), H.data.toarray())
 
 
 def test_read_returns_one_releases_stored_columns(written_footprints):
@@ -463,28 +444,6 @@ def test_table_reads_the_date_folder_as_a_date32_column(written_footprints):
     }
 
 
-def test_jacobian_rows_are_the_requested_releases(written_footprints):
-    """Cells of releases in the table that were not asked for are left out."""
-    out, feet_by_id, empty_id = written_footprints
-    ids = list(feet_by_id)
-    target = Grid(xmin=-112.0, xmax=-111.5, ymin=40.5, ymax=41.0, xres=0.25, yres=0.25)
-    table = out.table("footprint", FEET)
-    H = jacobian(
-        table, FEET.stages.get("footprint"), target, _bins(), [ids[1], empty_id]
-    )
-    alone = jacobian(
-        out.table("footprint", FEET, [ids[1]]),
-        FEET.stages.get("footprint"),
-        target,
-        _bins(),
-        [ids[1]],
-    )
-    assert list(H.releases) == [ids[1]]
-    assert H.empty == [empty_id]
-    assert H.missing == []
-    np.testing.assert_array_equal(H.data.toarray(), alone.data.toarray())
-
-
 @pytest.mark.parametrize("closed", ["right", "both", "neither"])
 def test_jacobian_rejects_bins_not_closed_on_the_left(written_footprints, closed):
     """A right-closed bin would put footprint hours in the wrong bin without a word."""
@@ -492,14 +451,11 @@ def test_jacobian_rejects_bins_not_closed_on_the_left(written_footprints, closed
     left = _bins()
     bins = pd.IntervalIndex.from_arrays(left.left, left.right, closed=closed)
     with pytest.raises(ValueError, match="closed on the left"):
-        jacobian(
-            out.table("footprint", FEET), FEET.stages.get("footprint"), GRID, bins, []
-        )
+        jacobian(out, FEET, GRID, bins, [])
 
 
 def test_jacobian_with_no_footprints_is_empty(tmp_path):
-    table = Output(tmp_path / "output").table("footprint", FEET)
-    H = jacobian(table, FEET.stages.get("footprint"), GRID, _bins(), [])
+    H = jacobian(Output(tmp_path / "output"), FEET, GRID, _bins(), [])
     assert H.data.shape == (0, len(_bins()) * len(GRID.index))
     assert list(H.releases) == []
 
@@ -508,14 +464,7 @@ def test_jacobian_to_xarray_holds_the_matrix(written_footprints):
     out, feet_by_id, empty_id = written_footprints
     target = Mesh.from_windows([(-111.85, 40.75), (-111.65, 40.9)], (0.3, 0.3))
     bins = _bins()
-    H = jacobian(
-        out.table("footprint", FEET),
-        FEET.stages.get("footprint"),
-        target,
-        bins,
-        [*feet_by_id, empty_id],
-        missing=["not-run"],
-    )
+    H = jacobian(out, FEET, target, bins, [*feet_by_id, empty_id], missing=["not-run"])
 
     dense = H.to_xarray(dense=True)
     assert dense.dims == ("release", "time", "cell")
@@ -538,13 +487,7 @@ def test_a_grid_jacobian_names_its_cell_levels(written_footprints):
     out, feet_by_id, _ = written_footprints
     target = Grid(xmin=-112.0, xmax=-111.5, ymin=40.5, ymax=41.0, xres=0.25, yres=0.25)
     bins = _bins()
-    H = jacobian(
-        out.table("footprint", FEET),
-        FEET.stages.get("footprint"),
-        target,
-        bins,
-        list(feet_by_id),
-    )
+    H = jacobian(out, FEET, target, bins, list(feet_by_id))
 
     assert H.columns.names == ["time", "lon", "lat"]
     assert list(H.columns[: len(target.index)].droplevel("time")) == list(target.index)
@@ -637,13 +580,7 @@ def test_a_footprint_stored_with_hours_reads_as_layers(tmp_path):
     now = read_footprint(path)
     opened = open_footprints([path])
     bins = _bins()
-    expected = jacobian(
-        out.read("footprint", FEET, release.id),
-        FEET.stages["footprint"],
-        GRID,
-        bins,
-        [release.id],
-    )
+    expected = jacobian(out, FEET, GRID, bins, [release.id])
 
     as_written_with_hours(path)
     old = pq.read_table(path)
@@ -651,13 +588,7 @@ def test_a_footprint_stored_with_hours_reads_as_layers(tmp_path):
 
     xr.testing.assert_identical(read_footprint(path), now)
     xr.testing.assert_identical(open_footprints([path]), opened)
-    H = jacobian(
-        out.read("footprint", FEET, release.id),
-        FEET.stages["footprint"],
-        GRID,
-        bins,
-        [release.id],
-    )
+    H = jacobian(out, FEET, GRID, bins, [release.id])
     np.testing.assert_array_equal(H.data.toarray(), expected.data.toarray())
 
 

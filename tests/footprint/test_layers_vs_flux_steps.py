@@ -2,12 +2,12 @@
 
 import numpy as np
 import pandas as pd
-import pyarrow as pa
 import pytest
 import xarray as xr
 
 import stilt
-from stilt.footprint import FootprintConfig, jacobian
+from stilt.footprint import FootprintConfig
+from stilt.footprint.aggregation import _jacobian
 
 T0 = pd.Timestamp("2023-07-20 00:00")
 DAY = (pd.Timestamp("2023-07-19 00:00"), pd.Timestamp("2023-07-20 00:00"))
@@ -118,15 +118,12 @@ def test_aggregate_takes_bins_as_long_as_the_layers():
 
 
 def test_jacobian_refuses_time_bins_shorter_than_the_layers():
-    empty = pa.table(
-        {
-            "release": pa.array([], pa.string()),
-            "layer": pa.array([], pa.int32()),
-            "y": pa.array([], pa.int32()),
-            "x": pa.array([], pa.int32()),
-            "foot": pa.array([], pa.float32()),
-        }
-    )
     hourly = pd.interval_range(*DAY, freq="1h", closed="left")
     with pytest.raises(ValueError, match=r"step of the time bins is 0 days 01:00:00"):
-        jacobian(empty, FootprintConfig(grid=GRID, tres="1D"), GRID, hourly, [])
+        _jacobian(
+            lambda release: None,
+            [],
+            FootprintConfig(grid=GRID, tres="1D"),
+            GRID,
+            hourly,
+        )

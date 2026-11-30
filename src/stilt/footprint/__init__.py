@@ -6,7 +6,7 @@ Footprints of releases, calculated from particles and applied to surface fluxes.
 ``gridding``
     :func:`calc_footprint`, the footprint from particles, as in STILT-R.
 ``aggregation``
-    Summing footprints onto other grids or polygons (:func:`jacobian`).
+    Summing footprints onto other grids or polygons (:class:`Jacobian`).
 ``stage``
     :class:`FootprintStage`, what a ``stages`` block of ``config.yaml`` names.
 ``maps``
@@ -25,7 +25,7 @@ Footprints of releases, calculated from particles and applied to surface fluxes.
 """
 
 from .accessor import FootprintAccessor
-from .aggregation import Jacobian, jacobian
+from .aggregation import Jacobian
 from .config import FootprintConfig
 from .foot import HNF_PLUME_COLUMNS, add_foot, correct_near_field
 from .grid import Grid
@@ -63,7 +63,6 @@ __all__ = [
     "check_resolution",
     "correct_near_field",
     "footprint_particles",
-    "jacobian",
     "open_footprints",
     "overlap_weights",
     "read_footprint",
