@@ -18,6 +18,38 @@ def _float(var: Any, idx: Any = Ellipsis) -> np.ndarray:
     return np.asarray(a, dtype=float)
 
 
+# mole-fraction scale of a units string: GGG writes "ppm", GEOMS "ppmv";
+# "", "parts" and "1" are plain mole fraction
+_UNIT_SCALE = {
+    "": 1.0,
+    "parts": 1.0,
+    "1": 1.0,
+    "ppm": 1e-6,
+    "ppmv": 1e-6,
+    "ppb": 1e-9,
+    "ppbv": 1e-9,
+    "ppt": 1e-12,
+    "pptv": 1e-12,
+}
+
+
+def _scale(from_units: str, to_units: str) -> float:
+    """Return the factor that converts mole fractions in ``from_units`` to ``to_units``."""
+    try:
+        return _UNIT_SCALE[from_units.strip().lower()] / _UNIT_SCALE[to_units.lower()]
+    except KeyError as e:
+        raise ValueError(f"unknown mole-fraction units {e.args[0]!r}") from None
+
+
+def _label(df: pd.DataFrame, species: str, units: str) -> pd.DataFrame:
+    """Copy the solar angles into their columns and set ``species`` and ``units``, in place."""
+    df["solar_zenith"] = df["zenith"]
+    df["solar_azimuth"] = df["azimuth"]
+    df["species"] = species
+    df["units"] = units
+    return df
+
+
 def _wrap_azimuth(a: np.ndarray) -> np.ndarray:
     """Return azimuths wrapped to [0, 360) degrees."""
     return np.mod(a, 360.0)

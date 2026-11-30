@@ -19,24 +19,14 @@ from typing import Any
 import pandas as pd
 from netCDF4 import Dataset
 
-from ._common import _float, _rows, _wrap_azimuth
+from ._common import _float, _label, _rows, _scale, _wrap_azimuth
 
 _MJD2K_ORIGIN = pd.Timestamp("2000-01-01")
-# mole-fraction scale of a GEOMS units string
-_UNIT_SCALE = {"1": 1.0, "ppmv": 1e-6, "ppbv": 1e-9, "pptv": 1e-12}
 
 
 def _units(var: Any) -> str:
     """Return a GEOMS variable's units (``VAR_UNITS``)."""
     return str(getattr(var, "VAR_UNITS", getattr(var, "units", ""))).strip()
-
-
-def _scale(from_units: str, to_units: str) -> float:
-    """Return the factor that converts mole fractions in ``from_units`` to ``to_units``."""
-    try:
-        return _UNIT_SCALE[from_units.lower()] / _UNIT_SCALE[to_units.lower()]
-    except KeyError as e:
-        raise ValueError(f"unknown mole-fraction units {e.args[0]!r}") from None
 
 
 def read_coccon(path: str | Path, species: str) -> pd.DataFrame:
@@ -126,11 +116,7 @@ def read_coccon(path: str | Path, species: str) -> pd.DataFrame:
         }
     df = pd.DataFrame(columns, index=pd.RangeIndex(len(times)))
     df["good"] = True
-    df["solar_zenith"] = df["zenith"]
-    df["solar_azimuth"] = df["azimuth"]
-    df["species"] = species
-    df["units"] = units
-    return df
+    return _label(df, species, units)
 
 
 __all__ = ["read_coccon"]

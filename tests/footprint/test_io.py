@@ -356,3 +356,14 @@ def test_write_footprint_refuses_layers_not_whole_layers_from_the_release(tmp_pa
     with pytest.raises(ValueError, match="not whole layers of 15min"):
         write_footprint(tmp_path / "f.parquet", shifted)
     assert not (tmp_path / "f.parquet").exists()
+
+
+def test_layer_rows_finds_each_cell_among_layers_in_any_order():
+    from stilt.footprint.io import _layer_rows
+
+    rows = _layer_rows(np.array([-1, -4, -1]), [-1, -4], "f.parquet")
+    np.testing.assert_array_equal(rows, [0, 1, 0])
+    with pytest.raises(ValueError, match="outside the layers"):
+        _layer_rows(np.array([-2]), [-1, -4], "f.parquet")
+    with pytest.raises(ValueError, match="outside the layers"):
+        _layer_rows(np.array([1]), [], "f.parquet")

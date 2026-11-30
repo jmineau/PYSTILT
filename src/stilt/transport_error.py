@@ -34,7 +34,8 @@ import xarray as xr
 from runtraj.releases import Release
 from runtraj.transforms import release_coordinate
 
-from stilt.background import _background, _fill_missing
+from stilt.background import _fill_missing
+from stilt.background import background as _background_at
 from stilt.footprint.foot import _near_field, _weighted
 
 #: X-STILT's empirical mean vertical correlation length of transport errors, m.
@@ -455,7 +456,7 @@ def transport_error(
         x = weighted.stilt.enhancement(flux)
         if background is None:
             return x, _release_heights(weighted), 0.0
-        bg = _background(
+        bg = _background_at(
             table,
             background,
             transforms=transforms,

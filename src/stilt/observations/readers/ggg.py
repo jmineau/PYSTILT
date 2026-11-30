@@ -18,12 +18,18 @@ import numpy as np
 import pandas as pd
 from netCDF4 import Dataset, chartostring
 
-from ._common import _float, _rows, _seconds_since, _span, _wrap_azimuth
+from ._common import (
+    _float,
+    _label,
+    _rows,
+    _scale,
+    _seconds_since,
+    _span,
+    _wrap_azimuth,
+)
 
 _STD_ATMOSPHERE_HPA = 1013.25
 _AIRMASS_VAR = "o2_7885_am_o2"
-# mole-fraction scale of a units string; "" and "parts" are plain mole fraction
-_UNIT_SCALE = {"": 1.0, "parts": 1.0, "ppm": 1e-6, "ppb": 1e-9, "ppt": 1e-12}
 _COLUMN = re.compile(r"^(?P<name>\w+?)(?:\((?P<units>[^)]*)\))?(?P<error>_error)?$")
 
 
@@ -35,14 +41,6 @@ def _check_species(species: str, who: str) -> str:
             f"{who} species must be a column variable like 'xco2', got {species!r}."
         )
     return species
-
-
-def _scale(from_units: str, to_units: str) -> float:
-    """Return the factor that converts mole fractions in ``from_units`` to ``to_units``."""
-    try:
-        return _UNIT_SCALE[from_units.strip().lower()] / _UNIT_SCALE[to_units.lower()]
-    except KeyError as e:
-        raise ValueError(f"unknown mole-fraction units {e.args[0]!r}") from None
 
 
 # -- .oof ----------------------------------------------------------------------
@@ -166,10 +164,7 @@ def read_ggg_oof(path: str | Path, species: str) -> pd.DataFrame:
             "good": raw["flag"] == 0,
         }
     )
-    df["solar_zenith"] = df["zenith"]
-    df["solar_azimuth"] = df["azimuth"]
-    df["species"] = species
-    df["units"] = units[species]
+    _label(df, species, units[species])
     df["flag"] = raw["flag"].astype(int)
     df["zmin"] = raw["zmin"]
     taken = {"flag", "spectrum", "year", "day", "hour", "lat", "long", "zobs", "zmin"}
@@ -355,11 +350,7 @@ def read_ggg_netcdf(
         if apriori is not None:
             columns["apriori"] = _rows(apriori)
     df = pd.DataFrame(columns, index=pd.RangeIndex(len(ii)))
-    df["solar_zenith"] = df["zenith"]
-    df["solar_azimuth"] = df["azimuth"]
-    df["species"] = species
-    df["units"] = units
-    return df
+    return _label(df, species, units)
 
 
 #: TCCON's public ``*.public.nc`` and ``*.public.qc.nc`` site files from

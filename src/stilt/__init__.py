@@ -8,9 +8,6 @@ runs are `runtraj <https://jmineau.github.io/runtraj/>`_'s: the names here
 that make and read them are its own.
 """
 
-from importlib.metadata import PackageNotFoundError
-from importlib.metadata import version as _version
-
 from runtraj import (
     Bounds,
     ColumnRelease,
@@ -35,6 +32,7 @@ from .footprint import (
     calc_footprint,
     read_footprint,
 )
+from .footprint.io import _pystilt_version
 from .project import Project
 from .simulation import Simulation
 
@@ -44,10 +42,7 @@ from runtraj.transforms import averaging_kernel_table
 
 from .transport_error import TransportError, transport_error
 
-try:
-    __version__ = _version("pystilt")
-except PackageNotFoundError:
-    __version__ = "0+unknown"
+__version__ = _pystilt_version()
 
 __all__ = [
     # A project and its settings

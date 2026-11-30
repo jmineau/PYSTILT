@@ -134,28 +134,6 @@ def _fill_missing(per_particle: pd.Series, weights: pd.Series) -> pd.Series:
     )
 
 
-def _background(
-    particles: pd.DataFrame,
-    field: xr.DataArray | pd.Series,
-    *,
-    transforms: Sequence[Any] = (),
-    release: Release | None = None,
-    directory: str | Path | None = None,
-) -> Background:
-    """Return the background at a release (:func:`background`, which documents it)."""
-    if isinstance(field, pd.Series):
-        per_particle = field.rename("background")
-    else:
-        per_particle = _particle_background(particles, field)
-    weights = _endpoint_weights(particles, transforms, release, directory)
-    weights = weights / len(weights)
-    filled = _fill_missing(per_particle, weights)
-    value = float((weights * filled).sum()) if np.isfinite(filled).any() else np.nan
-    return Background(
-        value=value, per_particle=per_particle.reindex(weights.index), weights=weights
-    )
-
-
 def background(
     particles: pd.DataFrame,
     field: xr.DataArray | pd.Series,
@@ -210,6 +188,14 @@ def background(
     enhancement covers. Add the part of the column above its top from the
     same field.
     """
-    return _background(
-        particles, field, transforms=transforms, release=release, directory=directory
+    if isinstance(field, pd.Series):
+        per_particle = field.rename("background")
+    else:
+        per_particle = _particle_background(particles, field)
+    weights = _endpoint_weights(particles, transforms, release, directory)
+    weights = weights / len(weights)
+    filled = _fill_missing(per_particle, weights)
+    value = float((weights * filled).sum()) if np.isfinite(filled).any() else np.nan
+    return Background(
+        value=value, per_particle=per_particle.reindex(weights.index), weights=weights
     )

@@ -142,12 +142,7 @@ def _from_sparse_table(
     x_axis, y_axis = grid.axes
     values = np.zeros((len(layers), len(y_axis), len(x_axis)), dtype=np.float64)
     if table.num_rows:
-        row = {k: i for i, k in enumerate(layers)}
-        t = np.fromiter(
-            (row[k] for k in _stored_layer(table).to_numpy()),
-            dtype=np.intp,
-            count=table.num_rows,
-        )
+        t = _layer_rows(_stored_layer(table).to_numpy(), layers, path)
         values[t, table["y"].to_numpy(), table["x"].to_numpy()] = table[
             "foot"
         ].to_numpy()
@@ -235,6 +230,21 @@ def _stored_layer(table: Any) -> Any:
     return table["layer" if "layer" in table.column_names else "hour"]
 
 
+def _layer_rows(cells: np.ndarray, layers: Any, path: str | Path | UPath) -> np.ndarray:
+    """Return where each cell's layer sits in *layers* (any order), or raise if a cell's layer is not there."""
+    layers = np.asarray(layers)
+    if cells.size == 0:
+        return np.zeros(0, dtype=np.intp)
+    order = np.argsort(layers)
+    rows = np.zeros(cells.size, dtype=np.intp)
+    if layers.size:
+        at = np.searchsorted(layers, cells, sorter=order)
+        rows = order[np.minimum(at, layers.size - 1)]
+    if not layers.size or not np.array_equal(layers[rows], cells):
+        raise ValueError(f"{path} has cells outside the layers it records.")
+    return rows
+
+
 def _is_empty(meta: dict[bytes, bytes]) -> bool:
     """Whether a stored footprint's metadata marks it empty: no particle reached the grid."""
     return meta.get(b"stilt:empty") == b"true"
@@ -285,9 +295,7 @@ def _dense_block(
             table = file.read(
                 columns=[n for n in file.schema_arrow.names if n != "release"]
             )
-        k = _stored_layer(table).to_numpy().astype(np.intp) - int(layers[0])
-        if k.size and (k.min() < 0 or k.max() >= len(layers)):
-            raise ValueError(f"{path} has cells outside the layers it records.")
+        k = _layer_rows(_stored_layer(table).to_numpy(), layers, path)
         block[i, k, table["y"].to_numpy(), table["x"].to_numpy()] = table[
             "foot"
         ].to_numpy()
@@ -457,7 +465,7 @@ def _cell_indices(coords: np.ndarray, axis: np.ndarray, name: str) -> np.ndarray
 
 
 def _pystilt_version() -> str:
-    """Return the installed PYSTILT version, which a footprint file records."""
+    """Return the installed PYSTILT version, which a footprint file records and ``stilt.__version__`` is."""
     from importlib.metadata import PackageNotFoundError, version
 
     try:
