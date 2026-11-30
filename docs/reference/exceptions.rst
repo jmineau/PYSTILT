@@ -34,7 +34,7 @@ Failed runs
 A worker records a :class:`~runtraj.exceptions.SimulationError` as a failed
 simulation (:attr:`stilt.Simulation.failure`). Its ``reason`` is a short
 name for the cause: for HYSPLIT, one of
-:class:`runtraj.models.hysplit.FailureReason`, such as ``MET_COVERAGE``,
+:class:`runtraj.exceptions.FailureReason`, such as ``MET_COVERAGE``,
 ``NO_PARTICLE_DATA``, or ``TIMEOUT``. A run that the meteorology does not
 cover fails as ``MET_COVERAGE``.
 
@@ -48,7 +48,7 @@ cover fails as ``MET_COVERAGE``.
 Stopped runs
 ------------
 
-A run on ``cpus`` above 1 raises :class:`~runtraj.exceptions.WorkerDied` when a
+A run on ``cpus`` above 1 raises :class:`~runtraj.exceptions.WorkerDiedError` when a
 worker process is killed outright, as the out-of-memory killer does. It is not
 a failed simulation: nothing is recorded, and running again continues.
 
@@ -56,14 +56,14 @@ a failed simulation: nothing is recorded, and running again continues.
    :toctree: _api
    :nosignatures:
 
-   runtraj.exceptions.WorkerDied
+   runtraj.exceptions.WorkerDiedError
 
 Setup
 -----
 
 A project does not open on a machine where a class its ``config.yaml``
 names by import path is not installed
-(:class:`~runtraj.exceptions.MissingClass`, an ``ImportError``): a transport
+(:class:`~runtraj.exceptions.MissingClassError`, an ``ImportError``): a transport
 model or a stage in another package. The message names the package to
 install, and the ``stilt`` commands exit with 2.
 
@@ -72,7 +72,7 @@ install, and the ``stilt`` commands exit with 2.
    :nosignatures:
 
    runtraj.exceptions.HYSPLITNotFoundError
-   runtraj.exceptions.MissingClass
+   runtraj.exceptions.MissingClassError
 
 Empty footprints
 ----------------

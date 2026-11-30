@@ -396,6 +396,7 @@ def test_add_foot_with_pbl_height_richardson_finds_it_from_the_profile(
 
     assert "mlht" not in seen["columns"]
     assert seen["files"] == ["met"]
+    assert seen["method"] == "hysplit"  # kmixd: 3, whatever model the particles record
     assert "z_top" not in seen  # calc_pbl_height's default, HYSPLIT's 25 km
     assert out["mlht"].tolist() == [400.0] * 4
 

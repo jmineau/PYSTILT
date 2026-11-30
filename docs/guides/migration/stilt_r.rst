@@ -247,8 +247,10 @@ Releases (receptors)
 --------------------
 
 ``releases.csv`` holds the same information as STILT-R's ``receptors`` data
-frame. PYSTILT says *release* where STILT-R says *receptor*. STILT-R's column names ``long``, ``lati``, and ``zagl`` work as they
-are. Rename ``run_time`` to ``time``. In the particle table, STILT-R's
+frame. PYSTILT says *release* where STILT-R says *receptor*. Rename STILT-R's
+``run_time``, ``long``, ``lati``, and ``zagl`` to ``time``, ``longitude``,
+``latitude``, and ``altitude``: a file with STILT-R's names is refused,
+naming the column to use. In the particle table, STILT-R's
 ``long``, ``lati``, ``indx``, ``time``, and ``xhgt`` are ``lon``, ``lat``,
 ``particle``, ``age``, and ``release_height``. PYSTILT's ``time`` column is
 the UTC time of each row, so a script that filters on STILT-R's ``time``
@@ -256,7 +258,7 @@ in minutes must use ``age``, which is in seconds.
 
 .. code-block:: text
 
-   time,long,lati,zagl
+   time,longitude,latitude,altitude
    2015-07-05 00:00:00,-111.8472,40.7665,21
 
 STILT-R makes a column receptor from a row with several ``zagl`` values. In

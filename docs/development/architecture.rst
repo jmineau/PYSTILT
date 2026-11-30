@@ -543,8 +543,10 @@ per file in a process).
 
 A local met's files are found from a table of what their headers say
 (``catalog.py``): the first index record gives the first time and the size of a
-time step, the second the spacing, and the file's size the number of steps. One
-table per folder is kept in ``subgrid_dir/catalogs/`` or the user's cache. A run
+time step, the second the spacing, and the file's size the number of steps. arlmet
+keeps one table per folder: beside the files when the folder is writable (a
+hidden ``.arlmet-catalog-recursive.csv``), else in ``ARLMET_CACHE_DIR`` or the
+platform's cache folder. A run
 trusts the table until it has a gap or a chosen file's size or modified time has
 changed, and then lists the folder once. ``stilt check`` always brings it up to
 date. The first build takes a lock, so a job array does not read an archive once

@@ -452,7 +452,7 @@ def test_cli_run(tmp_path, wbb_config, wbb_release):
     wbb_config.to_yaml(project_dir / "config.yaml")
 
     (project_dir / "releases.csv").write_text(
-        "time,lati,long,zagl\n2021-01-15 06:00:00,40.5,-112.0,5.0\n"
+        "time,latitude,longitude,altitude\n2021-01-15 06:00:00,40.5,-112.0,5.0\n"
     )
 
     result = CliRunner().invoke(app, ["run", str(project_dir)])

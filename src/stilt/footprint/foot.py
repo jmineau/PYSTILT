@@ -201,8 +201,8 @@ def _pbl_height(
         return sample_met(particles, met, ["mlht"], z_top=None)["mlht"].to_numpy()
     if pbl_height == "richardson":
         if z_top is None:
-            return calc_pbl_height(particles, met)
-        return calc_pbl_height(particles, met, z_top=z_top)
+            return calc_pbl_height(particles, met, method="hysplit")
+        return calc_pbl_height(particles, met, method="hysplit", z_top=z_top)
     if isinstance(pbl_height, str):
         raise ValueError(
             "pbl_height must be met, richardson, or a height in meters; "
