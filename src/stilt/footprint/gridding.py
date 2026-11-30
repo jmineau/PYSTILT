@@ -914,12 +914,6 @@ def calc_footprint(
     ...     particles, release, grid, smooth_factor=0.5
     ... )  # doctest: +SKIP
     """
-    if grid is None:
-        raise ValueError(
-            "A footprint needs a grid. Give one, or derive it from a geometry "
-            "with stilt.Mesh.from_spec(geometry).to_grid()."
-        )
-    grid = Grid.model_validate(grid)
     # Checks the settings, and builds the transforms given as mappings.
     config = FootprintConfig.model_validate(
         {
@@ -932,12 +926,36 @@ def calc_footprint(
             "geometry_hash": geometry_hash,
         }
     )
+    return _calc_footprint(particles, release, config, name, directory)
+
+
+def _calc_footprint(
+    particles: pd.DataFrame,
+    release: Release,
+    config: FootprintConfig,
+    name: str = "",
+    directory: str | Path | None = None,
+) -> xr.DataArray:
+    """
+    Calculate a footprint under *config*, which the footprint records whole.
+
+    This is :func:`calc_footprint` for a caller that holds the settings as a
+    :class:`FootprintConfig`, as the footprint stage and ``sim.calc_footprint``
+    do: no setting is passed one by one, and none is added to the record
+    afterwards. Raises the same errors.
+    """
+    grid = config.grid
+    if grid is None:
+        raise ValueError(
+            "A footprint needs a grid. Give one, or derive it from a geometry "
+            "with stilt.Mesh.from_spec(geometry).to_grid()."
+        )
     if not particles.empty:
         _need_foot(particles)
         check_particles(particles, need=("foot",))
         _check_particles_for_footprint(particles, release)
         if config.hnf_plume:
-            particles = _near_field(particles, release, footprint_depth)
+            particles = _near_field(particles, release, config.footprint_depth)
     particles = _weighted(particles, config.transforms, release, directory)
     crs = grid.crs
     xmin, xmax, xres = grid.xmin, grid.xmax, grid.xres

@@ -279,6 +279,31 @@ def test_calc_footprint_records_the_variants_foot_settings(
     assert foot is not None and foot.stilt.config == config
 
 
+def test_calc_footprint_records_the_variants_geometry_unless_given_a_grid(
+    point_release, tmp_path
+):
+    config = FootprintConfig(
+        grid=GRID,
+        smooth_factor=0.0,
+        geometry={
+            "kind": "windows",
+            "coords": [(-111.9, 40.7)],
+            "size": 0.3,
+            "ids": ["a"],
+        },
+        geometry_hash="abc",
+        cells_per_target=2.0,
+    )
+    sim = _sim(tmp_path, point_release, footprint=config)
+    _write_particles(sim)
+    foot = sim.calc_footprint()
+    assert foot is not None and foot.stilt.config == config
+    other = sim.calc_footprint(grid=GRID.model_copy(update={"xres": 0.5, "yres": 0.5}))
+    assert other is not None
+    assert other.stilt.config.geometry is None
+    assert other.stilt.config.geometry_hash is None
+
+
 def test_calc_footprint_requires_a_grid_and_particles(point_release, tmp_path):
     sim = _sim(tmp_path, point_release)
     with pytest.raises(FileNotFoundError, match="no particles"):

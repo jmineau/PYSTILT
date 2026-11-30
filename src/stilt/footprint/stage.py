@@ -40,7 +40,7 @@ from .config import (
     GeometrySpec,
     footprint_settings,
 )
-from .gridding import calc_footprint
+from .gridding import _calc_footprint
 from .io import write_empty_footprint, write_footprint
 from .targets import Mesh
 
@@ -220,18 +220,12 @@ class FootprintStage(Stage[FootprintConfig]):
         if config.grid is None:  # resolve gives every footprint its grid
             raise ValueError(f"The footprint of {sim} has no grid.")
         try:
-            foot = calc_footprint(
+            foot = _calc_footprint(
                 simulation_particles(sim, config),
                 sim.release,
-                config.grid,
-                smooth_factor=config.smooth_factor,
-                tres=config.tres,
-                hnf_plume=config.hnf_plume,
-                footprint_depth=config.footprint_depth,
-                transforms=config.transforms,
-                name=sim.variant.name,
-                directory=sim.directory,
-                geometry_hash=config.geometry_hash,
+                config,
+                sim.variant.name,
+                sim.directory,
             )
         except EmptyFootprint:
             foot = None

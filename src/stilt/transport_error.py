@@ -26,7 +26,7 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
@@ -36,6 +36,9 @@ from runtraj.transforms import release_coordinate
 
 from stilt.background import _background, _fill_missing
 from stilt.footprint.foot import _near_field, _weighted
+
+if TYPE_CHECKING:
+    from stilt.footprint.config import FootprintConfig
 
 #: X-STILT's empirical mean vertical correlation length of transport errors, m.
 DEFAULT_LENGTH_SCALE = 356.0
@@ -503,12 +506,21 @@ def transport_error(
     )
 
 
+def _footprint_keywords(config: FootprintConfig) -> dict[str, Any]:
+    """Return the footprint settings :func:`transport_error` reads, as its keywords: the one place a variant's footprint is taken apart for it."""
+    return {
+        "transforms": config.transforms,
+        "hnf_plume": config.hnf_plume,
+        "footprint_depth": config.footprint_depth,
+    }
+
+
 def _transport_errors(
     read: Callable[[str], tuple[pd.DataFrame, list[pd.DataFrame]]],
     releases: Sequence[Release],
     flux: xr.DataArray,
+    config: FootprintConfig,
     *,
-    transforms: Sequence[Any] = (),
     directory: str | Path | None = None,
     workers: int = 1,
     **options: Any,
@@ -520,9 +532,9 @@ def _transport_errors(
     and one table per error realization, as :func:`transport_error` takes
     them; every release must have both. Each release is read and estimated
     in one of *workers* threads, which holds only that release's tables.
-    *transforms* are the unperturbed variant's footprint transforms, as
-    ``sim.transport_error`` passes them, and *options* go to
-    :func:`transport_error` unchanged.
+    *config* is the unperturbed variant's footprint settings, which
+    ``sim.transport_error`` reads the same way, and *options* go to
+    :func:`transport_error`, replacing what *config* gives.
 
     Returns one row per release, indexed by release id in *releases*
     order, with the columns in :data:`_RESULT_COLUMNS`.
@@ -534,10 +546,9 @@ def _transport_errors(
             particles,
             error_particles,
             flux,
-            transforms=transforms,
             release=release,
             directory=directory,
-            **options,
+            **{**_footprint_keywords(config), **options},
         )
         return (
             result.enhancement,
