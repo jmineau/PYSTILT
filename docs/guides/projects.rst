@@ -259,25 +259,10 @@ The output directory
 the project by default. Any path works, and projects that name the same
 directory share it.
 
-.. code-block:: text
-
-   output/
-     particles/
-       settings=hrrr-a3f9c2/                 # one folder per set of transport settings
-         _settings.yaml                      # the settings, written out in full
-         date=2023-07-15/<release id>.parquet
-       settings=hrrr-err-7be104/             # an ensemble: a folder per realization
-         realization=0/date=2023-07-15/<release id>.parquet
-     footprint/
-       settings=hrrr-93278c/                 # one folder per variant's footprint settings
-         _settings.yaml                      # names the particles folder it was made from
-         date=2023-07-15/<release id>.parquet
-     logs/
-       settings=hrrr-a3f9c2/date=2023-07-15/<release id>.log
-       settings=hrrr-a3f9c2/date=2023-07-15/<release id>.failure.yaml   # a failed run
-       settings=hrrr-93278c/date=2023-07-15/<release id>.failure.yaml   # a failed footprint
-     scratch/
-       settings=hrrr-a3f9c2/date=2023-07-15/<release id>/              # a kept workdir
+The directory has a ``particles/`` tree, a ``footprint/`` tree, ``logs/``
+and ``scratch/``, each split into settings folders and release dates;
+:doc:`../reference/layout` has the tree and describes every file, for a
+reader written without PYSTILT.
 
 Each :term:`settings folder` is named after the variant that first made it,
 plus a short code computed from the settings it was made with. That is why
@@ -289,8 +274,7 @@ workdirs are explained in :doc:`checking`.
 
 The folder names are what pyarrow, DuckDB, polars, and R's ``arrow``
 package read as columns, so ``output/footprint`` opens as one table with
-``settings`` and ``date`` columns, no PYSTILT needed. :doc:`../reference/layout`
-describes every file, for a reader written without PYSTILT.
+``settings`` and ``date`` columns, no PYSTILT needed.
 
 On an object store
 ~~~~~~~~~~~~~~~~~~
@@ -456,22 +440,16 @@ ID and the variant name joined by a slash:
 
 .. code-block:: text
 
-   {YYYYMMDDHHMM}_{location}/{variant}
+   {release id}/{variant}
 
    202307151800_-111.848_40.766_10/hrrr
 
-For a point release, the location is the longitude, latitude, and
-altitude. A column release has ``X`` and its bottom and top in place of
-the altitude, as in ``202101150600_-112_40.5_X0-3000``. A multipoint
-release uses ``multi_`` and a short hash of its points, which does not
-change if you reorder them. Heights above mean sea level add ``msl`` at
-the end, as in ``_100msl`` or ``_X0-3000msl``. Heights above ground have no
-marker.
-
-In the output directory the release ID is the file name, in a folder for
-the day of the release time. Each particle file also has a ``release``
-column, so a scan of the whole ``particles/`` tree with pyarrow, DuckDB, or
-R can tell the releases apart.
+:ref:`How a release id is written <release-ids>`, for a point, a column
+and a multipoint release, is in the output layout. In the output
+directory the release ID is the file name, in a folder for the day of the
+release time. Each particle file also has a ``release`` column, so a scan
+of the whole ``particles/`` tree with pyarrow, DuckDB, or R can tell the
+releases apart.
 
 Opening a project again
 -----------------------

@@ -665,10 +665,9 @@ core step the worker applies to any model's particles, as is
 left from, or which slab of a column. ``release_height`` is that point's
 altitude or that slab's center, never the random height inside the slab.
 
-For a multipoint or slant release, ``_multipoint_release_heights`` uses, in
-order: ``age = 0`` rows when present (exact); a match on height when every
-release altitude differs; then horizontal position, with a warning when
-points are closer than 1 km. HYSPLIT 5.1.0, STILT-R's build, writes no ``age = 0``
-row. A build that does can be used through ``directory``, and nothing in
-PYSTILT changes. runtraj's ``tests/transport/hysplit/test_release_assignment.py``
-covers closely spaced slant points.
+For a multipoint or slant release, ``_multipoint_release_heights`` tries the
+three ways in :ref:`the order the particle table gives <release-heights>`.
+A build that writes ``age = 0`` rows can be used through ``directory``, and
+nothing in PYSTILT changes. runtraj's
+``tests/transport/hysplit/test_release_assignment.py`` covers closely
+spaced slant points.

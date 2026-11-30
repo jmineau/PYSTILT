@@ -292,14 +292,8 @@ class FootprintAccessor:
             a layer after the last label takes the last step, since the
             labels do not say where it ends (add a step of zeros to end
             it). A flux not labeled at the start of its steps and with no
-            bounds must be relabeled first. A flux labeled at the middle of
-            its steps: shift its labels back by half a step,
-            ``flux.assign_coords(time=flux.time - half_step)``. One labeled
-            at the end of its steps, as an accumulation stamped when it
-            ends (ERA5's hourly accumulated fields, for example), is read a
-            full step late: shift its labels back by a full step instead.
-            See :ref:`flux-step-labels` for both shifts worked out, and for
-            how to give a flux its bounds as an interval index. The labels
+            bounds must be relabeled first, or given bounds
+            (:ref:`flux-step-labels` works out both). The labels
             must strictly increase; the bounds must not overlap. A layer
             takes the flux of the one step where it starts, so the steps
             must be as long as the footprint's layers (``tres``) or longer:
