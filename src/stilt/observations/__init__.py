@@ -25,7 +25,7 @@ Before a run:
 
 After a run:
 
-- :func:`modelled_column` gives the column a retrieval would report for the
+- :func:`modeled_column` gives the column a retrieval would report for the
   modeled air: enhancement, background, and the prior term.
 - :func:`plume_polygon` and :func:`plume_background` outline a plume from a
   forward run and take the background from soundings outside it.
@@ -38,7 +38,7 @@ statistics are in :mod:`runtraj.meteorology` (``variogram``,
 weighting, loss on the way) is in :mod:`runtraj.transforms`.
 """
 
-from .columns import modelled_column
+from .columns import modeled_column
 from .placement import (
     jitter_points,
     pressure_altitudes,
@@ -64,7 +64,7 @@ __all__ = [
     "TRACK_SCHEMA",
     "check_soundings",
     "check_track",
-    "modelled_column",
+    "modeled_column",
     "releases_from_soundings",
     "releases_from_track",
     "Plume",

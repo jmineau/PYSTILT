@@ -15,18 +15,45 @@ The exit codes are :mod:`runtraj.cli`'s.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Any
 
 import typer
 from runtraj import cli
 
 from stilt.project import Project
 
+# runtraj's help names its commands "runtraj submit"; here they are "stilt submit".
+_RUNTRAJ_COMMAND = re.compile(
+    r"\bruntraj\s+(?=(?:check|fetch|run|submit|schedule|tick|status)\b)"
+)
+
+
+def _as_stilt(text: str | None) -> str | None:
+    return _RUNTRAJ_COMMAND.sub("stilt ", text) if text else text
+
+
+class _StiltGroup(cli.ExitCodeGroup):
+    """The command group, which words the help of runtraj's commands for ``stilt``."""
+
+    def get_command(self, ctx: Any, cmd_name: str) -> Any:
+        """Return the command, with its help and its options' help saying ``stilt`` where runtraj's says ``runtraj``."""
+        command = super().get_command(ctx, cmd_name)
+        if command is not None:
+            command.help = _as_stilt(command.help)
+            for param in command.params:
+                option: Any = param  # only an option has help
+                if hasattr(option, "help"):
+                    option.help = _as_stilt(option.help)
+        return command
+
+
 app = typer.Typer(
     name="stilt",
     help="Run STILT simulations and check on a project.",
     no_args_is_help=True,
-    cls=cli.ExitCodeGroup,
+    cls=_StiltGroup,
 )
 
 _NEW_PROJECT_ARG = typer.Argument(

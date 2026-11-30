@@ -76,6 +76,15 @@ def test_a_grid_in_degrees_refuses_a_resolution_in_the_wrong_units():
         Grid(xmin=-180.0, xmax=180.0, ymin=-90.0, ymax=90.0, xres=0.001, yres=0.001)
 
 
+def test_grid_reads_crs_only_and_points_stilt_r_users_to_it():
+    box = {"xmin": -113, "xmax": -110, "ymin": 40, "ymax": 42, "xres": 1, "yres": 1}
+    with pytest.raises(
+        ValueError, match="'projection' is not a grid setting. Did you mean 'crs'"
+    ):
+        Grid(**box, projection="EPSG:4326")
+    assert Grid(**box, crs="EPSG:4326").crs == "EPSG:4326"
+
+
 def test_grid_refuses_an_unknown_key_in_the_config(tmp_path):
     import stilt
 

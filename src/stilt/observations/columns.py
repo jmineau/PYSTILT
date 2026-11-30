@@ -14,7 +14,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 
-def modelled_column(
+def modeled_column(
     enhancement: float,
     background: float,
     *,
@@ -76,7 +76,7 @@ def modelled_column(
     ...     sim.footprint.stilt.enhancement(flux).sum()
     ... )  # ppb  # doctest: +SKIP
     >>> p = row.pressure_levels  # doctest: +SKIP
-    >>> modelled_column(  # doctest: +SKIP
+    >>> modeled_column(  # doctest: +SKIP
     ...     dxch4,
     ...     bg,
     ...     ak=row.ak,
@@ -87,7 +87,7 @@ def modelled_column(
     given = [ak is not None, pressure_weight is not None, prior is not None]
     if any(given) and not all(given):
         raise ValueError(
-            "modelled_column needs ak, pressure_weight, and prior together, or none."
+            "modeled_column needs ak, pressure_weight, and prior together, or none."
         )
     total = float(enhancement) + float(background)
     if not any(given):
@@ -102,4 +102,4 @@ def modelled_column(
     return total + float(np.sum(w * (1.0 - a) * x))
 
 
-__all__ = ["modelled_column"]
+__all__ = ["modeled_column"]

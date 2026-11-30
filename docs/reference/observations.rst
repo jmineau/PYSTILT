@@ -87,4 +87,4 @@ the background, and the retrieval's prior where it is not sensitive.
    :toctree: _api
    :nosignatures:
 
-   stilt.observations.modelled_column
+   stilt.observations.modeled_column
