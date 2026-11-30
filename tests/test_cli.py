@@ -257,7 +257,9 @@ def test_the_help_names_stilt_commands_not_runtraj_ones(command):
     result = runner.invoke(app, [command, "--help"])
 
     assert result.exit_code == 0
-    text = " ".join(result.output.replace("│", " ").split())
+    # typer colors the help whenever GITHUB_ACTIONS is set, and typer 0.15 splits a phrase with codes
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    text = " ".join(plain.replace("│", " ").split())
     assert not re.search(
         r"runtraj (check|fetch|run|submit|schedule|tick|status)\b", text
     )
