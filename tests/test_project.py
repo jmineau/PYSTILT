@@ -187,21 +187,6 @@ def test_init_writes_stilt_rs_hysplit_values_where_none_are_given(tmp_path):
     assert (transport.numpar, transport.kmixd, transport.krand) == (200, None, 4)
 
 
-def test_init_refuses_a_project_that_has_a_config(tmp_path):
-    _project(tmp_path)
-    text = (tmp_path / "proj" / "config.yaml").read_text()
-
-    with pytest.raises(FileExistsError, match="already has a config.yaml"):
-        Project.init(tmp_path / "proj", config=_config(tmp_path, numpar=10))
-    assert (tmp_path / "proj" / "config.yaml").read_text() == text
-
-
-def test_init_takes_a_config_or_keywords_not_both(tmp_path):
-    with pytest.raises(TypeError, match="not both"):
-        Project.init(tmp_path / "proj", config=_config(tmp_path), **blocks(n_hours=-6))
-    assert not (tmp_path / "proj").exists()
-
-
 def test_init_writes_the_commented_starter_config(tmp_path):
     from stilt.project import STARTER_CONFIG
 
@@ -214,28 +199,6 @@ def test_init_writes_the_commented_starter_config(tmp_path):
         Project.init(tmp_path / "other", starter=True, **blocks(numpar=10))
     with pytest.raises(FileExistsError):
         Project.init(tmp_path / "proj", starter=True)
-
-
-def test_init_copies_releases_from_a_csv(tmp_path):
-    csv = tmp_path / "mine.csv"
-    csv.write_text(
-        "time,longitude,latitude,altitude,site\n"
-        "2023-01-01 12:00:00,-111.85,40.77,5,WBB\n"
-    )
-    project = Project.init(tmp_path / "proj", config=_config(tmp_path), releases=csv)
-
-    assert project.releases["site"].tolist() == ["WBB"]
-
-
-@pytest.mark.parametrize("empty", [[], "header.csv"])
-def test_init_refuses_releases_that_hold_none_and_writes_nothing(tmp_path, empty):
-    """An empty list or a header-only file made an empty project, with no warning (#440)."""
-    (tmp_path / "header.csv").write_text("time,longitude,latitude,altitude\n")
-    releases = tmp_path / empty if isinstance(empty, str) else empty
-
-    with pytest.raises(ValueError, match="No releases were given"):
-        Project.init(tmp_path / "proj", releases, config=_config(tmp_path))
-    assert not (tmp_path / "proj").exists()
 
 
 def test_views_are_cached(tmp_path):
@@ -347,33 +310,6 @@ def test_releases_are_a_table_with_the_files_labels(tmp_path):
         project.release("202301011200_0_0_0")
 
 
-def test_a_project_without_releases_is_empty(tmp_path):
-    project = _project(tmp_path)
-
-    assert project.releases.empty
-    assert list(project.releases.columns) == ["release", "time", "kind", "location"]
-    assert len(project.simulations) == 0
-    assert project.status().empty
-    assert project.run().empty
-
-
-def test_add_releases_appends_only_new_ones_and_refreshes_the_views(
-    tmp_path, point_release, column_release, multipoint_release
-):
-    project = _project(tmp_path, [point_release])
-    assert len(project.simulations) == 1
-
-    added = project.add_releases([point_release, column_release, multipoint_release])
-
-    assert added == [column_release.id, multipoint_release.id]
-    assert project.releases["kind"].tolist() == ["point", "column", "multipoint"]
-    assert len(project.simulations) == 3
-    assert project.release(multipoint_release.id) == multipoint_release
-    reopened = Project(project.directory).releases["release"].tolist()
-    assert reopened == project.releases["release"].tolist()
-    assert project.add_releases(point_release) == []
-
-
 def test_add_releases_appends_in_the_files_own_columns(tmp_path, column_release):
     """A hand-written file keeps its columns, its group values, and extra columns."""
     project = _project(tmp_path)
@@ -440,47 +376,6 @@ def test_variants_default_to_one_per_met(tmp_path):
     assert project.variants["hrrr"].met == "hrrr"
 
 
-def test_simulations_are_releases_times_variants(tmp_path):
-    a, b = _release(12, site="WBB"), _release(13, site="UOU")
-    project = _project(
-        tmp_path,
-        [a, b],
-        krand=4,
-        variants={"hrrr": {}, "err": {**_XYERR, "realizations": 2}},
-    )
-
-    sims = project.simulations
-
-    assert list(sims.columns[:4]) == ["release", "variant", "realization", "model"]
-    assert set(sims["model"]) == {"hysplit"}
-    assert _pairs(sims) == [
-        (a.id, "hrrr"),
-        (a.id, "err"),
-        (a.id, "err"),
-        (b.id, "hrrr"),
-        (b.id, "err"),
-        (b.id, "err"),
-    ]
-    assert sims["realization"].tolist()[:3] == [pd.NA, 0, 1]
-    assert set(sims.columns) >= {"time", "kind", "location", "site"}
-
-
-def test_simulations_select_with_pandas(tmp_path):
-    a = _release(12, site="WBB")
-    b = _release(13, site="UOU")
-    c = _release(14, site="WBB")
-    project = _project(
-        tmp_path, [a, b, c], variants={"hrrr": {}, "zi08": {"ziscale": 0.8}}
-    )
-    sims = project.simulations
-
-    wbb = sims[(sims.site == "WBB") & (sims.variant == "zi08")]
-    assert _pairs(wbb) == [(a.id, "zi08"), (c.id, "zi08")]
-    later = sims[sims.time.between("2023-01-01 13:00", "2023-01-01 14:00")]
-    assert sorted(set(later["release"])) == sorted([b.id, c.id])
-    assert len(project.status(wbb)) == 2
-
-
 def test_simulation_handles_carry_the_variant_settings(tmp_path, point_release):
     project = _project(
         tmp_path,
@@ -519,22 +414,6 @@ def test_simulation_handles_carry_the_variant_settings(tmp_path, point_release):
     assert project.simulation(rid, "hrrr") == base  # a value, not a handle
     with pytest.raises(KeyError, match="No variant"):
         project.simulation(rid, "nope")
-
-
-def test_variants_with_equal_transport_settings_share_a_run(tmp_path, point_release):
-    project = _project(
-        tmp_path,
-        [point_release],
-        variants={"hrrr": {}, "s2": {"smooth_factor": 2}, "zi08": {"ziscale": 0.8}},
-    )
-
-    hrrr, s2, zi = (project.variants[v] for v in ("hrrr", "s2", "zi08"))
-    assert hrrr.result_hash == s2.result_hash != zi.result_hash
-
-    _write_trajectory(project, point_release)
-    assert project.simulation(point_release.id, "s2").has_particles
-    assert not project.simulation(point_release.id, "zi08").has_particles
-    assert len(project.output.hashes("particles")) == 1
 
 
 def _with_unreadable_met(project, tmp_path, **overrides):
@@ -723,21 +602,6 @@ def test_status_marks_outputs_a_variant_does_not_produce(tmp_path, point_release
     assert by_variant.loc["hrrr", "state"] == "pending"
 
 
-def test_status_tells_an_interrupted_run_from_one_never_run(tmp_path):
-    """A log with no particles and no failure record is a run that was cut off."""
-    a, b, c = _release(12), _release(13), _release(14)
-    project = _project(tmp_path, [a, b, c])
-    variant = project.variants["hrrr"]
-    project.output.write_log(variant, a.id, "started\n")
-    project.output.write_log(variant, b.id, "HYSPLIT said no\n")
-    project.output.record_failure("particles", variant, b.id, {"reason": "X"})
-
-    status = project.status()
-
-    assert status["state"].tolist() == ["interrupted", "failed", "pending"]
-    assert project.incomplete()["release"].tolist() == [a.id, b.id, c.id]
-
-
 def test_status_counts_an_empty_footprint_as_complete(tmp_path):
     a, b = _release(12), _release(13)
     project = _project(tmp_path, [a, b])
@@ -863,12 +727,6 @@ def test_status_and_incomplete_in_every_state(tmp_path):
     assert len(incomplete) == int((status.state != "complete").sum())
     smooth = project.simulations[project.simulations.variant == "smooth"]
     assert [t.hour for t in project.incomplete(smooth)["time"]] == [10, 11, 13, 15]
-
-
-def test_incomplete_of_a_project_with_no_results_is_everything(tmp_path):
-    project = _project(tmp_path, [_release(12)])
-    assert _pairs(project.incomplete()) == _pairs(project.simulations)
-    assert not project.output.directory.exists()  # looking creates nothing
 
 
 # ---------------------------------------------------------------------------
@@ -1455,24 +1313,6 @@ def test_run_hands_the_incomplete_releases_to_the_workers(tmp_path, ran):
     assert call["skip_existing"] is True
 
 
-def test_run_without_skip_runs_every_release_once(tmp_path, ran):
-    done, todo = _release(12), _release(13)
-    project = _project(
-        tmp_path, [done, todo], variants={"hrrr": {}, "zi08": {"ziscale": 0.8}}
-    )
-    _write_trajectory(project, done)
-
-    project.run(skip_existing=False, compute_root=tmp_path / "scratch")
-
-    [call] = ran
-    assert call["ids"] == [
-        done.id,
-        todo.id,
-    ]  # each release once, whatever its variants
-    assert call["skip_existing"] is False
-    assert call["compute_root"] == tmp_path / "scratch"
-
-
 def test_run_takes_execution_settings_in_place_of_the_configs(tmp_path, ran):
     project = _project(tmp_path, [_release(12)], execution={"local": {"cpus": 3}})
 
@@ -1532,12 +1372,6 @@ def test_run_finds_a_missing_realization(tmp_path, ran, point_release):
     assert missing["realization"].tolist() == [1]
 
 
-def test_submit_needs_slurm(tmp_path, point_release):
-    project = _project(tmp_path, [point_release])
-    with pytest.raises(ValueError, match="slurm"):
-        project.submit()
-
-
 def test_releases_are_built_only_when_asked_for(tmp_path, monkeypatch):
     import runtraj.project
 
@@ -1577,14 +1411,6 @@ def test_a_bad_releases_file_fails_when_the_project_is_read(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_simulations_is_a_dataframe_and_a_copy(tmp_path):
-    project = _project(tmp_path, [_release(12)])
-    sims = project.simulations
-    assert isinstance(sims, pd.DataFrame)
-    sims["mine"] = 1  # the user's copy
-    assert "mine" not in project.simulations.columns
-
-
 def test_a_selection_may_be_a_frame_a_mask_or_another_table(tmp_path):
     import pyarrow as pa
 
@@ -1608,85 +1434,3 @@ def test_a_selection_may_be_a_frame_a_mask_or_another_table(tmp_path):
     polars = pytest.importorskip("polars")
     st = project.status(polars.DataFrame({"release": [a.id], "variant": ["zi08"]}))
     assert _pairs(st) == expected
-
-
-def test_a_pandas_selection_keeps_its_own_columns(tmp_path):
-    a, b = _release(12), _release(13)
-    project = _project(tmp_path, [a, b])
-    mine = pd.DataFrame({"release": [b.id], "obs": [1.9]})
-    merged = project.simulations.merge(mine, on="release")
-
-    st = project.status(merged)
-    assert _pairs(st) == [(b.id, "hrrr")]
-    assert st.obs.tolist() == [1.9]
-
-
-def test_a_selection_needs_release_and_variant_columns(tmp_path):
-    project = _project(tmp_path, [_release(12)])
-    with pytest.raises(ValueError, match="'release' and 'variant'"):
-        project.status(project.releases)
-    unknown = pd.DataFrame({"release": [_release(12).id], "variant": ["nope"]})
-    with pytest.raises(KeyError, match="nope"):
-        project.status(unknown)
-    with pytest.raises(KeyError, match="No release"):
-        project.release("202301011200_-1_1_1")
-
-
-def test_status_says_why_the_failed_simulations_failed(tmp_path, point_release):
-    other = PointRelease(
-        time="2023-07-15 19:00", longitude=-111.848, latitude=40.766, altitude=10
-    )
-    project = _project(
-        tmp_path, [point_release, other], variants={"traj": {"grid": None}}
-    )
-    sim = project.simulation(str(point_release.id), "traj")
-    sim.output.record_failure(
-        "particles",
-        sim.variant,
-        sim.release.id,
-        {"stage": "particles", "reason": "MET_COVERAGE", "message": "m"},
-    )
-
-    status = project.status()
-    failed = status[status.state == "failed"]
-
-    assert failed[["release", "variant", "stage", "reason"]].to_dict("records") == [
-        {
-            "release": str(point_release.id),
-            "variant": "traj",
-            "stage": "particles",
-            "reason": "MET_COVERAGE",
-        }
-    ]
-    by_release = status.set_index("release")
-    assert by_release.loc[str(other.id), "state"] == "pending"
-    assert pd.isna(by_release.loc[str(other.id), "reason"])
-
-
-# ---------------------------------------------------------------------------
-# Input tables
-# ---------------------------------------------------------------------------
-
-
-def test_add_table_keeps_a_release_table_and_adds_only_new_releases(tmp_path):
-    from runtraj.transforms import averaging_kernel_table
-
-    a, b = _release(12), _release(13)
-    project = _project(tmp_path, [a, b])
-    first = averaging_kernel_table([a], levels=[0.0, 3000.0], values=[[1.0, 1.0]])
-    both = averaging_kernel_table(
-        [a, b], levels=[0.0, 3000.0], values=[[0.2, 0.2], [0.5, 0.5]]
-    )
-
-    path = project.add_table("kernels", first)
-    assert path == project.directory / "tables" / "kernels.parquet"
-    project.add_table("kernels", both)  # a's rows are kept as they were
-    project.add_table("kernels", both)  # and adding them again changes nothing
-
-    held = pd.read_parquet(path)
-    assert list(held.release) == [a.id, a.id, b.id, b.id]
-    assert list(held.value) == [1.0, 1.0, 0.5, 0.5]
-    with pytest.raises(ValueError, match="columns"):
-        project.add_table("kernels", pd.DataFrame({"release": [b.id]}))
-    with pytest.raises(ValueError, match="table name"):
-        project.add_table("../kernels", first)

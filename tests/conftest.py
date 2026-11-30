@@ -6,13 +6,11 @@ import shutil
 from pathlib import Path
 
 import pytest
-from runtraj.config import ProjectConfig
-from runtraj.releases import ColumnRelease, MultiPointRelease, PointRelease
+from runtraj.releases import ColumnRelease, PointRelease
 
 from stilt.footprint.grid import Grid
-from tests.fixtures.factories import blocks
 
-from .fixtures.factories import make_hysplit_dir, make_met_config
+from .fixtures.factories import make_hysplit_dir
 
 # ---------------------------------------------------------------------------
 # Marker - apply to every test that needs real met + HYSPLIT
@@ -201,36 +199,9 @@ def column_release():
     )
 
 
-@pytest.fixture
-def multipoint_release():
-    """A multi-point release (three different locations)."""
-    return MultiPointRelease(
-        time=dt.datetime(2023, 1, 1, 12, 0),
-        longitudes=[-111.85, -111.86, -111.84],
-        latitudes=[40.77, 40.78, 40.76],
-        altitudes=[5.0, 5.0, 5.0],
-    )
-
-
 # ---------------------------------------------------------------------------
 # Config fixtures
 # ---------------------------------------------------------------------------
-
-
-@pytest.fixture
-def met_config(tmp_path):
-    """HysplitMetConfig pointing at a temporary directory."""
-    return make_met_config(tmp_path / "met")
-
-
-@pytest.fixture
-def model_config(tmp_path, met_config):
-    """Minimal ProjectConfig with one met entry."""
-    return ProjectConfig(
-        **blocks(
-            n_hours=-24, numpar=100, mets={"hrrr": met_config}, variants={"hrrr": {}}
-        )
-    )
 
 
 @pytest.fixture

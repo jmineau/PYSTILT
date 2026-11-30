@@ -51,22 +51,6 @@ _R_VARSIWANT: list[str] = [
 
 
 # ---------------------------------------------------------------------------
-# Parser
-# ---------------------------------------------------------------------------
-
-
-def _parse_setup_cfg(path: Path) -> dict[str, str]:
-    """Parse SETUP.CFG key=value pairs, case-insensitive."""
-    result: dict[str, str] = {}
-    for line in path.read_text().lower().splitlines():
-        for token in line.replace(",", " ").split():
-            if "=" in token:
-                k, _, v = token.partition("=")
-                result[k.strip()] = v.strip()
-    return result
-
-
-# ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
 

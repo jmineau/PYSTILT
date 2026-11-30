@@ -30,7 +30,6 @@ REFERENCE_NUMPAR = 1000
 REFERENCE_KRAND = 2
 REFERENCE_SEED = 42
 REFERENCE_MET_FILE_FORMAT = "%Y%m%d_%H"
-REFERENCE_MET_FILE_INTERVAL_HOURS = 6
 
 REFERENCE_XMIN = -113.0
 REFERENCE_XMAX = -111.0
@@ -314,10 +313,6 @@ class ReferenceScenario:
     def py_sim_id(self, variant: str = REFERENCE_MET) -> tuple[str, str]:
         """Return the PYSTILT simulation, ``(release_id, variant)``."""
         return (self.make_release().id, variant)
-
-    def r_sim_id(self) -> str:
-        """Return the STILT-R simulation ID (the release id)."""
-        return str(self.make_release().id)
 
 
 # ---------------------------------------------------------------------------
@@ -620,10 +615,6 @@ ALL_SCENARIOS: list[ReferenceScenario] = [
 # ---------------------------------------------------------------------------
 # Helper functions (delegate to POINT scenario)
 # ---------------------------------------------------------------------------
-
-
-def reference_python_met_file_tres() -> str:
-    return f"{REFERENCE_MET_FILE_INTERVAL_HOURS}h"
 
 
 def reference_release():

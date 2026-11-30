@@ -22,12 +22,3 @@ def _config(tmp_path, **blocks) -> ProjectConfig:
 def test_a_stage_must_be_named_by_an_import_path():
     with pytest.raises(ValueError, match="import path of its class.*not 'footprint'"):
         get_stage("footprint")
-
-
-# -- the order stages run in --------------------------------------------------
-
-
-# -- the promises check_stage holds ------------------------------------------
-
-
-# -- stages in a config -------------------------------------------------------
