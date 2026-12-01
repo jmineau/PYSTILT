@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=d4a4fdd4"></script>
+    <script src="../../../../_static/documentation_options.js?v=e63fd43d"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev36+gd2949aca3" />
+  <meta name="docsearch:version" content="0.1.0a32.dev37+g7a3f7a08c" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -471,7 +471,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">_wrap_azimuth</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">_label</span><span class="p">,</span> <span class="n">_wrap_azimuth</span>
 
 <span class="c1">#: Gases a PROFFAST run retrieves, by the column name in the results table,</span>
 <span class="c1">#: with the gas whose prior they share. ``_STR`` and ``_S5P`` are COCCON's</span>
@@ -684,11 +684,7 @@
         <span class="p">},</span>
         <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">RangeIndex</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)),</span>
     <span class="p">)</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">"solar_zenith"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"zenith"</span><span class="p">]</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">"solar_azimuth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"azimuth"</span><span class="p">]</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">"species"</span><span class="p">]</span> <span class="o">=</span> <span class="n">species</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">units</span>
-    <span class="k">return</span> <span class="n">df</span></div>
+    <span class="k">return</span> <span class="n">_label</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">species</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">units</span><span class="p">)</span></div>
 
 
 
