@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ._common import _wrap_azimuth
+from ._common import _label, _wrap_azimuth
 
 #: Gases a PROFFAST run retrieves, by the column name in the results table,
 #: with the gas whose prior they share. ``_STR`` and ``_S5P`` are COCCON's
@@ -227,11 +227,7 @@ def read_proffast(
         },
         index=pd.RangeIndex(len(results)),
     )
-    df["solar_zenith"] = df["zenith"]
-    df["solar_azimuth"] = df["azimuth"]
-    df["species"] = species.lower()
-    df["units"] = units
-    return df
+    return _label(df, species.lower(), units)
 
 
 __all__ = ["read_proffast"]
