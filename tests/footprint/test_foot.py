@@ -112,6 +112,35 @@ def test_correct_near_field_raises_without_a_release_height():
         correct_near_field(p, NO_POINT, 0.5)
 
 
+def test_correct_near_field_gives_the_hand_computed_foot():
+    """
+    Each row adds samt / 60 * sqrt(2) * sigw * sqrt(tlgr t + tlgr^2 exp(-t / tlgr) - tlgr^2) to the plume.
+
+    With samt = 60 s, sigw = 0.5 and tlgr = 1 s, the row at t = 60 s adds
+    sqrt(118) / 2 and the row at t = 120 s adds sqrt(238) / 2, so the plume is
+    10.4314 m and then 18.1450 m deep, below the 500 m mixing depth, and
+    foot = 0.02897 / (plume * 1.2) * 60.
+    """
+    p = pd.DataFrame(
+        {
+            "age": [-60.0, -120.0],
+            "particle": [1, 1],
+            "foot": [1e-5, 1e-5],
+            "dens": [1.2, 1.2],
+            "samt": [60.0, 60.0],
+            "sigw": [0.5, 0.5],
+            # tlgr = 1 s, so tlgr^2 and the 1 STILT-R subtracts under the root agree.
+            "tlgr": [1.0, 1.0],
+            "mlht": [1000.0, 1000.0],
+            "release_height": [5.0, 5.0],
+        }
+    )
+
+    foot = correct_near_field(p, NO_POINT, 0.5)["foot"]
+
+    np.testing.assert_allclose(foot, [0.138859727, 0.0798290900], rtol=1e-8)
+
+
 def test_hnf_correction_invariants():
     """
     Mathematical invariants of the HNF near-field plume-dilution correction.
