@@ -239,6 +239,17 @@ that gets the met files before a job array (:ref:`slurm-fetch`).
 
 .. config-model:: runtraj.execution.config.FetchConfig
 
+The keys under ``execution: pbs:``, a PBS job array
+(:ref:`other-schedulers`). Any other key is a PBS resource by its name,
+written as ``#PBS -l <key>=<value>``.
+
+.. config-model:: runtraj.execution.config.PbsConfig
+
+The keys under ``execution: kubernetes:``, a Kubernetes indexed Job
+(:ref:`kubernetes-submit`).
+
+.. config-model:: runtraj.execution.config.KubernetesConfig
+
 Config objects
 --------------
 
