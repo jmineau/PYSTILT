@@ -11,7 +11,7 @@ from scipy import sparse
 
 from stilt.footprint import Jacobian, jacobian
 from stilt.footprint.grid import Grid
-from stilt.footprint.stage import store_empty_footprint, store_footprint
+from stilt.footprint.io import store_empty_footprint, store_footprint
 from stilt.footprint.targets import Mesh
 
 from ..fixtures.output import (

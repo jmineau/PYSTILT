@@ -8,7 +8,7 @@ from runtraj.output import Output
 
 from stilt.footprint import jacobian, open_footprints, read_footprint
 from stilt.footprint.config import FootprintConfig
-from stilt.footprint.stage import store_empty_footprint, store_footprint
+from stilt.footprint.io import store_empty_footprint, store_footprint
 
 from ..fixtures.output import (
     FEET,

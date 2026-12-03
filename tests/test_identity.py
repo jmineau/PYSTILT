@@ -7,7 +7,7 @@ from runtraj.identity import read_run_settings, settings_hash
 from runtraj.models.hysplit import HysplitMetConfig
 from runtraj.output import Output
 
-from stilt.footprint.stage import store_empty_footprint
+from stilt.footprint.io import store_empty_footprint
 from tests.fixtures.factories import blocks
 
 from .fixtures.factories import (

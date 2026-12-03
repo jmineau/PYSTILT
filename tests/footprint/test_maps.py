@@ -118,7 +118,7 @@ def test_the_map_file_holds_the_image_and_where_it_goes(tmp_path):
 
 
 def test_an_empty_footprint_gets_a_map_file_with_no_image(tmp_path):
-    from stilt.footprint.stage import store_empty_footprint
+    from stilt.footprint.io import store_empty_footprint
 
     sim = _sim(tmp_path)
     store_empty_footprint(sim.output, sim.variant, sim.release)

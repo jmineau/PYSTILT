@@ -56,8 +56,7 @@ from stilt._optional import import_optional
 from stilt.footprint import FOOTPRINT_STAGE
 from stilt.footprint.config import FootprintConfig, footprint_settings
 from stilt.footprint.grid import Grid
-from stilt.footprint.io import _footprint_array
-from stilt.footprint.stage import store_empty_footprint, store_footprint
+from stilt.footprint.io import _footprint_array, store_empty_footprint, store_footprint
 
 if TYPE_CHECKING:
     from runtraj.models.hysplit import ControlFile

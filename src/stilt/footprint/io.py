@@ -4,8 +4,9 @@ A footprint as an array, and as a file.
 A footprint is an :class:`xarray.DataArray` that carries its release and
 settings in its attributes. This module builds that array, records the
 settings as JSON, and reads and writes footprint files: the sparse Parquet
-files of an output directory, and CF-1.8 NetCDF. :func:`open_footprints`
-opens many stored footprints as one dataset.
+files of an output directory, and CF-1.8 NetCDF. :func:`store_footprint`
+writes a footprint made elsewhere into an output directory, and
+:func:`open_footprints` opens many stored footprints as one dataset.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 import xarray as xr
+from runtraj.identity import file_stamp
 from runtraj.particles import release_metadata, stored_release
 from runtraj.releases import Release
 from runtraj.spatial import horizontal_dims
@@ -35,6 +37,8 @@ from stilt.footprint.config import (
 from stilt.footprint.grid import Grid, _with_cf_grid
 
 if TYPE_CHECKING:
+    from runtraj.config import Variant
+    from runtraj.output import Output
     from upath import UPath
 
 
@@ -607,3 +611,53 @@ def write_empty_footprint(
     meta = _file_metadata(release, config, name, [], True, metadata)
     table = FOOTPRINT_SCHEMA.empty_table().replace_schema_metadata(meta)
     return write_parquet(table, location(path))
+
+
+def store_footprint(
+    output: Output, variant: Variant, foot: xr.DataArray, realization: int | None = None
+) -> Path | UPath:
+    """
+    Write a footprint into *variant*'s footprint folder of an output directory, without calculating it.
+
+    For a footprint made elsewhere, as one imported from STILT-R is; a run
+    calculates its own (:meth:`stilt.footprint.FootprintStage.run`). The
+    footprint must be on the variant's grid. The file records the footprint
+    settings, the folder's hash, and the hash of the particles it was made
+    from, so it reads alone.
+    """
+    release = foot.stilt.release
+    name = "footprint"
+    path = output.make_path(name, variant, str(release.id), realization)
+    return _write(path, variant.stages[name], variant, release, foot, realization)
+
+
+def store_empty_footprint(
+    output: Output, variant: Variant, release: Release, realization: int | None = None
+) -> Path | UPath:
+    """Record in *variant*'s footprint folder that a release's footprint is empty: no particle reached the grid."""
+    name = "footprint"
+    path = output.make_path(name, variant, str(release.id), realization)
+    return _write(path, variant.stages[name], variant, release, None, realization)
+
+
+def _write(
+    path: Path | UPath,
+    config: FootprintConfig,
+    variant: Variant,
+    release: Release,
+    foot: xr.DataArray | None,
+    realization: int | None,
+    stage: str = "footprint",
+) -> Path | UPath:
+    """
+    Write a release's footprint, made with *config*, at *path*; the empty one when *foot* is ``None``.
+
+    The file records what every result file does
+    (:func:`runtraj.identity.file_stamp`, with the hash of *variant*'s folder
+    of *stage*), and the hash of the particles it was made from.
+    """
+    stamp = file_stamp(variant.stage_hashes[stage], realization)
+    stamp[b"stilt:particles_hash"] = variant.result_hash.encode()
+    if foot is None:
+        return write_empty_footprint(path, release, config, variant.name, stamp)
+    return write_footprint(path, foot, config, stamp)

@@ -10,7 +10,7 @@ from runtraj.particles import read_particles
 
 from stilt.footprint import open_footprints, read_footprint
 from stilt.footprint.config import FootprintConfig, footprint_settings
-from stilt.footprint.stage import store_empty_footprint, store_footprint
+from stilt.footprint.io import store_empty_footprint, store_footprint
 
 from ..conftest import STAND_IN_VERSION
 from ..fixtures.output import (

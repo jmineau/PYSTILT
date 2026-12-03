@@ -27,7 +27,7 @@ Footprints of releases, calculated from particles and applied to surface fluxes.
 from .accessor import FootprintAccessor
 from .aggregation import Jacobian, jacobian
 from .config import FootprintConfig
-from .foot import HNF_PLUME_COLUMNS, add_foot, correct_near_field
+from .foot import HNF_PLUME_COLUMNS, add_foot, correct_near_field, footprint_particles
 from .grid import Grid
 from .gridding import calc_footprint
 from .io import (
@@ -39,7 +39,7 @@ from .io import (
     write_footprint,
 )
 from .maps import MAP_STAGE, MapConfig, MapStage
-from .stage import FOOTPRINT_STAGE, FootprintStage, footprint_particles
+from .stage import FOOTPRINT_STAGE, FootprintStage
 from .targets import Geometry, Mesh, Zones, check_resolution, overlap_weights
 
 __all__ = [
