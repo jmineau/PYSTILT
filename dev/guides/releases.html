@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0ac24e36"></script>
+    <script src="../_static/documentation_options.js?v=44d108f1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev6+g6e2430f6e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -570,7 +570,12 @@ release points at one time</p></td>
 </div>
 <p>Every release also needs a <code class="docutils literal notranslate"><span class="pre">time</span></code> in UTC. A timezone-aware time is
 converted to UTC. Altitudes are in meters above ground level. Pass
-<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code> to give them above mean sea level instead.</p>
+<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code> to give them above mean sea level instead.
+Heights above sea level need <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> in <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>,
+which the starter config leaves out. Without it the footprint is made
+without the near-field correction, and adding it later changes the
+particle settings, so the run is made again in a new settings folder. Add
+it before the first run; <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">check</span></code> lists it when it is missing.</p>
 <section id="pointrelease">
 <h2>PointRelease<a class="headerlink" href="#pointrelease" title="Link to this heading">#</a></h2>
 <p>This is the most common type. Use it for a fixed surface site or an airborne

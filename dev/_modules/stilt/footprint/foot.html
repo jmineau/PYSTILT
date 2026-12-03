@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=0ac24e36"></script>
+    <script src="../../../_static/documentation_options.js?v=44d108f1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev6+g6e2430f6e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -476,6 +476,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">G</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">PointRelease</span><span class="p">,</span> <span class="n">Release</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_pbl_height</span><span class="p">,</span> <span class="n">sample_met</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">WEIGHT</span><span class="p">,</span> <span class="n">apply_transforms</span>
@@ -487,9 +488,6 @@
 
 <span class="c1">#: Molar mass of dry air, kg/mol.</span>
 <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">=</span> <span class="mf">0.02897</span>
-
-<span class="c1">#: Standard gravity, m/s².</span>
-<span class="n">_GRAVITY</span> <span class="o">=</span> <span class="mf">9.80665</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_above_ground</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
@@ -637,7 +635,7 @@
         <span class="p">[</span><span class="n">where</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">zagl</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span> <span class="n">where</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">zagl</span><span class="o">=</span><span class="n">depth</span><span class="p">)],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span>
     <span class="p">)</span>
     <span class="n">pres</span> <span class="o">=</span> <span class="n">sample_met</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pres"</span><span class="p">],</span> <span class="n">z_top</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="s2">"pres"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-    <span class="n">air</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">pres</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)]</span> <span class="o">-</span> <span class="n">pres</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="p">:])</span> <span class="o">/</span> <span class="n">_GRAVITY</span>  <span class="c1"># kg m⁻²</span>
+    <span class="n">air</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">pres</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)]</span> <span class="o">-</span> <span class="n">pres</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="p">:])</span> <span class="o">/</span> <span class="n">G</span>  <span class="c1"># kg m⁻²</span>
     <span class="k">if</span> <span class="n">own_mlht</span> <span class="ow">and</span> <span class="s2">"samt"</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">seconds</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>

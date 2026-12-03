@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0ac24e36"></script>
+    <script src="../_static/documentation_options.js?v=44d108f1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev6+g6e2430f6e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -642,10 +642,15 @@ xarray:</p>
 <h2>Step 4: Run it as a project<a class="headerlink" href="#step-4-run-it-as-a-project" title="Link to this heading">#</a></h2>
 <p>Two calls are enough for one release. For many releases, make a
 <a class="reference internal" href="../reference/_api/stilt.Project.html#stilt.Project" title="stilt.Project"><code class="xref py py-class docutils literal notranslate"><span class="pre">Project</span></code></a>: a folder that holds your releases and settings,
-runs every release, and keeps the results. <a class="reference internal" href="../reference/_api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Project.init</span></code></a> creates the folder and writes both to it. The
-settings are the ones above, each in the block of what it belongs to: the
-transport model’s under <code class="docutils literal notranslate"><span class="pre">models</span></code>, and the footprint’s under <code class="docutils literal notranslate"><span class="pre">stages</span></code>,
-in a block that names the footprint stage as its <code class="docutils literal notranslate"><span class="pre">class</span></code>:</p>
+runs every release, and keeps the results. <a class="reference internal" href="../reference/_api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Project.init</span></code></a> creates the folder and writes both to it.</p>
+<p>A project’s settings come in four blocks. <code class="docutils literal notranslate"><span class="pre">mets</span></code> names each set of
+<a class="reference internal" href="glossary.html#term-met"><span class="xref std std-term">met</span></a> files. <code class="docutils literal notranslate"><span class="pre">models</span></code> holds the transport <a class="reference internal" href="glossary.html#term-model"><span class="xref std std-term">model</span></a>’s
+settings, HYSPLIT’s under <code class="docutils literal notranslate"><span class="pre">hysplit</span></code>. <code class="docutils literal notranslate"><span class="pre">stages</span></code> holds what is made from
+the particles, each <a class="reference internal" href="glossary.html#term-stage"><span class="xref std std-term">stage</span></a> in a block that names its <code class="docutils literal notranslate"><span class="pre">class</span></code>: here
+the footprint, with its grid. <code class="docutils literal notranslate"><span class="pre">variants</span></code> lists the runs: a
+<a class="reference internal" href="glossary.html#term-variant"><span class="xref std std-term">variant</span></a> is a met plus any settings that differ from the blocks
+above, and every release runs once under each. The settings are the ones
+above, in these blocks:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [12]: </span><span class="n">project</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="o">.</span><span class="n">init</span><span class="p">(</span>
 <span class="gp">   ....: </span>    <span class="s2">"./my_first_project"</span><span class="p">,</span>
 <span class="gp">   ....: </span>    <span class="n">releases</span><span class="o">=</span><span class="p">[</span><span class="n">release</span><span class="p">],</span>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0ac24e36"></script>
+    <script src="../_static/documentation_options.js?v=44d108f1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev6+g6e2430f6e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -538,6 +538,11 @@ with several mets side by side.</p>
 layer height) that STILT uses to move particles. Often shortened to
 <em>met</em>. Must be in <a class="reference internal" href="#term-ARL"><span class="xref std std-term">ARL</span></a> format. See <a class="reference internal" href="../guides/meteorology.html"><span class="doc">Meteorology</span></a>.</p>
 </dd>
+<dt id="term-model">model<a class="headerlink" href="#term-model" title="Link to this term">#</a></dt><dd><p>The transport model, the program that moves the particles: HYSPLIT
+unless a variant names another. Its settings are the block of its
+name under <code class="docutils literal notranslate"><span class="pre">models</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, such as <code class="docutils literal notranslate"><span class="pre">hysplit</span></code>. See
+<a class="reference internal" href="../reference/configuration.html"><span class="doc">Configuration</span></a>.</p>
+</dd>
 <dt id="term-MSL">MSL<a class="headerlink" href="#term-MSL" title="Link to this term">#</a></dt><dd><p>Above mean sea level.</p>
 </dd>
 <dt id="term-n_hours">n_hours<a class="headerlink" href="#term-n_hours" title="Link to this term">#</a></dt><dd><p>How many hours to follow the particles. Negative values run backward
@@ -602,6 +607,12 @@ folder. <code class="docutils literal notranslate"><span class="pre">stilt</span
 <dt id="term-simulation">simulation<a class="headerlink" href="#term-simulation" title="Link to this term">#</a></dt><dd><p>One release run under one <a class="reference internal" href="#term-variant"><span class="xref std std-term">variant</span></a>: one set of particles and
 at most one footprint. A project with 100 releases and 3 variants has
 300 simulations.</p>
+</dd>
+<dt id="term-stage">stage<a class="headerlink" href="#term-stage" title="Link to this term">#</a></dt><dd><p>A step that makes a file per release from a simulation’s particles,
+after the <a class="reference internal" href="#term-model"><span class="xref std std-term">model</span></a> runs. The footprint is a stage, and so is the
+map stage that draws it for a web map. Each is a block under
+<code class="docutils literal notranslate"><span class="pre">stages</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> that names its class. See
+<a class="reference internal" href="../reference/configuration.html"><span class="doc">Configuration</span></a>.</p>
 </dd>
 <dt id="term-trajectory">trajectory<a class="headerlink" href="#term-trajectory" title="Link to this term">#</a></dt><dd><p>The path of one particle through time. PYSTILT keeps every path of a
 simulation in one table, the simulation’s particles. On disk it is a

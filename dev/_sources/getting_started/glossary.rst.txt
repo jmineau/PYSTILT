@@ -64,6 +64,19 @@ Glossary
       ``config.yaml``, such as a different ``ziscale``, a wind-error run, or
       another footprint grid. See :doc:`../guides/projects`.
 
+   model
+      The transport model, the program that moves the particles: HYSPLIT
+      unless a variant names another. Its settings are the block of its
+      name under ``models`` in ``config.yaml``, such as ``hysplit``. See
+      :doc:`../reference/configuration`.
+
+   stage
+      A step that makes a file per release from a simulation's particles,
+      after the :term:`model` runs. The footprint is a stage, and so is the
+      map stage that draws it for a web map. Each is a block under
+      ``stages`` in ``config.yaml`` that names its class. See
+      :doc:`../reference/configuration`.
+
    realization
       One member of a variant declared with ``realizations: N``. The same
       settings run ``N`` times, as realizations ``0`` to ``N - 1``, and
