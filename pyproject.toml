@@ -81,7 +81,7 @@ dev = [
     "arlmet[archives]",  # the tests build ARL files and use its archives; runtraj sets the version
     "docstr-coverage>=2.3",
     "git-cliff>=2.10",  # `just changelog`
-    "import-linter>=2.0",
+    "import-linter>=2.0",  # `just imports`
     "ipython>=9.0",  # `.. ipython::` in the docs
     "matplotlib>=3.8",  # `.. plot::` in the docs
     "pre-commit>=4.0",

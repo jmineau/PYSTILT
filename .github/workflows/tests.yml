@@ -21,9 +21,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # HYSPLIT runs on Linux, macOS and Windows. The unit tests need no hycs_std.
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Linux runs every Python; the other systems only the oldest and the newest,
+        # since what differs by system does not differ by Python version.
+        os: [ubuntu-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - {os: macos-latest, python-version: "3.11"}
+          - {os: macos-latest, python-version: "3.14"}
+          - {os: windows-latest, python-version: "3.11"}
+          - {os: windows-latest, python-version: "3.14"}
     env:
       UV_NO_SYNC: "1"  # `just` recipes run in the environment synced below
     defaults:
@@ -42,15 +48,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install
-        run: uv sync --locked
+        run: uv sync --locked --all-extras
 
       - name: Unit tests
         run: uv run just cov
 
-      # A job that runs tests this one skips (say, one with optional extras
-      # installed) should upload its own coverage.xml the same way: Codecov merges
-      # the uploads, and a line run in either job counts as covered. Without it,
-      # the modules behind the extras show as untested.
+      # A job that runs tests this one skips (say, one with extras that cannot be
+      # installed here) should upload its own coverage.xml the same way: Codecov
+      # merges the uploads, and a line run in either job counts as covered.
       - name: Upload coverage to Codecov
         if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' && !cancelled() }}
         uses: codecov/codecov-action@v7

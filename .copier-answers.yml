@@ -1,21 +1,36 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v1.4.2
+_commit: v1.5.0
 _src_path: gh:jmineau/python-template
 affiliation: University of Utah
+cli: stilt
 copyright_year: '2025'
 distribution_name: pystilt
+docs_intersphinx:
+    arlmet: https://jmineau.github.io/arl-met/stable/
+    matplotlib: https://matplotlib.org/stable/
+    pandas: https://pandas.pydata.org/docs/
+    pyarrow: https://arrow.apache.org/docs/
+    pydantic: https://pydantic.dev/docs/validation/latest/
+    pyproj: https://pyproj4.github.io/pyproj/stable/
+    shapely: https://shapely.readthedocs.io/en/stable/
+    xarray: https://docs.xarray.dev/en/stable/
 docs_notebooks: false
 email: jameskmineau@gmail.com
 full_name: James Mineau
 github_username: jmineau
+import_contracts: true
 orcid: 0000-0002-2289-2252
 package_name: stilt
+pixi: false
 project_name: PYSTILT
 project_short_description: A Python implementation of the STILT Lagrangian atmospheric
     transport model.
 publish_to_pypi: true
 python_min: '3.11'
 repository_name: PYSTILT
+test_extras: --all-extras
 test_os:
 - ubuntu-latest
 - macos-latest
+- windows-latest
+versioning: semver
