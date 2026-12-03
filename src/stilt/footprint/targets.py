@@ -43,6 +43,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy import sparse
 from shapely.geometry.base import BaseGeometry
 
+from stilt._optional import import_optional
 from stilt.footprint.config import FileGeometrySpec, GeometrySpec, H3GeometrySpec
 from stilt.footprint.grid import Grid, _east_edge, _is_longlat, _same_crs
 
@@ -144,8 +145,7 @@ class Mesh(BaseModel):
     @classmethod
     def from_file(cls, path, ids: str | None = None, **read_kwargs) -> Mesh:
         """Return a mesh read from a vector file such as a shapefile, with geopandas."""
-        import geopandas as gpd
-
+        gpd = import_optional("geopandas", "geometry")
         return cls.from_geodataframe(gpd.read_file(path, **read_kwargs), ids=ids)
 
     @classmethod
@@ -225,10 +225,7 @@ class Mesh(BaseModel):
         ``(xmin, ymin, xmax, ymax)`` tuple in degrees. The cell ids are the H3
         cell strings.
         """
-        try:
-            import h3
-        except ImportError as exc:  # pragma: no cover - optional dep
-            raise ImportError("Mesh.from_h3 requires the 'h3' package.") from exc
+        h3 = import_optional("h3", "geometry")
 
         if hasattr(bounds, "xmin"):
             xmin, ymin, xmax, ymax = bounds.xmin, bounds.ymin, bounds.xmax, bounds.ymax

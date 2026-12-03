@@ -1,5 +1,6 @@
 """Tests for the geometries footprints are summed onto: Mesh, Zones, and the overlap weights."""
 
+import sys
 import warnings
 
 import numpy as np
@@ -167,6 +168,19 @@ def test_mesh_from_h3_requires_h3():
     assert len(mesh) > 10
     assert all(h3.is_valid_cell(c) for c in mesh.ids)
     assert mesh.is_longlat
+
+
+@pytest.mark.parametrize(
+    ("module", "build"),
+    [
+        ("geopandas", lambda: Mesh.from_file("zones.shp")),
+        ("h3", lambda: Mesh.from_h3(7, (-112.1, 40.5, -111.8, 40.8))),
+    ],
+)
+def test_mesh_without_its_package_names_the_geometry_extra(monkeypatch, module, build):
+    monkeypatch.setitem(sys.modules, module, None)
+    with pytest.raises(ImportError, match=r'pip install "pystilt\[geometry\]"'):
+        build()
 
 
 def test_zones_index_and_membership():

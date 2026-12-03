@@ -53,6 +53,7 @@ from runtraj.output import Output
 from runtraj.particles import check_particles
 from runtraj.releases import Release
 
+from stilt._optional import import_optional
 from stilt.footprint import FOOTPRINT_STAGE
 from stilt.footprint.config import FootprintConfig, footprint_settings
 from stilt.footprint.grid import Grid
@@ -364,7 +365,7 @@ def read_stilt_r(
     ...     print(release.id, len(perturbed))
     """
     root, runs = _runs(by_id_dir)
-    rdata = _rdata()
+    rdata = import_optional("rdata", "stilt-r")
     params = _rslurm_params(root, rdata)
     return (
         _read_simulation(folder, rdata, params, smooth_factor, error) for folder in runs
@@ -407,18 +408,6 @@ def _runs(by_id_dir: str | Path) -> tuple[Path, list[Path]]:
             "file STILT-R writes in every by-id folder."
         )
     return root, runs
-
-
-def _rdata() -> Any:
-    """Return the rdata package, or raise with the install hint."""
-    try:
-        import rdata
-    except ImportError:
-        raise ImportError(
-            "Reading STILT-R output needs the rdata package: "
-            'pip install "pystilt[stilt-r]"'
-        ) from None
-    return rdata
 
 
 def _posixct(obj: Any, attrs: Mapping[str, Any]) -> pd.DatetimeIndex:
@@ -848,7 +837,7 @@ def import_stilt_r(
             recorded[first][0], recorded[folder][0], "HYSPLIT settings", first, folder
         )
     met = StiltRMetConfig(met_path=_met_path(list(controls.values()), met_path))
-    rdata = _rdata()
+    rdata = import_optional("rdata", "stilt-r")
     rslurm = _rslurm_params(root, rdata)
     output = Output(output_dir)
 
