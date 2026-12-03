@@ -165,9 +165,8 @@ The recipe makes these choices, and you can change any of them:
   Noise in the observed winds, such as instrument error or a difference
   between what a station and a 3 km grid cell represent, adds a variance
   that stays at small separations. The model cannot hold it, so the fit
-  shortens the scale instead. In a test with a true scale of 450 m, noise
-  that was 20% of the variance gave a fitted scale of about 330 m, and noise
-  of 40% gave about 260 m. A scale that is too short makes the perturbation
+  shortens the scale instead (:ref:`validation-noisy-winds`). A scale that
+  is too short makes the perturbation
   average out (:ref:`transport-error-settings`), so a scale fitted to noisy winds is
   likely too short. In the plot below, a variogram that is well above zero
   at its smallest lags is the sign.
@@ -197,33 +196,3 @@ Without surface stations, the time scale can only come from pairs of
 launches at the same height. That tells you whether the errors are still
 correlated twelve hours later, and little else. ``horcoruverr`` then has to
 come from another source.
-
-Salt Lake Valley, HRRR, 2024
-----------------------------
-
-Radiosondes from Salt Lake City and 20 surface stations in the valley,
-compared with the 3 km HRRR analysis, gave:
-
-.. list-table::
-   :header-rows: 1
-
-   * - Component
-     - σ [m/s]
-     - l_z [m]
-     - l_x [km]
-   * - u
-     - 2.37
-     - 365
-     - 12.1
-   * - v
-     - 2.87
-     - 548
-     - 16.5
-
-These became the values in the example of :doc:`transport_error`:
-``siguverr: 2.6``, ``zcoruverr: 450``, ``horcoruverr: 14`` and
-``tluverr: 260``. The hourly stations gave time scales of 207 min for u
-and 221 min for v, and the sondes, extrapolated, 212 to 312 min. The recipe
-above gives 2.5 m/s, 480 m, 214 min and 14 km. For comparison, Lin and
-Gerbig found about 120 km, 4 hours and 900 m for an 80 km analysis over the
-eastern United States.

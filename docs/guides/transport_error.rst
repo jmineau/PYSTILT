@@ -55,9 +55,9 @@ there is nothing to measure. At 10 m/s, for example, a particle crosses a
 5 km correlation length in eight minutes.
 
 Derive the four values from wind observations for your meteorology and
-region, as Lin and Gerbig did (:ref:`wind-error-statistics`, below). Do not copy them from
+region, as Lin and Gerbig did (:ref:`wind-error-statistics`). Do not copy them from
 another analysis, and do not pick small scales to be safe. The values above
-are for HRRR over the Salt Lake Valley.
+are for HRRR over the Salt Lake Valley (:ref:`validation-slv-winds`).
 
 HYSPLIT also has mixed-layer height errors (``sigzierr``, ``tlzierr``,
 ``horcorzierr``), set the same way. They have little effect. HYSPLIT
@@ -242,9 +242,8 @@ you whether a value means anything:
 
 Take the mean and not the median. Most particles miss the sources and a few
 cross them, so the per-particle enhancement is skewed, and so is the
-estimate. The median of a skewed estimate is below its mean. In a test with
-skewed enhancements at a point release, the median over releases was 17
-to 35 % low, and the mean was within 4 %.
+estimate. The median of a skewed estimate is below its mean
+(:ref:`validation-mean-median`).
 
 Near a strong source a few particles carry most of the enhancement. One
 release's ``variance`` then depends on those few particles and is rarely
