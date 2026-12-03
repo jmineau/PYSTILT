@@ -7,7 +7,8 @@ run, spread releases across a pixel, lay out slant lines of sight, and
 turn a retrieval's pressure levels into altitudes (:doc:`/tutorials/satellite_column`,
 :doc:`/guides/slant_columns`). They take plain arrays and tables and return
 the inputs for :class:`~stilt.Release` objects. Particle weighting,
-including per-release averaging-kernel tables, is in :doc:`transforms`.
+including per-release averaging-kernel tables, is in runtraj's
+:doc:`transforms reference <runtraj:reference/transforms>`.
 
 .. autosummary::
    :toctree: _api
