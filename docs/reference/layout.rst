@@ -218,7 +218,8 @@ The file's metadata (Parquet key-value metadata):
 Footprint files
 ---------------
 
-A footprint file holds only the cells that are not zero:
+A footprint file holds only the cells that are not zero
+(:data:`stilt.footprint.FOOTPRINT_SCHEMA`):
 
 .. list-table::
    :header-rows: 1
@@ -364,7 +365,8 @@ that binary floats store a little short. Layer ``k`` starts
 Units
 ~~~~~
 
-Footprint values are in ppm per (µmol m⁻² s⁻¹), ``ppm m2 s umol-1``. The
+Footprint values are in ppm per (µmol m⁻² s⁻¹), ``ppm m2 s umol-1``
+(:data:`stilt.footprint.UNITS`). The
 files do not say so; :func:`stilt.read_footprint` adds the units to the
 array it returns.
 

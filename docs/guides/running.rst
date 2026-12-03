@@ -205,8 +205,18 @@ Commands
      array (:doc:`containers`).
 
 ``stilt submit <project>``
-   Submit the unfinished simulations to Slurm as a job array, and return as
-   soon as it is submitted (:doc:`slurm`).
+   Submit the unfinished simulations as a Slurm or PBS job array, or a
+   Kubernetes indexed Job, and return as soon as it is submitted
+   (:doc:`slurm`, :ref:`other-schedulers`, :doc:`containers`).
+
+``stilt schedule <project>``
+   Run the project every hour on Kubernetes, for the sites in its
+   ``sites.csv`` (:doc:`containers`).
+
+``stilt tick <project>``
+   What each hour of ``stilt schedule`` runs: add a release at each site
+   for the hours now due, then run them here, with ``stilt run``'s exit
+   codes.
 
 ``stilt status <project>``
    Count finished and remaining simulations, and the failed ones by reason.

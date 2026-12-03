@@ -319,6 +319,44 @@ whether each result exists, and a ``state`` column: ``complete``,
 each state and reason. ``status()`` opens no result file, so it is quick
 on a large project.
 
+.. _footprint-maps:
+
+Footprints on a web map
+-----------------------
+
+To show each footprint on a web map, add a block for the map stage after
+the footprint's in ``config.yaml`` (:class:`~stilt.footprint.MapStage`,
+which needs the ``visualization`` extra). Its keys are the color scale, the same for every
+image so that two hours compare by eye. The defaults, 1e-5 to 1e-1, suit a
+tower's footprint. A column release's footprint is mostly below 1e-5 and
+draws nearly blank, so lower ``vmin`` and ``vmax`` for a column:
+
+.. code-block:: yaml
+
+   stages:
+     footprint:
+       class: stilt.footprint.FootprintStage
+       grid: {xmin: -113.0, xmax: -110.5, ymin: 40.0, ymax: 42.0, xres: 0.01, yres: 0.01}
+     map:
+       class: stilt.footprint.MapStage
+       vmin: 1.0e-5
+       vmax: 0.1
+
+Each release gets ``<release id>.json`` in the map's folder of the output
+directory, written after its footprint. It holds the footprint summed over
+time as a PNG data URL (``image``), the image's corners as
+``[[south, west], [north, east]]`` (``bounds``), the release, its time in
+UTC, the color scale and the footprint's units. The image's rows are spaced
+as on a web map, so Leaflet places it with
+``L.imageOverlay(entry.image, entry.bounds)``. An empty footprint gets a
+file with ``image`` and ``bounds`` null. A footprint grid across 180° is
+drawn as any other: its ``bounds`` run east past 180 (``[[-5, 170], [5, 190]]``
+for a grid from 170 to -170), which Leaflet draws in the right place. The map
+stage draws longitude/latitude footprints only: on a projected grid (``crs``
+in the footprint's ``grid``) its map fails with an error saying so.
+
+:doc:`../reference/configuration` lists the map's keys.
+
 Results in other tools
 ----------------------
 
