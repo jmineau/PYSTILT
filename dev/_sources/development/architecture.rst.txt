@@ -118,10 +118,12 @@ project whose ``stages`` block names the footprint.
        gridding.py      calc_footprint, as STILT-R's (fidelity-guarded)
        aggregation.py   aggregate and jacobian: footprints summed onto other
                         geometries, with time binning and target weights
-       io.py            footprint files and CF-1.8 NetCDF; open_footprints
+       io.py            footprint files and CF-1.8 NetCDF; open_footprints;
+                        store_footprint (one made elsewhere, as an import)
        foot.py          add_foot (foot for a model that writes none, or
                         with pbl_height) and the near-field plume correction,
-                        which the stage applies before gridding
+                        which the stage applies before gridding;
+                        footprint_particles, which foot a footprint uses
        targets.py       the geometries footprints are summed onto (Mesh,
                         Zones), the overlap weights, and to_grid
        accessor.py      the .stilt xarray accessor

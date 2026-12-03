@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=8a9e613a"></script>
+    <script src="../../../_static/documentation_options.js?v=0a25633b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
+  <meta name="docsearch:version" content="0.1.0a33.dev18+g4f725ea90" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -465,28 +465,24 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeAdapter</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bounds</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.identity</span><span class="w"> </span><span class="kn">import</span> <span class="n">file_stamp</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetConfig</span><span class="p">,</span> <span class="n">get_model</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles_metadata</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">Release</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.stages</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stage</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt._paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">absolute</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyFootprint</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">HNF_PLUME_COLUMNS</span><span class="p">,</span> <span class="n">add_foot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">HNF_PLUME_COLUMNS</span><span class="p">,</span>
+    <span class="n">model_foot_depth</span><span class="p">,</span>
+    <span class="n">simulation_particles</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.config</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -496,12 +492,10 @@
     <span class="n">footprint_settings</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.gridding</span><span class="w"> </span><span class="kn">import</span> <span class="n">_calc_footprint</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_empty_footprint</span><span class="p">,</span> <span class="n">write_footprint</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">_write</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.targets</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mesh</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variant</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.output</span><span class="w"> </span><span class="kn">import</span> <span class="n">Output</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulation</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">upath</span><span class="w"> </span><span class="kn">import</span> <span class="n">UPath</span>
 
@@ -702,324 +696,6 @@
 
 
 
-<div class="viewcode-block" id="footprint_particles">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.footprint_particles.html#stilt.footprint.footprint_particles">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">footprint_particles</span><span class="p">(</span>
-    <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span>
-    <span class="n">met_files</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the particles a footprint under *config* is made from, with the ``foot`` it uses.</span>
-
-<span class="sd">    The particles are returned as they are when they have ``foot`` and</span>
-<span class="sd">    ``pbl_height`` is unset: the transport model's own ``foot``, such as</span>
-<span class="sd">    HYSPLIT's. Otherwise PYSTILT computes ``foot`` with ``footprint_depth``,</span>
-<span class="sd">    ``pbl_height`` and ``pbl_height_min`` (:func:`stilt.footprint.add_foot`),</span>
-<span class="sd">    in place of the model's, and returns a copy with it. The particles</span>
-<span class="sd">    passed in are not changed, and the computed ``foot`` is stored</span>
-<span class="sd">    nowhere: each footprint computes it again.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    particles : pandas.DataFrame</span>
-<span class="sd">        A particle table, such as ``sim.particles``.</span>
-<span class="sd">    config : FootprintConfig</span>
-<span class="sd">        The footprint settings.</span>
-<span class="sd">    met_files : iterable of path-like</span>
-<span class="sd">        The met files the run read, which a particle file records</span>
-<span class="sd">        (:func:`runtraj.particles.particles_metadata`). They are read only</span>
-<span class="sd">        when ``foot`` is computed, and must still be at those paths then.</span>
-<span class="sd">    z_top : float, optional</span>
-<span class="sd">        The top of the run's domain, HYSPLIT's ``z_top``, which</span>
-<span class="sd">        ``pbl_height: richardson`` reads.</span>
-<span class="sd">    variant : runtraj.config.Variant, optional</span>
-<span class="sd">        The variant that made the particles, such as ``sim.variant``. Its</span>
-<span class="sd">        met opens its files in the format its transport model reads</span>
-<span class="sd">        (:meth:`runtraj.models.MetConfig.open`), around the particles. Without it</span>
-<span class="sd">        the files are read as ARL files, as HYSPLIT's are, so pass it for a</span>
-<span class="sd">        transport model whose met is in another format.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    pandas.DataFrame</span>
-<span class="sd">        The particles, with ``foot``.</span>
-
-<span class="sd">    Raises</span>
-<span class="sd">    ------</span>
-<span class="sd">    FileNotFoundError</span>
-<span class="sd">        If ``foot`` is computed and the run named no met files, or one of</span>
-<span class="sd">        them is no longer there.</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; meta = runtraj.particles.particles_metadata(</span>
-<span class="sd">    ...     sim.particles_path</span>
-<span class="sd">    ... )  # doctest: +SKIP</span>
-<span class="sd">    &gt;&gt;&gt; config = stilt.FootprintConfig(</span>
-<span class="sd">    ...     grid=grid, pbl_height="richardson"</span>
-<span class="sd">    ... )  # doctest: +SKIP</span>
-<span class="sd">    &gt;&gt;&gt; particles = stilt.footprint.footprint_particles(</span>
-<span class="sd">    ...     sim.particles, config, meta.met_files, variant=sim.variant</span>
-<span class="sd">    ... )  # doctest: +SKIP</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">_computes_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">particles</span>
-    <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">met_files</span><span class="p">]</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-            <span class="s2">"The footprint needs a foot computed by PYSTILT, from the met "</span>
-            <span class="s2">"files the run read, and the run named none."</span>
-        <span class="p">)</span>
-    <span class="n">gone</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">exists</span><span class="p">()]</span>
-    <span class="k">if</span> <span class="n">gone</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"The footprint needs a foot computed by PYSTILT from the met files "</span>
-            <span class="sa">f</span><span class="s2">"the run read, and </span><span class="si">{</span><span class="n">gone</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> is not there any more"</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="sa">f</span><span class="s1">' (nor </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">gone</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1"> more)'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">gone</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">. Put the "</span>
-            <span class="s2">"met files back where the run read them."</span>
-        <span class="p">)</span>
-    <span class="n">had_foot</span> <span class="o">=</span> <span class="s2">"foot"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"foot"</span><span class="p">)</span> <span class="k">if</span> <span class="n">had_foot</span> <span class="k">else</span> <span class="n">particles</span>
-    <span class="n">met</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">files</span>
-        <span class="k">if</span> <span class="n">variant</span> <span class="ow">is</span> <span class="kc">None</span>
-        <span class="k">else</span> <span class="n">variant</span><span class="o">.</span><span class="n">met_config</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">_particle_bounds</span><span class="p">(</span><span class="n">particles</span><span class="p">))</span>
-    <span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">add_foot</span><span class="p">(</span>
-        <span class="n">out</span><span class="p">,</span>
-        <span class="n">met</span><span class="p">,</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="p">,</span>
-        <span class="n">pbl_height</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span><span class="p">,</span>
-        <span class="n">pbl_height_min</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">pbl_height_min</span><span class="p">,</span>
-        <span class="n">z_top</span><span class="o">=</span><span class="n">z_top</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="s2">"foot computed by PYSTILT from </span><span class="si">%s</span><span class="s2"> and the air below it in the met files "</span>
-        <span class="s2">"(stilt.footprint.add_foot)</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-        <span class="n">_mixed_layer</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">),</span>
-        <span class="s2">" in place of the model's foot"</span> <span class="k">if</span> <span class="n">had_foot</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="n">out</span></div>
-
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_particle_bounds</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Bounds</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the smallest box around the particles' longitudes and latitudes, or ``None`` when none is finite.</span>
-
-<span class="sd">    Longitudes count modulo 360, so particles on both sides of 180 degrees</span>
-<span class="sd">    get a box across it (``xmin &gt; xmax``), not one around the globe. A box</span>
-<span class="sd">    needs a width and a height: particles at one longitude or latitude get</span>
-<span class="sd">    0.01 degrees on each side; the model adds its own margin.</span>
-<span class="sd">    """</span>
-    <span class="n">lon</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">lat</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">lon</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">lat</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">lat</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-    <span class="k">if</span> <span class="n">ymin</span> <span class="o">==</span> <span class="n">ymax</span><span class="p">:</span>
-        <span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">ymin</span> <span class="o">-</span> <span class="mf">0.01</span><span class="p">,</span> <span class="o">-</span><span class="mf">90.0</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">ymax</span> <span class="o">+</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">)</span>
-    <span class="c1"># The box starts after the widest gap between the sorted longitudes;</span>
-    <span class="c1"># when that gap is the one across 180 degrees, it is the plain box.</span>
-    <span class="n">lon</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">_to_180</span><span class="p">(</span><span class="n">lon</span><span class="p">[</span><span class="n">keep</span><span class="p">]))</span>
-    <span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">append</span><span class="o">=</span><span class="n">lon</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">360.0</span><span class="p">)</span>
-    <span class="n">widest</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">gaps</span><span class="p">))</span>
-    <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">lon</span><span class="p">[(</span><span class="n">widest</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">lon</span><span class="o">.</span><span class="n">size</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">lon</span><span class="p">[</span><span class="n">widest</span><span class="p">])</span>
-    <span class="k">if</span> <span class="n">xmin</span> <span class="o">==</span> <span class="n">xmax</span><span class="p">:</span>
-        <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span> <span class="o">=</span> <span class="n">xmin</span> <span class="o">-</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">xmax</span> <span class="o">+</span> <span class="mf">0.01</span>
-    <span class="k">return</span> <span class="n">Bounds</span><span class="p">(</span><span class="n">xmin</span><span class="o">=</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="o">=</span><span class="n">xmax</span><span class="p">,</span> <span class="n">ymin</span><span class="o">=</span><span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span><span class="o">=</span><span class="n">ymax</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_to_180</span><span class="p">(</span><span class="n">lon</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return longitudes in degrees from -180 up to 180, those already there as they are."""</span>
-    <span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">lon</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="mf">180.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lon</span> <span class="o">&lt;</span> <span class="mf">180.0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">inside</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="p">(</span><span class="n">lon</span> <span class="o">+</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">%</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="mf">180.0</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_mixed_layer</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Say where the mixed-layer height of a ``foot`` PYSTILT computes comes from."""</span>
-    <span class="n">pbl_height</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span>
-    <span class="k">if</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"mlht"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">"the model's mlht"</span>
-    <span class="k">if</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">pbl_height</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
-        <span class="n">found</span> <span class="o">=</span> <span class="s2">"the met's PBLH"</span>
-    <span class="k">elif</span> <span class="n">pbl_height</span> <span class="o">==</span> <span class="s2">"richardson"</span><span class="p">:</span>
-        <span class="n">found</span> <span class="o">=</span> <span class="s2">"the mixed layer found from the met's profile (HYSPLIT's kmixd 3)"</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">found</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"a mixed layer of </span><span class="si">{</span><span class="n">pbl_height</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> m"</span>
-    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height_min</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">found</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">", at least </span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">pbl_height_min</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> m,"</span>
-    <span class="k">return</span> <span class="n">found</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">stored_particles</span><span class="p">(</span>
-    <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span>
-    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">start</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return particles read from the file at *path* with the ``foot`` a footprint under *config* uses (:func:`footprint_particles`).</span>
-
-<span class="sd">    The met files are read from the particle file's metadata only when</span>
-<span class="sd">    ``foot`` is computed. For that, particles without ``time`` (the run's</span>
-<span class="sd">    own, in memory) get it from *start*, the release time, and lose it</span>
-<span class="sd">    again. *variant*, the variant that made the particles, says how its</span>
-<span class="sd">    transport model opens the met files (:func:`footprint_particles`).</span>
-
-<span class="sd">    Raises</span>
-<span class="sd">    ------</span>
-<span class="sd">    ValueError</span>
-<span class="sd">        If ``foot`` is computed, *variant* is not given, and the particle</span>
-<span class="sd">        file's transport model reads met that is not in ARL files.</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">_computes_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">particles</span>
-    <span class="n">met_files</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">meta</span> <span class="o">=</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-        <span class="n">met_files</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">met_files</span>
-        <span class="n">model</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">variant</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">_refuse_own_met</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-    <span class="n">added_time</span> <span class="o">=</span> <span class="s2">"time"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">added_time</span><span class="p">:</span>
-        <span class="n">particles</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-            <span class="n">time</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
-            <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">particles</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">)</span>
-        <span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">footprint_particles</span><span class="p">(</span>
-        <span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">met_files</span><span class="p">,</span> <span class="n">z_top</span><span class="o">=</span><span class="n">z_top</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="n">variant</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span> <span class="k">if</span> <span class="n">added_time</span> <span class="k">else</span> <span class="n">out</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_refuse_own_met</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Refuse to read the met of *model* as ARL files when its met opens its own (:meth:`runtraj.models.MetConfig.open`)."""</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">found</span> <span class="o">=</span> <span class="n">get_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>  <span class="c1"># not installed here: nothing to ask it</span>
-        <span class="k">return</span>
-    <span class="k">if</span> <span class="n">found</span><span class="o">.</span><span class="n">met_config_class</span><span class="o">.</span><span class="n">open</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">MetConfig</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"The particles in </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> were made by the transport model "</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model</span><span class="si">!r}</span><span class="s2">, whose met files are not ARL files. Pass the variant "</span>
-            <span class="s2">"that made them (variant=sim.variant), so the model opens its met."</span>
-        <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">simulation_particles</span><span class="p">(</span><span class="n">sim</span><span class="p">:</span> <span class="n">Simulation</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a simulation's particles with the ``foot`` a footprint under *config* uses (:func:`stored_particles`)."""</span>
-    <span class="k">return</span> <span class="n">stored_particles</span><span class="p">(</span>
-        <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="p">,</span>
-        <span class="n">config</span><span class="p">,</span>
-        <span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span><span class="p">,</span>
-        <span class="n">start</span><span class="o">=</span><span class="n">sim</span><span class="o">.</span><span class="n">release</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
-        <span class="n">z_top</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">transport</span><span class="p">,</span> <span class="s2">"z_top"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-        <span class="n">variant</span><span class="o">=</span><span class="n">sim</span><span class="o">.</span><span class="n">variant</span><span class="p">,</span>
-    <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">variant_footprint</span><span class="p">(</span><span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FootprintConfig</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return *variant*'s footprint settings, or the defaults when it has no footprint.</span>
-
-<span class="sd">    The defaults get the depth of the transport model's own ``foot``, as</span>
-<span class="sd">    :meth:`FootprintStage.resolve` gives it (:func:`model_foot_depth`), so a</span>
-<span class="sd">    footprint made from particles of a variant without one corrects the</span>
-<span class="sd">    near field as its run would.</span>
-<span class="sd">    """</span>
-    <span class="n">own</span> <span class="o">=</span> <span class="n">variant</span><span class="o">.</span><span class="n">stages</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"footprint"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">own</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">own</span>
-    <span class="n">own</span> <span class="o">=</span> <span class="n">FootprintConfig</span><span class="o">.</span><span class="n">model_validate</span><span class="p">({})</span>
-    <span class="n">depth</span> <span class="o">=</span> <span class="n">model_foot_depth</span><span class="p">(</span><span class="n">own</span><span class="p">,</span> <span class="n">variant</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">settings</span><span class="p">())</span>
-    <span class="k">return</span> <span class="n">own</span> <span class="k">if</span> <span class="n">depth</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">own</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"footprint_depth"</span><span class="p">:</span> <span class="n">depth</span><span class="p">})</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_computes_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Whether a footprint under *config* is made from a ``foot`` PYSTILT computes: ``pbl_height`` is set, or *particles* have none."""</span>
-    <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"foot"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">model_foot_depth</span><span class="p">(</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span> <span class="n">model_settings</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the depth the transport model made its ``foot`` with when the footprint uses that ``foot``, else ``None``.</span>
-
-<span class="sd">    The depth is HYSPLIT's ``veght``. A model that records none, or that is</span>
-<span class="sd">    not asked for ``foot`` (HYSPLIT's ``varsiwant``), or ``pbl_height``</span>
-<span class="sd">    set, gives ``None``: then PYSTILT computes ``foot`` with</span>
-<span class="sd">    ``footprint_depth``.</span>
-<span class="sd">    """</span>
-    <span class="n">depth</span> <span class="o">=</span> <span class="n">model_settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"veght"</span><span class="p">)</span>
-    <span class="n">columns</span> <span class="o">=</span> <span class="n">model_settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"varsiwant"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">depth</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">columns</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"foot"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">depth</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">store_footprint</span><span class="p">(</span>
-    <span class="n">output</span><span class="p">:</span> <span class="n">Output</span><span class="p">,</span> <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span><span class="p">,</span> <span class="n">foot</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span> <span class="n">realization</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Write a footprint into *variant*'s footprint folder of an output directory, without calculating it.</span>
-
-<span class="sd">    For a footprint made elsewhere, as one imported from STILT-R is; a run</span>
-<span class="sd">    calculates its own (:meth:`FootprintStage.run`). The footprint must be</span>
-<span class="sd">    on the variant's grid. The file records the footprint settings, the</span>
-<span class="sd">    folder's hash, and the hash of the particles it was made from, so it</span>
-<span class="sd">    reads alone.</span>
-<span class="sd">    """</span>
-    <span class="n">release</span> <span class="o">=</span> <span class="n">foot</span><span class="o">.</span><span class="n">stilt</span><span class="o">.</span><span class="n">release</span>
-    <span class="n">name</span> <span class="o">=</span> <span class="n">FootprintStage</span><span class="o">.</span><span class="n">name</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">make_path</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">variant</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">id</span><span class="p">),</span> <span class="n">realization</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">_write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">variant</span><span class="o">.</span><span class="n">stages</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">variant</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">foot</span><span class="p">,</span> <span class="n">realization</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">store_empty_footprint</span><span class="p">(</span>
-    <span class="n">output</span><span class="p">:</span> <span class="n">Output</span><span class="p">,</span> <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span><span class="p">,</span> <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span> <span class="n">realization</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Record in *variant*'s footprint folder that a release's footprint is empty: no particle reached the grid."""</span>
-    <span class="n">name</span> <span class="o">=</span> <span class="n">FootprintStage</span><span class="o">.</span><span class="n">name</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">make_path</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">variant</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">id</span><span class="p">),</span> <span class="n">realization</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">_write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">variant</span><span class="o">.</span><span class="n">stages</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">variant</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">realization</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_write</span><span class="p">(</span>
-    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span><span class="p">,</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span>
-    <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span><span class="p">,</span>
-    <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span>
-    <span class="n">foot</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">realization</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">stage</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">FootprintStage</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Write a release's footprint, made with *config*, at *path*; the empty one when *foot* is ``None``.</span>
-
-<span class="sd">    The file records what every result file does</span>
-<span class="sd">    (:func:`runtraj.identity.file_stamp`, with the hash of *variant*'s folder</span>
-<span class="sd">    of *stage*), and the hash of the particles it was made from.</span>
-<span class="sd">    """</span>
-    <span class="n">stamp</span> <span class="o">=</span> <span class="n">file_stamp</span><span class="p">(</span><span class="n">variant</span><span class="o">.</span><span class="n">stage_hashes</span><span class="p">[</span><span class="n">stage</span><span class="p">],</span> <span class="n">realization</span><span class="p">)</span>
-    <span class="n">stamp</span><span class="p">[</span><span class="sa">b</span><span class="s2">"stilt:particles_hash"</span><span class="p">]</span> <span class="o">=</span> <span class="n">variant</span><span class="o">.</span><span class="n">result_hash</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">foot</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">write_empty_footprint</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">variant</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">stamp</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">write_footprint</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">foot</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">stamp</span><span class="p">)</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_transform_findings</span><span class="p">(</span>
     <span class="n">check</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">releases</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Finding</span><span class="p">]:</span>
@@ -1077,16 +753,7 @@
     <span class="p">]</span>
 
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"FootprintStage"</span><span class="p">,</span>
-    <span class="s2">"footprint_particles"</span><span class="p">,</span>
-    <span class="s2">"model_foot_depth"</span><span class="p">,</span>
-    <span class="s2">"simulation_particles"</span><span class="p">,</span>
-    <span class="s2">"stored_particles"</span><span class="p">,</span>
-    <span class="s2">"variant_footprint"</span><span class="p">,</span>
-    <span class="s2">"store_empty_footprint"</span><span class="p">,</span>
-    <span class="s2">"store_footprint"</span><span class="p">,</span>
-<span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"FootprintStage"</span><span class="p">]</span>
 </pre></div>
 
                 </article>
