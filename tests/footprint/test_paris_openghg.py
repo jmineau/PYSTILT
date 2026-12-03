@@ -12,7 +12,7 @@ import pandas as pd
 import pytest
 import xarray as xr
 
-from .test_paris import LAT, LON, RELEASE_TIME, exits_table, layered, locations
+from ..fixtures.paris import LAT, LON, RELEASE_TIME, exits_table, layered, locations
 
 pytest.importorskip("openghg")
 

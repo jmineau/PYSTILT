@@ -1,4 +1,4 @@
-"""Visualization smoke tests — all rendered against the non-interactive Agg backend."""
+"""Visualization tests, all rendered against the non-interactive Agg backend."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+from matplotlib.collections import PathCollection, QuadMesh
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # must come after use("Agg")
@@ -97,6 +98,17 @@ def _legend_labels(ax):
     return [] if legend is None else [t.get_text() for t in legend.get_texts()]
 
 
+def _mesh_values(ax):
+    """Return the values the footprint's mesh on *ax* shows, flat, with NaN where a cell is blank."""
+    [mesh] = [c for c in ax.collections if isinstance(c, QuadMesh)]
+    return np.ma.filled(np.ma.asarray(mesh.get_array(), dtype=float), np.nan).ravel()
+
+
+def _colorbar_labels(ax):
+    """Return the labels of the colorbars beside the map *ax*."""
+    return [other.get_ylabel() for other in ax.figure.axes if other is not ax]
+
+
 def _simulation(release, footprint=None, particles=None):
     """Return a stand-in for a simulation with the given release, footprint and particles."""
     from unittest.mock import MagicMock
@@ -145,28 +157,37 @@ def test_trajectories_map_color_by_foot_without_foot_says_how_to_get_one(
 
 
 def test_footprint_map_default(minimal_footprint):
+    """By default the map shows log10 of the footprint summed over its layers."""
     ax = minimal_footprint.stilt.plot.map()
-    assert ax is not None
+    summed = minimal_footprint.sum("time").values.ravel()
+    np.testing.assert_allclose(_mesh_values(ax), np.log10(summed))
+    assert _colorbar_labels(ax) == ["log₁₀(footprint)"]
+    assert ax.get_title() == "Footprint"
 
 
 def test_footprint_map_no_log(minimal_footprint):
     ax = minimal_footprint.stilt.plot.map(log=False)
-    assert ax is not None
+    summed = minimal_footprint.sum("time").values.ravel()
+    np.testing.assert_allclose(_mesh_values(ax), summed)
+    assert _colorbar_labels(ax) == ["footprint"]
 
 
 def test_footprint_map_specific_time(minimal_footprint):
-    ax = minimal_footprint.stilt.plot.map(time=dt.datetime(2023, 1, 1, 12))
-    assert ax is not None
+    at = dt.datetime(2023, 1, 1, 12)
+    ax = minimal_footprint.stilt.plot.map(time=at)
+    layer = minimal_footprint.sel(time=at).values.ravel()
+    np.testing.assert_allclose(_mesh_values(ax), np.log10(layer))
+    assert ax.get_title() == "Footprint — 2023-01-01 12:00:00"
 
 
 def test_footprint_map_show_grid(minimal_footprint):
     ax = minimal_footprint.stilt.plot.map(show_grid=True)
-    assert ax is not None
+    assert _legend_labels(ax) == ["Domain", "Release"]
 
 
 def test_footprint_map_met_bounds(minimal_footprint, grid):
     ax = minimal_footprint.stilt.plot.map(met_bounds=grid)
-    assert ax is not None
+    assert _legend_labels(ax) == ["Met domain", "Release"]
 
 
 def test_footprint_map_marks_the_release_once(minimal_footprint):
@@ -192,14 +213,17 @@ def test_footprint_map_show_release_false_keeps_the_legend_of_the_outlines(
 
 
 def test_footprint_facet_returns_fig_axes(minimal_footprint):
+    """One panel for each layer, on one figure, with a colorbar of log10."""
     fig, axes = minimal_footprint.stilt.plot.facet()
-    assert fig is not None
-    assert axes is not None
+    assert all(ax.figure is fig for ax in axes.flat)
+    panels = [ax for ax in axes.flat if ax.get_visible()]
+    assert [ax.get_title() for ax in panels] == ["2023-01-01 11:00", "2023-01-01 12:00"]
+    assert _colorbar_axes(fig, axes).get_ylabel() == "log₁₀(footprint)"
 
 
 def test_footprint_facet_no_log(minimal_footprint):
     fig, axes = minimal_footprint.stilt.plot.facet(log=False)
-    assert fig is not None
+    assert _colorbar_axes(fig, axes).get_ylabel() == "footprint"
 
 
 def test_footprint_facet_single_time(release, grid):
@@ -215,7 +239,8 @@ def test_footprint_facet_single_time(release, grid):
     config = FootprintConfig(grid=grid)
     foot = as_footprint(data, release, config, "")
     fig, axes = foot.stilt.plot.facet(ncols=3)
-    assert fig is not None
+    assert axes.shape[0] == 1
+    assert [ax.get_visible() for ax in axes.flat].count(True) == 1
 
 
 @pytest.fixture
@@ -253,8 +278,12 @@ def test_footprint_map_on_a_projected_grid(projected_footprint):
 
 
 def test_footprint_facet_on_a_projected_grid(projected_footprint):
+    """The panels are drawn in the grid's own x and y, in meters."""
     fig, axes = projected_footprint.stilt.plot.facet()
-    assert fig is not None
+    west, east = axes.flat[0].get_xlim()
+    south, north = axes.flat[0].get_ylim()
+    assert west == pytest.approx(390000.0) and east == pytest.approx(470000.0)
+    assert south == pytest.approx(4470000.0) and north == pytest.approx(4550000.0)
     plt.close("all")
 
 
@@ -322,88 +351,58 @@ def test_footprint_facet_merges_cbar_kwargs(hourly_footprint):
 
 def test_simulation_map_no_data(release):
     """Simulation with no footprint, no trajectories — falls back to release extent."""
-    from unittest.mock import MagicMock
-
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = None
-    sim.particles = None
-    sim.id = "202301011200_test/hrrr"
-
-    ax = SimulationPlotAccessor(sim).map()
-    assert ax is not None
+    ax = SimulationPlotAccessor(_simulation(release)).map()
+    west, east = ax.get_xlim()
+    south, north = ax.get_ylim()
+    assert west < release.longitude < east and south < release.latitude < north
+    assert _colorbar_labels(ax) == []
+    assert len(_release_marks(ax)) == 1
 
 
 def test_simulation_map_with_trajectories(release, minimal_trajectories):
-    from unittest.mock import MagicMock
-
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = None
-    sim.particles = minimal_trajectories
-    sim.id = "202301011200_test/hrrr"
-
+    sim = _simulation(release, particles=minimal_trajectories)
     ax = SimulationPlotAccessor(sim).map()
-    assert ax is not None
+    [points] = [
+        c
+        for c in ax.collections
+        if isinstance(c, PathCollection) and c not in _release_marks(ax)
+    ]
+    assert len(points.get_offsets()) == len(minimal_trajectories)
+    assert len(_colorbar_labels(ax)) == 1
 
 
 def test_simulation_map_with_footprint(release, minimal_footprint):
-    from unittest.mock import MagicMock
-
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = minimal_footprint
-    sim.particles = None
-    sim.id = "202301011200_test/hrrr"
-
-    ax = SimulationPlotAccessor(sim).map()
-    assert ax is not None
+    ax = SimulationPlotAccessor(_simulation(release, minimal_footprint)).map()
+    summed = minimal_footprint.sum("time").values.ravel()
+    np.testing.assert_allclose(_mesh_values(ax), np.log10(summed))
+    assert _colorbar_labels(ax) == ["log₁₀(footprint)"]
 
 
 def test_simulation_map_draws_the_tiler_under_a_new_map(release):
     pytest.importorskip("cartopy")
-    from unittest.mock import MagicMock
 
     class Tiler:
         def image_for_domain(self, domain, zoom):
             raise AssertionError("the map is not drawn in this test")
 
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = None
-    sim.particles = None
-    sim.id = "202301011200_test/hrrr"
     tiler = Tiler()
 
-    ax = SimulationPlotAccessor(sim).map(tiler=tiler, tiler_zoom=5)
+    ax = SimulationPlotAccessor(_simulation(release)).map(tiler=tiler, tiler_zoom=5)
 
     assert ax.img_factories == [[tiler, (5,), {}]]  # cartopy draws it with the map
 
 
 def test_simulation_map_met_bounds(release, grid):
-    from unittest.mock import MagicMock
-
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = None
-    sim.particles = None
-    sim.id = "202301011200_test/hrrr"
-
-    ax = SimulationPlotAccessor(sim).map(met_bounds=grid)
-    assert ax is not None
+    ax = SimulationPlotAccessor(_simulation(release)).map(met_bounds=grid)
+    assert _legend_labels(ax) == ["Release", "Met domain"]
 
 
 def test_simulation_map_show_traj_false(release, minimal_trajectories):
-    from unittest.mock import MagicMock
-
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = None
-    sim.particles = minimal_trajectories
-    sim.id = "202301011200_test/hrrr"
-
+    sim = _simulation(release, particles=minimal_trajectories)
     ax = SimulationPlotAccessor(sim).map(show_particles=False)
-    assert ax is not None
+    scatters = [c for c in ax.collections if isinstance(c, PathCollection)]
+    assert scatters == _release_marks(ax)
+    assert _colorbar_labels(ax) == []
 
 
 def test_simulation_map_colorbar_labels_do_not_overlap(
@@ -411,16 +410,9 @@ def test_simulation_map_colorbar_labels_do_not_overlap(
 ):
     """The particles' colorbar label was drawn over the footprint's colorbar."""
     pytest.importorskip("cartopy")
-    from unittest.mock import MagicMock
-
     from cartopy.mpl.feature_artist import FeatureArtist
 
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = minimal_footprint
-    sim.particles = minimal_trajectories
-    sim.id = "202301011200_test/hrrr"
-
+    sim = _simulation(release, minimal_footprint, minimal_trajectories)
     ax = SimulationPlotAccessor(sim).map()
 
     fig = ax.figure
@@ -437,16 +429,8 @@ def test_simulation_map_colorbar_labels_do_not_overlap(
 
 
 def test_simulation_map_show_release_false(release):
-    from unittest.mock import MagicMock
-
-    sim = MagicMock()
-    sim.release = release
-    sim.footprint = None
-    sim.particles = None
-    sim.id = "202301011200_test/hrrr"
-
-    ax = SimulationPlotAccessor(sim).map(show_release=False)
-    assert ax is not None
+    ax = SimulationPlotAccessor(_simulation(release)).map(show_release=False)
+    assert _release_marks(ax) == []
 
 
 def test_simulation_map_marks_the_release_once(
@@ -565,12 +549,7 @@ def test_release_map_across_180_fits_the_domain(dateline_footprint):
 
 def test_simulation_map_across_180_fits_the_footprint(dateline_footprint):
     pytest.importorskip("cartopy")
-    from unittest.mock import MagicMock
-
-    sim = MagicMock()
-    sim.release = dateline_footprint.stilt.release
-    sim.footprint = dateline_footprint
-    sim.particles = pd.DataFrame(
+    particles = pd.DataFrame(
         {
             "age": [-60.0, -30.0, 0.0],
             "lon": [-179.9, 179.9, 175.0],
@@ -579,7 +558,7 @@ def test_simulation_map_across_180_fits_the_footprint(dateline_footprint):
             "foot": [0.1, 0.2, 0.3],
         }
     )
-    sim.id = "202301011200_test/hrrr"
+    sim = _simulation(dateline_footprint.stilt.release, dateline_footprint, particles)
 
     ax = SimulationPlotAccessor(sim).map()
 
