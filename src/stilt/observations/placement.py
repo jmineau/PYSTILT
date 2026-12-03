@@ -17,6 +17,7 @@ from typing import Literal
 
 import numpy as np
 import pandas as pd
+from arlmet.vertical import R_D, G
 from numpy.typing import ArrayLike
 from runtraj.releases import ColumnRelease, Release
 from runtraj.transforms import averaging_kernel_table
@@ -25,8 +26,6 @@ from shapely.geometry import Point, Polygon
 JitterMethod = Literal["regular", "random"]
 
 _EARTH_RADIUS_M = 6_371_000.0
-_R_D = 287.04  # dry air gas constant, J kg^-1 K^-1
-_G = 9.80616  # HYSPLIT's gravity, m s^-2 (standard gravity is 9.80665)
 _STD_LAPSE_RATE = 0.0065  # K m^-1
 _STD_SEA_LEVEL_TEMPERATURE = 288.15  # K
 
@@ -165,10 +164,10 @@ def pressure_altitudes(
         # between the surface and the first level takes the first level's T.
         p_below = np.concatenate([[surface_pressure], p[:-1]])
         t_below = np.concatenate([t[:1], t[:-1]])
-        z = z_sfc + np.cumsum(_R_D / _G * (t_below + t) / 2 * np.log(p_below / p))
+        z = z_sfc + np.cumsum(R_D / G * (t_below + t) / 2 * np.log(p_below / p))
     else:
         t_sfc = _STD_SEA_LEVEL_TEMPERATURE - _STD_LAPSE_RATE * z_sfc
-        exponent = _R_D * _STD_LAPSE_RATE / _G
+        exponent = R_D * _STD_LAPSE_RATE / G
         z = z_sfc + t_sfc / _STD_LAPSE_RATE * (1 - (p / surface_pressure) ** exponent)
 
     if top is not None:

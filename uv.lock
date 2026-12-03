@@ -4177,6 +4177,7 @@ wheels = [
 name = "pystilt"
 source = { editable = "." }
 dependencies = [
+    { name = "arlmet" },
     { name = "dask", extra = ["array"] },
     { name = "netcdf4" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -4268,6 +4269,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "arlmet", specifier = ">=0.1.0b16,<0.2" },
     { name = "cartopy", marker = "extra == 'visualization'", specifier = ">=0.26" },
     { name = "dask", extras = ["array"], specifier = ">=2023.6" },
     { name = "exactextract", marker = "extra == 'geometry'", specifier = ">=0.2" },

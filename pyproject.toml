@@ -26,6 +26,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "arlmet>=0.1.0b16,<0.2",  # HYSPLIT's constants (arlmet.vertical); runtraj's floor
     "dask[array]>=2023.6",
     "netcdf4>=1.6.5",
     "numpy>=1.26",  # cartopy 0.26 needs it
