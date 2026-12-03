@@ -203,22 +203,6 @@ Other columns keep the product's own names, for example ``qa_value``,
 adds ``ak_extrapolated``. It is true where the spectrum's slant xgas fell
 outside GGG's kernel table.
 
-From a file to releases
-------------------------
-
-:func:`~stilt.observations.releases_from_soundings` makes a release for
-each sounding and the table of their averaging kernels;
-:doc:`../tutorials/satellite_column` goes through it step by step. A few
-products need a change to that recipe:
-
-- For a nadir column, pass ``"column"``: a :class:`~stilt.ColumnRelease`
-  from the ground up to ``top``.
-- OCO-2 files give pressures but no heights. Add ``altitude_levels`` from
-  :func:`~stilt.observations.pressure_altitudes` before a slant release.
-- A TCCON prior grid starts at sea level, below the station. Drop the
-  levels below ``surface_altitude`` and put ``surface_altitude`` first, so
-  the path starts at the instrument.
-
 Adding an instrument
 --------------------
 

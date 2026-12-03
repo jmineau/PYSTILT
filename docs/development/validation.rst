@@ -174,3 +174,55 @@ The first time PYSTILT reads a folder of met files it reads each file's
 header into a table. With 16 threads, 16,600 HRRR files on a network
 filesystem took about two minutes; one thread took 35. Later runs read the
 table.
+
+.. _validation-slv-winds:
+
+Wind errors over the Salt Lake Valley
+-------------------------------------
+
+Radiosondes from Salt Lake City and 20 surface stations in the valley,
+compared with the 3 km HRRR analysis, gave:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Component
+     - σ [m/s]
+     - l_z [m]
+     - l_x [km]
+   * - u
+     - 2.37
+     - 365
+     - 12.1
+   * - v
+     - 2.87
+     - 548
+     - 16.5
+
+These became the values in the example of :doc:`/guides/transport_error`:
+``siguverr: 2.6``, ``zcoruverr: 450``, ``horcoruverr: 14`` and
+``tluverr: 260``. The hourly stations gave time scales of 207 min for u
+and 221 min for v, and the sondes, extrapolated, 212 to 312 min. The
+recipe of :doc:`/guides/wind_error_statistics` gives 2.5 m/s, 480 m,
+214 min and 14 km. For comparison, Lin and Gerbig found about 120 km,
+4 hours and 900 m for an 80 km analysis over the eastern United States.
+
+.. _validation-noisy-winds:
+
+Correlation scales fitted to noisy winds
+----------------------------------------
+
+The variogram fit of :doc:`/guides/wind_error_statistics` has no nugget, so
+noise in the observed winds shortens the fitted scale. In a test with a
+true scale of 450 m, noise that was 20 % of the variance gave a fitted
+scale of about 330 m, and noise of 40 % gave about 260 m.
+
+.. _validation-mean-median:
+
+Transport error over many releases
+----------------------------------
+
+The per-particle enhancement is skewed, so the transport-error estimate is
+too (:doc:`/guides/transport_error`). In a test with skewed enhancements at
+a point release, the median over releases was 17 to 35 % low, and the mean
+was within 4 %.

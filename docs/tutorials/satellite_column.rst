@@ -120,6 +120,14 @@ like ``releases.csv``: a ``release`` column, and one row per kernel
 level with its ``level`` and ``value``. Adding it again leaves the kernels
 already there as they were.
 
+Other products need a change to this step:
+
+- OCO-2 files give pressures but no heights. Add ``altitude_levels`` from
+  :func:`~stilt.observations.pressure_altitudes` before a slant release.
+- A TCCON prior grid starts at sea level, below the station. Drop the
+  levels below ``surface_altitude`` and put ``surface_altitude`` first, so
+  the path starts at the instrument.
+
 Step 4: Weight the particles
 ----------------------------
 
