@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -663,9 +663,8 @@ from.</p></li>
 Noise in the observed winds, such as instrument error or a difference
 between what a station and a 3 km grid cell represent, adds a variance
 that stays at small separations. The model cannot hold it, so the fit
-shortens the scale instead. In a test with a true scale of 450 m, noise
-that was 20% of the variance gave a fitted scale of about 330 m, and noise
-of 40% gave about 260 m. A scale that is too short makes the perturbation
+shortens the scale instead (<a class="reference internal" href="../development/validation.html#validation-noisy-winds"><span class="std std-ref">Correlation scales fitted to noisy winds</span></a>). A scale that
+is too short makes the perturbation
 average out (<a class="reference internal" href="transport_error.html#transport-error-settings"><span class="std std-ref">Choosing the settings</span></a>), so a scale fitted to noisy winds is
 likely too short. In the plot below, a variogram that is well above zero
 at its smallest lags is the sign.</p></li>
@@ -692,40 +691,6 @@ from 9 km in summer to 20 km in winter.</p>
 launches at the same height. That tells you whether the errors are still
 correlated twelve hours later, and little else. <code class="docutils literal notranslate"><span class="pre">horcoruverr</span></code> then has to
 come from another source.</p>
-</section>
-<section id="salt-lake-valley-hrrr-2024">
-<h2>Salt Lake Valley, HRRR, 2024<a class="headerlink" href="#salt-lake-valley-hrrr-2024" title="Link to this heading">#</a></h2>
-<p>Radiosondes from Salt Lake City and 20 surface stations in the valley,
-compared with the 3 km HRRR analysis, gave:</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>Component</p></th>
-<th class="head"><p>σ [m/s]</p></th>
-<th class="head"><p>l_z [m]</p></th>
-<th class="head"><p>l_x [km]</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>u</p></td>
-<td><p>2.37</p></td>
-<td><p>365</p></td>
-<td><p>12.1</p></td>
-</tr>
-<tr class="row-odd"><td><p>v</p></td>
-<td><p>2.87</p></td>
-<td><p>548</p></td>
-<td><p>16.5</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>These became the values in the example of <a class="reference internal" href="transport_error.html"><span class="doc">Transport Error</span></a>:
-<code class="docutils literal notranslate"><span class="pre">siguverr:</span> <span class="pre">2.6</span></code>, <code class="docutils literal notranslate"><span class="pre">zcoruverr:</span> <span class="pre">450</span></code>, <code class="docutils literal notranslate"><span class="pre">horcoruverr:</span> <span class="pre">14</span></code> and
-<code class="docutils literal notranslate"><span class="pre">tluverr:</span> <span class="pre">260</span></code>. The hourly stations gave time scales of 207 min for u
-and 221 min for v, and the sondes, extrapolated, 212 to 312 min. The recipe
-above gives 2.5 m/s, 480 m, 214 min and 14 km. For comparison, Lin and
-Gerbig found about 120 km, 4 hours and 900 m for an 80 km analysis over the
-eastern United States.</p>
 </section>
 </section>
 
@@ -779,7 +744,6 @@ eastern United States.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-numbers-are">What the numbers are</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-1-the-errors">Step 1: the errors</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#step-2-the-scales">Step 2: the scales</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#salt-lake-valley-hrrr-2024">Salt Lake Valley, HRRR, 2024</a></li>
 </ul>
   </nav></div>
 

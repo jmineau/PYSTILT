@@ -76,6 +76,83 @@ If the enhancements you model from the two differ by much less than the
 other errors in your study, such as the transport error
 (:doc:`transport_error`), the lower count is enough.
 
+.. _particle-noise:
+
+How much the random numbers change a footprint
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The particles are one draw of the turbulence, so two runs with different
+random numbers give different footprints, and with more particles the
+difference is smaller. We measured it at the WBB tower in Salt Lake City
+(35 m above ground): eight releases from 2016 to 2023, 24 h backward on
+HRRR, a 0.01° grid 3° on a side, each run with ten seeds (``krand: 2``,
+seeds 42 to 51). The table gives the spread between the seeds (the standard
+deviation over the mean) of the footprint's total and of its sum over a
+0.4° box over the city that holds the tower, the median and the largest of
+the eight releases:
+
+.. list-table::
+   :header-rows: 1
+
+   * - ``numpar``
+     - Total, median
+     - Total, largest
+     - City box, median
+     - City box, largest
+   * - 100
+     - 14 %
+     - 30 %
+     - 6.6 %
+     - 27 %
+   * - 300
+     - 7.3 %
+     - 14 %
+     - 4.0 %
+     - 14 %
+   * - 1000
+     - 4.7 %
+     - 9.8 %
+     - 2.2 %
+     - 8.9 %
+   * - 3000
+     - 2.7 %
+     - 5.7 %
+     - 1.1 %
+     - 8.0 %
+
+The spread falls about as one over the square root of ``numpar``. It is
+larger for the whole footprint than near the tower, because few particles
+reach its far part. Another site, met or ``n_hours`` gives other numbers,
+so measure your own. With ``krand: 2`` and a ``seed`` under
+``models: hysplit:``, a variant with ``realizations`` runs each release
+with the seeds ``seed``, ``seed + 1``, and so on:
+
+.. code-block:: yaml
+
+   variants:
+     hrrr: {}
+     hrrr-seeds: {realizations: 10}
+
+.. code-block:: python
+
+   import xarray as xr
+
+   sims = project.simulations
+   seeds = sims[sims.variant == "hrrr-seeds"]
+   totals = xr.concat(
+       [
+           project.footprints(seeds[seeds.realization == k]).foot.sum(["hour", "lat", "lon"])
+           for k in range(10)
+       ],
+       "realization",
+   )
+   spread = totals.std("realization", ddof=1) / totals.mean("realization")
+
+Sum the footprint over the cells that matter to your study instead, or
+multiply it by your flux first (:doc:`aggregation`) to get the spread of
+the enhancement. In a paper, report ``numpar`` and this spread for the
+quantity you use (:doc:`../development/citing`).
+
 The footprint grid
 ------------------
 

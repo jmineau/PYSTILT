@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -762,37 +762,11 @@ give it on the kernel’s levels, GGG on <code class="docutils literal notransla
 adds <code class="docutils literal notranslate"><span class="pre">ak_extrapolated</span></code>. It is true where the spectrum’s slant xgas fell
 outside GGG’s kernel table.</p>
 </section>
-<section id="from-a-file-to-releases">
-<h2>From a file to releases<a class="headerlink" href="#from-a-file-to-releases" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../reference/_api/stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_soundings()</span></code></a> makes a release for
-each sounding and the table of their averaging kernels;
-<a class="reference internal" href="../tutorials/satellite_column.html"><span class="doc">Tutorial: A Satellite Column, Start To Finish</span></a> goes through it step by step. A few
-products need a change to that recipe:</p>
-<ul class="simple">
-<li><p>For a nadir column, pass <code class="docutils literal notranslate"><span class="pre">&quot;column&quot;</span></code>: a <a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>
-from the ground up to <code class="docutils literal notranslate"><span class="pre">top</span></code>.</p></li>
-<li><p>OCO-2 files give pressures but no heights. Add <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code> from
-<a class="reference internal" href="../reference/_api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a> before a slant release.</p></li>
-<li><p>A TCCON prior grid starts at sea level, below the station. Drop the
-levels below <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> and put <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> first, so
-the path starts at the instrument.</p></li>
-</ul>
-</section>
 <section id="adding-an-instrument">
 <h2>Adding an instrument<a class="headerlink" href="#adding-an-instrument" title="Link to this heading">#</a></h2>
-<p>Copy the reader module closest to your product from
-<code class="docutils literal notranslate"><span class="pre">stilt/observations/readers/</span></code>. Use <code class="docutils literal notranslate"><span class="pre">tropomi.py</span></code> for a swath product and
-<code class="docutils literal notranslate"><span class="pre">ggg.py</span></code> for a ground station. The reader holds all of the product’s
-conventions, and its output must have the columns above, which
-<code class="xref py py-data docutils literal notranslate"><span class="pre">SOUNDING_SCHEMA</span></code> lists in code.
-Keep it a plain function that returns the table.</p>
-<p>Add a small slice of a real file under <code class="docutils literal notranslate"><span class="pre">tests/observations/data/products</span></code>,
-and a test that calls <a class="reference internal" href="../reference/_api/stilt.observations.check_soundings.html#stilt.observations.check_soundings" title="stilt.observations.check_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_soundings()</span></code></a> on the
-table and checks the units and that the vertical arrays start at the
-surface. <code class="docutils literal notranslate"><span class="pre">tests/observations/data/products/make_samples.py</span></code> shows how
-the existing slices were cut. Readers for MethaneAIR and MethaneSAT are
-welcome. The maintainers have no files to write them
-against.</p>
+<p>How to write a reader for another product, and test it, is in
+<a class="reference external" href="https://github.com/jmineau/PYSTILT/blob/main/CONTRIBUTING.md#adding-an-instrument">CONTRIBUTING.md</a>.
+Readers for MethaneAIR and MethaneSAT are welcome.</p>
 </section>
 </section>
 
@@ -848,7 +822,6 @@ against.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-columns">The columns</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-a-file-to-releases">From a file to releases</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#adding-an-instrument">Adding an instrument</a></li>
 </ul>
   </nav></div>

@@ -1,0 +1,6 @@
+﻿stilt.footprint.FOOTPRINT\_STAGE
+================================
+
+.. currentmodule:: stilt.footprint
+
+.. autodata:: FOOTPRINT_STAGE

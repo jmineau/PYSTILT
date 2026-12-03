@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -419,6 +419,7 @@
 <li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">STILT-R Parity</a></li>
 <li class="toctree-l1"><a class="reference internal" href="validation.html">Validation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing PYSTILT</a></li>
 <li class="toctree-l1"><a class="reference internal" href="roadmap.html">Roadmap</a></li>
 </ul>
 </div>
@@ -760,7 +761,8 @@ particles, 24 h backward, HRRR, <code class="docutils literal notranslate"><span
 <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> on both sides). For each release, the PYSTILT trajectory was
 compared with a separate STILT-R <code class="docutils literal notranslate"><span class="pre">calc_trajectory</span></code> run, and the PYSTILT
 footprint with STILT-R’s <code class="docutils literal notranslate"><span class="pre">calc_footprint</span></code> of the same particles, at 0.01°,
-0.05°, and 0.1°. All 200 releases matched.</p>
+0.05°, and 0.1°. All 200 releases matched. The comparison ran in June 2026,
+on PYSTILT 0.1.0a4 and STILT-R <code class="docutils literal notranslate"><span class="pre">0e290a6</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Quantity</p></th>
@@ -796,6 +798,20 @@ the same file both at the top level (as a symlink) and in a <code class="docutil
 subdirectory, and older STILT-R listed it twice. The pinned commit also
 lists the next met file for a run that ends partway through a file
 (<a class="reference external" href="https://github.com/uataq/stilt/pull/149">uataq/stilt#149</a>), as PYSTILT does.</p>
+<p>The releases are in <code class="docutils literal notranslate"><span class="pre">tests/r_stilt/wbb/releases.csv</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">tests/r_stilt/wbb/compare.py</span></code> reruns the comparison with the current code
+and the pinned STILT-R commit. It needs what the fidelity tests need, and
+HRRR ARL files for 2016 to 2024 named as NOAA’s archive names them. Each
+call compares one release, so a scheduler can run them at once; from the
+repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>tests.r_stilt.wbb.compare<span class="w"> </span><span class="m">0</span><span class="w"> </span>--met-dir<span class="w"> </span>/data/hrrr<span class="w"> </span>--out<span class="w"> </span>results
+python<span class="w"> </span>-m<span class="w"> </span>tests.r_stilt.wbb.compare<span class="w"> </span>--summary<span class="w"> </span>results<span class="w">   </span><span class="c1"># the worst of each quantity</span>
+</pre></div>
+</div>
+<p>Rerun in December 2026 on three of the releases (rows 0, 100 and 150),
+against STILT-R <code class="docutils literal notranslate"><span class="pre">278b1ef6</span></code>, it gave particles that differ by round-off
+(relative <code class="docutils literal notranslate"><span class="pre">4.7e-16</span></code>), the same nonzero cells, cells within <code class="docutils literal notranslate"><span class="pre">6.0e-8</span></code> and
+totals within <code class="docutils literal notranslate"><span class="pre">1.3e-7</span></code>.</p>
 </section>
 <section id="moving-to-a-newer-stilt-r-commit">
 <h2>Moving to a newer STILT-R commit<a class="headerlink" href="#moving-to-a-newer-stilt-r-commit" title="Link to this heading">#</a></h2>

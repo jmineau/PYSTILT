@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -558,12 +558,10 @@ ones are skipped.</p></td>
 </tbody>
 </table>
 </div>
-<p>An earlier PYSTILT had a PostgreSQL work queue and pull workers. They were
-removed. If you need a queue-backed
-deployment, the unit of work to build it on is a command line:
-<code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">&lt;project&gt;</span> <span class="pre">--releases</span> <span class="pre">ids.txt</span></code> or <code class="docutils literal notranslate"><span class="pre">--task</span> <span class="pre">I/N</span></code>, which any
-worker with the project’s filesystem can run. Its exit code says whether
-every simulation finished (<a class="reference internal" href="../containers.html"><span class="doc">Containers And Kubernetes</span></a>).</p>
+<p>To build a queue-backed deployment of your own, the unit of work is a
+command line: <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">&lt;project&gt;</span> <span class="pre">--releases</span> <span class="pre">ids.txt</span></code> or <code class="docutils literal notranslate"><span class="pre">--task</span> <span class="pre">I/N</span></code>,
+which any worker with the project’s filesystem can run. Its exit code says
+whether every simulation finished (<a class="reference internal" href="../running.html#exit-codes"><span class="std std-ref">Exit codes</span></a>).</p>
 </section>
 
 

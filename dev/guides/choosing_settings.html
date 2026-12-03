@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -577,6 +577,84 @@ particles as a second variant and compare:</p>
 <p>If the enhancements you model from the two differ by much less than the
 other errors in your study, such as the transport error
 (<a class="reference internal" href="transport_error.html"><span class="doc">Transport Error</span></a>), the lower count is enough.</p>
+<section id="how-much-the-random-numbers-change-a-footprint">
+<span id="particle-noise"></span><h3>How much the random numbers change a footprint<a class="headerlink" href="#how-much-the-random-numbers-change-a-footprint" title="Link to this heading">#</a></h3>
+<p>The particles are one draw of the turbulence, so two runs with different
+random numbers give different footprints, and with more particles the
+difference is smaller. We measured it at the WBB tower in Salt Lake City
+(35 m above ground): eight releases from 2016 to 2023, 24 h backward on
+HRRR, a 0.01° grid 3° on a side, each run with ten seeds (<code class="docutils literal notranslate"><span class="pre">krand:</span> <span class="pre">2</span></code>,
+seeds 42 to 51). The table gives the spread between the seeds (the standard
+deviation over the mean) of the footprint’s total and of its sum over a
+0.4° box over the city that holds the tower, the median and the largest of
+the eight releases:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">numpar</span></code></p></th>
+<th class="head"><p>Total, median</p></th>
+<th class="head"><p>Total, largest</p></th>
+<th class="head"><p>City box, median</p></th>
+<th class="head"><p>City box, largest</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>100</p></td>
+<td><p>14 %</p></td>
+<td><p>30 %</p></td>
+<td><p>6.6 %</p></td>
+<td><p>27 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>300</p></td>
+<td><p>7.3 %</p></td>
+<td><p>14 %</p></td>
+<td><p>4.0 %</p></td>
+<td><p>14 %</p></td>
+</tr>
+<tr class="row-even"><td><p>1000</p></td>
+<td><p>4.7 %</p></td>
+<td><p>9.8 %</p></td>
+<td><p>2.2 %</p></td>
+<td><p>8.9 %</p></td>
+</tr>
+<tr class="row-odd"><td><p>3000</p></td>
+<td><p>2.7 %</p></td>
+<td><p>5.7 %</p></td>
+<td><p>1.1 %</p></td>
+<td><p>8.0 %</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The spread falls about as one over the square root of <code class="docutils literal notranslate"><span class="pre">numpar</span></code>. It is
+larger for the whole footprint than near the tower, because few particles
+reach its far part. Another site, met or <code class="docutils literal notranslate"><span class="pre">n_hours</span></code> gives other numbers,
+so measure your own. With <code class="docutils literal notranslate"><span class="pre">krand:</span> <span class="pre">2</span></code> and a <code class="docutils literal notranslate"><span class="pre">seed</span></code> under
+<code class="docutils literal notranslate"><span class="pre">models:</span> <span class="pre">hysplit:</span></code>, a variant with <code class="docutils literal notranslate"><span class="pre">realizations</span></code> runs each release
+with the seeds <code class="docutils literal notranslate"><span class="pre">seed</span></code>, <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">+</span> <span class="pre">1</span></code>, and so on:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">variants</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">hrrr</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+<span class="w">  </span><span class="nt">hrrr-seeds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">realizations</span><span class="p">:</span><span class="w"> </span><span class="nv">10</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+
+<span class="n">sims</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">simulations</span>
+<span class="n">seeds</span> <span class="o">=</span> <span class="n">sims</span><span class="p">[</span><span class="n">sims</span><span class="o">.</span><span class="n">variant</span> <span class="o">==</span> <span class="s2">"hrrr-seeds"</span><span class="p">]</span>
+<span class="n">totals</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">project</span><span class="o">.</span><span class="n">footprints</span><span class="p">(</span><span class="n">seeds</span><span class="p">[</span><span class="n">seeds</span><span class="o">.</span><span class="n">realization</span> <span class="o">==</span> <span class="n">k</span><span class="p">])</span><span class="o">.</span><span class="n">foot</span><span class="o">.</span><span class="n">sum</span><span class="p">([</span><span class="s2">"hour"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+    <span class="p">],</span>
+    <span class="s2">"realization"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">spread</span> <span class="o">=</span> <span class="n">totals</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="s2">"realization"</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">totals</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">"realization"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Sum the footprint over the cells that matter to your study instead, or
+multiply it by your flux first (<a class="reference internal" href="aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>) to get the spread of
+the enhancement. In a paper, report <code class="docutils literal notranslate"><span class="pre">numpar</span></code> and this spread for the
+quantity you use (<a class="reference internal" href="../development/citing.html"><span class="doc">Citing PYSTILT</span></a>).</p>
+</section>
 </section>
 <section id="the-footprint-grid">
 <h2>The footprint grid<a class="headerlink" href="#the-footprint-grid" title="Link to this heading">#</a></h2>
@@ -654,7 +732,10 @@ meteorology change the modeled enhancement (<a class="reference internal" href="
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#meteorology">Meteorology</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-long-to-run">How long to run</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-many-particles">How many particles</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-many-particles">How many particles</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-much-the-random-numbers-change-a-footprint">How much the random numbers change a footprint</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-footprint-grid">The footprint grid</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-else-to-set">What else to set</a></li>
 </ul>

@@ -115,6 +115,8 @@ write particle and footprint files without a project.
    footprint.write_footprint
    footprint.write_empty_footprint
    footprint.open_footprints
+   footprint.UNITS
+   footprint.FOOTPRINT_SCHEMA
    particles.ParticlesAccessor
    footprint.FootprintAccessor
 

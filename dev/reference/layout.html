@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,8 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.write_footprint.html">stilt.footprint.write_footprint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.write_empty_footprint.html">stilt.footprint.write_empty_footprint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.open_footprints.html">stilt.footprint.open_footprints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.UNITS.html">stilt.footprint.UNITS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.FOOTPRINT_SCHEMA.html">stilt.footprint.FOOTPRINT_SCHEMA</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.particles.ParticlesAccessor.html">stilt.particles.ParticlesAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.particles.ParticlesAccessor.enhancement.html">stilt.particles.ParticlesAccessor.enhancement</a></li>
 </ul>
@@ -594,12 +596,14 @@
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.footprint.FootprintStage.settings.html">stilt.footprint.FootprintStage.settings</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.FOOTPRINT_STAGE.html">stilt.footprint.FOOTPRINT_STAGE</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.MapConfig.html">stilt.footprint.MapConfig</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.footprint.MapStage.html">stilt.footprint.MapStage</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.footprint.MapStage.resolve.html">stilt.footprint.MapStage.resolve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.footprint.MapStage.run.html">stilt.footprint.MapStage.run</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.MAP_STAGE.html">stilt.footprint.MAP_STAGE</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.ExecutionConfig.html">stilt.ExecutionConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.ExecutionConfig.block.html">stilt.ExecutionConfig.block</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.ExecutionConfig.cpus.html">stilt.ExecutionConfig.cpus</a></li>
@@ -941,7 +945,8 @@ for a column or multipoint release.</p></td>
 </section>
 <section id="footprint-files">
 <h2>Footprint files<a class="headerlink" href="#footprint-files" title="Link to this heading">#</a></h2>
-<p>A footprint file holds only the cells that are not zero:</p>
+<p>A footprint file holds only the cells that are not zero
+(<a class="reference internal" href="_api/stilt.footprint.FOOTPRINT_SCHEMA.html#stilt.footprint.FOOTPRINT_SCHEMA" title="stilt.footprint.FOOTPRINT_SCHEMA"><code class="xref py py-data docutils literal notranslate"><span class="pre">stilt.footprint.FOOTPRINT_SCHEMA</span></code></a>):</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 20.0%" />
@@ -1116,7 +1121,8 @@ that binary floats store a little short. Layer <code class="docutils literal not
 </section>
 <section id="units">
 <h3>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h3>
-<p>Footprint values are in ppm per (µmol m⁻² s⁻¹), <code class="docutils literal notranslate"><span class="pre">ppm</span> <span class="pre">m2</span> <span class="pre">s</span> <span class="pre">umol-1</span></code>. The
+<p>Footprint values are in ppm per (µmol m⁻² s⁻¹), <code class="docutils literal notranslate"><span class="pre">ppm</span> <span class="pre">m2</span> <span class="pre">s</span> <span class="pre">umol-1</span></code>
+(<a class="reference internal" href="_api/stilt.footprint.UNITS.html#stilt.footprint.UNITS" title="stilt.footprint.UNITS"><code class="xref py py-data docutils literal notranslate"><span class="pre">stilt.footprint.UNITS</span></code></a>). The
 files do not say so; <a class="reference internal" href="_api/stilt.read_footprint.html#stilt.read_footprint" title="stilt.read_footprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.read_footprint()</span></code></a> adds the units to the
 array it returns.</p>
 </section>
@@ -1167,22 +1173,9 @@ builds may still carry old ones, such as an empty <code class="docutils literal 
 <p>A file follows the rules of the PYSTILT version that wrote it:
 <code class="docutils literal notranslate"><span class="pre">stilt:pystilt</span></code> in a result file, and <code class="docutils literal notranslate"><span class="pre">pystilt</span></code> in a
 <code class="docutils literal notranslate"><span class="pre">_settings.yaml</span></code> (under <code class="docutils literal notranslate"><span class="pre">versions</span></code> in a stage’s folder). There is no separate format number. This page
-describes the files of the current version, and the list below says when
-a rule changed.</p>
-<ul class="simple">
-<li><p><strong>0.1.0a23</strong>: the first release with this layout. Results moved from
-<code class="docutils literal notranslate"><span class="pre">simulations/by-id/</span></code> to the output directory, particles and footprints
-are Parquet files in settings folders, and an empty footprint is marked
-<code class="docutils literal notranslate"><span class="pre">stilt:empty</span></code>. Files from development builds before it carry a
-version ending in <code class="docutils literal notranslate"><span class="pre">.dev...</span></code>, and may differ.</p></li>
-<li><p><strong>After 0.1.0a29</strong>: footprints are in <code class="docutils literal notranslate"><span class="pre">footprint/</span></code> (it was
-<code class="docutils literal notranslate"><span class="pre">footprints/</span></code>), the tree named for their stage. A stage folder’s
-<code class="docutils literal notranslate"><span class="pre">_settings.yaml</span></code> has <code class="docutils literal notranslate"><span class="pre">stage</span></code>, <code class="docutils literal notranslate"><span class="pre">class</span></code>, <code class="docutils literal notranslate"><span class="pre">reads</span></code> and <code class="docutils literal notranslate"><span class="pre">versions</span></code>
-in place of <code class="docutils literal notranslate"><span class="pre">particles</span></code>, <code class="docutils literal notranslate"><span class="pre">particles_hash</span></code> and <code class="docutils literal notranslate"><span class="pre">pystilt</span></code>, and a
-failure record says <code class="docutils literal notranslate"><span class="pre">stage</span></code> where it said <code class="docutils literal notranslate"><span class="pre">step</span></code>. The footprint
-files themselves are unchanged. Footprints stored by an earlier version
-are not found, and a run makes them again from the stored particles.</p></li>
-</ul>
+describes the files of the current version, and the
+<a class="reference external" href="https://github.com/jmineau/PYSTILT/blob/main/CHANGELOG.md">changelog</a>
+says when a rule changed.</p>
 </section>
 <section id="why-the-output-has-separate-trees">
 <h2>Why the output has separate trees<a class="headerlink" href="#why-the-output-has-separate-trees" title="Link to this heading">#</a></h2>

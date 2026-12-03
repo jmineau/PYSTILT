@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -564,9 +564,9 @@ perturbed particles then spread no further than the unperturbed ones, and
 there is nothing to measure. At 10 m/s, for example, a particle crosses a
 5 km correlation length in eight minutes.</p>
 <p>Derive the four values from wind observations for your meteorology and
-region, as Lin and Gerbig did (<a class="reference internal" href="wind_error_statistics.html#wind-error-statistics"><span class="std std-ref">Wind-Error Statistics</span></a>, below). Do not copy them from
+region, as Lin and Gerbig did (<a class="reference internal" href="wind_error_statistics.html#wind-error-statistics"><span class="std std-ref">Wind-Error Statistics</span></a>). Do not copy them from
 another analysis, and do not pick small scales to be safe. The values above
-are for HRRR over the Salt Lake Valley.</p>
+are for HRRR over the Salt Lake Valley (<a class="reference internal" href="../development/validation.html#validation-slv-winds"><span class="std std-ref">Wind errors over the Salt Lake Valley</span></a>).</p>
 <p>HYSPLIT also has mixed-layer height errors (<code class="docutils literal notranslate"><span class="pre">sigzierr</span></code>, <code class="docutils literal notranslate"><span class="pre">tlzierr</span></code>,
 <code class="docutils literal notranslate"><span class="pre">horcorzierr</span></code>), set the same way. They have little effect. HYSPLIT
 multiplies each particle’s footprint by its own random factor and leaves
@@ -729,9 +729,8 @@ variance is resolved.</p></li>
 </ul>
 <p>Take the mean and not the median. Most particles miss the sources and a few
 cross them, so the per-particle enhancement is skewed, and so is the
-estimate. The median of a skewed estimate is below its mean. In a test with
-skewed enhancements at a point release, the median over releases was 17
-to 35 % low, and the mean was within 4 %.</p>
+estimate. The median of a skewed estimate is below its mean
+(<a class="reference internal" href="../development/validation.html#validation-mean-median"><span class="std std-ref">Transport error over many releases</span></a>).</p>
 <p>Near a strong source a few particles carry most of the enhancement. One
 release’s <code class="docutils literal notranslate"><span class="pre">variance</span></code> then depends on those few particles and is rarely
 resolved. Combine releases.</p>

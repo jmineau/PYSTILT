@@ -1,0 +1,6 @@
+﻿stilt.footprint.FOOTPRINT\_SCHEMA
+=================================
+
+.. currentmodule:: stilt.footprint
+
+.. autodata:: FOOTPRINT_SCHEMA

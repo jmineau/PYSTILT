@@ -1,0 +1,6 @@
+﻿stilt.footprint.UNITS
+=====================
+
+.. currentmodule:: stilt.footprint
+
+.. autodata:: UNITS

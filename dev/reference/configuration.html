@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,8 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.write_footprint.html">stilt.footprint.write_footprint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.write_empty_footprint.html">stilt.footprint.write_empty_footprint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.open_footprints.html">stilt.footprint.open_footprints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.UNITS.html">stilt.footprint.UNITS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.FOOTPRINT_SCHEMA.html">stilt.footprint.FOOTPRINT_SCHEMA</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.particles.ParticlesAccessor.html">stilt.particles.ParticlesAccessor</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.particles.ParticlesAccessor.enhancement.html">stilt.particles.ParticlesAccessor.enhancement</a></li>
 </ul>
@@ -594,12 +596,14 @@
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.footprint.FootprintStage.settings.html">stilt.footprint.FootprintStage.settings</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.FOOTPRINT_STAGE.html">stilt.footprint.FOOTPRINT_STAGE</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.MapConfig.html">stilt.footprint.MapConfig</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.footprint.MapStage.html">stilt.footprint.MapStage</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.footprint.MapStage.resolve.html">stilt.footprint.MapStage.resolve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.footprint.MapStage.run.html">stilt.footprint.MapStage.run</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.MAP_STAGE.html">stilt.footprint.MAP_STAGE</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.ExecutionConfig.html">stilt.ExecutionConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.ExecutionConfig.block.html">stilt.ExecutionConfig.block</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.ExecutionConfig.cpus.html">stilt.ExecutionConfig.cpus</a></li>
@@ -1359,34 +1363,8 @@ code for the geometry it was made for, which is how
 </section>
 <section id="footprint-maps">
 <h3>Footprint maps<a class="headerlink" href="#footprint-maps" title="Link to this heading">#</a></h3>
-<p>To show each footprint on a web map, add a block for the map stage after
-the footprint’s (<a class="reference internal" href="_api/stilt.footprint.MapStage.html#stilt.footprint.MapStage" title="stilt.footprint.MapStage"><code class="xref py py-class docutils literal notranslate"><span class="pre">MapStage</span></code></a>, which needs the
-<code class="docutils literal notranslate"><span class="pre">visualization</span></code> extra). Its keys are the color scale, the same for every
-image so that two hours compare by eye. The defaults, 1e-5 to 1e-1, suit a
-tower’s footprint. A column release’s footprint is mostly below 1e-5 and
-draws nearly blank, so lower <code class="docutils literal notranslate"><span class="pre">vmin</span></code> and <code class="docutils literal notranslate"><span class="pre">vmax</span></code> for a column:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">stages</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">footprint</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">class</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stilt.footprint.FootprintStage</span>
-<span class="w">    </span><span class="nt">grid</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">xmin</span><span class="p">:</span><span class="w"> </span><span class="nv">-113.0</span><span class="p p-Indicator">,</span><span class="nt"> xmax</span><span class="p">:</span><span class="w"> </span><span class="nv">-110.5</span><span class="p p-Indicator">,</span><span class="nt"> ymin</span><span class="p">:</span><span class="w"> </span><span class="nv">40.0</span><span class="p p-Indicator">,</span><span class="nt"> ymax</span><span class="p">:</span><span class="w"> </span><span class="nv">42.0</span><span class="p p-Indicator">,</span><span class="nt"> xres</span><span class="p">:</span><span class="w"> </span><span class="nv">0.01</span><span class="p p-Indicator">,</span><span class="nt"> yres</span><span class="p">:</span><span class="w"> </span><span class="nv">0.01</span><span class="p p-Indicator">}</span>
-<span class="w">  </span><span class="nt">map</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">class</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stilt.footprint.MapStage</span>
-<span class="w">    </span><span class="nt">vmin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0e-5</span>
-<span class="w">    </span><span class="nt">vmax</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span>
-</pre></div>
-</div>
-<p>Each release gets <code class="docutils literal notranslate"><span class="pre">&lt;release</span> <span class="pre">id&gt;.json</span></code> in the map’s folder of the output
-directory, written after its footprint. It holds the footprint summed over
-time as a PNG data URL (<code class="docutils literal notranslate"><span class="pre">image</span></code>), the image’s corners as
-<code class="docutils literal notranslate"><span class="pre">[[south,</span> <span class="pre">west],</span> <span class="pre">[north,</span> <span class="pre">east]]</span></code> (<code class="docutils literal notranslate"><span class="pre">bounds</span></code>), the release, its time in
-UTC, the color scale and the footprint’s units. The image’s rows are spaced
-as on a web map, so Leaflet places it with
-<code class="docutils literal notranslate"><span class="pre">L.imageOverlay(entry.image,</span> <span class="pre">entry.bounds)</span></code>. An empty footprint gets a
-file with <code class="docutils literal notranslate"><span class="pre">image</span></code> and <code class="docutils literal notranslate"><span class="pre">bounds</span></code> null. A footprint grid across 180° is
-drawn as any other: its <code class="docutils literal notranslate"><span class="pre">bounds</span></code> run east past 180 (<code class="docutils literal notranslate"><span class="pre">[[-5,</span> <span class="pre">170],</span> <span class="pre">[5,</span> <span class="pre">190]]</span></code>
-for a grid from 170 to -170), which Leaflet draws in the right place. The map
-stage draws longitude/latitude footprints only: on a projected grid (<code class="docutils literal notranslate"><span class="pre">crs</span></code>
-in the footprint’s <code class="docutils literal notranslate"><span class="pre">grid</span></code>) its map fails with an error saying so.</p>
+<p>The keys of the map stage’s block, which draws each footprint as an image
+for a web map (<a class="reference internal" href="../guides/outputs.html#footprint-maps"><span class="std std-ref">Footprints on a web map</span></a>).</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 22.0%" />
@@ -1783,11 +1761,17 @@ can share one.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.footprint.FootprintStage.html#stilt.footprint.FootprintStage" title="stilt.footprint.FootprintStage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.FootprintStage</span></code></a></p></td>
 <td><p>The stage that grids each simulation's particles into its footprint.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.footprint.MapConfig.html#stilt.footprint.MapConfig" title="stilt.footprint.MapConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.MapConfig</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.footprint.FOOTPRINT_STAGE.html#stilt.footprint.FOOTPRINT_STAGE" title="stilt.footprint.FOOTPRINT_STAGE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.FOOTPRINT_STAGE</span></code></a></p></td>
+<td><p>The import path of the footprint stage, the <code class="docutils literal notranslate"><span class="pre">class</span></code> of its <code class="docutils literal notranslate"><span class="pre">stages:</span></code> block.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.footprint.MapConfig.html#stilt.footprint.MapConfig" title="stilt.footprint.MapConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.MapConfig</span></code></a></p></td>
 <td><p>Map settings: the color scale every footprint image is drawn on.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.footprint.MapStage.html#stilt.footprint.MapStage" title="stilt.footprint.MapStage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.MapStage</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.footprint.MapStage.html#stilt.footprint.MapStage" title="stilt.footprint.MapStage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.MapStage</span></code></a></p></td>
 <td><p>The stage that draws each simulation's footprint as an image for a web map.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.footprint.MAP_STAGE.html#stilt.footprint.MAP_STAGE" title="stilt.footprint.MAP_STAGE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.MAP_STAGE</span></code></a></p></td>
+<td><p>The import path of the map stage, the <code class="docutils literal notranslate"><span class="pre">class</span></code> of its <code class="docutils literal notranslate"><span class="pre">stages:</span></code> block.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.ExecutionConfig.html#stilt.ExecutionConfig" title="stilt.ExecutionConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExecutionConfig</span></code></a></p></td>
 <td><p>Where a project's releases run, and with what resources.</p></td>

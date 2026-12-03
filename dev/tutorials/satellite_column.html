@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44d108f1"></script>
+    <script src="../_static/documentation_options.js?v=8a9e613a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev9+g847042ed4" />
+  <meta name="docsearch:version" content="0.1.0a33.dev14+g0f6738791" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -588,6 +588,14 @@ so the results join back to the soundings. The kernel table is an input
 like <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>: a <code class="docutils literal notranslate"><span class="pre">release</span></code> column, and one row per kernel
 level with its <code class="docutils literal notranslate"><span class="pre">level</span></code> and <code class="docutils literal notranslate"><span class="pre">value</span></code>. Adding it again leaves the kernels
 already there as they were.</p>
+<p>Other products need a change to this step:</p>
+<ul class="simple">
+<li><p>OCO-2 files give pressures but no heights. Add <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code> from
+<a class="reference internal" href="../reference/_api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a> before a slant release.</p></li>
+<li><p>A TCCON prior grid starts at sea level, below the station. Drop the
+levels below <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> and put <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> first, so
+the path starts at the instrument.</p></li>
+</ul>
 </section>
 <section id="step-4-weight-the-particles">
 <h2>Step 4: Weight the particles<a class="headerlink" href="#step-4-weight-the-particles" title="Link to this heading">#</a></h2>

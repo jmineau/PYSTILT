@@ -1,0 +1,6 @@
+﻿stilt.footprint.MAP\_STAGE
+==========================
+
+.. currentmodule:: stilt.footprint
+
+.. autodata:: MAP_STAGE
