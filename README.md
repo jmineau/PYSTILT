@@ -160,7 +160,7 @@ variants:
 
 The `hrrr-err` wind-error values (`siguverr` and the three after it) are for HRRR over the Salt
 Lake Valley. They show the syntax and are not for your met or region: the
-[transport error guide](https://jmineau.github.io/PYSTILT/stable/guides/transport_error.html)
+[wind-error statistics guide](https://jmineau.github.io/PYSTILT/stable/guides/wind_error_statistics.html)
 shows how to derive your own from wind observations.
 
 Each release under each variant is one simulation. Results go to the output directory

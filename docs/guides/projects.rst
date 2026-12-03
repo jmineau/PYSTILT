@@ -181,7 +181,7 @@ unchanged. Add more entries to run the same releases under other settings:
        stages: {footprint: null}  # particles only
 
 The wind-error values are for HRRR over the Salt Lake Valley and only show
-the syntax. :doc:`transport_error` says how to derive your own.
+the syntax. :doc:`wind_error_statistics` says how to derive your own.
 
 Each variant of each release is one simulation, so 100 releases and
 three variants make 300 simulations. A variant may set:

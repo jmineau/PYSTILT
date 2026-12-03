@@ -35,7 +35,9 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
 - :doc:`aggregation`: sum footprints over counties, hexagons, or sources,
   and many at once into a Jacobian
 - :doc:`transport_error`: the transport uncertainty of a modeled
-  enhancement, and the wind-error statistics it needs
+  enhancement
+- :doc:`wind_error_statistics`: derive the wind-error statistics a
+  transport-error run needs, for your meteorology and region
 - :doc:`background`: the mole fraction at the trajectory endpoints, as a
   background for the release
 - :doc:`trajectory_analyses`: residence time, PSCF, CWT, mean paths, and
@@ -47,7 +49,7 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
   PROFFAST) files into a table of soundings, or add your own instrument
 - :doc:`slant_columns`: instruments that look along a tilted path
   (EM27/SUN, TCCON, off-nadir satellites)
-- :ref:`plume-background`: a background from the soundings a forward-run
+- :doc:`plume_background`: a background from the soundings a forward-run
   plume did not reach
 - :doc:`../tutorials/satellite_column`: from satellite soundings to
   releases, kernels, and modeled enhancements
@@ -103,6 +105,7 @@ steps are in PYSTILT.
    outputs
    aggregation
    transport_error
+   wind_error_statistics
    background
    trajectory_analyses
 
@@ -112,6 +115,7 @@ steps are in PYSTILT.
 
    readers
    slant_columns
+   plume_background
 
 .. toctree::
    :hidden:
