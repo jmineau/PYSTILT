@@ -21,9 +21,10 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
 
 **Run**
 
-- :doc:`running`: run on your computer, and the commands
+- :doc:`running`: run on your computer, the commands, exit codes, and
+  PBS and other schedulers
 - :doc:`slurm`: run thousands of simulations on an HPC cluster
-- :doc:`containers`: run in Docker, Kubernetes or another scheduler
+- :doc:`containers`: run in Docker or in Kubernetes
 - :doc:`checking`: which simulations finished, why some failed, and what
   to do when a footprint looks wrong
 
@@ -91,6 +92,8 @@ steps are in PYSTILT.
    :caption: Run
 
    running
+   slurm
+   containers
    checking
 
 .. toctree::

@@ -24,6 +24,9 @@ minutes there, and move it to Slurm once the footprints look right.
    * - :doc:`containers`
      - You run many containers at once, such as a Kubernetes Job.
      - A volume the containers share, and ``stilt run --task``
+   * - :ref:`other-schedulers`
+     - Your cluster uses PBS, or another scheduler.
+     - An ``execution`` section for PBS; otherwise ``stilt run --task``
 
 Run a project
 -------------
@@ -293,6 +296,28 @@ one run it exits 3, and the retry, which runs only what did not finish,
 ends with 1 if the failure remains. A bucket that stays down keeps every
 try at 3, so the program that drives the retries sets how many to make.
 
+.. _other-schedulers:
+
+PBS and other schedulers
+------------------------
+
+The particle runs are runtraj's, so a project runs wherever runtraj runs
+one. On a PBS Pro or OpenPBS cluster, ``backend: pbs`` with a ``pbs``
+block under ``execution`` makes ``stilt submit`` split the releases among
+the subjobs of one job array and submit it with ``qsub``, as on Slurm.
+runtraj's guide `On a PBS cluster
+<https://jmineau.github.io/runtraj/stable/guides/pbs.html>`_ has the
+settings, and :doc:`../reference/configuration` lists the ``pbs`` keys.
+PBS has no job that fetches the met files first, so run ``stilt fetch``
+before ``stilt submit`` when tasks share them (:ref:`fetch-once`).
+
+Any other scheduler that starts one command many times, each with its own
+number, runs a project with ``stilt run --task I/N`` (:doc:`containers`):
+LSF, HTCondor, a cloud batch service, or GNU parallel on one large
+machine. runtraj's guide `On any scheduler
+<https://jmineau.github.io/runtraj/stable/guides/any_scheduler.html>`_
+says what each task relies on.
+
 When a simulation fails
 -----------------------
 
@@ -300,10 +325,3 @@ A failed simulation doesn't stop the others. The worker records why it
 failed and goes on, and the next ``stilt run`` tries it again.
 ``stilt status`` counts the failures by reason, and :doc:`checking` says
 what each reason means and where to look.
-
-.. toctree::
-   :maxdepth: 1
-   :hidden:
-
-   slurm
-   containers

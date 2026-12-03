@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>In Containers (Docker, Kubernetes) &#8212; PYSTILT dev</title>
+    <title>Containers And Kubernetes &#8212; PYSTILT dev</title>
   
   
   
@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=be76eccf"></script>
+    <script src="../_static/documentation_options.js?v=ea5d6a67"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev45+g7d2456929" />
+  <meta name="docsearch:version" content="0.1.0a32.dev46+g642b62b4c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -74,7 +74,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PYSTILT">
-  <meta property="og:title" content="In Containers (Docker, Kubernetes)">
+  <meta property="og:title" content="Containers And Kubernetes">
   <meta property="og:description" content="A Python implementation of the STILT Lagrangian atmospheric transport model.">
 
   </head>
@@ -426,11 +426,9 @@
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Run</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active has-children"><a class="reference internal" href="running.html">Running</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="slurm.html">On An HPC Cluster (Slurm)</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">In Containers (Docker, Kubernetes)</a></li>
-</ul>
-</details></li>
+<li class="toctree-l1"><a class="reference internal" href="running.html">Running</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slurm.html">On An HPC Cluster (Slurm)</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Containers And Kubernetes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checking.html">Checking A Run</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
@@ -500,10 +498,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">User Guide</a></li>
     
-    
-    <li class="breadcrumb-item"><a href="running.html" class="nav-link">Running</a></li>
-    
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">In Containers (Docker, Kubernetes)</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Containers And Kubernetes</span></li>
   </ul>
 </nav>
 </div>
@@ -520,8 +515,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="in-containers-docker-kubernetes">
-<h1>In Containers (Docker, Kubernetes)<a class="headerlink" href="#in-containers-docker-kubernetes" title="Link to this heading">#</a></h1>
+  <section id="containers-and-kubernetes">
+<h1>Containers And Kubernetes<a class="headerlink" href="#containers-and-kubernetes" title="Link to this heading">#</a></h1>
 <p>A project can run in many containers at once, such as the pods of a
 Kubernetes Job, without Slurm. <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">submit</span></code> makes that Job for you
 (<a class="reference internal" href="#kubernetes-submit"><span class="std std-ref">Submitting to Kubernetes</span></a>). Each container runs one share of the

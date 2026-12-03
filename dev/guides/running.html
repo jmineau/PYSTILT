@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=be76eccf"></script>
+    <script src="../_static/documentation_options.js?v=ea5d6a67"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev45+g7d2456929" />
+  <meta name="docsearch:version" content="0.1.0a32.dev46+g642b62b4c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -426,11 +426,9 @@
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Run</span></p>
 <ul class="current nav bd-sidenav">
-<li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Running</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="slurm.html">On An HPC Cluster (Slurm)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="containers.html">In Containers (Docker, Kubernetes)</a></li>
-</ul>
-</details></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Running</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slurm.html">On An HPC Cluster (Slurm)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="containers.html">Containers And Kubernetes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="checking.html">Checking A Run</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
@@ -546,9 +544,13 @@ simulations. This is the default.</p></td>
 uses Slurm.</p></td>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">execution</span></code> section with your account and partition</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="containers.html"><span class="doc">In Containers (Docker, Kubernetes)</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="containers.html"><span class="doc">Containers And Kubernetes</span></a></p></td>
 <td><p>You run many containers at once, such as a Kubernetes Job.</p></td>
 <td><p>A volume the containers share, and <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">--task</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#other-schedulers"><span class="std std-ref">PBS and other schedulers</span></a></p></td>
+<td><p>Your cluster uses PBS, or another scheduler.</p></td>
+<td><p>An <code class="docutils literal notranslate"><span class="pre">execution</span></code> section for PBS; otherwise <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">--task</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -678,7 +680,7 @@ archive was busy or unreachable (<a class="reference internal" href="#exit-codes
 <p><code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">submit</span></code> and <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span></code> fetch first on their own
 (<a class="reference internal" href="#fetch-once"><span class="std std-ref">Fetching the meteorology once</span></a>). Run <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code> yourself to see whether the
 archive has every file before you submit, or before you start tasks with
-<code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">--task</span></code> from another scheduler (<a class="reference internal" href="containers.html"><span class="doc">In Containers (Docker, Kubernetes)</span></a>).</p>
+<code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">--task</span></code> from another scheduler (<a class="reference internal" href="containers.html"><span class="doc">Containers And Kubernetes</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">&lt;project&gt;</span></code></dt><dd><p>Run every unfinished simulation and wait until they are done, here or
 as a Slurm job array. Its options:</p>
@@ -695,7 +697,7 @@ names.</p></li>
 workdir in <code class="docutils literal notranslate"><span class="pre">DIR</span></code>, removed after it succeeds. Projects can share
 one.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--task</span> <span class="pre">I/N</span></code> runs task <code class="docutils literal notranslate"><span class="pre">I</span></code> of <code class="docutils literal notranslate"><span class="pre">N</span></code> here, as one task of a job
-array (<a class="reference internal" href="containers.html"><span class="doc">In Containers (Docker, Kubernetes)</span></a>).</p></li>
+array (<a class="reference internal" href="containers.html"><span class="doc">Containers And Kubernetes</span></a>).</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">submit</span> <span class="pre">&lt;project&gt;</span></code></dt><dd><p>Submit the unfinished simulations to Slurm as a job array, and return as
@@ -794,14 +796,28 @@ one run it exits 3, and the retry, which runs only what did not finish,
 ends with 1 if the failure remains. A bucket that stays down keeps every
 try at 3, so the program that drives the retries sets how many to make.</p>
 </section>
+<section id="pbs-and-other-schedulers">
+<span id="other-schedulers"></span><h2>PBS and other schedulers<a class="headerlink" href="#pbs-and-other-schedulers" title="Link to this heading">#</a></h2>
+<p>The particle runs are runtraj’s, so a project runs wherever runtraj runs
+one. On a PBS Pro or OpenPBS cluster, <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">pbs</span></code> with a <code class="docutils literal notranslate"><span class="pre">pbs</span></code>
+block under <code class="docutils literal notranslate"><span class="pre">execution</span></code> makes <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">submit</span></code> split the releases among
+the subjobs of one job array and submit it with <code class="docutils literal notranslate"><span class="pre">qsub</span></code>, as on Slurm.
+runtraj’s guide <a class="reference external" href="https://jmineau.github.io/runtraj/stable/guides/pbs.html">On a PBS cluster</a> has the
+settings, and <a class="reference internal" href="../reference/configuration.html"><span class="doc">Configuration</span></a> lists the <code class="docutils literal notranslate"><span class="pre">pbs</span></code> keys.
+PBS has no job that fetches the met files first, so run <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code>
+before <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">submit</span></code> when tasks share them (<a class="reference internal" href="#fetch-once"><span class="std std-ref">Fetching the meteorology once</span></a>).</p>
+<p>Any other scheduler that starts one command many times, each with its own
+number, runs a project with <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">--task</span> <span class="pre">I/N</span></code> (<a class="reference internal" href="containers.html"><span class="doc">Containers And Kubernetes</span></a>):
+LSF, HTCondor, a cloud batch service, or GNU parallel on one large
+machine. runtraj’s guide <a class="reference external" href="https://jmineau.github.io/runtraj/stable/guides/any_scheduler.html">On any scheduler</a>
+says what each task relies on.</p>
+</section>
 <section id="when-a-simulation-fails">
 <h2>When a simulation fails<a class="headerlink" href="#when-a-simulation-fails" title="Link to this heading">#</a></h2>
 <p>A failed simulation doesn’t stop the others. The worker records why it
 failed and goes on, and the next <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span></code> tries it again.
 <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">status</span></code> counts the failures by reason, and <a class="reference internal" href="checking.html"><span class="doc">Checking A Run</span></a> says
 what each reason means and where to look.</p>
-<div class="toctree-wrapper compound">
-</div>
 </section>
 </section>
 
@@ -859,6 +875,7 @@ what each reason means and where to look.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#commands">Commands</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fetching-the-meteorology-once">Fetching the meteorology once</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exit-codes">Exit codes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pbs-and-other-schedulers">PBS and other schedulers</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-a-simulation-fails">When a simulation fails</a></li>
 </ul>
   </nav></div>

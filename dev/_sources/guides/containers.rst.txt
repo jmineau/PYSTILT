@@ -1,5 +1,5 @@
-In Containers (Docker, Kubernetes)
-==================================
+Containers And Kubernetes
+=========================
 
 A project can run in many containers at once, such as the pods of a
 Kubernetes Job, without Slurm. ``stilt submit`` makes that Job for you

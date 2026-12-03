@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=be76eccf"></script>
+    <script src="../_static/documentation_options.js?v=ea5d6a67"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev45+g7d2456929" />
+  <meta name="docsearch:version" content="0.1.0a32.dev46+g642b62b4c" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1822,6 +1822,127 @@ that gets the met files before a job array (<a class="reference internal" href="
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mem</span></code></p></td>
 <td><p>Memory of the fetch job, such as <code class="docutils literal notranslate"><span class="pre">4G</span></code>. Unset is the array’s.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The keys under <code class="docutils literal notranslate"><span class="pre">execution:</span> <span class="pre">pbs:</span></code>, a PBS job array
+(<a class="reference internal" href="../guides/running.html#other-schedulers"><span class="std std-ref">PBS and other schedulers</span></a>). Any other key is a PBS resource by its name,
+written as <code class="docutils literal notranslate"><span class="pre">#PBS</span> <span class="pre">-l</span> <span class="pre">&lt;key&gt;=&lt;value&gt;</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 60.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpus</span></code></p></td>
+<td><p>Releases each subjob runs at once, and the CPUs (<code class="docutils literal notranslate"><span class="pre">ncpus</span></code>) it asks for.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fetch</span></code></p></td>
+<td><p>PBS runs have no fetch job: each subjob gets the met files it lacks.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_workers</span></code></p></td>
+<td><p>Most subjobs running at once (<code class="docutils literal notranslate"><span class="pre">-J</span> <span class="pre">0-199%20</span></code> for 20).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_tasks</span></code></p></td>
+<td><p>Number of subjobs, which the releases are split evenly among. Unset, ten per worker. Never more than one per release, nor more than the server’s <code class="docutils literal notranslate"><span class="pre">max_array_size</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">walltime</span></code></p></td>
+<td><p>Time limit per subjob, as <code class="docutils literal notranslate"><span class="pre">HH:MM:SS</span></code> or seconds. Required with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">pbs</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mem</span></code></p></td>
+<td><p>Memory per subjob, such as <code class="docutils literal notranslate"><span class="pre">8gb</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue</span></code></p></td>
+<td><p>PBS queue (<code class="docutils literal notranslate"><span class="pre">-q</span></code>).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">account</span></code></p></td>
+<td><p>Project or account to charge (<code class="docutils literal notranslate"><span class="pre">-A</span></code>).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">setup</span></code></p></td>
+<td><p>Shell commands run in each subjob before the worker, such as <code class="docutils literal notranslate"><span class="pre">module</span> <span class="pre">load</span></code> lines.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The keys under <code class="docutils literal notranslate"><span class="pre">execution:</span> <span class="pre">kubernetes:</span></code>, a Kubernetes indexed Job
+(<a class="reference internal" href="../guides/containers.html#kubernetes-submit"><span class="std std-ref">Submitting to Kubernetes</span></a>).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 60.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpus</span></code></p></td>
+<td><p>Releases each pod runs at once, and the CPUs each pod requests.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fetch</span></code></p></td>
+<td><p>Get the met files once, before the pods run, for a met with <code class="docutils literal notranslate"><span class="pre">download</span></code> whose directory is on a volume every pod mounts: each pod first gets the files of every unfinished simulation, one pod at a time (a lock where the inputs are), so the first downloads them and the others find them. Leave it <code class="docutils literal notranslate"><span class="pre">false</span></code> when each pod has its own met directory.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">image</span></code></p></td>
+<td><p>Container image of the pods, with runtraj, the transport model and the project’s stages. Required with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">kubernetes</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">completions</span></code></p></td>
+<td><p>Number of tasks (pods to complete), which the releases are split evenly among.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parallelism</span></code></p></td>
+<td><p>Most pods running at once. Unset runs every task at once.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">memory</span></code></p></td>
+<td><p>Memory each pod requests, and its limit, in Kubernetes’ binary units such as <code class="docutils literal notranslate"><span class="pre">8Gi</span></code> or <code class="docutils literal notranslate"><span class="pre">512Mi</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">namespace</span></code></p></td>
+<td><p>Namespace of the Job. Unset is <code class="docutils literal notranslate"><span class="pre">kubectl</span></code>’s current one.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">inputs</span></code></p></td>
+<td><p>Bucket URL the project’s inputs (<code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">tables/</span></code>, <code class="docutils literal notranslate"><span class="pre">sites.csv</span></code>) are copied to at submit, such as <code class="docutils literal notranslate"><span class="pre">s3://bucket/projects/my_project</span></code>; each pod copies them back. Unset, the pods open the project folder at the path it has here, so it must be on a volume they mount at that path.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">volumes</span></code></p></td>
+<td><p>PersistentVolumeClaims mounted in every pod (<code class="xref py py-class docutils literal notranslate"><span class="pre">Volume</span></code>), such as the met archive.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">secrets</span></code></p></td>
+<td><p>Secrets whose keys become each pod’s environment variables, such as a bucket’s credentials.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">service_account</span></code></p></td>
+<td><p>Service account of the pods, on a cluster that grants bucket access through one.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">active_deadline_seconds</span></code></p></td>
+<td><p>Seconds the whole Job may run before Kubernetes stops it. Unset lets it run as long as its simulations take.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 </tbody>
