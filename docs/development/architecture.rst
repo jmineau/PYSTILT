@@ -88,7 +88,17 @@ project whose ``stages`` block names the footprint.
        targets.py       the geometries footprints are summed onto (Mesh,
                         Zones), the overlap weights, and to_grid
        accessor.py      the .stilt xarray accessor
+       grid.py          Grid, the raster a footprint is made on: bounds,
+                        cell size and CRS
+       maps.py          MapStage, a stage that draws each footprint as an
+                        image for a web map
+       _paris.py        footprints in openghg's PARIS format
+                        (foot.stilt.to_paris)
      exceptions.py      EmptyFootprint, the exception PYSTILT adds to runtraj's
+     _paths.py,         copies of the few path and map helpers runtraj
+     _plotting.py       keeps private
+     _optional.py       import_optional: imports an extra's package, or
+                        raises naming the extra
      observations/      the X-STILT port: product readers and SOUNDING_SCHEMA,
                         overpass grouping and sounding selection, slant
                         geometry and releases_from_soundings, modeled_column,
