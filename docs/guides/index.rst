@@ -30,8 +30,9 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
 
 **Results**
 
-- :doc:`outputs`: load and plot footprints and particles, and write them
-  for other tools (CF NetCDF, CF trajectories, openghg)
+- :doc:`outputs`: load and plot footprints and particles, draw each
+  footprint for a web map, and write them for other tools (CF NetCDF, CF
+  trajectories, openghg)
 - :doc:`aggregation`: sum footprints over counties, hexagons, or sources,
   and many at once into a Jacobian
 - :doc:`transport_error`: the transport uncertainty of a modeled
