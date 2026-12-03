@@ -646,7 +646,7 @@ of 999 adjacent particles are non-monotone in pressure against release
 height. Raw first-step pressures give neighboring particles weights spanning
 a factor of 145; the fit gives 1.49, the true hydrostatic ratio across 3 km.
 Never "simplify" ``particle_pwf`` to use ``pres`` directly
-(``tests/integration/test_pressure_weighting.py`` guards this).
+(runtraj's pressure-weighting integration tests guard this).
 
 Exact release positions would not help either. ``PARTICLE.DAT`` starts at
 ``t = -DELT``, never ``t = 0``, but the scatter is not only transport:

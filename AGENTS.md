@@ -278,7 +278,7 @@ runtraj's `AGENTS.md` has the ones about runs, met files, HYSPLIT and the worker
   its own (`footprint_depth`, `pbl_height`) when it needs one and stores it
   nowhere. On HYSPLIT's `foot`, `resolve` takes `veght` as `footprint_depth`.
 - **Pressure weighting fits `ln p = b + a·z`** (`particle_pwf`); never use raw
-  `pres` (`tests/integration/test_pressure_weighting.py` guards it).
+  `pres` (runtraj's pressure-weighting integration tests guard it).
 - **Release heights come from the `age = 0` row** (runtraj's
   `add_release_heights`), with a fallback for models that write none, as
   HYSPLIT 5.1.0 does.

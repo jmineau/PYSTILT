@@ -1,4 +1,4 @@
-"""Tests for Project.fetch and stilt fetch: the met files the unfinished simulations need, got once."""
+"""Tests for Project.fetch: the met files the unfinished simulations need, got once."""
 
 import datetime as dt
 from pathlib import Path
@@ -8,17 +8,12 @@ import pandas as pd
 import pytest
 from arlmet.archives import HRRRArchive
 from runtraj.project import Project
-from typer.testing import CliRunner
 
-from stilt.cli import app
 from tests.fixtures.factories import blocks
 
 from .fixtures.factories import (
-    make_met_config,
     make_release,
 )
-
-runner = CliRunner()
 
 BOUNDS = {"xmin": -113.0, "xmax": -110.0, "ymin": 39.0, "ymax": 42.0}
 
@@ -139,165 +134,3 @@ def test_a_project_with_nothing_left_to_run_fetches_nothing(tmp_path, archive):
     assert files.empty
     assert list(files.columns) == ["met", "file", "message"]
     assert archive.requests == []
-
-
-# ---------------------------------------------------------------------------
-# stilt fetch
-# ---------------------------------------------------------------------------
-
-
-def _s3_answer(status, code):
-    """Return what s3fs raises for S3's answer with this status and error code."""
-    translate = pytest.importorskip("s3fs.errors").translate_boto_error
-    botocore = pytest.importorskip("botocore.exceptions")
-    answer = {"ResponseMetadata": {"HTTPStatusCode": status}, "Error": {"Code": code}}
-    return translate(botocore.ClientError(answer, "GetObject"))
-
-
-def _botocore(name):
-    """Return botocore's error of this name, as a failed connection raises it."""
-    return getattr(pytest.importorskip("botocore.exceptions"), name)(endpoint_url="u")
-
-
-def _http_failed(status):
-    """Return what fsspec's HTTP filesystem raises for any failure: ``FileNotFoundError``, from the error."""
-    answered = RuntimeError("the server answered")
-    answered.status = status
-    error = FileNotFoundError("http://archive/file")
-    error.__cause__ = answered
-    return error
-
-
-@pytest.mark.parametrize(
-    ("make_error", "code"),
-    [
-        # The archive does not have the file: a retry would not help.
-        pytest.param(lambda: _s3_answer(404, "NoSuchKey"), 1, id="NoSuchKey 404"),
-        pytest.param(lambda: _http_failed(404), 1, id="http 404"),
-        pytest.param(lambda: FileNotFoundError("gone"), 1, id="file not found"),
-        # The archive is busy or the connection failed: run it again.
-        pytest.param(lambda: _s3_answer(503, "SlowDown"), 3, id="SlowDown 503"),
-        pytest.param(
-            lambda: _s3_answer(500, "InternalError"), 3, id="InternalError 500"
-        ),
-        pytest.param(lambda: _http_failed(503), 3, id="http 503"),
-        pytest.param(lambda: _http_failed(429), 3, id="http 429"),
-        pytest.param(lambda: ConnectionResetError("reset"), 3, id="reset"),
-        pytest.param(lambda: _botocore("ReadTimeoutError"), 3, id="read timeout"),
-        pytest.param(lambda: _botocore("ConnectTimeoutError"), 3, id="connect timeout"),
-        pytest.param(lambda: _botocore("EndpointConnectionError"), 3, id="refused"),
-        # Anything else is not "the file is missing": the command group sorts it.
-        pytest.param(lambda: PermissionError("denied"), 4, id="denied"),
-        pytest.param(lambda: _s3_answer(403, "AccessDenied"), 4, id="AccessDenied 403"),
-    ],
-)
-def test_stilt_fetch_exits_with_1_only_for_a_file_the_archive_lacks(
-    tmp_path, archive, make_error, code
-):
-    project = _project(tmp_path, RELEASES[:1])
-    archive.error = make_error()
-
-    result = runner.invoke(app, ["fetch", str(project.directory)])
-
-    assert result.exit_code == code, result.output
-    if code == 1:
-        assert "could not get the files for these times" in result.output
-
-
-def test_a_busy_archive_stops_a_fetch_at_the_first_window(tmp_path, archive):
-    """A throttled archive is asked once, not once for each window."""
-    project = _project(tmp_path, RELEASES, n_hours=-6)
-    archive.error = _s3_answer(503, "SlowDown")
-
-    result = runner.invoke(app, ["fetch", str(project.directory)])
-
-    assert result.exit_code == 3
-    assert len(archive.requests) == 1
-
-
-def test_stilt_fetch_exits_with_2_for_a_met_it_cannot_read(tmp_path):
-    release = _release(2, 3)
-    project = Project.init(
-        tmp_path / "proj",
-        releases=[release],
-        **blocks(
-            mets={"hrrr": make_met_config(tmp_path / "met")},
-            n_hours=-3,
-            variants={"hrrr": {}},
-        ),
-    )
-    (tmp_path / "met" / "header.arl").unlink()
-
-    result = runner.invoke(app, ["fetch", str(project.directory)])
-
-    assert result.exit_code == 2
-
-
-def test_stilt_fetch_exits_with_2_for_a_directory_that_is_not_a_project(tmp_path):
-    assert runner.invoke(app, ["fetch", str(tmp_path)]).exit_code == 2
-
-
-def test_stilt_fetch_exits_with_3_when_interrupted(tmp_path, monkeypatch):
-    project = _project(tmp_path, RELEASES[:1])
-
-    def interrupt(self, sel=None, **_):
-        raise KeyboardInterrupt
-
-    monkeypatch.setattr(Project, "fetch", interrupt)
-
-    result = runner.invoke(app, ["fetch", str(project.directory)])
-
-    assert result.exit_code == 3
-    assert "Interrupted" in result.output
-
-
-def test_stilt_fetch_uses_the_output_directory_it_is_given(tmp_path, archive):
-    project = _project(tmp_path, RELEASES[:1])
-    other = tmp_path / "other_output"
-    _finish(project, RELEASES[0])  # finished in the project's own output
-
-    result = runner.invoke(
-        app, ["fetch", str(project.directory), "--output", str(other)]
-    )
-
-    assert result.exit_code == 0
-    assert "ready" in result.output  # nothing is finished in the other one
-
-
-def test_stilt_fetch_reads_a_submissions_releases_parquet(tmp_path, archive):
-    """The fetch job of ``stilt submit`` reads the rows the array reads (#436)."""
-    import pyarrow as pa
-
-    from stilt._paths import write_parquet
-
-    project = _project(tmp_path, RELEASES, n_hours=-6)
-    rows = project._rows_of([RELEASES[-1].id])
-    parquet = tmp_path / "releases.parquet"
-    write_parquet(pa.Table.from_pandas(rows, preserve_index=False), parquet)
-
-    result = runner.invoke(
-        app, ["fetch", str(project.directory), "--releases", str(parquet)]
-    )
-
-    assert result.exit_code == 0, result.output
-    assert len(archive.downloaded) == 2
-
-
-def test_stilt_fetch_no_skip_fetches_for_runs_whose_particles_exist(
-    tmp_path, archive, monkeypatch
-):
-    project = _project(tmp_path, RELEASES, n_hours=-6)
-    real_unrun = Project._unrun
-
-    def unrun(self, sel=None, *, skip_existing=True):
-        if skip_existing:  # as if every particles file existed
-            return self._selected(sel).iloc[:0]
-        return real_unrun(self, sel, skip_existing=False)
-
-    monkeypatch.setattr(Project, "_unrun", unrun)
-
-    assert runner.invoke(app, ["fetch", str(project.directory)]).exit_code == 0
-    assert archive.downloaded == []
-    result = runner.invoke(app, ["fetch", str(project.directory), "--no-skip"])
-    assert result.exit_code == 0, result.output
-    assert archive.downloaded
