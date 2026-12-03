@@ -250,7 +250,9 @@ A ``grid`` in a variant changes only the fields it names. A coarser version
 of the default domain is just ``stages: {footprint: {grid: {xres: 0.1,
 yres: 0.1}}}``. You may not
 need a variant at all: ``foot.stilt.aggregate`` sums a fine footprint onto
-coarser cells or irregular areas after the run.
+coarser cells or irregular areas after the run, and a variant can name
+counties, hexagons or point sources in place of a grid
+(:ref:`footprint-geometry`).
 
 The output directory
 --------------------
@@ -276,34 +278,8 @@ The folder names are what pyarrow, DuckDB, polars, and R's ``arrow``
 package read as columns, so ``output/footprint`` opens as one table with
 ``settings`` and ``date`` columns, no PYSTILT needed.
 
-On an object store
-~~~~~~~~~~~~~~~~~~
-
-The output directory can be on an object store such as Amazon S3 or Google
-Cloud Storage. Write it as a URL:
-
-.. code-block:: yaml
-
-   output: s3://my-bucket/slv-2023
-
-PYSTILT reads and writes it through `fsspec
-<https://filesystem-spec.readthedocs.io>`_, so install the extra for your
-store: ``pip install "pystilt[s3]"`` for ``s3://``, ``"pystilt[gcs]"`` for ``gs://``.
-Credentials come from where those packages look for them, such as
-``~/.aws/credentials`` or ``AWS_ACCESS_KEY_ID``. For another store that
-speaks the S3 protocol, set ``AWS_ENDPOINT_URL``.
-
-To use another output directory than ``config.yaml`` names, without
-editing it, give ``--output`` to ``stilt run``, ``stilt submit``, or
-``stilt status``, or open the project with ``stilt.Project(path,
-output="s3://my-bucket/slv-2023")``.
-
-Everything else is the same: the folder layout, reruns that skip finished
-simulations, ``stilt status``, and loading results. Runs write each result
-straight to the store, while HYSPLIT itself still runs in a workdir on local
-disk (``--compute-root`` or ``RUNTRAJ_COMPUTE_ROOT``). Listing an object
-store takes longer than listing a disk, so ``stilt status`` on a large
-project is slower.
+The output directory can be on an object store such as Amazon S3
+(:ref:`object-store`).
 
 Reruns skip finished work
 -------------------------
@@ -372,65 +348,6 @@ Some settings do not change a result, so changing them changes no folder:
 Taking a variant out of ``config.yaml`` does not delete its results.
 PYSTILT never deletes a folder, because another project may share the
 output directory. When you are sure, delete a folder by hand.
-
-Footprints for shapefiles, hexagons, or point sources
------------------------------------------------------
-
-You may plan to add footprints up over irregular areas, such as counties
-from a shapefile, H3 hexagons, or small windows around point sources. You
-can then name those areas in the footprint's ``geometry`` instead of giving a
-grid. PYSTILT
-picks a grid fine enough to resolve them (see
-:meth:`stilt.Mesh.to_grid`). This needs the ``geometry`` extra
-(``pip install "pystilt[geometry]"``).
-
-.. code-block:: yaml
-
-   stages:
-     footprint:
-       class: stilt.footprint.FootprintStage
-       geometry:
-         kind: file          # a shapefile, GeoPackage, or GeoJSON
-         path: counties.shp
-         ids: NAME           # attribute column used as cell ids
-
-The other kinds are ``h3`` hexagons and ``windows`` around point sources.
-To make footprints for several geometries from the same particles, declare
-one variant per geometry; they share the particles:
-
-.. code-block:: yaml
-
-   variants:
-     hrrr: {}
-     hrrr-hexes:
-       stages:
-         footprint:
-           geometry:
-             kind: h3
-             resolution: 8
-             bounds: {xmin: -112.3, xmax: -111.6, ymin: 40.4, ymax: 41.0}
-           cells_per_target: 4   # grid cells across the smallest hexagon (default)
-     hrrr-sources:
-       stages:
-         footprint:
-           geometry:
-             kind: windows
-             coords: [[-111.97, 40.515], [-112.015, 40.779]]
-             size: 0.01
-             ids: [landfill, wwtp]
-
-To make the grid PYSTILT picks finer or coarser, change
-``cells_per_target``. The grid is saved with each footprint, so you do not
-need the shapefile again to read one, and
-``stilt.Mesh.from_spec(sim.variant.stages["footprint"].geometry)`` gives back the
-:class:`stilt.Mesh` to aggregate onto. ``foot.stilt.aggregate`` warns if the
-mesh you pass no longer matches the one the footprint was made for, for
-example because the shapefile was edited after the run.
-
-.. note::
-
-   :class:`stilt.Zones` (groups of grid cells) cannot be written in YAML.
-   Build them in code with ``Zones.from_labels(base, labels)``.
 
 Simulation IDs
 --------------
