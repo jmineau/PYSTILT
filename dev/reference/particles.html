@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=b4b5e1c6"></script>
+    <script src="../_static/documentation_options.js?v=51628b18"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev39+g94d80319f" />
+  <meta name="docsearch:version" content="0.1.0a32.dev40+g1bc82b85d" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1055,17 +1055,31 @@ defaults, and <code class="docutils literal notranslate"><span class="pre">pbl_h
 run with <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">0</span></code>. <a class="reference internal" href="../development/validation.html"><span class="doc">Validation</span></a> gives how far each
 choice moves a footprint.</p>
 <section id="the-release-row">
-<h3>The release row<a class="headerlink" href="#the-release-row" title="Link to this heading">#</a></h3>
+<span id="release-heights"></span><h3>The release row<a class="headerlink" href="#the-release-row" title="Link to this heading">#</a></h3>
 <p>A model should write each particle’s release as a row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>, with
 <code class="docutils literal notranslate"><span class="pre">foot</span> <span class="pre">=</span> <span class="pre">0</span></code>: a positive <code class="docutils literal notranslate"><span class="pre">foot</span></code> there would add a layer at hour 0 to the
 footprint. That row is where the particle started, so it says which release point of a
 multipoint release the particle left from, and which slab of a column
 release (<a class="reference internal" href="_api/runtraj.particles.add_release_heights.html#runtraj.particles.add_release_heights" title="runtraj.particles.add_release_heights"><code class="xref py py-func docutils literal notranslate"><span class="pre">add_release_heights()</span></code></a>). HYSPLIT 5.1.0, STILT-R’s build,
-writes no such row: its first row is one time step after release.
-For it, PYSTILT matches each particle to a release point from its first
-position, and takes a column’s particles to be released bottom to top in
+writes no such row: its first row is one time step after release, by which
+time the wind has moved the particle a few hundred meters, which can be
+more than the spacing between the points of a slant column. For a
+multipoint or slant release, PYSTILT recovers each particle’s release
+point in this order:</p>
+<ol class="arabic simple">
+<li><p>If the model writes rows at release time (<code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>), it uses them.
+The result is exact.</p></li>
+<li><p>If the release altitudes are all different, as they are in a slant
+column, it matches particles by height. Height changes much less than
+horizontal position over one timestep, so this is accurate to about
+20 m. For a release above sea level the height is <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">zsfc</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">zsfc</span></code> must be in <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>.</p></li>
+<li><p>Otherwise it matches by horizontal position. It warns when the release
+points are closer than 1 km, because the match cannot be trusted there.</p></li>
+</ol>
+<p>A column’s particles are taken to be released bottom to top in
 <code class="docutils literal notranslate"><span class="pre">particle</span></code> order. A HYSPLIT build patched to write the release rows
-(<code class="docutils literal notranslate"><span class="pre">directory</span></code>) makes the matching exact.</p>
+(<code class="docutils literal notranslate"><span class="pre">directory</span></code>) makes the matching exact (<a class="reference internal" href="../guides/hysplit_build.html"><span class="doc">Your Own HYSPLIT Build And Data Tables</span></a>).</p>
 </section>
 <section id="columns-the-model-adds">
 <h3>Columns the model adds<a class="headerlink" href="#columns-the-model-adds" title="Link to this heading">#</a></h3>

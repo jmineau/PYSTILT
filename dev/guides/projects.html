@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=b4b5e1c6"></script>
+    <script src="../_static/documentation_options.js?v=51628b18"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev39+g94d80319f" />
+  <meta name="docsearch:version" content="0.1.0a32.dev40+g1bc82b85d" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -767,25 +767,10 @@ coarser cells or irregular areas after the run.</p>
 <p><code class="docutils literal notranslate"><span class="pre">output:</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> says where results go, <code class="docutils literal notranslate"><span class="pre">./output</span></code> inside
 the project by default. Any path works, and projects that name the same
 directory share it.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>output/
-  particles/
-    settings=hrrr-a3f9c2/                 # one folder per set of transport settings
-      _settings.yaml                      # the settings, written out in full
-      date=2023-07-15/&lt;release id&gt;.parquet
-    settings=hrrr-err-7be104/             # an ensemble: a folder per realization
-      realization=0/date=2023-07-15/&lt;release id&gt;.parquet
-  footprint/
-    settings=hrrr-93278c/                 # one folder per variant's footprint settings
-      _settings.yaml                      # names the particles folder it was made from
-      date=2023-07-15/&lt;release id&gt;.parquet
-  logs/
-    settings=hrrr-a3f9c2/date=2023-07-15/&lt;release id&gt;.log
-    settings=hrrr-a3f9c2/date=2023-07-15/&lt;release id&gt;.failure.yaml   # a failed run
-    settings=hrrr-93278c/date=2023-07-15/&lt;release id&gt;.failure.yaml   # a failed footprint
-  scratch/
-    settings=hrrr-a3f9c2/date=2023-07-15/&lt;release id&gt;/              # a kept workdir
-</pre></div>
-</div>
+<p>The directory has a <code class="docutils literal notranslate"><span class="pre">particles/</span></code> tree, a <code class="docutils literal notranslate"><span class="pre">footprint/</span></code> tree, <code class="docutils literal notranslate"><span class="pre">logs/</span></code>
+and <code class="docutils literal notranslate"><span class="pre">scratch/</span></code>, each split into settings folders and release dates;
+<a class="reference internal" href="../reference/layout.html"><span class="doc">Output Layout</span></a> has the tree and describes every file, for a
+reader written without PYSTILT.</p>
 <p>Each <a class="reference internal" href="../getting_started/glossary.html#term-settings-folder"><span class="xref std std-term">settings folder</span></a> is named after the variant that first made it,
 plus a short code computed from the settings it was made with. That is why
 a changed setting never overwrites a result: edit <code class="docutils literal notranslate"><span class="pre">ziscale</span></code> and the next
@@ -795,8 +780,7 @@ settings in full, so a folder explains itself. The logs and the kept
 workdirs are explained in <a class="reference internal" href="checking.html"><span class="doc">Checking A Run</span></a>.</p>
 <p>The folder names are what pyarrow, DuckDB, polars, and R’s <code class="docutils literal notranslate"><span class="pre">arrow</span></code>
 package read as columns, so <code class="docutils literal notranslate"><span class="pre">output/footprint</span></code> opens as one table with
-<code class="docutils literal notranslate"><span class="pre">settings</span></code> and <code class="docutils literal notranslate"><span class="pre">date</span></code> columns, no PYSTILT needed. <a class="reference internal" href="../reference/layout.html"><span class="doc">Output Layout</span></a>
-describes every file, for a reader written without PYSTILT.</p>
+<code class="docutils literal notranslate"><span class="pre">settings</span></code> and <code class="docutils literal notranslate"><span class="pre">date</span></code> columns, no PYSTILT needed.</p>
 <section id="on-an-object-store">
 <h3>On an object store<a class="headerlink" href="#on-an-object-store" title="Link to this heading">#</a></h3>
 <p>The output directory can be on an object store such as Amazon S3 or Google
@@ -939,22 +923,17 @@ Build them in code with <code class="docutils literal notranslate"><span class="
 <h2>Simulation IDs<a class="headerlink" href="#simulation-ids" title="Link to this heading">#</a></h2>
 <p>A simulation is one release run under one variant. Its ID is the release
 ID and the variant name joined by a slash:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{YYYYMMDDHHMM}_{location}/{variant}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{release id}/{variant}
 
 202307151800_-111.848_40.766_10/hrrr
 </pre></div>
 </div>
-<p>For a point release, the location is the longitude, latitude, and
-altitude. A column release has <code class="docutils literal notranslate"><span class="pre">X</span></code> and its bottom and top in place of
-the altitude, as in <code class="docutils literal notranslate"><span class="pre">202101150600_-112_40.5_X0-3000</span></code>. A multipoint
-release uses <code class="docutils literal notranslate"><span class="pre">multi_</span></code> and a short hash of its points, which does not
-change if you reorder them. Heights above mean sea level add <code class="docutils literal notranslate"><span class="pre">msl</span></code> at
-the end, as in <code class="docutils literal notranslate"><span class="pre">_100msl</span></code> or <code class="docutils literal notranslate"><span class="pre">_X0-3000msl</span></code>. Heights above ground have no
-marker.</p>
-<p>In the output directory the release ID is the file name, in a folder for
-the day of the release time. Each particle file also has a <code class="docutils literal notranslate"><span class="pre">release</span></code>
-column, so a scan of the whole <code class="docutils literal notranslate"><span class="pre">particles/</span></code> tree with pyarrow, DuckDB, or
-R can tell the releases apart.</p>
+<p><a class="reference internal" href="../reference/layout.html#release-ids"><span class="std std-ref">How a release id is written</span></a>, for a point, a column
+and a multipoint release, is in the output layout. In the output
+directory the release ID is the file name, in a folder for the day of the
+release time. Each particle file also has a <code class="docutils literal notranslate"><span class="pre">release</span></code> column, so a scan
+of the whole <code class="docutils literal notranslate"><span class="pre">particles/</span></code> tree with pyarrow, DuckDB, or R can tell the
+releases apart.</p>
 </section>
 <section id="opening-a-project-again">
 <h2>Opening a project again<a class="headerlink" href="#opening-a-project-again" title="Link to this heading">#</a></h2>

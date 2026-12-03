@@ -151,6 +151,8 @@ defaults, and ``pbl_height: met`` with the same minimum matches a HYSPLIT
 run with ``kmixd: 0``. :doc:`/development/validation` gives how far each
 choice moves a footprint.
 
+.. _release-heights:
+
 The release row
 ---------------
 
@@ -159,11 +161,25 @@ A model should write each particle's release as a row at ``age = 0``, with
 footprint. That row is where the particle started, so it says which release point of a
 multipoint release the particle left from, and which slab of a column
 release (:func:`add_release_heights`). HYSPLIT 5.1.0, STILT-R's build,
-writes no such row: its first row is one time step after release.
-For it, PYSTILT matches each particle to a release point from its first
-position, and takes a column's particles to be released bottom to top in
+writes no such row: its first row is one time step after release, by which
+time the wind has moved the particle a few hundred meters, which can be
+more than the spacing between the points of a slant column. For a
+multipoint or slant release, PYSTILT recovers each particle's release
+point in this order:
+
+1. If the model writes rows at release time (``age = 0``), it uses them.
+   The result is exact.
+2. If the release altitudes are all different, as they are in a slant
+   column, it matches particles by height. Height changes much less than
+   horizontal position over one timestep, so this is accurate to about
+   20 m. For a release above sea level the height is ``zagl + zsfc``, so
+   ``zsfc`` must be in ``varsiwant``.
+3. Otherwise it matches by horizontal position. It warns when the release
+   points are closer than 1 km, because the match cannot be trusted there.
+
+A column's particles are taken to be released bottom to top in
 ``particle`` order. A HYSPLIT build patched to write the release rows
-(``directory``) makes the matching exact.
+(``directory``) makes the matching exact (:doc:`/guides/hysplit_build`).
 
 Columns the model adds
 ----------------------

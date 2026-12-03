@@ -145,14 +145,12 @@ Commands
    missing files. ``--releases FILE`` and ``--output DIR`` are as for
    ``stilt run``. It exits with 0 when every file is there, 1 when the
    archive lacks some, and 3 when it was stopped (Ctrl-C or SIGTERM) or the
-   archive was busy or unreachable (:ref:`fetch-once`).
+   archive was busy or unreachable (:ref:`exit-codes`).
 
-   ``stilt submit`` and ``stilt run`` fetch first on their own: on Slurm in
-   a job the array waits for (:ref:`slurm-fetch`), and locally before the
-   workers start when ``cpus`` is above 1. Run ``stilt fetch`` yourself to
-   see whether the archive has every file before you submit, or before you
-   start tasks with ``stilt run --task`` from another scheduler, which does
-   not fetch first (:doc:`containers`).
+   ``stilt submit`` and ``stilt run`` fetch first on their own
+   (:ref:`fetch-once`). Run ``stilt fetch`` yourself to see whether the
+   archive has every file before you submit, or before you start tasks with
+   ``stilt run --task`` from another scheduler (:doc:`containers`).
 
 ``stilt run <project>``
    Run every unfinished simulation and wait until they are done, here or
@@ -181,10 +179,88 @@ Commands
    List the settings folders in the output directory and which variants
    use them. ``--json`` prints the same as JSON, for a program to read.
 
-Every command exits with 0 when all went well, 1 when some simulations
-failed or ``stilt check`` found something, and 3 when a run was stopped
-before it finished, so a script can rerun on 3 (:ref:`exit-codes` lists
-every code).
+.. _fetch-once:
+
+Fetching the meteorology once
+-----------------------------
+
+With ``download`` set, a run downloads the met files its hours need into
+the met ``directory``. Tasks whose releases fall on the same days would
+download, and crop, the same files, at the same time on a shared volume
+and once each on separate disks. A task (``stilt run --task``) never
+fetches for the others, so ``stilt fetch`` gets the files once, first.
+``stilt submit`` does this on Slurm in a job the array waits for
+(:ref:`slurm-fetch`), and ``stilt run`` does it locally before the workers
+start when ``cpus`` is above 1.
+
+.. _exit-codes:
+
+Exit codes
+----------
+
+``stilt run`` exits with:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 90
+
+   * - Code
+     - Meaning
+   * - 0
+     - Every simulation it ran is complete.
+   * - 1
+     - Some simulations failed. ``stilt status`` counts them by reason. A
+       retry runs them again, which helps only when the cause is fixed.
+   * - 2
+     - The command line was wrong: an unknown option, a bad value, or a
+       directory that is not a project. Or the project's files are invalid:
+       ``config.yaml`` is not valid YAML or has a misspelled setting, or a
+       row of ``releases.csv`` is bad. Or a met directory does not exist
+       or holds no ARL file (``stilt check`` lists it; ``stilt status`` exits
+       with 2 for it only when the output may hold results). Nothing ran. Do
+       not retry.
+   * - 3
+     - Retry it. Some simulations did not finish, because the run was
+       stopped (Ctrl-C, or a stop signal from Kubernetes or Slurm), a worker
+       process was killed (``--cpus`` above 1; the error names the releases
+       that were in progress, and it is usually the out-of-memory killer, so a
+       retry may need fewer ``--cpus``), or a connection or I/O error, such as
+       an output bucket that could not be reached, stopped an unfinished
+       simulation or ended the run. A retry continues where it stopped.
+   * - 4
+     - A bug: any other error the command did not expect. Its traceback is
+       printed. Do not retry; a retry meets the same error.
+
+An unexpected error ends with 3, not 4, when a retry may get past it:
+
+- a refused, reset or timed-out connection, or a name that did not resolve,
+  including the cloud libraries' own errors for these (botocore's
+  ``EndpointConnectionError`` and ``ReadTimeoutError``)
+- a busy or briefly unavailable service: HTTP 408, 429, 500, 502, 503 or
+  504, an FTP 4xx reply such as "421 too many users", or an FTP server that
+  closed the connection
+- input/output trouble that goes away: ``EIO``, a stale NFS handle, a busy
+  or interrupted call
+
+Anything else is 4: another HTTP status (a bucket in another region, a
+403, a 404), an FTP 5xx reply, a file that is not there or may not be used,
+or a full disk. PYSTILT decides from the error and what caused it, not from
+its type, because s3fs and fsspec's HTTP filesystem report many permanent
+answers as a plain ``OSError`` or ``FileNotFoundError``. Every ``stilt``
+command follows this table, except that a closed standard output
+(``stilt status | head``) ends quietly with 1, and ``stilt fetch`` gives 1
+for a file the archive does not have.
+
+The same rule applies to an error inside one simulation, such as a worker
+that cannot write its result to the output bucket. An error a retry may get
+past is not a failure of the simulation: no failure record is written (an
+earlier attempt's is removed), the simulation stays ``pending``, or
+``interrupted`` once its run had started, the other simulations go on, and
+the run ends with 3. Any other error, a ``SimulationError`` such as a failed
+HYSPLIT run included, is a failure record and exit 1. When both happen in
+one run it exits 3, and the retry, which runs only what did not finish,
+ends with 1 if the failure remains. A bucket that stays down keeps every
+try at 3, so the program that drives the retries sets how many to make.
 
 When a simulation fails
 -----------------------

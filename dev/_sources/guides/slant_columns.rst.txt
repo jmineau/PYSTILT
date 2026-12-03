@@ -165,29 +165,10 @@ Satellite soundings
 -------------------
 
 A satellite overpass gives many soundings. Each has its own location,
-surface altitude, viewing angles, and averaging kernel. Build one slant
-release per row of the product table, starting at each sounding's surface
-altitude:
-
-.. code-block:: python
-
-   import numpy as np
-   import stilt
-   from stilt.observations import slant_points
-
-   releases = [
-       stilt.Release.from_points(
-           row.time,
-           slant_points(
-               row.longitude, row.latitude,
-               np.linspace(row.surface_altitude, row.surface_altitude + 3000, 20),
-               zenith=row.zenith, azimuth=row.azimuth,
-           ),
-           altitude_ref="msl",
-       )
-       for row in df.itertuples()
-   ]
-   project.add_releases(releases)
+surface altitude, viewing angles, and averaging kernel.
+:func:`~stilt.observations.releases_from_soundings` makes one slant
+release per row of the product table, on the retrieval's own levels, and
+the table of their kernels (:doc:`../tutorials/satellite_column`).
 
 Many satellite workflows ignore the slant and use a
 :class:`~stilt.ColumnRelease` instead. At a 20° viewing angle the top of a
@@ -200,10 +181,10 @@ Altitudes from the retrieval's pressure levels
 Retrievals define their vertical grid in pressure. OCO-2 gives
 ``pressure_levels`` for each sounding. TROPOMI's layer edges are
 ``surface_pressure`` minus multiples of ``pressure_interval``. To put the
-slant points on those levels instead of an even spacing in height, convert
-them with :func:`~stilt.observations.pressure_altitudes`. It uses the
-hypsometric equation, starting from the sounding's surface pressure and
-surface altitude:
+slant points on those levels, convert them with
+:func:`~stilt.observations.pressure_altitudes`. It uses the hypsometric
+equation, starting from the sounding's surface pressure and surface
+altitude (``row`` is one row of the sounding table):
 
 .. code-block:: python
 
@@ -238,16 +219,13 @@ How the release heights come back
 ---------------------------------
 
 The weighting needs each particle's release height, but HYSPLIT does not
-record which point a particle started from. PYSTILT works it out from the
-first row HYSPLIT writes for the particle, by matching its height to the
-nearest point. This works because the points of a slant are at different
-altitudes.
+record which point a particle started from. PYSTILT matches the height of
+the first row HYSPLIT writes for the particle to the nearest point, which
+works because the points of a slant are at different altitudes
+(:ref:`the order of the three ways <release-heights>`).
 
 For an MSL release the match uses ``zagl + zsfc``, so ``zsfc`` must be in
 ``varsiwant``. It is not there by default. Without it, PYSTILT falls back to
-matching on horizontal position. That is unreliable for points closer than
-1 km, and PYSTILT warns when it happens.
-
-The section on release heights in :doc:`releases` has the details. It
-also shows how to run a HYSPLIT build that writes rows at the release time,
-which makes the match exact.
+matching on horizontal position, which is unreliable for points closer than
+1 km. :doc:`releases` shows how to run a HYSPLIT build that writes rows at
+the release time, which makes the match exact.

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=b4b5e1c6"></script>
+    <script src="../_static/documentation_options.js?v=51628b18"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev39+g94d80319f" />
+  <meta name="docsearch:version" content="0.1.0a32.dev40+g1bc82b85d" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -664,28 +664,10 @@ close enough for a whole campaign, give it inline as <code class="docutils liter
 <section id="satellite-soundings">
 <h2>Satellite soundings<a class="headerlink" href="#satellite-soundings" title="Link to this heading">#</a></h2>
 <p>A satellite overpass gives many soundings. Each has its own location,
-surface altitude, viewing angles, and averaging kernel. Build one slant
-release per row of the product table, starting at each sounding’s surface
-altitude:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">slant_points</span>
-
-<span class="n">releases</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="n">stilt</span><span class="o">.</span><span class="n">Release</span><span class="o">.</span><span class="n">from_points</span><span class="p">(</span>
-        <span class="n">row</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
-        <span class="n">slant_points</span><span class="p">(</span>
-            <span class="n">row</span><span class="o">.</span><span class="n">longitude</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">latitude</span><span class="p">,</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">surface_altitude</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">surface_altitude</span> <span class="o">+</span> <span class="mi">3000</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-            <span class="n">zenith</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">zenith</span><span class="p">,</span> <span class="n">azimuth</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">azimuth</span><span class="p">,</span>
-        <span class="p">),</span>
-        <span class="n">altitude_ref</span><span class="o">=</span><span class="s2">"msl"</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()</span>
-<span class="p">]</span>
-<span class="n">project</span><span class="o">.</span><span class="n">add_releases</span><span class="p">(</span><span class="n">releases</span><span class="p">)</span>
-</pre></div>
-</div>
+surface altitude, viewing angles, and averaging kernel.
+<a class="reference internal" href="../reference/_api/stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_soundings()</span></code></a> makes one slant
+release per row of the product table, on the retrieval’s own levels, and
+the table of their kernels (<a class="reference internal" href="../tutorials/satellite_column.html"><span class="doc">Tutorial: A Satellite Column, Start To Finish</span></a>).</p>
 <p>Many satellite workflows ignore the slant and use a
 <a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> instead. At a 20° viewing angle the top of a
 3 km column is only about 1 km from the nadir point, which is within one
@@ -695,10 +677,10 @@ cell of a coarse footprint grid.</p>
 <p>Retrievals define their vertical grid in pressure. OCO-2 gives
 <code class="docutils literal notranslate"><span class="pre">pressure_levels</span></code> for each sounding. TROPOMI’s layer edges are
 <code class="docutils literal notranslate"><span class="pre">surface_pressure</span></code> minus multiples of <code class="docutils literal notranslate"><span class="pre">pressure_interval</span></code>. To put the
-slant points on those levels instead of an even spacing in height, convert
-them with <a class="reference internal" href="../reference/_api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a>. It uses the
-hypsometric equation, starting from the sounding’s surface pressure and
-surface altitude:</p>
+slant points on those levels, convert them with
+<a class="reference internal" href="../reference/_api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a>. It uses the hypsometric
+equation, starting from the sounding’s surface pressure and surface
+altitude (<code class="docutils literal notranslate"><span class="pre">row</span></code> is one row of the sounding table):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">pressure_altitudes</span><span class="p">,</span> <span class="n">slant_points</span>
 
 <span class="n">levels</span> <span class="o">=</span> <span class="n">pressure_altitudes</span><span class="p">(</span>
@@ -729,17 +711,15 @@ which soundings to run.</p>
 <section id="how-the-release-heights-come-back">
 <h2>How the release heights come back<a class="headerlink" href="#how-the-release-heights-come-back" title="Link to this heading">#</a></h2>
 <p>The weighting needs each particle’s release height, but HYSPLIT does not
-record which point a particle started from. PYSTILT works it out from the
-first row HYSPLIT writes for the particle, by matching its height to the
-nearest point. This works because the points of a slant are at different
-altitudes.</p>
+record which point a particle started from. PYSTILT matches the height of
+the first row HYSPLIT writes for the particle to the nearest point, which
+works because the points of a slant are at different altitudes
+(<a class="reference internal" href="../reference/particles.html#release-heights"><span class="std std-ref">the order of the three ways</span></a>).</p>
 <p>For an MSL release the match uses <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">zsfc</span></code>, so <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> must be in
 <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>. It is not there by default. Without it, PYSTILT falls back to
-matching on horizontal position. That is unreliable for points closer than
-1 km, and PYSTILT warns when it happens.</p>
-<p>The section on release heights in <a class="reference internal" href="releases.html"><span class="doc">Releases (receptors)</span></a> has the details. It
-also shows how to run a HYSPLIT build that writes rows at the release time,
-which makes the match exact.</p>
+matching on horizontal position, which is unreliable for points closer than
+1 km. <a class="reference internal" href="releases.html"><span class="doc">Releases (receptors)</span></a> shows how to run a HYSPLIT build that writes rows at
+the release time, which makes the match exact.</p>
 </section>
 </section>
 

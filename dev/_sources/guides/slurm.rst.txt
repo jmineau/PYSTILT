@@ -127,11 +127,10 @@ Met files that download
 -----------------------
 
 When a met has ``download`` set, ``stilt submit`` first submits a job that
-gets the met files, and the array waits for it. Otherwise every array task
-would download the files its own releases need, and tasks whose releases
-share a day would download the same files at the same time. The fetch job
-is one task that runs ``stilt fetch`` over the releases the array runs, so
-each file is downloaded once. ``stilt submit`` prints both job IDs:
+gets the met files, and the array waits for it, so each file is downloaded
+once (:ref:`fetch-once`). The fetch job is one task that runs
+``stilt fetch`` over the releases the array runs. ``stilt submit`` prints
+both job IDs:
 
 .. code-block:: text
 

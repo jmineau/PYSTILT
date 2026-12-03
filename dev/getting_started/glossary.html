@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../_static/documentation_options.js?v=b4b5e1c6"></script>
+    <script src="../_static/documentation_options.js?v=51628b18"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev39+g94d80319f" />
+  <meta name="docsearch:version" content="0.1.0a32.dev40+g1bc82b85d" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -586,14 +586,11 @@ such as a slanted line of sight. See <a class="reference internal" href="../guid
 <a class="reference internal" href="../guides/slant_columns.html"><span class="doc">Slant Columns</span></a>.</p>
 </dd>
 <dt id="term-release-id">release id<a class="headerlink" href="#term-release-id" title="Link to this term">#</a></dt><dd><p>The name of a release and of its result files, such as
-<code class="docutils literal notranslate"><span class="pre">202307151800_-111.848_40.766_10</span></code>: the release time as
-<code class="docutils literal notranslate"><span class="pre">YYYYMMDDHHMM</span></code>, then the longitude, latitude, and altitude. Column
-releases end in <code class="docutils literal notranslate"><span class="pre">X</span></code> and the bottom and top (<code class="docutils literal notranslate"><span class="pre">_X0-3000</span></code>) instead
-of an altitude. Multipoint releases use <code class="docutils literal notranslate"><span class="pre">multi_</span></code> and a short hash
-instead of coordinates. Heights above mean sea level add <code class="docutils literal notranslate"><span class="pre">msl</span></code> at
-the end. A <a class="reference internal" href="#term-simulation"><span class="xref std std-term">simulation</span></a> is named by its release id and
-variant, <code class="docutils literal notranslate"><span class="pre">202307151800_-111.848_40.766_10/hrrr</span></code>, and a
-<a class="reference internal" href="#term-realization"><span class="xref std std-term">realization</span></a> adds its number.</p>
+<code class="docutils literal notranslate"><span class="pre">202307151800_-111.848_40.766_10</span></code>: the release time, then where
+the particles start (<a class="reference internal" href="../reference/layout.html#release-ids"><span class="std std-ref">how it is written</span></a>). A
+<a class="reference internal" href="#term-simulation"><span class="xref std std-term">simulation</span></a> is named by its release id and variant,
+<code class="docutils literal notranslate"><span class="pre">202307151800_-111.848_40.766_10/hrrr</span></code>, and a <a class="reference internal" href="#term-realization"><span class="xref std std-term">realization</span></a>
+adds its number.</p>
 </dd>
 <dt id="term-settings-folder">settings folder<a class="headerlink" href="#term-settings-folder" title="Link to this term">#</a></dt><dd><p>One folder of results in the <a class="reference internal" href="#term-output-directory"><span class="xref std std-term">output directory</span></a>: everything made
 with one set of settings, named after the variant that first made it
