@@ -6,8 +6,8 @@ name: Publish
 #
 # Every action here is pinned to a commit SHA, not a tag: this workflow can change
 # what users install (the release job has `id-token: write`), and a moved tag would
-# run new code with no pull request. Dependabot updates the SHA and the version
-# comment together. Other workflows keep tag pins (.github/zizmor.yml).
+# run new code with no pull request. The template's Bump pins workflow updates the SHA and the
+# version comment together, and `copier update` brings them here. Other workflows keep tag pins (.github/zizmor.yml).
 #
 # Keep this file's name: the PyPI trusted publisher is registered for it.
 on:

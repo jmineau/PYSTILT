@@ -187,10 +187,12 @@ ipython_savefig_dir = "_build/savefig"
 
 # Intersphinx settings
 intersphinx_mapping = {
-    "arlmet": ("https://jmineau.github.io/arl-met/stable/", None),
     "python": ("https://docs.python.org/3", None),
-    "matplotlib": ("https://matplotlib.org/stable/", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
+    # The rest come from the `docs_intersphinx` Copier answer (name: docs URL);
+    # change them with `copier update --data docs_intersphinx=...`, not here.
+    "arlmet": ("https://jmineau.github.io/arl-met/stable/", None),
+    "matplotlib": ("https://matplotlib.org/stable/", None),
     "pandas": ("https://pandas.pydata.org/docs/", None),
     "pyarrow": ("https://arrow.apache.org/docs/", None),
     "pydantic": ("https://pydantic.dev/docs/validation/latest/", None),

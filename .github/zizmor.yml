@@ -3,10 +3,9 @@ rules:
   unpinned-uses:
     config:
       policies:
-        # Pin actions to version tags (kept current by Dependabot) rather than
-        # commit hashes: hash pins are the stricter supply-chain defense, but
-        # Dependabot and `copier update` would both keep rewriting the same
-        # lines. publish.yml is the exception and pins hashes by hand: it is
-        # the one workflow that can change what users install. Delete this
-        # rule to require hash pins everywhere.
+        # Pin actions to version tags rather than commit hashes: hash pins are
+        # the stricter supply-chain defense, but the template's Bump pins
+        # workflow would then rewrite every hash each month. publish.yml is the
+        # exception and pins hashes: it is the one workflow that can change what
+        # users install. Delete this rule to require hash pins everywhere.
         "*": ref-pin
