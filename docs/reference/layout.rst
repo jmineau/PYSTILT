@@ -424,21 +424,9 @@ Which rules a file follows
 A file follows the rules of the PYSTILT version that wrote it:
 ``stilt:pystilt`` in a result file, and ``pystilt`` in a
 ``_settings.yaml`` (under ``versions`` in a stage's folder). There is no separate format number. This page
-describes the files of the current version, and the list below says when
-a rule changed.
-
-- **0.1.0a23**: the first release with this layout. Results moved from
-  ``simulations/by-id/`` to the output directory, particles and footprints
-  are Parquet files in settings folders, and an empty footprint is marked
-  ``stilt:empty``. Files from development builds before it carry a
-  version ending in ``.dev...``, and may differ.
-- **After 0.1.0a29**: footprints are in ``footprint/`` (it was
-  ``footprints/``), the tree named for their stage. A stage folder's
-  ``_settings.yaml`` has ``stage``, ``class``, ``reads`` and ``versions``
-  in place of ``particles``, ``particles_hash`` and ``pystilt``, and a
-  failure record says ``stage`` where it said ``step``. The footprint
-  files themselves are unchanged. Footprints stored by an earlier version
-  are not found, and a run makes them again from the stored particles.
+describes the files of the current version, and the
+`changelog <https://github.com/jmineau/PYSTILT/blob/main/CHANGELOG.md>`_
+says when a rule changed.
 
 Why the output has separate trees
 ---------------------------------

@@ -285,6 +285,22 @@ my.module.Class`). A transform changes the footprint by multiplying the
 `weight` column and may add columns; the built-ins only scale `weight`, which
 `sim.background` and `sim.transport_error` rely on (see the transforms guide).
 
+## Adding an instrument
+
+Copy the reader module closest to your product from
+`src/stilt/observations/readers/`. Use `tropomi.py` for a swath product and
+`ggg.py` for a ground station. The reader holds all of the product's
+conventions, and its output must have the columns
+`stilt.observations.SOUNDING_SCHEMA` lists (the "Reading Retrieval Products" guide
+explains each). Keep it a plain function that returns the table.
+
+Add a small slice of a real file under `tests/observations/data/products`,
+and a test that calls `stilt.observations.check_soundings` on the table and
+checks the units and that the vertical arrays start at the surface.
+`tests/observations/data/products/make_samples.py` shows how the existing
+slices were cut. Readers for MethaneAIR and MethaneSAT are welcome. The
+maintainers have no files to write them against.
+
 ## Building distributions
 
 PYSTILT is pure Python and includes no HYSPLIT, so one wheel and the source

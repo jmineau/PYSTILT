@@ -49,7 +49,7 @@ not installed raises an ``ImportError`` that names the extra.
      - ``visualization``, ``geometry``, ``download``, ``sparse`` and ``stilt-r`` together, not ``s3`` or ``gcs``.
 
 An output directory on another object store needs the fsspec package for it
-(:doc:`../guides/projects`).
+(:ref:`object-store`).
 
 Get HYSPLIT
 -----------

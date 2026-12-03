@@ -222,17 +222,6 @@ products need a change to that recipe:
 Adding an instrument
 --------------------
 
-Copy the reader module closest to your product from
-``stilt/observations/readers/``. Use ``tropomi.py`` for a swath product and
-``ggg.py`` for a ground station. The reader holds all of the product's
-conventions, and its output must have the columns above, which
-:data:`~stilt.observations.readers.schema.SOUNDING_SCHEMA` lists in code.
-Keep it a plain function that returns the table.
-
-Add a small slice of a real file under ``tests/observations/data/products``,
-and a test that calls :func:`~stilt.observations.check_soundings` on the
-table and checks the units and that the vertical arrays start at the
-surface. ``tests/observations/data/products/make_samples.py`` shows how
-the existing slices were cut. Readers for MethaneAIR and MethaneSAT are
-welcome. The maintainers have no files to write them
-against.
+How to write a reader for another product, and test it, is in
+`CONTRIBUTING.md <https://github.com/jmineau/PYSTILT/blob/main/CONTRIBUTING.md#adding-an-instrument>`_.
+Readers for MethaneAIR and MethaneSAT are welcome.

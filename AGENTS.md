@@ -283,4 +283,5 @@ runtraj's `AGENTS.md` has the ones about runs, met files, HYSPLIT and the worker
   `add_release_heights`), with a fallback for models that write none, as
   HYSPLIT 5.1.0 does.
 - **Transport-error settings** are easy to misread: read
-  `docs/guides/transport_error.rst` before changing or validating them.
+  `docs/guides/transport_error.rst` and `docs/guides/wind_error_statistics.rst`
+  before changing or validating them.

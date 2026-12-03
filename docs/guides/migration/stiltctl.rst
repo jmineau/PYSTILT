@@ -29,9 +29,7 @@ the output files.
      - PostgreSQL queue tables
      - the output files (:ref:`finished-work`)
 
-An earlier PYSTILT had a PostgreSQL work queue and pull workers. They were
-removed. If you need a queue-backed
-deployment, the unit of work to build it on is a command line:
-``stilt run <project> --releases ids.txt`` or ``--task I/N``, which any
-worker with the project's filesystem can run. Its exit code says whether
-every simulation finished (:doc:`../containers`).
+To build a queue-backed deployment of your own, the unit of work is a
+command line: ``stilt run <project> --releases ids.txt`` or ``--task I/N``,
+which any worker with the project's filesystem can run. Its exit code says
+whether every simulation finished (:ref:`exit-codes`).
