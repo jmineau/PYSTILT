@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../_static/documentation_options.js?v=8547de05"></script>
+    <script src="../../_static/documentation_options.js?v=b4b5e1c6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev38+g459a6f242" />
+  <meta name="docsearch:version" content="0.1.0a32.dev39+g94d80319f" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -481,7 +481,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -492,6 +492,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">_fill_missing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">background</span> <span class="k">as</span> <span class="n">_background_at</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">_near_field</span><span class="p">,</span> <span class="n">_weighted</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
 
 <span class="c1">#: X-STILT's empirical mean vertical correlation length of transport errors, m.</span>
 <span class="n">DEFAULT_LENGTH_SCALE</span> <span class="o">=</span> <span class="mf">356.0</span>
@@ -965,12 +968,21 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_footprint_keywords</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the footprint settings :func:`transport_error` reads, as its keywords: the one place a variant's footprint is taken apart for it."""</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"transforms"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">transforms</span><span class="p">,</span>
+        <span class="s2">"hnf_plume"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">hnf_plume</span><span class="p">,</span>
+        <span class="s2">"footprint_depth"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="p">,</span>
+    <span class="p">}</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_transport_errors</span><span class="p">(</span>
     <span class="n">read</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]]],</span>
     <span class="n">releases</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Release</span><span class="p">],</span>
     <span class="n">flux</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">transforms</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="o">**</span><span class="n">options</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -982,9 +994,9 @@
 <span class="sd">    and one table per error realization, as :func:`transport_error` takes</span>
 <span class="sd">    them; every release must have both. Each release is read and estimated</span>
 <span class="sd">    in one of *workers* threads, which holds only that release's tables.</span>
-<span class="sd">    *transforms* are the unperturbed variant's footprint transforms, as</span>
-<span class="sd">    ``sim.transport_error`` passes them, and *options* go to</span>
-<span class="sd">    :func:`transport_error` unchanged.</span>
+<span class="sd">    *config* is the unperturbed variant's footprint settings, which</span>
+<span class="sd">    ``sim.transport_error`` reads the same way, and *options* go to</span>
+<span class="sd">    :func:`transport_error`, replacing what *config* gives.</span>
 
 <span class="sd">    Returns one row per release, indexed by release id in *releases*</span>
 <span class="sd">    order, with the columns in :data:`_RESULT_COLUMNS`.</span>
@@ -996,10 +1008,9 @@
             <span class="n">particles</span><span class="p">,</span>
             <span class="n">error_particles</span><span class="p">,</span>
             <span class="n">flux</span><span class="p">,</span>
-            <span class="n">transforms</span><span class="o">=</span><span class="n">transforms</span><span class="p">,</span>
             <span class="n">release</span><span class="o">=</span><span class="n">release</span><span class="p">,</span>
             <span class="n">directory</span><span class="o">=</span><span class="n">directory</span><span class="p">,</span>
-            <span class="o">**</span><span class="n">options</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span><span class="o">**</span><span class="n">_footprint_keywords</span><span class="p">(</span><span class="n">config</span><span class="p">),</span> <span class="o">**</span><span class="n">options</span><span class="p">},</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="n">result</span><span class="o">.</span><span class="n">enhancement</span><span class="p">,</span>
