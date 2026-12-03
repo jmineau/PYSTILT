@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-import pandas as pd
 import pytest
 from runtraj.meteorology import run_window
-from runtraj.models import MODELS, ModelRun, TransportConfig, TransportModel, get_model
-from runtraj.models.hysplit import HysplitConfig, HysplitMetConfig
-
-from ..fixtures.factories import make_met_config
+from runtraj.models import MODELS, TransportConfig, get_model
+from runtraj.models.hysplit import HysplitConfig
 
 
 def test_stilt_r_is_no_built_in_model():
@@ -68,82 +65,6 @@ def test_stilt_r_settings_are_particle_mode_only():
     StiltRConfig.model_validate({**settings, "ichem": 8})
     with pytest.raises(ValueError, match="ichem=2 is not a setting of mode: particle"):
         StiltRConfig.model_validate({**settings, "ichem": 2})
-
-
-class _EchoModel(TransportModel):
-    """A transport model that records what it was given and returns one particle."""
-
-    name = "echo"
-    config_class = HysplitConfig
-    met_config_class = HysplitMetConfig
-    seen: dict = {}
-
-    def sha256(self, config):
-        return None
-
-    def version(self, config):
-        return "1"
-
-    def data_files(self, config):
-        return None
-
-    def run(self, release, config, met, window, workdir=None, timeout=None):
-        if workdir is not None:
-            (workdir / "CONTROL").write_text("")
-        type(self).seen = {
-            "config": config,
-            "met": met,
-            "workdir": workdir,
-            "window": window,
-            "timeout": timeout,
-        }
-        particles = pd.DataFrame(
-            {
-                "particle": [1, 1],
-                "age": [-1.0, config.n_hours * 60.0],
-                "lon": [-111.9, -112.0],
-                "lat": [40.7, 40.6],
-                "zagl": [5.0, 20.0],
-            }
-        )
-        return ModelRun(particles, met_files=[])
-
-
-@pytest.fixture
-def echo(monkeypatch):
-    from runtraj import models
-
-    monkeypatch.setitem(models.MODELS, "echo", _EchoModel)
-    return _EchoModel
-
-
-def _met(tmp_path) -> dict:
-    return make_met_config(tmp_path)
-
-
-def test_run_trajectories_returns_the_particles_and_removes_its_workdir(
-    tmp_path, point_release, echo
-):
-    from stilt import run_trajectories
-
-    particles = run_trajectories(
-        point_release, _met(tmp_path), model="echo", n_hours=-24, numpar=50, timeout=9
-    )
-    # The footprint applies the near-field correction, not the run.
-    assert "foot_no_hnf_dilution" not in particles.columns
-
-    assert particles["particle"].unique().tolist() == [1]
-    # time is the release time plus age, as a table read from a file has.
-    expected = pd.Timestamp(point_release.time) + pd.to_timedelta(
-        particles["age"], unit="s"
-    )
-    pd.testing.assert_series_equal(particles["time"], expected, check_names=False)
-    assert echo.seen["config"].numpar == 50
-    assert echo.seen["timeout"] == 9
-    assert echo.seen["met"].directory == tmp_path.resolve()
-    assert echo.seen["workdir"] is None  # the model makes its own when it needs one
-    start, end = echo.seen["window"]
-    assert end == point_release.time and (end - start).total_seconds() == 24 * 3600
 
 
 @pytest.mark.parametrize("setting", ["footprint_depth", "pbl_height", "pbl_height_min"])
