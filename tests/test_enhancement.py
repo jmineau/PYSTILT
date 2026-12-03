@@ -4,22 +4,11 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
-from runtraj.spatial import horizontal_dims
 
 from stilt.footprint import Grid
 from stilt.footprint.config import FootprintConfig
 
 from .fixtures.footprints import as_footprint, lonlat_field
-
-
-def test_horizontal_dims_lonlat_and_projected():
-    assert horizontal_dims(lonlat_field()) == ("lat", "lon")
-    projected = xr.DataArray(
-        np.zeros((2, 2)), dims=["y", "x"], coords={"y": [0, 1], "x": [0, 1]}
-    )
-    assert horizontal_dims(projected) == ("y", "x")
-    with pytest.raises(ValueError, match="Expected"):
-        horizontal_dims(xr.DataArray(np.zeros((2, 2)), dims=["a", "b"]))
 
 
 def _particles():

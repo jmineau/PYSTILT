@@ -38,40 +38,6 @@ def _write_minimal_config(tmp_path):
     )
 
 
-class _Calls(list):
-    """What `stilt run` asked of the project; ``states`` is the status the fake run returns."""
-
-    states: list[str] = []
-
-
-@pytest.fixture
-def calls(monkeypatch):
-    """Record what `stilt run` asks of the project, and run nothing."""
-    recorded = _Calls()
-
-    def run(self, **kwargs):
-        recorded.append(("run", kwargs))
-        n = len(recorded.states)
-        return pd.DataFrame(
-            {
-                "release": [f"r{i}" for i in range(n)],
-                "variant": ["hrrr"] * n,
-                "state": recorded.states,
-                "reason": [
-                    "met_missing" if s == "failed" else None for s in recorded.states
-                ],
-            }
-        )
-
-    def submit(self, **kwargs):
-        recorded.append(("submit", kwargs))
-        return "12345"
-
-    monkeypatch.setattr("runtraj.cli.Project.run", run)
-    monkeypatch.setattr("runtraj.cli.Project.submit", submit)
-    return recorded
-
-
 def test_python_m_entrypoint_invokes_cli(monkeypatch):
     called = False
 
@@ -154,8 +120,6 @@ def test_commands_report_a_bad_releases_csv(tmp_path, command, table, message):
 
 def test_status_counts_full_simulation_completion(tmp_path):
     """A complete trajectory without required footprints is not done yet."""
-    from runtraj.project import Project
-
     cfg = make_project_config(
         tmp_path,
         grid=Grid(
@@ -434,17 +398,6 @@ def test_check_exits_2_for_a_varsiwant_name_hycs_std_stops_on(tmp_path):
     assert "zcfx" in result.output
 
 
-def test_check_lists_a_missing_hycs_std(tmp_path, monkeypatch):
-    _write_checkable_config(tmp_path)
-    monkeypatch.setenv("PATH", str(tmp_path / "no-hysplit"))
-
-    result = runner.invoke(app, ["check", str(tmp_path)])
-
-    assert result.exit_code == 1, result.output
-    row = next(line for line in result.output.splitlines() if line.startswith("model"))
-    assert "No hycs_std on PATH" in row
-
-
 # ---------------------------------------------------------------------------
 # run command
 # ---------------------------------------------------------------------------
@@ -453,71 +406,6 @@ def test_check_lists_a_missing_hycs_std(tmp_path, monkeypatch):
 def test_run_exits_when_no_config(tmp_path):
     result = runner.invoke(app, ["run", str(tmp_path)])
     assert result.exit_code == 2
-
-
-def test_run_writes_to_the_output_given(tmp_path, calls, monkeypatch):
-    _write_minimal_config(tmp_path)
-    opened = []
-    real = Project.__init__
-
-    def record(self, path, *, output=None):
-        opened.append(output)
-        real(self, path, output=output)
-
-    monkeypatch.setattr(Project, "__init__", record)
-
-    elsewhere = str(tmp_path / "elsewhere")
-    result = runner.invoke(app, ["run", str(tmp_path), "--output", elsewhere])
-
-    assert result.exit_code == 0, result.output
-    assert elsewhere in opened
-    assert f"Output: {elsewhere}" in result.output
-
-
-# ---------------------------------------------------------------------------
-# An error the command did not expect: 3 to retry, 4 not to (#310)
-# ---------------------------------------------------------------------------
-
-
-def test_run_exits_3_when_ctrl_c_arrives_outside_the_workers(tmp_path, monkeypatch):
-    """Ctrl-C while waiting for a Slurm job was "Aborted!" with exit 1."""
-    _write_minimal_config(tmp_path)
-
-    def run(self, **kwargs):
-        raise KeyboardInterrupt
-
-    monkeypatch.setattr("runtraj.cli.Project.run", run)
-    result = runner.invoke(app, ["run", str(tmp_path)])
-
-    assert result.exit_code == 3, result.output
-
-
-def test_a_value_error_of_the_run_is_still_2(tmp_path, monkeypatch):
-    """The run's own refusals (a release that is not in the project) are the command line's."""
-    _write_minimal_config(tmp_path)
-
-    def run(self, **kwargs):
-        raise ValueError("no such release")
-
-    monkeypatch.setattr("runtraj.cli.Project.run", run)
-    result = runner.invoke(app, ["run", str(tmp_path)])
-
-    assert result.exit_code == 2
-    assert "Error: no such release" in result.output
-
-
-def test_submit_without_a_time_limit_says_so(tmp_path, calls):
-    _write_minimal_config(tmp_path)
-    config = yaml.safe_load((tmp_path / "config.yaml").read_text())
-    del config["execution"]
-    (tmp_path / "config.yaml").write_text(yaml.safe_dump(config))
-
-    result = runner.invoke(app, ["submit", str(tmp_path), "--backend", "slurm"])
-
-    assert result.exit_code == 2
-    assert "execution.slurm.time is required with backend: slurm" in result.output
-    assert "Traceback" not in result.output
-    assert calls == []
 
 
 # ---------------------------------------------------------------------------

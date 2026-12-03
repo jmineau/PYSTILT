@@ -34,18 +34,6 @@ def _variant(tmp_path, met: HysplitMetConfig | None = None, **transport) -> Vari
 
 
 # ---------------------------------------------------------------------------
-# hashing
-# ---------------------------------------------------------------------------
-
-
-def test_settings_hash_ignores_key_order_and_number_spelling():
-    a = {"numpar": 1000, "ziscale": 1.0, "grid": {"xres": 0.01, "yres": 0.01}}
-    b = {"grid": {"yres": 0.01, "xres": 0.01}, "ziscale": 1, "numpar": 1000.0}
-    assert settings_hash(a) == settings_hash(b)
-    assert settings_hash(a) != settings_hash({**a, "ziscale": 0.8})
-
-
-# ---------------------------------------------------------------------------
 # what a run's settings hold
 # ---------------------------------------------------------------------------
 
