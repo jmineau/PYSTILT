@@ -4,22 +4,22 @@ User Guide
 These pages show how to set up a project, run it, and use the results. If
 you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
 
-**Setting up a project**
+**Set up**
 
+- :doc:`projects`: what goes in ``config.yaml``, variants, and how reruns
+  and changed settings work
 - :doc:`releases`: releases (receptors), where and when you measured (towers, columns,
   satellites)
 - :doc:`tracks`: releases along the track of a car, train, aircraft, or
   ship, and the link from each measurement to its release
 - :doc:`meteorology`: use your own ARL files or download them from NOAA
-- :doc:`projects`: what goes in ``config.yaml``, variants, and how reruns
-  and changed settings work
 - :doc:`choosing_settings`: how many particles, how long a run, which grid
   and which met, and how to check each choice
 - :doc:`transforms`: weight the particles before the footprint is made:
   averaging kernels and pressure weighting for columns, and the loss of a
   species that decays, deposits, or reacts with OH on the way
 
-**Running**
+**Run**
 
 - :doc:`running`: run on your computer, and the commands
 - :doc:`slurm`: run thousands of simulations on an HPC cluster
@@ -40,14 +40,12 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
 - :doc:`trajectory_analyses`: residence time, PSCF, CWT, mean paths, and
   the transit time from a source, from particles and footprints
 
-**Column and satellite measurements**
+**Columns and satellites**
 
 - :doc:`readers`: read TROPOMI, OCO-2/3, TCCON, or EM27/SUN (GGG, COCCON,
   PROFFAST) files into a table of soundings, or add your own instrument
 - :doc:`slant_columns`: instruments that look along a tilted path
   (EM27/SUN, TCCON, off-nadir satellites)
-- :doc:`transforms`: the averaging kernel and pressure weighting a column
-  footprint needs
 - :ref:`plume-background`: a background from the soundings a forward-run
   plume did not reach
 - :doc:`../tutorials/satellite_column`: from satellite soundings to
@@ -79,18 +77,18 @@ steps are in PYSTILT.
 
 .. toctree::
    :hidden:
-   :caption: Setting up a project
+   :caption: Set up
 
+   projects
    releases
    tracks
    meteorology
-   projects
    choosing_settings
    transforms
 
 .. toctree::
    :hidden:
-   :caption: Running
+   :caption: Run
 
    running
    checking
@@ -107,7 +105,7 @@ steps are in PYSTILT.
 
 .. toctree::
    :hidden:
-   :caption: Column and satellite measurements
+   :caption: Columns and satellites
 
    readers
    slant_columns

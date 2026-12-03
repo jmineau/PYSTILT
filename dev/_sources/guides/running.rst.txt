@@ -123,6 +123,37 @@ the new releases, every variant of each, give their ids:
 ``stilt run --releases ids.txt`` does the same from a file with one id
 per line.
 
+.. _object-store:
+
+The output directory on an object store
+---------------------------------------
+
+The output directory can be on an object store such as Amazon S3 or Google
+Cloud Storage. Write it as a URL:
+
+.. code-block:: yaml
+
+   output: s3://my-bucket/slv-2023
+
+PYSTILT reads and writes it through `fsspec
+<https://filesystem-spec.readthedocs.io>`_, so install the extra for your
+store: ``pip install "pystilt[s3]"`` for ``s3://``, ``"pystilt[gcs]"`` for ``gs://``.
+Credentials come from where those packages look for them, such as
+``~/.aws/credentials`` or ``AWS_ACCESS_KEY_ID``. For another store that
+speaks the S3 protocol, set ``AWS_ENDPOINT_URL``.
+
+To use another output directory than ``config.yaml`` names, without
+editing it, give ``--output`` to ``stilt run``, ``stilt submit``, or
+``stilt status``, or open the project with ``stilt.Project(path,
+output="s3://my-bucket/slv-2023")``.
+
+Everything else is the same: the folder layout, reruns that skip finished
+simulations, ``stilt status``, and loading results. Runs write each result
+straight to the store, while HYSPLIT itself still runs in a workdir on local
+disk (``--compute-root`` or ``RUNTRAJ_COMPUTE_ROOT``). Listing an object
+store takes longer than listing a disk, so ``stilt status`` on a large
+project is slower.
+
 Commands
 --------
 

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=b65dc174"></script>
+    <script src="../_static/documentation_options.js?v=be76eccf"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,13 +59,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Releases (receptors)" href="releases.html" />
+    <link rel="next" title="Projects And Variants" href="projects.html" />
     <link rel="prev" title="Tutorial: A Satellite Column, Start To Finish" href="../tutorials/satellite_column.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev44+g2cbd77657" />
+  <meta name="docsearch:version" content="0.1.0a32.dev45+g7d2456929" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,16 +415,16 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Setting up a project</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Set up</span></p>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="projects.html">Projects And Variants</a></li>
 <li class="toctree-l1"><a class="reference internal" href="releases.html">Releases (receptors)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tracks.html">Mobile Measurements</a></li>
 <li class="toctree-l1"><a class="reference internal" href="meteorology.html">Meteorology</a></li>
-<li class="toctree-l1"><a class="reference internal" href="projects.html">Projects And Variants</a></li>
 <li class="toctree-l1"><a class="reference internal" href="choosing_settings.html">Choosing Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transforms.html">Particle Weighting (Transforms)</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Running</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Run</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="running.html">Running</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="slurm.html">On An HPC Cluster (Slurm)</a></li>
@@ -441,7 +441,7 @@
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Column and satellite measurements</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="readers.html">Reading Retrieval Products</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slant_columns.html">Slant Columns</a></li>
@@ -518,22 +518,22 @@
 <h1>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading">#</a></h1>
 <p>These pages show how to set up a project, run it, and use the results. If
 you are new to PYSTILT, start with <a class="reference internal" href="../getting_started/quickstart.html"><span class="doc">Your First Footprint</span></a>.</p>
-<p><strong>Setting up a project</strong></p>
+<p><strong>Set up</strong></p>
 <ul class="simple">
+<li><p><a class="reference internal" href="projects.html"><span class="doc">Projects And Variants</span></a>: what goes in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, variants, and how reruns
+and changed settings work</p></li>
 <li><p><a class="reference internal" href="releases.html"><span class="doc">Releases (receptors)</span></a>: releases (receptors), where and when you measured (towers, columns,
 satellites)</p></li>
 <li><p><a class="reference internal" href="tracks.html"><span class="doc">Mobile Measurements</span></a>: releases along the track of a car, train, aircraft, or
 ship, and the link from each measurement to its release</p></li>
 <li><p><a class="reference internal" href="meteorology.html"><span class="doc">Meteorology</span></a>: use your own ARL files or download them from NOAA</p></li>
-<li><p><a class="reference internal" href="projects.html"><span class="doc">Projects And Variants</span></a>: what goes in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, variants, and how reruns
-and changed settings work</p></li>
 <li><p><a class="reference internal" href="choosing_settings.html"><span class="doc">Choosing Settings</span></a>: how many particles, how long a run, which grid
 and which met, and how to check each choice</p></li>
 <li><p><a class="reference internal" href="transforms.html"><span class="doc">Particle Weighting (Transforms)</span></a>: weight the particles before the footprint is made:
 averaging kernels and pressure weighting for columns, and the loss of a
 species that decays, deposits, or reacts with OH on the way</p></li>
 </ul>
-<p><strong>Running</strong></p>
+<p><strong>Run</strong></p>
 <ul class="simple">
 <li><p><a class="reference internal" href="running.html"><span class="doc">Running</span></a>: run on your computer, and the commands</p></li>
 <li><p><a class="reference internal" href="slurm.html"><span class="doc">On An HPC Cluster (Slurm)</span></a>: run thousands of simulations on an HPC cluster</p></li>
@@ -554,14 +554,12 @@ background for the release</p></li>
 <li><p><a class="reference internal" href="trajectory_analyses.html"><span class="doc">Trajectory-Style Analyses</span></a>: residence time, PSCF, CWT, mean paths, and
 the transit time from a source, from particles and footprints</p></li>
 </ul>
-<p><strong>Column and satellite measurements</strong></p>
+<p><strong>Columns and satellites</strong></p>
 <ul class="simple">
 <li><p><a class="reference internal" href="readers.html"><span class="doc">Reading Retrieval Products</span></a>: read TROPOMI, OCO-2/3, TCCON, or EM27/SUN (GGG, COCCON,
 PROFFAST) files into a table of soundings, or add your own instrument</p></li>
 <li><p><a class="reference internal" href="slant_columns.html"><span class="doc">Slant Columns</span></a>: instruments that look along a tilted path
 (EM27/SUN, TCCON, off-nadir satellites)</p></li>
-<li><p><a class="reference internal" href="transforms.html"><span class="doc">Particle Weighting (Transforms)</span></a>: the averaging kernel and pressure weighting a column
-footprint needs</p></li>
 <li><p><a class="reference internal" href="background.html#plume-background"><span class="std std-ref">A background from a satellite swath</span></a>: a background from the soundings a forward-run
 plume did not reach</p></li>
 <li><p><a class="reference internal" href="../tutorials/satellite_column.html"><span class="doc">Tutorial: A Satellite Column, Start To Finish</span></a>: from satellite soundings to
@@ -622,11 +620,11 @@ closest</p></li>
       </div>
     </a>
     <a class="right-next"
-       href="releases.html"
+       href="projects.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Releases (receptors)</p>
+        <p class="prev-next-title">Projects And Variants</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

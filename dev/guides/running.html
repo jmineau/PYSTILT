@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=b65dc174"></script>
+    <script src="../_static/documentation_options.js?v=be76eccf"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev44+g2cbd77657" />
+  <meta name="docsearch:version" content="0.1.0a32.dev45+g7d2456929" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,16 +415,16 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Setting up a project</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Set up</span></p>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="projects.html">Projects And Variants</a></li>
 <li class="toctree-l1"><a class="reference internal" href="releases.html">Releases (receptors)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tracks.html">Mobile Measurements</a></li>
 <li class="toctree-l1"><a class="reference internal" href="meteorology.html">Meteorology</a></li>
-<li class="toctree-l1"><a class="reference internal" href="projects.html">Projects And Variants</a></li>
 <li class="toctree-l1"><a class="reference internal" href="choosing_settings.html">Choosing Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transforms.html">Particle Weighting (Transforms)</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Running</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Run</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Running</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="slurm.html">On An HPC Cluster (Slurm)</a></li>
@@ -441,7 +441,7 @@
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Column and satellite measurements</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="readers.html">Reading Retrieval Products</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slant_columns.html">Slant Columns</a></li>
@@ -631,6 +631,29 @@ the new releases, every variant of each, give their ids:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span> <span class="pre">--releases</span> <span class="pre">ids.txt</span></code> does the same from a file with one id
 per line.</p>
+</section>
+<section id="the-output-directory-on-an-object-store">
+<span id="object-store"></span><h2>The output directory on an object store<a class="headerlink" href="#the-output-directory-on-an-object-store" title="Link to this heading">#</a></h2>
+<p>The output directory can be on an object store such as Amazon S3 or Google
+Cloud Storage. Write it as a URL:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3://my-bucket/slv-2023</span>
+</pre></div>
+</div>
+<p>PYSTILT reads and writes it through <a class="reference external" href="https://filesystem-spec.readthedocs.io">fsspec</a>, so install the extra for your
+store: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;pystilt[s3]&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">s3://</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pystilt[gcs]&quot;</span></code> for <code class="docutils literal notranslate"><span class="pre">gs://</span></code>.
+Credentials come from where those packages look for them, such as
+<code class="docutils literal notranslate"><span class="pre">~/.aws/credentials</span></code> or <code class="docutils literal notranslate"><span class="pre">AWS_ACCESS_KEY_ID</span></code>. For another store that
+speaks the S3 protocol, set <code class="docutils literal notranslate"><span class="pre">AWS_ENDPOINT_URL</span></code>.</p>
+<p>To use another output directory than <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> names, without
+editing it, give <code class="docutils literal notranslate"><span class="pre">--output</span></code> to <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">submit</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">status</span></code>, or open the project with <code class="docutils literal notranslate"><span class="pre">stilt.Project(path,</span>
+<span class="pre">output=&quot;s3://my-bucket/slv-2023&quot;)</span></code>.</p>
+<p>Everything else is the same: the folder layout, reruns that skip finished
+simulations, <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">status</span></code>, and loading results. Runs write each result
+straight to the store, while HYSPLIT itself still runs in a workdir on local
+disk (<code class="docutils literal notranslate"><span class="pre">--compute-root</span></code> or <code class="docutils literal notranslate"><span class="pre">RUNTRAJ_COMPUTE_ROOT</span></code>). Listing an object
+store takes longer than listing a disk, so <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">status</span></code> on a large
+project is slower.</p>
 </section>
 <section id="commands">
 <h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">#</a></h2>
@@ -832,6 +855,7 @@ what each reason means and where to look.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-project">Run a project</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-several-cpu-cores">Use several CPU cores</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#save-now-run-later">Save now, run later</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-output-directory-on-an-object-store">The output directory on an object store</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#commands">Commands</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fetching-the-meteorology-once">Fetching the meteorology once</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exit-codes">Exit codes</a></li>
