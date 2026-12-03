@@ -33,7 +33,7 @@ What every container needs
   share. Results are written there, one file per simulation, so the
   containers do not need to talk to each other. The output directory can
   instead be on an object store (``output: s3://bucket/...``, see
-  :doc:`projects`), with the containers given its credentials.
+  :ref:`object-store`), with the containers given its credentials.
   ``stilt run --output s3://bucket/...`` uses another output directory
   than ``config.yaml`` names, without editing it.
 - A compute root, where each run gets its workdir. Set
