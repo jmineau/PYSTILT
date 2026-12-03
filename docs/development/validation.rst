@@ -29,7 +29,8 @@ cells across, 3 to 9 % of the met stops tested passed as domain exits. None
 of them was in the first 6 hours of a run, at most one particle in six was
 still in the air, and under 3 % of the footprint was lost. So on a small
 crop, a run cut short late by the met can look complete. The rule and its
-reasons are in :doc:`architecture` ("Implementation notes").
+reasons are in :doc:`runtraj's architecture page <runtraj:development/architecture>`
+("Met that ran out").
 
 Met sampled at particle positions
 ---------------------------------

@@ -89,7 +89,8 @@ src/stilt/
   particles.py    the particles.stilt accessor: runtraj's methods, and enhancement
   visualization.py  footprint and simulation plots
   footprint/      FootprintConfig, FootprintStage, calc_footprint (gridding.py), foot (add_foot,
-                  the near-field correction), aggregation, io, targets
+                  the near-field correction), aggregation, io, targets, Grid (grid.py),
+                  MapStage (maps.py), openghg's PARIS format (_paris.py)
   migration.py    read_stilt_r, import_stilt_r: STILT-R and X-STILT by-id output, read with rdata;
                   StiltRModel, the stilt-r model of imported runs (runs nothing), named by import path
   observations/   the X-STILT port (readers, sounding selection, slant releases, columns);
