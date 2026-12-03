@@ -8,16 +8,7 @@ from runtraj.transforms import FirstOrderLifetime, Oxidation, PressureWeighting,
 
 from stilt import Background, background
 
-
-def _field(values=None, lons=(-112.0, -111.0, -110.0), lats=(40.0, 41.0)):
-    values = (
-        np.arange(len(lats) * len(lons), dtype=float).reshape(len(lats), len(lons))
-        if values is None
-        else values
-    )
-    return xr.DataArray(
-        values, dims=["lat", "lon"], coords={"lat": list(lats), "lon": list(lons)}
-    )
+from .fixtures.footprints import lonlat_field
 
 
 def _field_3d():
@@ -89,9 +80,9 @@ def test_background_samples_each_endpoint():
 
 def test_background_time_varying_uses_the_endpoint_time():
     times = pd.to_datetime(["2023-01-01 11:00", "2023-01-01 12:00"])
-    field = xr.concat([_field(), _field() + 1000.0], dim="time").assign_coords(
-        time=times
-    )
+    field = xr.concat(
+        [lonlat_field(), lonlat_field() + 1000.0], dim="time"
+    ).assign_coords(time=times)
 
     per = background(_particles(), field).per_particle  # endpoints are at 11:00
 
@@ -199,7 +190,7 @@ def test_background_fills_missing_particles_with_the_weighted_mean_of_the_others
 
 def test_background_pressure_weighting_covers_the_column_mass_fraction():
     p = _column()
-    field = _field(values=np.full((2, 3), 1900.0))
+    field = lonlat_field(values=np.full((2, 3), 1900.0))
 
     result = background(p, field, transforms=[PressureWeighting()])
 

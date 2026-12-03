@@ -104,6 +104,7 @@ dev = [
     "flask>=3.0",
     "flask-cors>=4.0",
     "moto[s3]>=5.1",
+    "polars>=1.0",  # a polars table as a selection of simulations (tests/test_project.py)
 ]
 
 [project.urls]

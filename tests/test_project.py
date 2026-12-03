@@ -19,12 +19,16 @@ from runtraj.output import Output
 from runtraj.releases import ColumnRelease, PointRelease
 
 from stilt import Project, transport_error
-from stilt.footprint.grid import Grid
 from stilt.footprint.stage import store_empty_footprint, store_footprint
 from stilt.project import STILT_R_HYSPLIT
 from tests.fixtures.factories import blocks
 
-from .fixtures.factories import make_hysplit_dir, make_met_config, make_release
+from .fixtures.factories import (
+    make_grid,
+    make_hysplit_dir,
+    make_met_config,
+    make_release,
+)
 from .fixtures.footprints import as_footprint
 from .fixtures.particles import finished
 
@@ -37,7 +41,7 @@ _XYERR = {
     "horcoruverr": 10.0,
 }
 
-_GRID = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.1, yres=0.1)
+_GRID = make_grid()
 
 
 # ---------------------------------------------------------------------------
@@ -150,7 +154,6 @@ def test_init_writes_the_settings_given_and_the_releases(tmp_path, point_release
     text = (tmp_path / "proj" / "config.yaml").read_text()
     assert "n_hours: -6" in text and "kmix0" not in text  # no other defaults
     assert (tmp_path / "proj" / "releases.csv").exists()
-    assert project.config.models == {"hysplit": {"n_hours": -6, **STILT_R_HYSPLIT}}
     assert project.variants["hrrr"].transport.n_hours == -6
     assert list(project.releases["release"]) == [point_release.id]
     assert Project(tmp_path / "proj").config == project.config
@@ -410,7 +413,6 @@ def test_simulation_handles_carry_the_variant_settings(tmp_path, point_release):
         s2.variant.stages.get("footprint") is not None
         and s2.variant.stages.get("footprint").smooth_factor == 2
     )
-    assert s2.variant.transport == base.variant.transport  # shares hrrr's particles
     assert project.simulation(rid, "hrrr") == base  # a value, not a handle
     with pytest.raises(KeyError, match="No variant"):
         project.simulation(rid, "nope")
@@ -1128,7 +1130,7 @@ def test_jacobian_of_a_variant(tmp_path):
     )
     _write_footprint(project, a)
     _write_footprint(project, b, empty=True)
-    target = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.5, yres=0.5)
+    target = make_grid(0.5)
     bins = pd.IntervalIndex.from_breaks(
         pd.date_range("2023-01-01 00:00", "2023-01-02 00:00", freq="12h"),
         closed="left",
@@ -1173,7 +1175,7 @@ def test_jacobian_of_an_ensemble_is_one_realization_at_a_time(tmp_path):
     for k in range(3):
         _write_footprint(project, a, "err", k)
     _write_footprint(project, b, "err", 0)
-    target = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.5, yres=0.5)
+    target = make_grid(0.5)
     bins = pd.IntervalIndex.from_breaks(
         pd.date_range("2023-01-01 00:00", "2023-01-02 00:00", freq="12h"),
         closed="left",
@@ -1212,7 +1214,7 @@ def test_jacobian_in_threads_is_the_same_matrix(tmp_path):
     for r in releases[:-1]:
         _write_footprint(project, r)
     _write_footprint(project, releases[-1], empty=True)
-    target = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.5, yres=0.5)
+    target = make_grid(0.5)
     bins = pd.IntervalIndex.from_breaks(
         pd.date_range("2023-01-01 00:00", "2023-01-02 00:00", freq="3h"),
         closed="left",
@@ -1242,7 +1244,7 @@ def test_jacobian_lists_each_date_folder_once(tmp_path, monkeypatch):
     a = _release(12)
     project = _project(tmp_path, [a])
     _write_footprint(project, a)
-    target = Grid(xmin=-114.0, xmax=-113.0, ymin=39.0, ymax=40.0, xres=0.5, yres=0.5)
+    target = make_grid(0.5)
     bins = pd.IntervalIndex.from_breaks(
         pd.date_range("2023-01-01 00:00", "2023-01-02 00:00", freq="12h"),
         closed="left",

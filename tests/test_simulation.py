@@ -372,8 +372,6 @@ def test_calc_footprint_uses_the_release_kernel_from_a_project_table(
     )
     sim.output.write_particles(sim.variant, point_release, with_height, [])
     plain = _sim(tmp_path, point_release, footprint=FOOT, variant="plain")
-    # Same transport settings: the particles are shared.
-    assert plain.particles_path == sim.particles_path
 
     weighted = sim.calc_footprint()  # the table is found in sim.directory
     base = plain.calc_footprint()

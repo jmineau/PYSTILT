@@ -22,6 +22,7 @@ from runtraj.releases import PointRelease
 
 from stilt.footprint import FOOTPRINT_STAGE
 from stilt.footprint.config import FootprintConfig
+from stilt.footprint.grid import Grid
 
 #: The source id the ARL files these factories write carry.
 SOURCE = "HRRR"
@@ -241,6 +242,18 @@ def with_footprint(footprint: FootprintConfig | None) -> dict[str, Any]:
         "stages": {"footprint": footprint},
         "stage_classes": {"footprint": FOOTPRINT_STAGE},
     }
+
+
+def make_grid(xres: float = 0.1, yres: float | None = None) -> Grid:
+    """Return the one-degree box from 114 to 113 W and 39 to 40 N; *yres* is *xres* unless given."""
+    return Grid(
+        xmin=-114.0,
+        xmax=-113.0,
+        ymin=39.0,
+        ymax=40.0,
+        xres=xres,
+        yres=xres if yres is None else yres,
+    )
 
 
 def make_release(

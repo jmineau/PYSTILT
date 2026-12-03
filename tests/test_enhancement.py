@@ -9,22 +9,11 @@ from runtraj.spatial import horizontal_dims
 from stilt.footprint import Grid
 from stilt.footprint.config import FootprintConfig
 
-from .fixtures.footprints import as_footprint
-
-
-def _flux(values=None, lons=(-112.0, -111.0, -110.0), lats=(40.0, 41.0)):
-    values = (
-        np.arange(len(lats) * len(lons), dtype=float).reshape(len(lats), len(lons))
-        if values is None
-        else values
-    )
-    return xr.DataArray(
-        values, dims=["lat", "lon"], coords={"lat": list(lats), "lon": list(lons)}
-    )
+from .fixtures.footprints import as_footprint, lonlat_field
 
 
 def test_horizontal_dims_lonlat_and_projected():
-    assert horizontal_dims(_flux()) == ("lat", "lon")
+    assert horizontal_dims(lonlat_field()) == ("lat", "lon")
     projected = xr.DataArray(
         np.zeros((2, 2)), dims=["y", "x"], coords={"y": [0, 1], "x": [0, 1]}
     )
@@ -47,7 +36,7 @@ def _particles():
 
 
 def test_particles_enhancement_sums_foot_times_flux_per_particle():
-    per_particle = _particles().stilt.enhancement(_flux())
+    per_particle = _particles().stilt.enhancement(lonlat_field())
 
     assert per_particle.index.tolist() == [1, 2, 3]
     assert per_particle.tolist() == [2.0 * 0 + 3.0 * 1, 1.0 * 5 + 0.0, 0.0]
@@ -55,7 +44,7 @@ def test_particles_enhancement_sums_foot_times_flux_per_particle():
 
 
 def test_particles_enhancement_time_varying_needs_time():
-    flux = _flux().expand_dims(time=pd.to_datetime(["2023-01-01"]))
+    flux = lonlat_field().expand_dims(time=pd.to_datetime(["2023-01-01"]))
     assert _particles().stilt.enhancement(flux).tolist() == [3.0, 5.0, 0.0]
     with pytest.raises(ValueError, match="time"):
         _particles().drop(columns="time").stilt.enhancement(flux)
@@ -64,7 +53,7 @@ def test_particles_enhancement_time_varying_needs_time():
 def test_particles_enhancement_without_foot_says_how_to_get_one():
     """A positions-only model's ``sim.particles`` has no ``foot``: the footprint stage stores its own nowhere."""
     with pytest.raises(ValueError, match="no 'foot' column.*footprint_particles"):
-        _particles().drop(columns="foot").stilt.enhancement(_flux())
+        _particles().drop(columns="foot").stilt.enhancement(lonlat_field())
 
 
 def _footprint(point_release, values):
@@ -81,7 +70,7 @@ def _footprint(point_release, values):
 def test_footprint_enhancement_is_foot_times_flux_per_time_step(point_release):
     foot = _footprint(point_release, [np.ones((2, 3)), 2 * np.ones((2, 3))])
 
-    enhancement = foot.stilt.enhancement(_flux())  # flux cells 0..5 sum to 15
+    enhancement = foot.stilt.enhancement(lonlat_field())  # flux cells 0..5 sum to 15
 
     assert enhancement.dims == ("time",)
     assert enhancement.to_numpy().tolist() == [15.0, 30.0]
@@ -90,7 +79,7 @@ def test_footprint_enhancement_is_foot_times_flux_per_time_step(point_release):
 
 def test_footprint_enhancement_does_not_depend_on_dimension_order(point_release):
     foot = _footprint(point_release, [np.ones((2, 3)), 2 * np.ones((2, 3))])
-    flux = _flux()
+    flux = lonlat_field()
     expected = foot.stilt.enhancement(flux)
 
     swapped = foot.transpose("time", "lon", "lat")
@@ -104,8 +93,8 @@ def test_footprint_enhancement_of_a_time_summed_footprint_is_the_total(
     foot = _footprint(point_release, [np.ones((2, 3)), 2 * np.ones((2, 3))])
     total = foot.sum("time", keep_attrs=True)
 
-    assert float(total.stilt.enhancement(_flux())) == 45.0
-    flux_in_time = _flux().expand_dims(time=pd.to_datetime(["2023-01-01 11:00"]))
+    assert float(total.stilt.enhancement(lonlat_field())) == 45.0
+    flux_in_time = lonlat_field().expand_dims(time=pd.to_datetime(["2023-01-01 11:00"]))
     with pytest.raises(ValueError, match="no time dimension"):
         total.stilt.enhancement(flux_in_time)
 
@@ -145,7 +134,7 @@ def test_footprint_enhancement_time_varying_flux(point_release):
 def test_footprint_enhancement_refuses_a_finer_flux(point_release):
     foot = _footprint(point_release, [np.ones((2, 3)), np.ones((2, 3))])
     lons = np.arange(-112.0, -109.9, 0.25)
-    fine = _flux(np.ones((2, lons.size)), lons=tuple(lons))
+    fine = lonlat_field(np.ones((2, lons.size)), lons=tuple(lons))
     with pytest.raises(ValueError, match="finer than the footprint's"):
         foot.stilt.enhancement(fine)
 
@@ -157,10 +146,10 @@ def test_footprint_enhancement_warns_when_cells_of_one_size_are_offset(
 
     foot = _footprint(point_release, [np.ones((2, 3)), np.ones((2, 3))])
     with pytest.warns(UserWarning, match="0.50 of a cell"):
-        foot.stilt.enhancement(_flux(lons=(-112.5, -111.5, -110.5, -109.5)))
+        foot.stilt.enhancement(lonlat_field(lons=(-112.5, -111.5, -110.5, -109.5)))
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        foot.stilt.enhancement(_flux())  # aligned
+        foot.stilt.enhancement(lonlat_field())  # aligned
         foot.stilt.enhancement(
-            _flux(np.ones((1, 2)), lons=(-112.3, -110.3), lats=(40.0,))
+            lonlat_field(np.ones((1, 2)), lons=(-112.3, -110.3), lats=(40.0,))
         )  # coarser

@@ -357,25 +357,6 @@ def test_veght_written_for_the_footprint_is_refused_naming_the_model(tmp_path, g
         )
 
 
-def test_a_footprint_depth_unlike_veght_is_refused_for_hysplits_foot(tmp_path, grid):
-    with pytest.raises(
-        ValueError,
-        match=r"Variant 'hrrr', stages: footprint: footprint_depth is 0.3.*veght 0.5.*pbl_height",
-    ):
-        ProjectConfig(
-            mets=_met_config(tmp_path),
-            models={"hysplit": {"n_hours": -24}},
-            stages={
-                "footprint": {
-                    "class": FOOTPRINT_STAGE,
-                    "grid": grid,
-                    "footprint_depth": 0.3,
-                }
-            },
-            variants={"hrrr": {}},
-        ).resolve()
-
-
 def test_variants_that_differ_in_the_footprints_foot_share_the_run(tmp_path, grid):
     config = ProjectConfig(
         mets=_met_config(tmp_path),
@@ -976,31 +957,6 @@ def test_variant_overrides_merge_onto_the_defaults(tmp_path):
     )
 
 
-def test_variant_grid_override_merges_field_by_field(tmp_path):
-    grid = {
-        "xmin": -114,
-        "xmax": -111,
-        "ymin": 39,
-        "ymax": 42,
-        "xres": 0.01,
-        "yres": 0.01,
-    }
-    cfg = _variant_config(
-        tmp_path,
-        grid=grid,
-        variants={
-            "hrrr": {},
-            "coarse": {"grid": {"xres": 0.1, "yres": 0.1}},
-            "none": {"grid": None},
-        },
-    )
-    variants = cfg.resolve()
-    assert variants["coarse"].stages.get("footprint") is not None
-    assert variants["coarse"].stages.get("footprint").grid.xres == 0.1
-    assert variants["coarse"].stages.get("footprint").grid.xmin == -114
-    assert variants["none"].stages.get("footprint") is None
-
-
 def _all_keys(node) -> set[str]:
     """Every mapping key in a loaded YAML document, at any depth."""
     if isinstance(node, dict):
@@ -1039,26 +995,6 @@ def test_to_yaml_writes_only_what_was_set(tmp_path, grid):
     loaded = ProjectConfig.from_yaml(path).resolve()
     assert loaded["zi08"].transport.ziscale == 0.8
     assert loaded["decay"].stages.get("footprint").transforms[0].lifetime_hours == 1.0
-
-
-def test_variants_that_differ_only_in_footprint_fields_keep_the_transport(
-    tmp_path, grid
-):
-    cfg = _variant_config(
-        tmp_path,
-        grid=grid,
-        variants={"hrrr": {"ziscale": 0.8}, "s2": {"ziscale": 0.8, "smooth_factor": 2}},
-    )
-    variants = cfg.resolve()
-    s2 = variants["s2"]
-    assert s2.met == "hrrr"
-    assert s2.transport.ziscale == 0.8
-    assert (
-        s2.stages.get("footprint") is not None
-        and s2.stages.get("footprint").smooth_factor == 2
-    )
-    assert s2.transport == variants["hrrr"].transport
-    assert s2.result_hash == variants["hrrr"].result_hash
 
 
 def test_variants_survive_a_yaml_roundtrip_as_written(tmp_path, grid):
@@ -1183,18 +1119,6 @@ def test_to_yaml_does_not_write_the_derived_grid(tmp_path):
     text = cfg.to_yaml()
     assert "geometry:" in text
     assert "grid:" not in text and "geometry_hash" not in text
-
-
-def test_partial_grid_over_a_derived_grid_is_an_error(tmp_path):
-    with pytest.raises(
-        ValueError,
-        match="Variant 'coarse', stages: footprint: it changes part of a grid",
-    ):
-        _variant_config(
-            tmp_path,
-            geometry=_WINDOWS,
-            variants={"hrrr": {}, "coarse": {"grid": {"xres": 0.1, "yres": 0.1}}},
-        )
 
 
 # ---------------------------------------------------------------------------

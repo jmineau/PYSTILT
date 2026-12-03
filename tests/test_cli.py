@@ -17,7 +17,7 @@ from stilt.cli import app
 from stilt.footprint.grid import Grid
 from stilt.project import STILT_R_HYSPLIT
 
-from .fixtures.factories import make_hysplit_dir, make_project_config
+from .fixtures.factories import make_hysplit_dir, make_project_config, make_release
 
 runner = CliRunner()
 
@@ -157,7 +157,6 @@ def test_commands_report_a_bad_releases_csv(tmp_path, command, table, message):
 def test_status_counts_full_simulation_completion(tmp_path):
     """A complete trajectory without required footprints is not done yet."""
     from runtraj.project import Project
-    from runtraj.releases import PointRelease
 
     cfg = make_project_config(
         tmp_path,
@@ -172,12 +171,7 @@ def test_status_counts_full_simulation_completion(tmp_path):
         variants={"hrrr": {}},
     )
 
-    release = PointRelease(
-        time="2023-01-01 12:00:00",
-        longitude=-111.85,
-        latitude=40.77,
-        altitude=5.0,
-    )
+    release = make_release()
     project = Project.init(tmp_path, config=cfg, releases=[release])
 
     # Particles exist but the required footprint does not: not complete.

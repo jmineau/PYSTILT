@@ -99,3 +99,17 @@ def geometry_footprint() -> tuple[xr.DataArray, FootprintConfig, Mesh]:
     mesh = Mesh.from_spec(fc.geometry)
     fc = fc.model_copy(update={"geometry_hash": mesh.hash})
     return as_footprint(base, base.stilt.release, fc, "geo"), fc, mesh
+
+
+def lonlat_field(
+    values=None, lons=(-112.0, -111.0, -110.0), lats=(40.0, 41.0)
+) -> xr.DataArray:
+    """Return a ``(lat, lon)`` field of *values* (counting up from 0 when not given), for flux and background tests."""
+    values = (
+        np.arange(len(lats) * len(lons), dtype=float).reshape(len(lats), len(lons))
+        if values is None
+        else values
+    )
+    return xr.DataArray(
+        values, dims=["lat", "lon"], coords={"lat": list(lats), "lon": list(lons)}
+    )
