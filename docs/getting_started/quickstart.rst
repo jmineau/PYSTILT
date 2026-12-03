@@ -183,10 +183,16 @@ Step 4: Run it as a project
 Two calls are enough for one release. For many releases, make a
 :class:`~stilt.Project`: a folder that holds your releases and settings,
 runs every release, and keeps the results. :meth:`Project.init
-<stilt.Project.init>` creates the folder and writes both to it. The
-settings are the ones above, each in the block of what it belongs to: the
-transport model's under ``models``, and the footprint's under ``stages``,
-in a block that names the footprint stage as its ``class``:
+<stilt.Project.init>` creates the folder and writes both to it.
+
+A project's settings come in four blocks. ``mets`` names each set of
+:term:`met` files. ``models`` holds the transport :term:`model`'s
+settings, HYSPLIT's under ``hysplit``. ``stages`` holds what is made from
+the particles, each :term:`stage` in a block that names its ``class``: here
+the footprint, with its grid. ``variants`` lists the runs: a
+:term:`variant` is a met plus any settings that differ from the blocks
+above, and every release runs once under each. The settings are the ones
+above, in these blocks:
 
 .. ipython:: python
 
