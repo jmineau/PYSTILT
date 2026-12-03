@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3d447144"></script>
+    <script src="../../../_static/documentation_options.js?v=20ce791d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev3+g5b6c39309" />
+  <meta name="docsearch:version" content="0.1.0a33.dev5+g005ea50c4" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -491,6 +491,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">model_validator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.stages</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stage</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_footprint</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -592,7 +594,7 @@
 <span class="sd">        ValueError</span>
 <span class="sd">            If the colormap is not one of matplotlib's.</span>
 <span class="sd">        """</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+        <span class="n">matplotlib</span> <span class="o">=</span> <span class="n">import_optional</span><span class="p">(</span><span class="s2">"matplotlib"</span><span class="p">,</span> <span class="s2">"visualization"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">colormap</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">matplotlib</span><span class="o">.</span><span class="n">colormaps</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -709,7 +711,7 @@
 <span class="sd">    ValueError</span>
 <span class="sd">        If the footprint is on a projected grid (:func:`bounds`).</span>
 <span class="sd">    """</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+    <span class="n">matplotlib</span> <span class="o">=</span> <span class="n">import_optional</span><span class="p">(</span><span class="s2">"matplotlib"</span><span class="p">,</span> <span class="s2">"visualization"</span><span class="p">)</span>
 
     <span class="n">_check_lonlat</span><span class="p">(</span><span class="n">foot</span><span class="p">)</span>
     <span class="n">config</span> <span class="o">=</span> <span class="n">config</span> <span class="ow">or</span> <span class="n">MapConfig</span><span class="p">()</span>
@@ -739,10 +741,10 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">png</span><span class="p">(</span><span class="n">foot</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">MapConfig</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return :func:`image` as PNG bytes."""</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.image</span>
+    <span class="n">matplotlib_image</span> <span class="o">=</span> <span class="n">import_optional</span><span class="p">(</span><span class="s2">"matplotlib.image"</span><span class="p">,</span> <span class="s2">"visualization"</span><span class="p">)</span>
 
     <span class="n">buffer</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">()</span>
-    <span class="n">matplotlib</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">imsave</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">image</span><span class="p">(</span><span class="n">foot</span><span class="p">,</span> <span class="n">config</span><span class="p">),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"png"</span><span class="p">)</span>
+    <span class="n">matplotlib_image</span><span class="o">.</span><span class="n">imsave</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="n">image</span><span class="p">(</span><span class="n">foot</span><span class="p">,</span> <span class="n">config</span><span class="p">),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"png"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">buffer</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span>
 
 

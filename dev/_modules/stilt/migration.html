@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3d447144"></script>
+    <script src="../../_static/documentation_options.js?v=20ce791d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev3+g5b6c39309" />
+  <meta name="docsearch:version" content="0.1.0a33.dev5+g005ea50c4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -490,7 +490,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">field_validator</span><span class="p">,</span> <span class="n">model_validator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">VARIANT_NAME_RE</span><span class="p">,</span> <span class="n">Variant</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationError</span>
@@ -570,7 +569,7 @@
 <span class="sd">    :func:`stilt.migration.import_stilt_r`). Every one must be given:</span>
 <span class="sd">    none has a default, because an imported run's settings name its folder,</span>
 <span class="sd">    and a default would stand in for a value no file gave. The</span>
-<span class="sd">    ``config.yaml`` variant the import prints gives them all, except the</span>
+<span class="sd">    ``config.yaml`` variant the import returns gives them all, except the</span>
 <span class="sd">    settings of HYSPLIT's concentration and trajectory modes, which a</span>
 <span class="sd">    particle-mode run does not record. ``mode`` may be left out or be</span>
 <span class="sd">    ``particle``: STILT-R ran no other, so any other is refused.</span>
@@ -619,7 +618,7 @@
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"An imported STILT-R run gives every setting, and these are "</span>
                     <span class="sa">f</span><span class="s2">"missing: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">. Copy the variant "</span>
-                    <span class="s2">"stilt.migration.import_stilt_r printed."</span>
+                    <span class="s2">"stilt.migration.import_stilt_r returned."</span>
                 <span class="p">)</span>
         <span class="k">return</span> <span class="n">data</span></div>
 
@@ -1198,10 +1197,10 @@
 <span class="sd">    ``project.status``, ``project.particles``, ``project.footprints``, and</span>
 <span class="sd">    ``project.jacobian``. The import returns the releases, and the variant</span>
 <span class="sd">    and its met as the blocks of a config (``mets``, ``models``, ``stages``,</span>
-<span class="sd">    ``variants``), for :meth:`stilt.Project.init` or ``config.yaml``; it</span>
-<span class="sd">    prints them as YAML too, to paste. A run released at a time with</span>
+<span class="sd">    ``variants``), for :meth:`stilt.Project.init` or, written with</span>
+<span class="sd">    ``yaml.safe_dump``, ``config.yaml``. A run released at a time with</span>
 <span class="sd">    seconds is released at the minute (:func:`read_stilt_r`), and a</span>
-<span class="sd">    comment above the YAML says how many were.</span>
+<span class="sd">    warning says how many were.</span>
 
 <span class="sd">    Every folder of an output directory is named by the hash of its</span>
 <span class="sd">    settings, and an imported run's settings are only what STILT-R's files</span>
@@ -1259,7 +1258,7 @@
 <span class="sd">        The releases of the runs, in folder order, for</span>
 <span class="sd">        :meth:`stilt.Project.add_releases`.</span>
 <span class="sd">    config : dict</span>
-<span class="sd">        The blocks that name the imported folders, as the YAML printed:</span>
+<span class="sd">        The blocks that name the imported folders:</span>
 <span class="sd">        ``Project.init(path, releases, output=output_dir, **config)`` makes a</span>
 <span class="sd">        project that reads them.</span>
 
@@ -1285,6 +1284,7 @@
 <span class="sd">    &gt;&gt;&gt; releases, config = stilt.migration.import_stilt_r(  # doctest: +SKIP</span>
 <span class="sd">    ...     "my_project/out/by-id", "output", version="1d936c1"</span>
 <span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; print(yaml.safe_dump(config, sort_keys=False))  # doctest: +SKIP</span>
 <span class="sd">    mets:</span>
 <span class="sd">      stilt-r:</span>
 <span class="sd">        met_path: /data/hrrr</span>
@@ -1406,11 +1406,11 @@
         <span class="n">config</span><span class="p">[</span><span class="s2">"stages"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"footprint"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="n">FOOTPRINT_STAGE</span><span class="p">}}</span>
     <span class="n">config</span><span class="p">[</span><span class="s2">"variants"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">_variant_entry</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">footprints</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">printed</span><span class="p">}</span>
     <span class="k">if</span> <span class="n">floored</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"# </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">floored</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">releases</span><span class="p">)</span><span class="si">}</span><span class="s2"> runs were released at a time with "</span>
-            <span class="sa">f</span><span class="s2">"seconds, floored to the minute (the first: </span><span class="si">{</span><span class="n">floored</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">)."</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">floored</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">releases</span><span class="p">)</span><span class="si">}</span><span class="s2"> runs were released at a time with "</span>
+            <span class="sa">f</span><span class="s2">"seconds, floored to the minute (the first: </span><span class="si">{</span><span class="n">floored</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default_flow_style</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span> <span class="n">end</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">releases</span><span class="p">,</span> <span class="n">config</span></div>
 
 

@@ -307,9 +307,9 @@ Each run's release comes from two files in its folder. The release points are
 the ones in ``CONTROL``, the numbers HYSPLIT read, so a point release's id is
 the folder's name. The time is the one in ``<id>_traj.rds``, floored to the
 minute: a release time is to the minute, and ``CONTROL``, which HYSPLIT ran
-from, has only the minute too. ``import_stilt_r`` prints how many runs had
-seconds, in a comment above its YAML. A folder without ``CONTROL`` stops the read
-with an error that names it.
+from, has only the minute too. ``import_stilt_r`` says in a warning how many
+runs had seconds. A folder without ``CONTROL`` stops the read with an error
+that names it.
 
 A footprint's ``smooth_factor`` is not in ``<id>_foot.nc``. When STILT-R ran
 through Slurm, rslurm kept every run's settings in
@@ -371,12 +371,15 @@ STILT-R project folder:
    import stilt
    from stilt.migration import import_stilt_r
 
+   import yaml
+
    releases, config = import_stilt_r(
        "my_project/out/by-id", "output", version="1d936c1"
    )
+   print(yaml.safe_dump(config, sort_keys=False, default_flow_style=None))
 
 It returns the releases and ``config``, the blocks that name the imported
-folders, and prints the blocks as YAML for ``config.yaml``:
+folders, here printed as YAML for ``config.yaml``:
 the met, the ``stilt-r`` model (PYSTILT's model of imported runs, named by
 its import path, :class:`stilt.migration.StiltRModel`), the footprint stage,
 and the variant.
@@ -420,7 +423,7 @@ and the variant.
    )
    project.status()
 
-To use a project that already exists, paste the printed lines into its
+To use a project that already exists, paste the printed YAML into its
 ``config.yaml``. If it already has blocks of those names, add the printed
 entries to them; with a ``hysplit`` block beside ``stilt-r``, each variant
 then names its ``model``. Then add the releases:
@@ -437,7 +440,7 @@ failed. Run them with a ``hysplit`` variant instead.
 Runs imported with PYSTILT 0.1.0a29 or earlier name the model ``stilt-r``,
 from before it was named by its class, so a project does not find them:
 listing their folders warns that the model could not be loaded. Run
-``import_stilt_r`` again, and use the blocks it prints.
+``import_stilt_r`` again, and use the blocks it returns.
 
 Every folder of an output directory is named by the hash of its settings
 (:doc:`../projects`), so an imported run's settings hold only what STILT-R's

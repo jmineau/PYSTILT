@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3d447144"></script>
+    <script src="../../_static/documentation_options.js?v=20ce791d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev3+g5b6c39309" />
+  <meta name="docsearch:version" content="0.1.0a33.dev5+g005ea50c4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -729,10 +729,10 @@ block with <code class="docutils literal notranslate"><span class="pre">class:</
 <code class="docutils literal notranslate"><span class="pre">project.status</span></code>, <code class="docutils literal notranslate"><span class="pre">project.particles</span></code>, <code class="docutils literal notranslate"><span class="pre">project.footprints</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">project.jacobian</span></code>. The import returns the releases, and the variant
 and its met as the blocks of a config (<code class="docutils literal notranslate"><span class="pre">mets</span></code>, <code class="docutils literal notranslate"><span class="pre">models</span></code>, <code class="docutils literal notranslate"><span class="pre">stages</span></code>,
-<code class="docutils literal notranslate"><span class="pre">variants</span></code>), for <a class="reference internal" href="stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a> or <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>; it
-prints them as YAML too, to paste. A run released at a time with
+<code class="docutils literal notranslate"><span class="pre">variants</span></code>), for <a class="reference internal" href="stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a> or, written with
+<code class="docutils literal notranslate"><span class="pre">yaml.safe_dump</span></code>, <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>. A run released at a time with
 seconds is released at the minute (<a class="reference internal" href="stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r" title="stilt.migration.read_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_stilt_r()</span></code></a>), and a
-comment above the YAML says how many were.</p>
+warning says how many were.</p>
 <p>Every folder of an output directory is named by the hash of its
 settings, and an imported run’s settings are only what STILT-R’s files
 record, never a default standing in for a value they do not give:</p>
@@ -785,7 +785,7 @@ folders. Every directory they name must be in it.</p></li>
 <dd class="field-odd"><p><ul class="simple">
 <li><p><strong>releases</strong> (<em>list of Release</em>) – The releases of the runs, in folder order, for
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.add_releases()</span></code>.</p></li>
-<li><p><strong>config</strong> (<em>dict</em>) – The blocks that name the imported folders, as the YAML printed:
+<li><p><strong>config</strong> (<em>dict</em>) – The blocks that name the imported folders:
 <code class="docutils literal notranslate"><span class="pre">Project.init(path,</span> <span class="pre">releases,</span> <span class="pre">output=output_dir,</span> <span class="pre">**config)</span></code> makes a
 project that reads them.</p></li>
 </ul>
@@ -811,6 +811,7 @@ project that reads them.</p></li>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">releases</span><span class="p">,</span> <span class="n">config</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">migration</span><span class="o">.</span><span class="n">import_stilt_r</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="s2">"my_project/out/by-id"</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"1d936c1"</span>
 <span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
 <span class="go">mets:</span>
 <span class="go">  stilt-r:</span>
 <span class="go">    met_path: /data/hrrr</span>

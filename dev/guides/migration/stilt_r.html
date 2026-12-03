@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=3d447144"></script>
+    <script src="../../_static/documentation_options.js?v=20ce791d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev3+g5b6c39309" />
+  <meta name="docsearch:version" content="0.1.0a33.dev5+g005ea50c4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -866,9 +866,9 @@ folder at a time:</p>
 the ones in <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code>, the numbers HYSPLIT read, so a point release’s id is
 the folder’s name. The time is the one in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_traj.rds</span></code>, floored to the
 minute: a release time is to the minute, and <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code>, which HYSPLIT ran
-from, has only the minute too. <code class="docutils literal notranslate"><span class="pre">import_stilt_r</span></code> prints how many runs had
-seconds, in a comment above its YAML. A folder without <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> stops the read
-with an error that names it.</p>
+from, has only the minute too. <code class="docutils literal notranslate"><span class="pre">import_stilt_r</span></code> says in a warning how many
+runs had seconds. A folder without <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> stops the read with an error
+that names it.</p>
 <p>A footprint’s <code class="docutils literal notranslate"><span class="pre">smooth_factor</span></code> is not in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_foot.nc</span></code>. When STILT-R ran
 through Slurm, rslurm kept every run’s settings in
 <code class="docutils literal notranslate"><span class="pre">my_project/_rslurm_my_project/params.RDS</span></code>, beside <code class="docutils literal notranslate"><span class="pre">out/</span></code>, and
@@ -922,13 +922,16 @@ STILT-R project folder:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.migration</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_stilt_r</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
+
 <span class="n">releases</span><span class="p">,</span> <span class="n">config</span> <span class="o">=</span> <span class="n">import_stilt_r</span><span class="p">(</span>
     <span class="s2">"my_project/out/by-id"</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"1d936c1"</span>
 <span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default_flow_style</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>
 </pre></div>
 </div>
 <p>It returns the releases and <code class="docutils literal notranslate"><span class="pre">config</span></code>, the blocks that name the imported
-folders, and prints the blocks as YAML for <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>:
+folders, here printed as YAML for <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>:
 the met, the <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code> model (PYSTILT’s model of imported runs, named by
 its import path, <a class="reference internal" href="../../reference/_api/stilt.migration.StiltRModel.html#stilt.migration.StiltRModel" title="stilt.migration.StiltRModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.migration.StiltRModel</span></code></a>), the footprint stage,
 and the variant.</p>
@@ -968,7 +971,7 @@ and the variant.</p>
 <span class="n">project</span><span class="o">.</span><span class="n">status</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>To use a project that already exists, paste the printed lines into its
+<p>To use a project that already exists, paste the printed YAML into its
 <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>. If it already has blocks of those names, add the printed
 entries to them; with a <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block beside <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code>, each variant
 then names its <code class="docutils literal notranslate"><span class="pre">model</span></code>. Then add the releases:</p>
@@ -982,7 +985,7 @@ failed. Run them with a <code class="docutils literal notranslate"><span class="
 <p>Runs imported with PYSTILT 0.1.0a29 or earlier name the model <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code>,
 from before it was named by its class, so a project does not find them:
 listing their folders warns that the model could not be loaded. Run
-<code class="docutils literal notranslate"><span class="pre">import_stilt_r</span></code> again, and use the blocks it prints.</p>
+<code class="docutils literal notranslate"><span class="pre">import_stilt_r</span></code> again, and use the blocks it returns.</p>
 <p>Every folder of an output directory is named by the hash of its settings
 (<a class="reference internal" href="../projects.html"><span class="doc">Projects And Variants</span></a>), so an imported run’s settings hold only what STILT-R’s
 files record, never a default in place of a value they do not give. Two
