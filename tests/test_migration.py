@@ -439,17 +439,15 @@ def _by_id(tmp_path: Path, *names: str, rslurm: bool = True) -> Path:
     return by_id
 
 
-def _import(by_id: Path, output: Path, capsys, **kwargs) -> tuple[list, dict]:
+def _import(by_id: Path, output: Path, **kwargs) -> tuple[list, dict]:
     """Import *by_id* into *output*; return the releases and the config it returned."""
-    releases, config = import_stilt_r(by_id, output, VERSION, **kwargs)
-    assert yaml.safe_load(capsys.readouterr().out) == config  # it also prints it
-    return releases, config
+    return import_stilt_r(by_id, output, VERSION, **kwargs)
 
 
-def _project(tmp_path: Path, by_id: Path, capsys, **kwargs) -> Project:
-    """Import *by_id* and return a project whose config.yaml is what the import printed."""
+def _project(tmp_path: Path, by_id: Path, **kwargs) -> Project:
+    """Import *by_id* and return a project whose config.yaml is what the import returned."""
     output = tmp_path / "output"
-    releases, config = _import(by_id, output, capsys, **kwargs)
+    releases, config = _import(by_id, output, **kwargs)
     return Project.init(tmp_path / "py", releases, output=str(output), **config)
 
 
@@ -462,9 +460,9 @@ def _settings(output: Path, kind: str, folder: str) -> dict:
     return yaml.safe_load(path.read_text())["settings"]
 
 
-def test_imported_runs_are_the_results_of_the_printed_variants(tmp_path, capsys):
+def test_imported_runs_are_the_results_of_the_returned_variants(tmp_path):
     by_id = _by_id(tmp_path, POINT)
-    project = _project(tmp_path, by_id, capsys)
+    project = _project(tmp_path, by_id)
     assert list(project.variants) == ["stilt-r", "stilt-r-err"]
     status = project.status()
     assert list(status.state) == ["complete", "complete"]
@@ -494,9 +492,9 @@ def test_imported_runs_are_the_results_of_the_printed_variants(tmp_path, capsys)
     )
 
 
-def test_the_import_returns_the_config_and_prints_it_in_blocks(tmp_path, capsys):
+def test_the_import_returns_the_config_in_blocks(tmp_path):
     """The model's block, the footprint stage, and each variant's footprint under its stages."""
-    _, config = _import(_by_id(tmp_path, POINT), tmp_path / "output", capsys)
+    _, config = _import(_by_id(tmp_path, POINT), tmp_path / "output")
     assert list(config) == ["mets", "models", "stages", "variants"]
     assert config["models"] == {"stilt-r": {"class": "stilt.migration.StiltRModel"}}
     assert config["stages"] == {
@@ -509,9 +507,9 @@ def test_the_import_returns_the_config_and_prints_it_in_blocks(tmp_path, capsys)
     assert config["variants"]["stilt-r-err"]["stages"] == {"footprint": None}
 
 
-def test_jacobian_sums_the_imported_footprints(tmp_path, capsys):
+def test_jacobian_sums_the_imported_footprints(tmp_path):
     by_id = _by_id(tmp_path, POINT)
-    project = _project(tmp_path, by_id, capsys)
+    project = _project(tmp_path, by_id)
     ((_, _, foot),) = list(read_stilt_r(by_id))
     target = Grid(xmin=-112.2, xmax=-111.6, ymin=40.6, ymax=41.0, xres=0.1, yres=0.1)
     bins = pd.IntervalIndex.from_breaks(
@@ -529,9 +527,9 @@ def test_jacobian_sums_the_imported_footprints(tmp_path, capsys):
     )
 
 
-def test_the_settings_are_what_the_files_record(tmp_path, capsys):
+def test_the_settings_are_what_the_files_record(tmp_path):
     output = tmp_path / "output"
-    _import(_by_id(tmp_path, POINT), output, capsys)
+    _import(_by_id(tmp_path, POINT), output)
     run = _settings(output, "particles", "stilt-r")
     # SETUP.CFG
     assert run["numpar"] == 10
@@ -581,13 +579,13 @@ def test_the_settings_are_what_the_files_record(tmp_path, capsys):
     ]
 
 
-def test_runs_of_another_length_land_in_another_folder(tmp_path, capsys):
+def test_runs_of_another_length_land_in_another_folder(tmp_path):
     output = tmp_path / "output"
-    _import(_by_id(tmp_path / "a", POINT), output, capsys, name="a")
+    _import(_by_id(tmp_path / "a", POINT), output, name="a")
     longer = _by_id(tmp_path / "b", POINT, rslurm=False)
     _set_n_hours(longer / POINT / "CONTROL", -3)
     (longer / POINT / f"{POINT}_foot.nc").unlink()
-    _import(longer, output, capsys, name="b")
+    _import(longer, output, name="b")
     folders = sorted(p.name for p in (output / "particles").glob("settings=*"))
     assert [f.rsplit("-", 1)[0] for f in folders] == [
         "settings=a",
@@ -598,7 +596,7 @@ def test_runs_of_another_length_land_in_another_folder(tmp_path, capsys):
     assert _settings(output, "particles", "b")["n_hours"] == -3
 
 
-def test_runs_with_other_settings_stop_before_anything_is_written(tmp_path, capsys):
+def test_runs_with_other_settings_stop_before_anything_is_written(tmp_path):
     by_id = _by_id(tmp_path, POINT, COLUMN)
     setup = by_id / COLUMN / "SETUP.CFG"
     setup.write_text(setup.read_text().replace("KMIX0=150,", "KMIX0=250,"))
@@ -613,7 +611,7 @@ def test_footprints_with_other_settings_stop(tmp_path):
         import_stilt_r(_by_id(tmp_path, POINT, COLUMN), tmp_path / "output", VERSION)
 
 
-def test_ziscale_comes_from_the_zicontrol_file(tmp_path, capsys):
+def test_ziscale_comes_from_the_zicontrol_file(tmp_path):
     by_id = _by_id(tmp_path, POINT)
     setup = by_id / POINT / "SETUP.CFG"
     setup.write_text(setup.read_text().replace("ZICONTROLTF=0,", "ZICONTROLTF=1,"))
@@ -623,7 +621,7 @@ def test_ziscale_comes_from_the_zicontrol_file(tmp_path, capsys):
     with pytest.raises(ValueError, match="as many factors"):
         import_stilt_r(by_id, tmp_path / "output", VERSION)
     (by_id / POINT / "ZICONTROL").write_text("2\n0.8\n0.9\n")
-    _import(by_id, tmp_path / "output", capsys)
+    _import(by_id, tmp_path / "output")
     assert _settings(tmp_path / "output", "particles", "stilt-r")["ziscale"] == [
         0.8,
         0.9,
@@ -662,7 +660,7 @@ def test_a_run_without_setup_cfg_stops(tmp_path):
         import_stilt_r(by_id, tmp_path / "output", VERSION)
 
 
-def test_several_met_directories_need_the_folder_that_holds_them(tmp_path, capsys):
+def test_several_met_directories_need_the_folder_that_holds_them(tmp_path):
     by_id = _by_id(tmp_path, POINT)
     control = by_id / POINT / "CONTROL"
     text = control.read_text()
@@ -675,12 +673,12 @@ def test_several_met_directories_need_the_folder_that_holds_them(tmp_path, capsy
         import_stilt_r(by_id, tmp_path / "output", VERSION)
     with pytest.raises(ValueError, match="is not in met_path /data/nam"):
         import_stilt_r(by_id, tmp_path / "output", VERSION, met_path="/data/nam")
-    _, config = _import(by_id, tmp_path / "output", capsys, met_path="/data/hrrr/")
+    _, config = _import(by_id, tmp_path / "output", met_path="/data/hrrr/")
     # met_path is a path on this machine, in its own separators.
     assert config["mets"] == {"stilt-r": {"met_path": str(Path("/data/hrrr"))}}
 
 
-def test_a_run_whose_log_says_no_particle_reached_the_grid_is_empty(tmp_path, capsys):
+def test_a_run_whose_log_says_no_particle_reached_the_grid_is_empty(tmp_path):
     by_id = _by_id(tmp_path, POINT)
     # A second run of the same settings, at another place, without a footprint.
     other = "201507050000_-111.85_40.78_5"
@@ -692,19 +690,17 @@ def test_a_run_whose_log_says_no_particle_reached_the_grid_is_empty(tmp_path, ca
     (by_id / other / "stilt.log").write_text(
         "No non-zero footprint values found within the footprint domain. \n"
     )
-    project = _project(tmp_path, by_id, capsys)
+    project = _project(tmp_path, by_id)
     status = project.status()
     assert list(status.state) == ["complete"] * 4
-    _import(by_id, tmp_path / "output", capsys)  # kept, not written again
+    _import(by_id, tmp_path / "output")  # kept, not written again
     sim = project.simulation(other, "stilt-r")
     assert sim.has_footprint
     assert sim.footprint is None
     assert sim.log.startswith("No non-zero footprint")
 
 
-def test_a_run_without_a_footprint_or_a_log_saying_why_is_not_complete(
-    tmp_path, capsys
-):
+def test_a_run_without_a_footprint_or_a_log_saying_why_is_not_complete(tmp_path):
     by_id = _by_id(tmp_path, POINT)
     other = "201507050000_-111.85_40.78_5"
     shutil.copytree(by_id / POINT, by_id / other)
@@ -712,26 +708,26 @@ def test_a_run_without_a_footprint_or_a_log_saying_why_is_not_complete(
         path.rename(path.with_name(path.name.replace(POINT, other)))
     (by_id / other / f"{other}_foot.nc").unlink()
     _write_points(by_id / other / "CONTROL", ["40.78 -111.85 5"])
-    project = _project(tmp_path, by_id, capsys)
+    project = _project(tmp_path, by_id)
     status = project.status().set_index(["release", "variant"])
     assert status.loc[(other, "stilt-r"), "particles"]
     assert status.loc[(other, "stilt-r"), "state"] == "pending"
 
 
-def test_importing_again_keeps_what_is_there(tmp_path, capsys):
+def test_importing_again_keeps_what_is_there(tmp_path):
     by_id = _by_id(tmp_path, POINT)
     output = tmp_path / "output"
-    _, first = _import(by_id, output, capsys)
+    _, first = _import(by_id, output)
     files = sorted(output.rglob("*.parquet"))
     written = [p.stat().st_mtime_ns for p in files]
-    _, again = _import(by_id, output, capsys)
+    _, again = _import(by_id, output)
     assert again == first
     assert sorted(output.rglob("*.parquet")) == files
     assert [p.stat().st_mtime_ns for p in files] == written
 
 
-def test_a_printed_variant_missing_a_setting_does_not_load(tmp_path, capsys):
-    releases, config = _import(_by_id(tmp_path, POINT), tmp_path / "output", capsys)
+def test_a_returned_variant_missing_a_setting_does_not_load(tmp_path):
+    releases, config = _import(_by_id(tmp_path, POINT), tmp_path / "output")
     del config["variants"]["stilt-r"]["kmix0"]
     with pytest.raises(ValueError, match="missing: kmix0"):
         Project.init(tmp_path / "py", releases, **config)
@@ -744,18 +740,19 @@ def test_the_name_must_be_a_variant_name(tmp_path):
         )
 
 
-def test_runs_without_transport_error_give_one_variant(tmp_path, capsys):
-    project = _project(tmp_path, _by_id(tmp_path, COLUMN), capsys)
+def test_runs_without_transport_error_give_one_variant(tmp_path):
+    with pytest.warns(UserWarning, match="floored to the minute"):
+        project = _project(tmp_path, _by_id(tmp_path, COLUMN))
     assert list(project.variants) == ["stilt-r"]
     assert list(project.status().state) == ["complete"]
 
 
-def test_the_import_says_how_many_release_times_it_floored(tmp_path, capsys):
+def test_the_import_says_how_many_release_times_it_floored(tmp_path):
     # The sample's column run was released at 18:00:30.
-    releases, _ = import_stilt_r(_by_id(tmp_path, COLUMN), tmp_path / "out", VERSION)
-    first = capsys.readouterr().out.splitlines()[0]
-    assert first == (
-        "# 1 of 1 runs were released at a time with seconds, floored to the "
+    with pytest.warns(UserWarning, match="1 of 1 runs were released") as caught:
+        releases, _ = _import(_by_id(tmp_path, COLUMN), tmp_path / "out")
+    assert str(caught[0].message) == (
+        "1 of 1 runs were released at a time with seconds, floored to the "
         f"minute (the first: {releases[0].id})."
     )
     assert releases[0].time == dt.datetime(2015, 7, 5, 18, 0)
