@@ -33,11 +33,9 @@ on:
       - "uv.lock"
       - "pyproject.toml"
       - ".github/workflows/stilt-r.yml"
-  # Every base branch, so a pull request stacked on another is checked too. `edited`
-  # covers a base change (the pull request it was stacked on merged); the job skips other edits
-  # (give a job you add the same `if:`).
+  # Every base branch, so a pull request stacked on another is checked too. A base change
+  # alone starts no run: rebase a stacked pull request once the one below it merges.
   pull_request:
-    types: [opened, synchronize, reopened, edited]
     paths: *paths
   workflow_dispatch:
 
@@ -45,13 +43,11 @@ permissions:
   contents: read
 
 concurrency:
-  # A skipped edit run gets its own group, so it cancels no real run.
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   stilt-r:
-    if: github.event.action != 'edited' || github.event.changes.base
     name: STILT-R tests
     runs-on: ubuntu-latest  # HYSPLIT binary is linux_x64 only
     env:
