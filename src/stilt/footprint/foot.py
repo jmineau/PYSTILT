@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import xarray as xr
+from arlmet.vertical import G
 from runtraj.releases import PointRelease, Release
 from runtraj.sampling import calc_pbl_height, sample_met
 from runtraj.transforms import WEIGHT, apply_transforms
@@ -32,9 +33,6 @@ HNF_PLUME_COLUMNS: tuple[str, ...] = ("dens", "samt", "sigw", "tlgr", "foot", "m
 
 #: Molar mass of dry air, kg/mol.
 _MOLAR_MASS_DRY_AIR = 0.02897
-
-#: Standard gravity, m/s².
-_GRAVITY = 9.80665
 
 
 def _above_ground(p: pd.DataFrame, start: pd.Series) -> pd.Series:
@@ -180,7 +178,7 @@ def add_foot(
         [where.assign(zagl=0.0), where.assign(zagl=depth)], ignore_index=True
     )
     pres = sample_met(ends, met, ["pres"], z_top=None)["pres"].to_numpy()
-    air = 100.0 * (pres[: len(out)] - pres[len(out) :]) / _GRAVITY  # kg m⁻²
+    air = 100.0 * (pres[: len(out)] - pres[len(out) :]) / G  # kg m⁻²
     if own_mlht and "samt" in out.columns:
         seconds = out["samt"].to_numpy(dtype=float)
     else:

@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+from arlmet.vertical import G
 from runtraj.releases import ColumnRelease, PointRelease
 
 from stilt.footprint import foot as foot_module
@@ -257,7 +258,7 @@ def met(monkeypatch):
         off = particles["lon"] == 0
         if columns == ["mlht"]:
             return particles.assign(mlht=np.where(off, np.nan, 1000.0))
-        pres = 1000.0 - met["density"] * 9.80665 / 100 * particles["zagl"]
+        pres = 1000.0 - met["density"] * G / 100 * particles["zagl"]
         return particles.assign(pres=np.where(off, np.nan, pres))
 
     monkeypatch.setattr(foot_module, "sample_met", sample_met)
