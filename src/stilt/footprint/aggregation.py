@@ -22,6 +22,7 @@ from runtraj.releases import parse_release_id
 from runtraj.spatial import horizontal_dims
 from scipy import sparse
 
+from stilt._optional import import_optional
 from stilt.footprint.config import FootprintConfig
 from stilt.footprint.grid import Grid
 
@@ -329,13 +330,7 @@ class Jacobian(NamedTuple):
         if dense:
             values = self.data.toarray().reshape(shape)
         else:
-            try:
-                import sparse as pydata_sparse
-            except ImportError as error:
-                raise ImportError(
-                    "Jacobian.to_xarray() needs the sparse package: pip install "
-                    "pystilt[sparse]. dense=True returns a NumPy array instead."
-                ) from error
+            pydata_sparse = import_optional("sparse", "sparse")
             values = pydata_sparse.COO.from_scipy_sparse(self.data).reshape(shape)
         if isinstance(cells, pd.MultiIndex):
             cell_coords = xr.Coordinates.from_pandas_multiindex(cells, "cell")

@@ -49,3 +49,7 @@ jobs:
       - name: Docstring coverage
         if: ${{ !cancelled() }}
         run: uv run just docstr
+
+      - name: Pre-commit hooks
+        if: ${{ !cancelled() }}
+        run: uv run just pre-commit

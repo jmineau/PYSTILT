@@ -21,7 +21,7 @@ repos:
       - id: rst-inline-touching-normal
 
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: "0.26"
+    rev: "v0.27"
     hooks:
       - id: validate-pyproject
 

@@ -96,6 +96,7 @@ src/stilt/
                   releases along a moving platform's track (tracks.py)
   background.py, transport_error.py, exceptions.py (EmptyFootprint)
   _paths.py, _plotting.py   copies of the few helpers runtraj keeps private
+  _optional.py    import_optional: imports an extra's package, or raises naming the extra
 ```
 
 **Observation-driven** work sits above the footprint: `stilt.observations`
@@ -210,7 +211,8 @@ format's quirks. Never commit met files.
   `stilt/exceptions.py`, exported as `stilt.EmptyFootprint`. Plain input
   checks raise builtins such as `ValueError`.
 - Extras: `geometry`, `visualization`, `download`, `sparse`, `stilt-r`, `s3`,
-  `gcs`, and `complete`, which the `dev` group installs.
+  `gcs`, and `complete`, which the `dev` group installs. Import an extra's package
+  with `stilt._optional.import_optional`, so a missing one names its extra.
 
 ### Documentation
 

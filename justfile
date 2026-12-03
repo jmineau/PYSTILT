@@ -39,9 +39,9 @@ imports:
 docstr:
     uv run docstr-coverage src/stilt --skip-magic --skip-init --fail-under 95
 
-# Run the unit tests in parallel (up to 8 workers; `-n 0` for serial)
+# Run the unit tests in parallel (up to 8 workers, idle ones steal queued tests so a few slow tests do not pile up on one worker; `-n 0` for serial)
 test *args:
-    uv run pytest -n auto --maxprocesses=8 -m "{{ unit }}" "$@"
+    uv run pytest -n auto --maxprocesses=8 --dist worksteal -m "{{ unit }}" "$@"
 
 # Install every dependency, the dev tools too, at the minimum pyproject.toml declares (the CI floors job; run `just test` next). EXTRAS: the extras to include; `just sync-floors ""` for none
 sync-floors extras="--all-extras":
@@ -56,7 +56,7 @@ sync-floors extras="--all-extras":
 
 # Run the unit tests with coverage (coverage.xml, junit.xml for Codecov)
 cov *args:
-    just test --cov --cov-report=term --cov-report=xml --junitxml=junit.xml -o junit_family=legacy "$@"
+    just test --cov --durations=25 --cov-report=term --cov-report=xml --junitxml=junit.xml -o junit_family=legacy "$@"
 
 # Build the HTML docs, running every example, failing on warnings
 build-docs:

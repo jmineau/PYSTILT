@@ -1,6 +1,7 @@
 """Tests for runtraj.output: the output directory of runs and footprints."""
 
 import datetime as dt
+import sys
 
 import numpy as np
 import pandas as pd
@@ -499,7 +500,7 @@ def test_jacobian_with_no_footprints_is_empty(tmp_path):
     assert list(H.releases) == []
 
 
-def test_jacobian_to_xarray_holds_the_matrix(written_footprints):
+def test_jacobian_to_xarray_holds_the_matrix(written_footprints, monkeypatch):
     out, feet_by_id, empty_id = written_footprints
     target = Mesh.from_windows([(-111.85, 40.75), (-111.65, 40.9)], (0.3, 0.3))
     bins = _bins()
@@ -522,6 +523,11 @@ def test_jacobian_to_xarray_holds_the_matrix(written_footprints):
     )
     assert dense.attrs["empty"] == [empty_id]
     assert dense.attrs["missing"] == ["not-run"]
+
+    with monkeypatch.context() as m:
+        m.setitem(sys.modules, "sparse", None)
+        with pytest.raises(ImportError, match=r'pip install "pystilt\[sparse\]"'):
+            H.to_xarray()
 
     pytest.importorskip("sparse")
     lazy = H.to_xarray()
