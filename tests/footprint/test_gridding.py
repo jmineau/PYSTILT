@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 import xarray as xr
 from runtraj.releases import MultiPointRelease, PointRelease
+from runtraj.transforms import FirstOrderLifetime
 
 from stilt.exceptions import EmptyFootprint
 from stilt.footprint import calc_footprint as _calc_footprint
@@ -29,6 +30,7 @@ from stilt.footprint.gridding import (
 from stilt.footprint.io import read_footprint, write_footprint
 
 from ..fixtures.factories import make_grid, make_release, projected_grid
+from ..fixtures.particles import finished, particles_basic
 
 
 def _in_seconds(particles: pd.DataFrame) -> pd.DataFrame:
@@ -2156,3 +2158,54 @@ def test_a_forward_run_keeps_the_row_at_the_end_of_a_layer_in_it():
     assert forward.sum(("lat", "lon")).values.round(2).tolist() == [0.6, 0.6]
     assert backward.time.dt.strftime("%H:%M").values.tolist() == ["16:00", "17:00"]
     assert backward.sum(("lat", "lon")).values.round(2).tolist() == [0.6, 0.6]
+
+
+def test_footprint_calculate_from_trajectory(point_release):
+    """calc_footprint works directly on a particle table and its release."""
+    traj = finished(particles_basic(), point_release)
+    grid = Grid(xmin=-115.0, xmax=-110.0, ymin=38.0, ymax=43.0, xres=0.1, yres=0.1)
+    # particles are at [-111.9, -112.0] x [40.7, 40.6] - inside the grid
+    result = _calc_footprint(traj, point_release, grid)
+    assert float(result.sum()) > 0
+
+
+def test_calc_footprint_regenerates_a_footprint_on_a_new_grid():
+    """calc_footprint makes a footprint on any grid from stored particles."""
+    rng = np.random.default_rng(0)
+    n = 20
+    particles = pd.DataFrame(
+        {
+            "age": [-3600] * n + [-7200] * n,
+            "particle": list(range(1, n + 1)) * 2,
+            "lon": rng.uniform(-113.9, -113.1, n * 2),
+            "lat": rng.uniform(39.1, 39.9, n * 2),
+            "zagl": rng.uniform(5, 100, n * 2),
+            "foot": rng.uniform(0.0, 1e-3, n * 2),
+        }
+    )
+    release = PointRelease(
+        time="2023-01-01 12:00:00", longitude=-113.5, latitude=39.5, altitude=5.0
+    )
+    traj = finished(particles, release)
+    grid = make_grid()
+
+    fp = _calc_footprint(traj, release, grid, name="coarse")
+    assert fp.stilt.name == "coarse"
+    assert fp.stilt.release == release
+    assert fp.stilt.grid == grid
+    assert float(fp.sum()) > 0
+
+    decayed = _calc_footprint(
+        traj, release, grid, transforms=[FirstOrderLifetime(lifetime_hours=0.5)]
+    )
+    assert float(decayed.sum()) < float(fp.sum())
+    assert decayed.stilt.config.transforms == [FirstOrderLifetime(lifetime_hours=0.5)]
+
+
+def test_a_footprint_needs_the_particle_columns(point_release):
+    grid = Grid(xmin=-113.0, xmax=-111.0, ymin=40.0, ymax=41.0, xres=0.1, yres=0.1)
+    particles = pd.DataFrame(
+        {"particle": [1], "age": [-1], "lon": [-112.0], "lat": [40.5], "zagl": [5.0]}
+    )
+    with pytest.raises(ValueError, match="no 'foot' column"):
+        _calc_footprint(particles, point_release, grid)

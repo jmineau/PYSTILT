@@ -8,6 +8,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, ValidationError
 from runtraj.config import ProjectConfig
 from runtraj.exceptions import MissingClassError
+from runtraj.models import TransportConfig
 from runtraj.transforms import (
     AveragingKernel,
     FirstOrderLifetime,
@@ -140,6 +141,12 @@ def test_a_setting_in_another_block_is_refused_naming_its_own(tmp_path, grid):
             stages={"footprint": stage},
             variants={"hrrr": {"stages": {"footprint": {"class": FOOTPRINT_STAGE}}}},
         )
+
+
+@pytest.mark.parametrize("setting", ["footprint_depth", "pbl_height", "pbl_height_min"])
+def test_a_transport_config_has_none_of_the_footprints_foot_settings(setting):
+    with pytest.raises(ValidationError, match=setting):
+        TransportConfig(n_hours=-24, **{setting: 100.0})
 
 
 def test_a_stage_block_names_the_footprint_stage_as_its_class(tmp_path, grid):
