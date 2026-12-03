@@ -17,7 +17,7 @@ It follows air backward in time from a measurement with [HYSPLIT](https://www.re
 and computes a footprint, a map of which upwind surface areas influenced the measurement and by how much.
 PYSTILT is built on [runtraj](https://github.com/jmineau/runtraj), which runs HYSPLIT and makes the
 particles; PYSTILT adds the footprint and what is computed from it. Installing PYSTILT installs
-runtraj, and some errors and imports below name it.
+runtraj, and some errors name it.
 If you run HYSPLIT on its own, PYSTILT also runs it from Python for particles alone; see
 [PYSTILT for HYSPLIT users](https://jmineau.github.io/PYSTILT/stable/guides/hysplit_users.html).
 
@@ -91,219 +91,23 @@ says how.
 `particles` is a pandas DataFrame, one row per particle per step, and
 `foot` an xarray DataArray, one map per hour.
 
-For many releases, a project runs each one and keeps the results:
+## Documentation
 
-```python
-project = stilt.Project.init(
-    "./my_project",
-    releases=[release],
-    mets={"hrrr": met},
-    models={"hysplit": {"n_hours": -24, "numpar": 100}},
-    stages={"footprint": {"class": "stilt.footprint.FootprintStage", "grid": grid}},
-    variants={"hrrr": {}},
-)
-project.run()   # returns when the run is done
+The full documentation is at [https://jmineau.github.io/PYSTILT/](https://jmineau.github.io/PYSTILT/).
+Where to go next:
 
-sim = project.simulation(release.id, "hrrr")
-sim.particles, sim.footprint
-```
-
-Everything is saved in `./my_project`. Later, open it again with
-`stilt.Project("./my_project")`. A second `run()` only runs what is missing. To change a
-setting, edit `config.yaml`.
-
-## Command line
-
-```bash
-stilt init ./my_project          # write a starter config.yaml and releases.csv
-stilt check ./my_project         # list what would stop a run, before any run
-stilt run ./my_project           # run every release that is not done yet
-stilt run ./my_project --cpus 8  # the same, eight releases at a time
-stilt status ./my_project        # what has finished, and the settings folders
-```
-
-`stilt run` exits with 0 when every simulation it ran is complete, 1 when some failed, and 3
-when it was stopped before they finished, so a script can rerun on 3. The
-[docs](https://jmineau.github.io/PYSTILT/stable/guides/running.html#exit-codes) list every code.
-
-## Variants
-
-A variant is a named set of settings. Every release runs once under each variant. `config.yaml`
-is blocks: `models` holds the transport model's settings and `stages` the footprint's, which are
-the defaults, and a variant lists only what it changes. The `variants` block declares them all;
-`hrrr: {}` runs the defaults.
-
-```yaml
-mets:
-  hrrr: /data/hrrr
-models:
-  hysplit: {n_hours: -24, numpar: 1000}
-stages:
-  footprint:
-    class: stilt.footprint.FootprintStage
-    grid: {xmin: -113.0, xmax: -110.5, ymin: 40.0, ymax: 42.0, xres: 0.01, yres: 0.01}
-variants:
-  hrrr: {}                                  # the defaults
-  hrrr-zi08: {ziscale: 0.8}                 # mixed-layer height scaled by 0.8
-  hrrr-err:                                 # wind-error ensemble for transport_error
-    siguverr: 2.6
-    tluverr: 260
-    zcoruverr: 450
-    horcoruverr: 14
-    realizations: 4                         # realizations 0 to 3 of hrrr-err
-    stages: {footprint: null}               # particles only, no footprint
-  hrrr-ak:                                  # another footprint from the hrrr particles
-    stages:
-      footprint:
-        transforms: [{kind: averaging_kernel, table: kernels}]
-```
-
-The `hrrr-err` wind-error values (`siguverr` and the three after it) are for HRRR over the Salt
-Lake Valley. They show the syntax and are not for your met or region: the
-[wind-error statistics guide](https://jmineau.github.io/PYSTILT/stable/guides/wind_error_statistics.html)
-shows how to derive your own from wind observations.
-
-Each release under each variant is one simulation. Results go to the output directory
-(`./output` by default), in a folder named for the settings they were made with. Variants whose
-transport settings match share one HYSPLIT run and differ only in the footprint, as `hrrr-ak`
-does here. Adding a variant runs only what is new, and changing a setting writes to a new folder
-beside the old one.
-
-## On a cluster
-
-Add an `execution` section to `config.yaml` and run the same command. PYSTILT splits the
-unfinished releases among the tasks of one Slurm job array and submits it:
-
-```yaml
-execution:
-  backend: slurm
-  slurm:
-    n_workers: 200        # array tasks running at once
-    account: my-account
-    partition: my-partition
-    time: "02:00:00"
-    mem: 4G
-```
-
-```bash
-stilt submit ./my_project       # submits and returns; stilt run waits
-stilt status ./my_project
-```
-
-Each task runs `stilt run --task I/N`, so a task is a command line you can read and rerun. A
-task that is preempted or nears its time limit is requeued and skips the releases it
-finished. Whether a simulation is finished is always decided by its files in the output
-directory. The same `--task` runs a project as a Kubernetes indexed Job.
-
-## Column and satellite soundings
-
-`read_tropomi_ch4`, `read_oco2`, `read_tccon` and the other readers turn a product into a table with
-one row per sounding, and `releases_from_soundings` makes a release for each, with the table of their
-averaging kernels. The
-[satellite tutorial](https://jmineau.github.io/PYSTILT/stable/tutorials/satellite_column.html) goes from
-an orbit to modeled and observed enhancements.
-
-## Particle transforms
-
-A transform changes how much each particle counts before the footprint is calculated. List them
-under `stages: footprint:` in `config.yaml`, as a default or for one variant:
-
-```yaml
-stages:
-  footprint:
-    class: stilt.footprint.FootprintStage
-    grid: {xmin: -114.0, xmax: -111.0, ymin: 39.0, ymax: 42.0, xres: 0.01, yres: 0.01}
-    transforms:
-      - kind: averaging_kernel
-        levels: [0.0, 1000.0, 2000.0]
-        values: [1.0, 0.8, 0.5]
-      - kind: pressure_weighting
-      - kind: first_order_lifetime
-        lifetime_hours: 4.0
-      - kind: mypkg.transforms.BoundaryLayerOnly   # your own pydantic class with an apply() method
-        max_height: 1200
-```
-
-A transform is any object with an `apply(particles, release=None, directory=None)` method. The
-[transforms guide](https://jmineau.github.io/PYSTILT/stable/guides/transforms.html)
-covers the column-weighting science and how to write your own.
-
-## Loading results
-
-```python
-import pandas as pd
-
-import stilt
-
-sims = project.simulations                       # one row per release and variant
-january = sims[(sims.variant == "hrrr") & sims.time.between("2023-01-01", "2023-01-31")]
-
-project.status(january)                          # which results exist
-footprints = project.footprints(january)         # one dataset: release, hour, lat, lon
-mean = footprints.foot.sum("hour").mean("release")
-
-windows = stilt.Mesh.from_windows([(-111.9, 40.7), (-111.8, 40.8)], size=0.05)
-time_bins = pd.interval_range(
-    start=pd.Timestamp("2022-12-31 00:00"),  # backward footprints reach a day back
-    end=pd.Timestamp("2023-02-01 00:00"),
-    freq="1h",
-    closed="left",
-)
-H = project.jacobian(january, windows, time_bins)  # sparse: releases by (hour, window)
-```
-
-`runtraj.sampling.sample_met` adds met columns (`mlht`, `dens`, `pres`, `zsfc`) to a particle
-table, sampled from the met files at each particle's position and time:
-
-```python
-from runtraj.particles import particles_metadata
-from runtraj.sampling import sample_met
-
-met_files = particles_metadata(sim.particles_path).met_files
-sampled = sample_met(sim.particles.drop(columns="dens"), met_files, columns=["dens"])
-```
-
-If a simulation's particles never reach the grid, PYSTILT writes a footprint file with no cells
-and the reason. The simulation counts as finished, and `project.footprints()` lists it in
-`attrs["empty"]`.
-
-Runs made with STILT-R or X-STILT are read from their `out/by-id` folder, one simulation at a
-time, as a release, a particle table, and a footprint (`pip install "pystilt[stilt-r]"`):
-
-```python
-from stilt.migration import read_stilt_r
-
-for release, particles, foot in read_stilt_r("my_project/out/by-id"):
-    print(release.id, len(particles), foot is not None)
-```
-
-`stilt.migration.import_stilt_r` writes them into a project's output directory instead, and returns and prints
-the `stilt-r` variant that reads them (`Project.init(path, releases, **config)` takes it), so `project.status()` and `project.jacobian()` work on runs
-STILT-R made.
-
-## STILT-R parity
-
-PYSTILT footprints match the [STILT-R](https://github.com/uataq/stilt) footprints to a relative
-tolerance of 1e-7 in every grid cell, on longitude/latitude grids. The test
-suite checks this on 21 scenarios against a pinned STILT-R commit. A few cases differ on
-purpose: smoothing on a projected grid, grids and particles near 180°, and the near-field
-correction for releases above sea level. The NetCDF files are laid out differently from STILT-R's, so read them as standard
-CF-1.8 NetCDF. The [STILT-R parity page](https://jmineau.github.io/PYSTILT/stable/development/stilt_r_parity.html)
-of the development docs lists every difference.
-
-## Roadmap
-
-What is implemented and what is planned is on the
-[roadmap](https://jmineau.github.io/PYSTILT/stable/development/roadmap.html) page of the documentation.
+- [Projects and variants](https://jmineau.github.io/PYSTILT/stable/guides/projects.html): many releases, `config.yaml`, and other settings for the same releases
+- [Running](https://jmineau.github.io/PYSTILT/stable/guides/running.html) and [Slurm](https://jmineau.github.io/PYSTILT/stable/guides/slurm.html): the `stilt` commands, exit codes, and running on a cluster
+- [Footprints and particles](https://jmineau.github.io/PYSTILT/stable/guides/outputs.html) and [Summing footprints](https://jmineau.github.io/PYSTILT/stable/guides/aggregation.html): loading results, and the Jacobian
+- [Particle weighting](https://jmineau.github.io/PYSTILT/stable/guides/transforms.html): averaging kernels, pressure weighting, and species that decay
+- [The satellite tutorial](https://jmineau.github.io/PYSTILT/stable/tutorials/satellite_column.html): from an orbit of soundings to modeled and observed enhancements
+- [Coming from STILT-R](https://jmineau.github.io/PYSTILT/stable/guides/migration/stilt_r.html), and [STILT-R parity](https://jmineau.github.io/PYSTILT/stable/development/stilt_r_parity.html): PYSTILT's footprints match STILT-R's to a relative tolerance of 1e-7 on longitude/latitude grids, and the page lists every difference
+- [Roadmap](https://jmineau.github.io/PYSTILT/stable/development/roadmap.html): what is implemented and what is planned
 
 ## Use of AI coding agents
 
 This project is developed with the help of AI coding agents, directed and
 reviewed by the maintainer, who owns the design and the science.
-
-## Documentation
-
-The full documentation is at [https://jmineau.github.io/PYSTILT/](https://jmineau.github.io/PYSTILT/).
 
 ## Contributing
 
