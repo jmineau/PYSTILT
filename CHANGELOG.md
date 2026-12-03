@@ -7,9 +7,45 @@ file alone: the entries are written at release (`just changelog` drafts them).
 
 ## [Unreleased]
 
+## [0.1.0a32] - 2026-12-03
+
+This release requires runtraj 0.1.0a8, which requires arlmet 0.1.0b16. Upgrade from 0.1.0a31: a new install of 0.1.0a31 gets runtraj 0.1.0a5 with arlmet 0.1.0b16, and every run that reads a met folder stops with "catalog() got an unexpected keyword argument 'cache_dir'". (#585)
+
+### Added
+
+- `sim.enhancement(flux)` multiplies the flux by the `foot` the footprint uses, with its near-field correction and transforms. `sim.particles.stilt.enhancement(flux)` uses the table's own `foot`, HYSPLIT's, which differs when `pbl_height` is set. (#531)
+- A missing optional package raises an `ImportError` that names the pystilt extra installing it (`pip install "pystilt[geometry]"`), for the `geometry`, `sparse` and `stilt-r` extras. (#576)
+- A Colab notebook that makes a first footprint with nothing installed on your computer, linked from the tutorials and the installation page. (#586)
+
+### Changed
+
+- **Breaking:** PYSTILT requires `runtraj>=0.1.0a8,<0.1.0a9`. [runtraj's changelog](https://github.com/jmineau/runtraj/blob/main/CHANGELOG.md) lists what changed in the particle runs from 0.1.0a6 to 0.1.0a8. What reaches a STILT user: (#544, #561)
+  - `releases.csv` takes one lower-case name per column (`time`, `longitude`, `latitude`, `altitude`, `group`, `altitude_ref`); STILT-R's `long`, `lati` and `zagl` no longer work.
+  - A run names its transport model: `run_trajectories(..., model="hysplit")`, and a `models:` block in `config.yaml`. `Project.init` no longer adds a `hysplit` block to a config without one.
+  - A particle table's `age` and `samt` are in seconds. `calc_footprint` refuses a table with `age` in minutes ("Is age in minutes or hours?"). The STILT-R import converts STILT-R's minutes.
+  - A `stilt-r` block names HYSPLIT's particle mode `mode: particle`.
+  - `stilt submit` on a local config must name its scheduler.
+  - Unset, `surface_layer_depth` follows HYSPLIT's rule from the particles' internal grid (50 m on HRRR), so a project with `dry_deposition` and no depth gets a new settings folder.
+- **Breaking:** a footprint `Grid` with a projected `crs` takes its bounds as x and y in that crs, the units of its `xres` and `yres`. It covers whole cells from (`xmin`, `ymin`) to (`xmax`, `ymax`). Bounds that look like longitude and latitude are refused with a message saying so. `Mesh.to_grid` on a projected mesh gives the mesh's extent in its own crs, so a CONUS mesh on LCC no longer gets about 1.7 times the cells it needs. Longitude/latitude grids, and their settings folders, are unchanged. (#548)
+- **Breaking:** a stored footprint's layer column and metadata are `layer` and `stilt:layers`, not `hour` and `stilt:hours`, since they count layers of `tres`. Footprints written by earlier versions still read. (#549)
+- **Breaking:** `stilt.migration.import_stilt_r` returns `(releases, config)`, the config as a dict ready for `Project.init(path, releases, output=output, **config)`; it still prints the YAML. `stilt.transport_error` takes `release` as a required argument after `flux`. `stilt.task_share` is gone from `stilt`: use `runtraj.execution.task_share`. (#547)
+- **Breaking:** `read_oco2` and `read_tropomi_ch4` take one `bbox=(west, south, east, north)` in place of `lon_range` and `lat_range`. (#558)
+- **Breaking:** one name for each idea. A grid takes `crs` only (`projection` is refused, with a hint), `stilt.observations.modelled_column` is `modeled_column`, and the `stilt` commands' help says `stilt submit`, `stilt status`, and so on. (#554)
+- **Breaking:** `time_integrate` is an unknown setting like any other. A stored record holding it reads back as an hourly footprint. (#557)
+- A STILT-R release time with seconds is floored to the minute on import, as every release time is, and `import_stilt_r` says how many runs it floored. (#544)
+- Smoothing the footprint is about twice as fast on fine grids, with the same result to the last bit. (#490)
+- `sim.calc_footprint`, `sim.enhancement` and `sim.transport_error` read the footprint's particles once per simulation. (#560)
+- PYSTILT requires `pyproj>=3.6` itself, as it keeps the CRS helpers its footprint grid uses. (#552)
+
 ### Fixed
 
+- In a forward run, the particle row at the end of a footprint layer stays in that layer. A two-hour run with hourly layers had three layers, and 1/60 of each hour's footprint met the next hour's flux. Backward runs are unchanged. (#540)
+- A calculated footprint records the `footprint_depth`, `pbl_height` and `pbl_height_min` it was made with; `foot.stilt.to_netcdf` named settings the footprint was not made with. Footprints the stage writes were right. (#489, #568)
+- A misspelled setting in `FootprintConfig(...)` or inside `geometry:` raises, naming the nearest setting, where it was dropped without a word. (#537)
+- `Mesh.from_grid` labels the cells of a fine grid (0.0002 degrees, or 5 m in UTM) apart, which it refused with "ids must be unique". (#539)
+- The map stage draws a footprint on a grid across 180°, and refuses a footprint on a projected grid in words instead of failing every release with an xarray error. (#541)
 - `project.check()` no longer repeats a transform's finding (an averaging kernel missing from its table, say) after the input is fixed: a second check on the same `Project` reads the fixed table, as opening the project again does. The footprint stage kept its findings between calls. (#505)
+- The container image upgrades its base packages, which takes the libpam fix for CVE-2025-6020.
 
 ## [0.1.0a31] - 2026-11-24
 
