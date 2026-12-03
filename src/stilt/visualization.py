@@ -12,8 +12,6 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
 from runtraj.spatial import horizontal_dims
 
 from stilt._plotting import (
@@ -30,6 +28,8 @@ from stilt._plotting import (
 if TYPE_CHECKING:
     import xarray as xr
     from cartopy.io.img_tiles import GoogleTiles
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
     from runtraj.spatial import Bounds
 
     from stilt.simulation import Simulation

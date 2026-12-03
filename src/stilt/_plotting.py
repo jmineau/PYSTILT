@@ -9,14 +9,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
 from runtraj.releases import Release
+
+from stilt._optional import import_optional
 
 if TYPE_CHECKING:
     from cartopy.io.img_tiles import GoogleTiles
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
     from runtraj import Bounds
 
 
@@ -30,6 +31,7 @@ def _make_ax(
     if ax is not None:
         # pyrefly: ignore[bad-return]
         return ax.get_figure(), ax
+    plt = import_optional("matplotlib.pyplot", "visualization")
     try:
         import cartopy.crs as ccrs
         import cartopy.feature as cfeature

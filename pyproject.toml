@@ -158,7 +158,8 @@ layers = [
     "particles",
     "visualization",
     "exceptions",
-    "_plotting | _paths | _optional",
+    "_plotting | _paths",
+    "_optional",
 ]
 
 [tool.pyrefly]
