@@ -31,21 +31,26 @@ enough to resolve their cells. A ``Grid`` knows nothing of the other two.
 from __future__ import annotations
 
 import hashlib
+import os
 import warnings
 from collections.abc import Sequence
 from functools import cached_property
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 import shapely
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from runtraj.spatial import Bounds
 from scipy import sparse
 from shapely.geometry.base import BaseGeometry
 
 from stilt._optional import import_optional
 from stilt.footprint.config import FileGeometrySpec, GeometrySpec, H3GeometrySpec
 from stilt.footprint.grid import Grid, _east_edge, _is_longlat, _same_crs
+
+if TYPE_CHECKING:
+    import geopandas as gpd
 
 
 def _transform_geometries(
@@ -126,7 +131,9 @@ class Mesh(BaseModel):
     # -- constructors -------------------------------------------------------
 
     @classmethod
-    def from_geodataframe(cls, gdf, ids: str | Sequence[str] | None = None) -> Mesh:
+    def from_geodataframe(
+        cls, gdf: gpd.GeoDataFrame, ids: str | Sequence[str] | None = None
+    ) -> Mesh:
         """
         Return a mesh of the polygons in a GeoDataFrame's geometry column.
 
@@ -143,7 +150,9 @@ class Mesh(BaseModel):
         return cls(ids=tuple(labels), geometries=tuple(gdf.geometry.tolist()), crs=crs)
 
     @classmethod
-    def from_file(cls, path, ids: str | None = None, **read_kwargs) -> Mesh:
+    def from_file(
+        cls, path: str | os.PathLike[str], ids: str | None = None, **read_kwargs
+    ) -> Mesh:
         """Return a mesh read from a vector file such as a shapefile, with geopandas."""
         gpd = import_optional("geopandas", "geometry")
         return cls.from_geodataframe(gpd.read_file(path, **read_kwargs), ids=ids)
@@ -217,7 +226,9 @@ class Mesh(BaseModel):
         return cls.from_windows(spec.coords, spec.size, ids=spec.ids, crs=spec.crs)
 
     @classmethod
-    def from_h3(cls, resolution: int, bounds) -> Mesh:
+    def from_h3(
+        cls, resolution: int, bounds: Bounds | Grid | tuple[float, float, float, float]
+    ) -> Mesh:
         """
         Return the H3 hexagons of one resolution inside ``bounds``. Requires ``h3``.
 
@@ -227,7 +238,7 @@ class Mesh(BaseModel):
         """
         h3 = import_optional("h3", "geometry")
 
-        if hasattr(bounds, "xmin"):
+        if isinstance(bounds, (Bounds, Grid)):
             xmin, ymin, xmax, ymax = bounds.xmin, bounds.ymin, bounds.xmax, bounds.ymax
         else:
             xmin, ymin, xmax, ymax = (float(v) for v in bounds)

@@ -36,6 +36,8 @@ import xarray as xr
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from runtraj.stages import Stage
 
+from stilt._optional import import_optional
+
 from .io import read_footprint
 
 if TYPE_CHECKING:
@@ -130,7 +132,7 @@ class MapStage(Stage[MapConfig]):
         ValueError
             If the colormap is not one of matplotlib's.
         """
-        import matplotlib
+        matplotlib = import_optional("matplotlib", "visualization")
 
         if config.colormap not in matplotlib.colormaps:
             raise ValueError(
@@ -242,7 +244,7 @@ def image(foot: xr.DataArray, config: MapConfig | None = None) -> np.ndarray:
     ValueError
         If the footprint is on a projected grid (:func:`bounds`).
     """
-    import matplotlib
+    matplotlib = import_optional("matplotlib", "visualization")
 
     _check_lonlat(foot)
     config = config or MapConfig()
@@ -272,10 +274,10 @@ def image(foot: xr.DataArray, config: MapConfig | None = None) -> np.ndarray:
 
 def png(foot: xr.DataArray, config: MapConfig | None = None) -> bytes:
     """Return :func:`image` as PNG bytes."""
-    import matplotlib.image
+    matplotlib_image = import_optional("matplotlib.image", "visualization")
 
     buffer = io.BytesIO()
-    matplotlib.image.imsave(buffer, image(foot, config), format="png")
+    matplotlib_image.imsave(buffer, image(foot, config), format="png")
     return buffer.getvalue()
 
 

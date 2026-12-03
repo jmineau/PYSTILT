@@ -35,7 +35,6 @@ from typing import TYPE_CHECKING, Any, ClassVar
 import numpy as np
 import pandas as pd
 import xarray as xr
-import yaml
 from pydantic import ConfigDict, Field, field_validator, model_validator
 from runtraj.config import VARIANT_NAME_RE, Variant
 from runtraj.exceptions import SimulationError
@@ -113,7 +112,7 @@ class StiltRConfig(HysplitConfig):
     :func:`stilt.migration.import_stilt_r`). Every one must be given:
     none has a default, because an imported run's settings name its folder,
     and a default would stand in for a value no file gave. The
-    ``config.yaml`` variant the import prints gives them all, except the
+    ``config.yaml`` variant the import returns gives them all, except the
     settings of HYSPLIT's concentration and trajectory modes, which a
     particle-mode run does not record. ``mode`` may be left out or be
     ``particle``: STILT-R ran no other, so any other is refused.
@@ -162,7 +161,7 @@ class StiltRConfig(HysplitConfig):
                 raise ValueError(
                     f"An imported STILT-R run gives every setting, and these are "
                     f"missing: {', '.join(missing)}. Copy the variant "
-                    "stilt.migration.import_stilt_r printed."
+                    "stilt.migration.import_stilt_r returned."
                 )
         return data
 
@@ -720,10 +719,10 @@ def import_stilt_r(
     ``project.status``, ``project.particles``, ``project.footprints``, and
     ``project.jacobian``. The import returns the releases, and the variant
     and its met as the blocks of a config (``mets``, ``models``, ``stages``,
-    ``variants``), for :meth:`stilt.Project.init` or ``config.yaml``; it
-    prints them as YAML too, to paste. A run released at a time with
+    ``variants``), for :meth:`stilt.Project.init` or, written with
+    ``yaml.safe_dump``, ``config.yaml``. A run released at a time with
     seconds is released at the minute (:func:`read_stilt_r`), and a
-    comment above the YAML says how many were.
+    warning says how many were.
 
     Every folder of an output directory is named by the hash of its
     settings, and an imported run's settings are only what STILT-R's files
@@ -781,7 +780,7 @@ def import_stilt_r(
         The releases of the runs, in folder order, for
         :meth:`stilt.Project.add_releases`.
     config : dict
-        The blocks that name the imported folders, as the YAML printed:
+        The blocks that name the imported folders:
         ``Project.init(path, releases, output=output_dir, **config)`` makes a
         project that reads them.
 
@@ -807,6 +806,7 @@ def import_stilt_r(
     >>> releases, config = stilt.migration.import_stilt_r(  # doctest: +SKIP
     ...     "my_project/out/by-id", "output", version="1d936c1"
     ... )
+    >>> print(yaml.safe_dump(config, sort_keys=False))  # doctest: +SKIP
     mets:
       stilt-r:
         met_path: /data/hrrr
@@ -928,11 +928,11 @@ def import_stilt_r(
         config["stages"] = {"footprint": {"class": FOOTPRINT_STAGE}}
     config["variants"] = {v.name: _variant_entry(v, footprints) for v in printed}
     if floored:
-        print(
-            f"# {len(floored)} of {len(releases)} runs were released at a time with "
-            f"seconds, floored to the minute (the first: {floored[0].id})."
+        warnings.warn(
+            f"{len(floored)} of {len(releases)} runs were released at a time with "
+            f"seconds, floored to the minute (the first: {floored[0].id}).",
+            stacklevel=2,
         )
-    print(yaml.safe_dump(config, sort_keys=False, default_flow_style=None), end="")
     return releases, config
 
 
