@@ -28,8 +28,8 @@ from runtraj.releases import Release
 
 from stilt.footprint import Geometry, Jacobian
 from stilt.footprint.aggregation import _jacobian
+from stilt.footprint.foot import stored_particles, variant_footprint
 from stilt.footprint.io import _threads, open_footprints
-from stilt.footprint.stage import stored_particles, variant_footprint
 from stilt.simulation import Simulation
 from stilt.transport_error import _transport_errors
 

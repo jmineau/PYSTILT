@@ -15,7 +15,7 @@ from runtraj.models.hysplit.driver import winderrtf
 from runtraj.releases import ColumnRelease, PointRelease
 
 from stilt import Project, transport_error
-from stilt.footprint.stage import store_empty_footprint, store_footprint
+from stilt.footprint.io import store_empty_footprint, store_footprint
 from stilt.project import STILT_R_HYSPLIT
 from tests.fixtures.factories import blocks
 

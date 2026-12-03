@@ -423,7 +423,7 @@ def _particles(**columns) -> pd.DataFrame:
 @pytest.fixture
 def add_foot(monkeypatch):
     """Stand in for add_foot, recording what it was given."""
-    from stilt.footprint import stage
+    from stilt.footprint import foot as foot_module
 
     seen: dict = {}
 
@@ -436,7 +436,7 @@ def add_foot(monkeypatch):
         )
         return particles.assign(foot=5.0, mlht=300.0)
 
-    monkeypatch.setattr(stage, "add_foot", fake)
+    monkeypatch.setattr(foot_module, "add_foot", fake)
     return seen
 
 
@@ -458,7 +458,7 @@ def test_a_positions_only_run_gets_a_foot_from_its_met_files(
     met.touch()
     particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
     config = FootprintConfig(footprint_depth=0.3)
-    with caplog.at_level("INFO", logger="stilt.footprint.stage"):
+    with caplog.at_level("INFO", logger="stilt.footprint.foot"):
         out = footprint_particles(particles, config, [met], z_top=10000.0)
 
     assert out["foot"].tolist() == [5.0, 5.0]
@@ -523,7 +523,7 @@ def test_hysplits_met_files_reach_foot_as_the_paths_they_are(add_foot, tmp_path)
     ids=["a box", "across 180", "one point", "nan rows left out"],
 )
 def test_the_met_is_opened_in_the_smallest_box_around_the_particles(lons, lats, box):
-    from stilt.footprint.stage import _particle_bounds
+    from stilt.footprint.foot import _particle_bounds
 
     bounds = _particle_bounds(pd.DataFrame({"lon": lons, "lat": lats}))
 
@@ -531,7 +531,7 @@ def test_the_met_is_opened_in_the_smallest_box_around_the_particles(lons, lats, 
 
 
 def test_particles_with_no_position_open_the_whole_met():
-    from stilt.footprint.stage import _particle_bounds
+    from stilt.footprint.foot import _particle_bounds
 
     nowhere = pd.DataFrame({"lon": [float("nan")], "lat": [40.0]})
     assert _particle_bounds(nowhere) is None
@@ -542,12 +542,12 @@ def test_stored_particles_of_a_model_with_its_own_met_need_the_variant(
 ):
     from types import SimpleNamespace
 
-    from stilt.footprint import stage
+    from stilt.footprint import foot as foot_module
 
     met = tmp_path / "met"
     met.touch()
     meta = SimpleNamespace(met_files=[met], settings={"model": {"name": "gribmodel"}})
-    monkeypatch.setattr(stage, "particles_metadata", lambda path: meta)
+    monkeypatch.setattr(foot_module, "particles_metadata", lambda path: meta)
 
     class GribMet(MetConfig):
         def settings(self):
@@ -557,12 +557,14 @@ def test_stored_particles_of_a_model_with_its_own_met_need_the_variant(
             return None
 
     monkeypatch.setattr(
-        stage, "get_model", lambda name: SimpleNamespace(met_config_class=GribMet)
+        foot_module, "get_model", lambda name: SimpleNamespace(met_config_class=GribMet)
     )
     particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
 
     with pytest.raises(ValueError, match="gribmodel.*variant=sim.variant"):
-        stage.stored_particles(particles, FootprintConfig(), tmp_path / "p.parquet")
+        foot_module.stored_particles(
+            particles, FootprintConfig(), tmp_path / "p.parquet"
+        )
     assert "met_files" not in add_foot
 
 
@@ -573,7 +575,7 @@ def test_pbl_height_replaces_the_models_foot(add_foot, tmp_path, caplog):
     met.touch()
     particles = _particles(time=pd.Timestamp("2023-01-01"), foot=1e-3, mlht=800.0)
     config = FootprintConfig(pbl_height="richardson", pbl_height_min=150)
-    with caplog.at_level("INFO", logger="stilt.footprint.stage"):
+    with caplog.at_level("INFO", logger="stilt.footprint.foot"):
         out = footprint_particles(particles, config, [met])
 
     assert "foot" not in add_foot["columns"]
@@ -609,7 +611,7 @@ def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
     from runtraj.particles import write_particles
     from runtraj.releases import PointRelease
 
-    from stilt.footprint import stage
+    from stilt.footprint import foot as foot_module
 
     met = tmp_path / "met"
     met.touch()
@@ -623,13 +625,13 @@ def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
 
     # HYSPLIT's foot: the file's metadata is not read.
     monkeypatch.setattr(
-        stage, "particles_metadata", lambda p: pytest.fail("read the metadata")
+        foot_module, "particles_metadata", lambda p: pytest.fail("read the metadata")
     )
-    assert stage.stored_particles(particles, FootprintConfig(), path) is particles
+    assert foot_module.stored_particles(particles, FootprintConfig(), path) is particles
     monkeypatch.undo()
-    monkeypatch.setattr(stage, "add_foot", _record_time(add_foot))
+    monkeypatch.setattr(foot_module, "add_foot", _record_time(add_foot))
 
-    out = stage.stored_particles(
+    out = foot_module.stored_particles(
         particles, FootprintConfig(pbl_height=500.0), path, start=release.time
     )
     assert add_foot["met_files"] == [met]
@@ -651,7 +653,7 @@ def _record_time(seen: dict):
 
 
 def test_a_variant_without_a_footprint_corrects_with_its_runs_veght():
-    from stilt.footprint.stage import variant_footprint
+    from stilt.footprint.foot import variant_footprint
 
     plain = make_variant(veght=0.3)
     assert variant_footprint(plain).footprint_depth == 0.3

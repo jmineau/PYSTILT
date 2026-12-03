@@ -10,28 +10,24 @@ PYSTILT has.
 
 from __future__ import annotations
 
-import datetime as dt
 import functools
 import logging
 import os
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import numpy as np
 import pandas as pd
-import xarray as xr
 from pydantic import TypeAdapter
-from runtraj import Bounds
-from runtraj.identity import file_stamp
-from runtraj.models import MetConfig, get_model
-from runtraj.particles import particles_metadata
-from runtraj.releases import Release
 from runtraj.stages import Stage
 
 from stilt._paths import absolute
 from stilt.exceptions import EmptyFootprint
-from stilt.footprint.foot import HNF_PLUME_COLUMNS, add_foot
+from stilt.footprint.foot import (
+    HNF_PLUME_COLUMNS,
+    model_foot_depth,
+    simulation_particles,
+)
 from stilt.footprint.grid import Grid
 
 from .config import (
@@ -41,12 +37,10 @@ from .config import (
     footprint_settings,
 )
 from .gridding import _calc_footprint
-from .io import write_empty_footprint, write_footprint
+from .io import _write
 from .targets import Mesh
 
 if TYPE_CHECKING:
-    from runtraj.config import Variant
-    from runtraj.output import Output
     from runtraj.simulation import Simulation
     from upath import UPath
 
@@ -232,321 +226,6 @@ class FootprintStage(Stage[FootprintConfig]):
         _write(path, config, sim.variant, sim.release, foot, sim.realization, self.name)
 
 
-def footprint_particles(
-    particles: pd.DataFrame,
-    config: FootprintConfig,
-    met_files: Iterable[str | os.PathLike[str]],
-    *,
-    z_top: float | None = None,
-    variant: Variant | None = None,
-) -> pd.DataFrame:
-    """
-    Return the particles a footprint under *config* is made from, with the ``foot`` it uses.
-
-    The particles are returned as they are when they have ``foot`` and
-    ``pbl_height`` is unset: the transport model's own ``foot``, such as
-    HYSPLIT's. Otherwise PYSTILT computes ``foot`` with ``footprint_depth``,
-    ``pbl_height`` and ``pbl_height_min`` (:func:`stilt.footprint.add_foot`),
-    in place of the model's, and returns a copy with it. The particles
-    passed in are not changed, and the computed ``foot`` is stored
-    nowhere: each footprint computes it again.
-
-    Parameters
-    ----------
-    particles : pandas.DataFrame
-        A particle table, such as ``sim.particles``.
-    config : FootprintConfig
-        The footprint settings.
-    met_files : iterable of path-like
-        The met files the run read, which a particle file records
-        (:func:`runtraj.particles.particles_metadata`). They are read only
-        when ``foot`` is computed, and must still be at those paths then.
-    z_top : float, optional
-        The top of the run's domain, HYSPLIT's ``z_top``, which
-        ``pbl_height: richardson`` reads.
-    variant : runtraj.config.Variant, optional
-        The variant that made the particles, such as ``sim.variant``. Its
-        met opens its files in the format its transport model reads
-        (:meth:`runtraj.models.MetConfig.open`), around the particles. Without it
-        the files are read as ARL files, as HYSPLIT's are, so pass it for a
-        transport model whose met is in another format.
-
-    Returns
-    -------
-    pandas.DataFrame
-        The particles, with ``foot``.
-
-    Raises
-    ------
-    FileNotFoundError
-        If ``foot`` is computed and the run named no met files, or one of
-        them is no longer there.
-
-    Examples
-    --------
-    >>> meta = runtraj.particles.particles_metadata(
-    ...     sim.particles_path
-    ... )  # doctest: +SKIP
-    >>> config = stilt.FootprintConfig(
-    ...     grid=grid, pbl_height="richardson"
-    ... )  # doctest: +SKIP
-    >>> particles = stilt.footprint.footprint_particles(
-    ...     sim.particles, config, meta.met_files, variant=sim.variant
-    ... )  # doctest: +SKIP
-    """
-    if not _computes_foot(particles, config):
-        return particles
-    files = [Path(f) for f in met_files]
-    if not files:
-        raise FileNotFoundError(
-            "The footprint needs a foot computed by PYSTILT, from the met "
-            "files the run read, and the run named none."
-        )
-    gone = [f for f in files if not f.exists()]
-    if gone:
-        raise FileNotFoundError(
-            f"The footprint needs a foot computed by PYSTILT from the met files "
-            f"the run read, and {gone[0]} is not there any more"
-            f"{f' (nor {len(gone) - 1} more)' if len(gone) > 1 else ''}. Put the "
-            "met files back where the run read them."
-        )
-    had_foot = "foot" in particles.columns
-    out = particles.drop(columns="foot") if had_foot else particles
-    met = (
-        files
-        if variant is None
-        else variant.met_config.open(files, _particle_bounds(particles))
-    )
-    out = add_foot(
-        out,
-        met,
-        config.footprint_depth,
-        pbl_height=config.pbl_height,
-        pbl_height_min=config.pbl_height_min,
-        z_top=z_top,
-    )
-    logger.info(
-        "foot computed by PYSTILT from %s and the air below it in the met files "
-        "(stilt.footprint.add_foot)%s",
-        _mixed_layer(particles, config),
-        " in place of the model's foot" if had_foot else "",
-    )
-    return out
-
-
-def _particle_bounds(particles: pd.DataFrame) -> Bounds | None:
-    """
-    Return the smallest box around the particles' longitudes and latitudes, or ``None`` when none is finite.
-
-    Longitudes count modulo 360, so particles on both sides of 180 degrees
-    get a box across it (``xmin > xmax``), not one around the globe. A box
-    needs a width and a height: particles at one longitude or latitude get
-    0.01 degrees on each side; the model adds its own margin.
-    """
-    lon = particles["lon"].to_numpy(dtype=float)
-    lat = particles["lat"].to_numpy(dtype=float)
-    keep = np.isfinite(lon) & np.isfinite(lat)
-    if not keep.any():
-        return None
-    ymin, ymax = float(lat[keep].min()), float(lat[keep].max())
-    if ymin == ymax:
-        ymin, ymax = max(ymin - 0.01, -90.0), min(ymax + 0.01, 90.0)
-    # The box starts after the widest gap between the sorted longitudes;
-    # when that gap is the one across 180 degrees, it is the plain box.
-    lon = np.unique(_to_180(lon[keep]))
-    gaps = np.diff(lon, append=lon[0] + 360.0)
-    widest = int(np.argmax(gaps))
-    xmin, xmax = float(lon[(widest + 1) % lon.size]), float(lon[widest])
-    if xmin == xmax:
-        xmin, xmax = xmin - 0.01, xmax + 0.01
-    return Bounds(xmin=xmin, xmax=xmax, ymin=ymin, ymax=ymax)
-
-
-def _to_180(lon: np.ndarray) -> np.ndarray:
-    """Return longitudes in degrees from -180 up to 180, those already there as they are."""
-    inside = (lon >= -180.0) & (lon < 180.0)
-    return np.where(inside, lon, (lon + 180.0) % 360.0 - 180.0)
-
-
-def _mixed_layer(particles: pd.DataFrame, config: FootprintConfig) -> str:
-    """Say where the mixed-layer height of a ``foot`` PYSTILT computes comes from."""
-    pbl_height = config.pbl_height
-    if pbl_height is None and "mlht" in particles.columns:
-        return "the model's mlht"
-    if pbl_height is None or pbl_height == "met":
-        found = "the met's PBLH"
-    elif pbl_height == "richardson":
-        found = "the mixed layer found from the met's profile (HYSPLIT's kmixd 3)"
-    else:
-        found = f"a mixed layer of {pbl_height:g} m"
-    if config.pbl_height_min > 0:
-        found += f", at least {config.pbl_height_min:g} m,"
-    return found
-
-
-def stored_particles(
-    particles: pd.DataFrame,
-    config: FootprintConfig,
-    path: Path | UPath | None,
-    *,
-    start: dt.datetime | pd.Timestamp | None = None,
-    z_top: float | None = None,
-    variant: Variant | None = None,
-) -> pd.DataFrame:
-    """
-    Return particles read from the file at *path* with the ``foot`` a footprint under *config* uses (:func:`footprint_particles`).
-
-    The met files are read from the particle file's metadata only when
-    ``foot`` is computed. For that, particles without ``time`` (the run's
-    own, in memory) get it from *start*, the release time, and lose it
-    again. *variant*, the variant that made the particles, says how its
-    transport model opens the met files (:func:`footprint_particles`).
-
-    Raises
-    ------
-    ValueError
-        If ``foot`` is computed, *variant* is not given, and the particle
-        file's transport model reads met that is not in ARL files.
-    """
-    if not _computes_foot(particles, config):
-        return particles
-    met_files = []
-    if path is not None:
-        meta = particles_metadata(path)
-        met_files = meta.met_files
-        model = meta.settings.get("model", {}).get("name")
-        if variant is None and model is not None:
-            _refuse_own_met(model, path)
-    added_time = "time" not in particles.columns and start is not None
-    if added_time:
-        particles = particles.assign(
-            time=pd.Timestamp(start)
-            + pd.to_timedelta(particles["age"].to_numpy(), unit="s")
-        )
-    out = footprint_particles(
-        particles, config, met_files, z_top=z_top, variant=variant
-    )
-    return out.drop(columns="time") if added_time else out
-
-
-def _refuse_own_met(model: str, path: Path | UPath) -> None:
-    """Refuse to read the met of *model* as ARL files when its met opens its own (:meth:`runtraj.models.MetConfig.open`)."""
-    try:
-        found = get_model(model)
-    except (ImportError, ValueError):  # not installed here: nothing to ask it
-        return
-    if found.met_config_class.open is not MetConfig.open:
-        raise ValueError(
-            f"The particles in {path} were made by the transport model "
-            f"{model!r}, whose met files are not ARL files. Pass the variant "
-            "that made them (variant=sim.variant), so the model opens its met."
-        )
-
-
-def simulation_particles(sim: Simulation, config: FootprintConfig) -> pd.DataFrame:
-    """Return a simulation's particles with the ``foot`` a footprint under *config* uses (:func:`stored_particles`)."""
-    return stored_particles(
-        sim.particles,
-        config,
-        sim.particles_path,
-        start=sim.release.time,
-        z_top=getattr(sim.transport, "z_top", None),
-        variant=sim.variant,
-    )
-
-
-def variant_footprint(variant: Variant) -> FootprintConfig:
-    """
-    Return *variant*'s footprint settings, or the defaults when it has no footprint.
-
-    The defaults get the depth of the transport model's own ``foot``, as
-    :meth:`FootprintStage.resolve` gives it (:func:`model_foot_depth`), so a
-    footprint made from particles of a variant without one corrects the
-    near field as its run would.
-    """
-    own = variant.stages.get("footprint")
-    if own is not None:
-        return own
-    own = FootprintConfig.model_validate({})
-    depth = model_foot_depth(own, variant.transport.settings())
-    return own if depth is None else own.model_copy(update={"footprint_depth": depth})
-
-
-def _computes_foot(particles: pd.DataFrame, config: FootprintConfig) -> bool:
-    """Whether a footprint under *config* is made from a ``foot`` PYSTILT computes: ``pbl_height`` is set, or *particles* have none."""
-    return config.pbl_height is not None or "foot" not in particles.columns
-
-
-def model_foot_depth(
-    config: FootprintConfig, model_settings: Mapping[str, Any]
-) -> float | None:
-    """
-    Return the depth the transport model made its ``foot`` with when the footprint uses that ``foot``, else ``None``.
-
-    The depth is HYSPLIT's ``veght``. A model that records none, or that is
-    not asked for ``foot`` (HYSPLIT's ``varsiwant``), or ``pbl_height``
-    set, gives ``None``: then PYSTILT computes ``foot`` with
-    ``footprint_depth``.
-    """
-    depth = model_settings.get("veght")
-    columns = model_settings.get("varsiwant")
-    if config.pbl_height is not None or depth is None:
-        return None
-    if columns is not None and "foot" not in columns:
-        return None
-    return float(depth)
-
-
-def store_footprint(
-    output: Output, variant: Variant, foot: xr.DataArray, realization: int | None = None
-) -> Path | UPath:
-    """
-    Write a footprint into *variant*'s footprint folder of an output directory, without calculating it.
-
-    For a footprint made elsewhere, as one imported from STILT-R is; a run
-    calculates its own (:meth:`FootprintStage.run`). The footprint must be
-    on the variant's grid. The file records the footprint settings, the
-    folder's hash, and the hash of the particles it was made from, so it
-    reads alone.
-    """
-    release = foot.stilt.release
-    name = FootprintStage.name
-    path = output.make_path(name, variant, str(release.id), realization)
-    return _write(path, variant.stages[name], variant, release, foot, realization)
-
-
-def store_empty_footprint(
-    output: Output, variant: Variant, release: Release, realization: int | None = None
-) -> Path | UPath:
-    """Record in *variant*'s footprint folder that a release's footprint is empty: no particle reached the grid."""
-    name = FootprintStage.name
-    path = output.make_path(name, variant, str(release.id), realization)
-    return _write(path, variant.stages[name], variant, release, None, realization)
-
-
-def _write(
-    path: Path | UPath,
-    config: FootprintConfig,
-    variant: Variant,
-    release: Release,
-    foot: xr.DataArray | None,
-    realization: int | None,
-    stage: str = FootprintStage.name,
-) -> Path | UPath:
-    """
-    Write a release's footprint, made with *config*, at *path*; the empty one when *foot* is ``None``.
-
-    The file records what every result file does
-    (:func:`runtraj.identity.file_stamp`, with the hash of *variant*'s folder
-    of *stage*), and the hash of the particles it was made from.
-    """
-    stamp = file_stamp(variant.stage_hashes[stage], realization)
-    stamp[b"stilt:particles_hash"] = variant.result_hash.encode()
-    if foot is None:
-        return write_empty_footprint(path, release, config, variant.name, stamp)
-    return write_footprint(path, foot, config, stamp)
-
-
 def _transform_findings(
     check: Callable[..., Any], releases: pd.DataFrame, directory: Path | None
 ) -> list[_Finding]:
@@ -604,13 +283,4 @@ def _outside(rows: pd.DataFrame, grid: Grid) -> list[_Finding]:
     ]
 
 
-__all__ = [
-    "FootprintStage",
-    "footprint_particles",
-    "model_foot_depth",
-    "simulation_particles",
-    "stored_particles",
-    "variant_footprint",
-    "store_empty_footprint",
-    "store_footprint",
-]
+__all__ = ["FootprintStage"]

@@ -244,7 +244,7 @@ def test_each_pbl_height_moves_a_positions_only_footprint_from_hysplits(hysplit_
 @integration
 def test_pbl_height_set_replaces_hysplits_own_foot(hysplit_run, caplog):
     run, release = hysplit_run
-    with caplog.at_level("INFO", logger="stilt.footprint.stage"):
+    with caplog.at_level("INFO", logger="stilt.footprint.foot"):
         computed = footprint_particles(
             _timed(run.result, release),
             FootprintConfig(
