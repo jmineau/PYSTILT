@@ -9,7 +9,11 @@ name: Container image
 on:
   push:
     branches: [main]
-  pull_request:  # any base, so a PR stacked on another PR is checked too
+  # Every base branch, so a pull request stacked on another is checked too. `edited`
+  # covers a base change (the pull request it was stacked on merged); the job skips other edits
+  # (give a job you add the same `if:`).
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
     paths:
       - Dockerfile
       - .dockerignore
@@ -27,11 +31,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A skipped edit run gets its own group, so it cancels no real run.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
   cancel-in-progress: true
 
 jobs:
   image:
+    if: github.event.action != 'edited' || github.event.changes.base
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
