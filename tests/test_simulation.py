@@ -3,6 +3,7 @@
 import pandas as pd
 import pytest
 import xarray as xr
+from arlmet.vertical import G
 from runtraj.config import Variant
 from runtraj.models.hysplit import HysplitMetConfig
 from runtraj.output import Output
@@ -436,7 +437,7 @@ def test_enhancement_uses_the_foot_the_footprint_uses(
     import stilt.footprint.foot as foot_module
 
     def sample_met(particles, met, columns, *, z_top):  # air of 1 kg m-3
-        return particles.assign(pres=1000.0 - 9.80665 / 100 * particles["zagl"])
+        return particles.assign(pres=1000.0 - G / 100 * particles["zagl"])
 
     monkeypatch.setattr(foot_module, "sample_met", sample_met)
     config = FOOT.model_copy(
