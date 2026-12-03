@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ea5d6a67"></script>
+    <script src="../../_static/documentation_options.js?v=9059d495"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev46+g642b62b4c" />
+  <meta name="docsearch:version" content="0.1.0a32.dev47+g6c3015775" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -508,6 +508,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_particles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">Release</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">FOOTPRINT_STAGE</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span><span class="p">,</span> <span class="n">footprint_settings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
@@ -839,7 +840,7 @@
 <span class="sd">    ...     print(release.id, len(perturbed))</span>
 <span class="sd">    """</span>
     <span class="n">root</span><span class="p">,</span> <span class="n">runs</span> <span class="o">=</span> <span class="n">_runs</span><span class="p">(</span><span class="n">by_id_dir</span><span class="p">)</span>
-    <span class="n">rdata</span> <span class="o">=</span> <span class="n">_rdata</span><span class="p">()</span>
+    <span class="n">rdata</span> <span class="o">=</span> <span class="n">import_optional</span><span class="p">(</span><span class="s2">"rdata"</span><span class="p">,</span> <span class="s2">"stilt-r"</span><span class="p">)</span>
     <span class="n">params</span> <span class="o">=</span> <span class="n">_rslurm_params</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">rdata</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span>
         <span class="n">_read_simulation</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">rdata</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">smooth_factor</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span> <span class="k">for</span> <span class="n">folder</span> <span class="ow">in</span> <span class="n">runs</span>
@@ -883,18 +884,6 @@
             <span class="s2">"file STILT-R writes in every by-id folder."</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">root</span><span class="p">,</span> <span class="n">runs</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_rdata</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the rdata package, or raise with the install hint."""</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">rdata</span>
-    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-            <span class="s2">"Reading STILT-R output needs the rdata package: "</span>
-            <span class="s1">'pip install "pystilt[stilt-r]"'</span>
-        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-    <span class="k">return</span> <span class="n">rdata</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_posixct</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">attrs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">:</span>
@@ -1326,7 +1315,7 @@
             <span class="n">recorded</span><span class="p">[</span><span class="n">first</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">recorded</span><span class="p">[</span><span class="n">folder</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"HYSPLIT settings"</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">folder</span>
         <span class="p">)</span>
     <span class="n">met</span> <span class="o">=</span> <span class="n">StiltRMetConfig</span><span class="p">(</span><span class="n">met_path</span><span class="o">=</span><span class="n">_met_path</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">controls</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">met_path</span><span class="p">))</span>
-    <span class="n">rdata</span> <span class="o">=</span> <span class="n">_rdata</span><span class="p">()</span>
+    <span class="n">rdata</span> <span class="o">=</span> <span class="n">import_optional</span><span class="p">(</span><span class="s2">"rdata"</span><span class="p">,</span> <span class="s2">"stilt-r"</span><span class="p">)</span>
     <span class="n">rslurm</span> <span class="o">=</span> <span class="n">_rslurm_params</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">rdata</span><span class="p">)</span>
     <span class="n">output</span> <span class="o">=</span> <span class="n">Output</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span>
 

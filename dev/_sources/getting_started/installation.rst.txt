@@ -19,7 +19,8 @@ Optional extras
 ---------------
 
 Extras add optional features. List them in the brackets, for example
-``pip install "pystilt[visualization,geometry]"``.
+``pip install "pystilt[visualization,geometry]"``. A feature whose extra is
+not installed raises an ``ImportError`` that names the extra.
 
 .. list-table::
    :header-rows: 1
