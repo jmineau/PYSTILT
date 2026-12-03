@@ -1,5 +1,0 @@
-runtraj.transforms.AveragingKernel.apply
-========================================
-
-.. currentmodule:: runtraj.transforms
-.. automethod:: AveragingKernel.apply

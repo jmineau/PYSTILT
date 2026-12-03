@@ -1,0 +1,5 @@
+stilt.visualization.FootprintPlotAccessor.map
+=============================================
+
+.. currentmodule:: stilt.visualization
+.. automethod:: FootprintPlotAccessor.map

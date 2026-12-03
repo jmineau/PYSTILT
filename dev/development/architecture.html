@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=4e7df491"></script>
+    <script src="../_static/documentation_options.js?v=a5c6efac"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev54+gd0a161786" />
+  <meta name="docsearch:version" content="0.1.0a33.dev1+gdd5d82de4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -625,7 +625,7 @@ The parquet file holds the submitted releases’ checked rows, which the
 task’s project takes in place of <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>. <code class="docutils literal notranslate"><span class="pre">submit</span></code> returns the job
 id at once, and <code class="docutils literal notranslate"><span class="pre">run</span></code> waits by polling <code class="docutils literal notranslate"><span class="pre">sacct</span></code>.</p>
 <p>When a simulation whose particles are missing uses a met that downloads
-(the met’s <code class="docutils literal notranslate"><span class="pre">downloads</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.downloads()</span></code>), <code class="docutils literal notranslate"><span class="pre">submit</span></code> first submits
+(the met’s <code class="docutils literal notranslate"><span class="pre">downloads</span></code>, <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.downloads.html#runtraj.models.MetConfig.downloads" title="(in runtraj v0.1.0a8)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.downloads()</span></code></a>), <code class="docutils literal notranslate"><span class="pre">submit</span></code> first submits
 <code class="docutils literal notranslate"><span class="pre">fetch.sh</span></code> (<code class="docutils literal notranslate"><span class="pre">fetch_script</span></code>), one task of <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span> <span class="pre">--releases</span>
 <span class="pre">releases.parquet</span></code> with the resources of <code class="docutils literal notranslate"><span class="pre">execution.slurm.fetch</span></code>, and gives the
 array <code class="docutils literal notranslate"><span class="pre">--dependency=afterany:&lt;fetch</span> <span class="pre">job&gt;</span></code>. <code class="docutils literal notranslate"><span class="pre">afterany</span></code> because Slurm
@@ -711,7 +711,7 @@ machines, or with several projects sharing one output directory.</p>
 <p>PYSTILT keeps no separate list of which simulations have run. A simulation
 is complete when the model’s output file exists, and so does the file of
 every stage its variant uses (<code class="xref py py-attr docutils literal notranslate"><span class="pre">stilt.Simulation.is_complete</span></code>;
-<a class="reference internal" href="../reference/_api/runtraj.output.completed.html#runtraj.output.completed" title="runtraj.output.completed"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.output.completed()</span></code></a> is the one rule, for one simulation and for
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.output.completed.html#runtraj.output.completed" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.output.completed()</span></code></a> is the one rule, for one simulation and for
 many). For a variant with a footprint that is:</p>
 <ul class="simple">
 <li><p>the particle file,

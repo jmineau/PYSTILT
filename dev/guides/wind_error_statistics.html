@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=4e7df491"></script>
+    <script src="../_static/documentation_options.js?v=a5c6efac"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev54+gd0a161786" />
+  <meta name="docsearch:version" content="0.1.0a33.dev1+gdd5d82de4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -621,12 +621,12 @@ since their heights above ground are unknown.</p>
 </section>
 <section id="step-2-the-scales">
 <h2>Step 2: the scales<a class="headerlink" href="#step-2-the-scales" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../reference/_api/runtraj.meteorology.variogram.html#runtraj.meteorology.variogram" title="runtraj.meteorology.variogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">variogram()</span></code></a> builds the empirical variogram. It
+<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.meteorology.variogram.html#runtraj.meteorology.variogram" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">variogram()</span></code></a> builds the empirical variogram. It
 takes the errors, the coordinate the separation is measured in, and a
 <code class="docutils literal notranslate"><span class="pre">group</span></code> label. Only points with the same label are paired. The coordinate
 can also be two columns of longitude and latitude, and the separation is
 then the great-circle distance in kilometers.
-<a class="reference internal" href="../reference/_api/runtraj.meteorology.fit_variogram.html#runtraj.meteorology.fit_variogram" title="runtraj.meteorology.fit_variogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_variogram()</span></code></a> fits the exponential model with
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.meteorology.fit_variogram.html#runtraj.meteorology.fit_variogram" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_variogram()</span></code></a> fits the exponential model with
 σ fixed.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_variogram</span><span class="p">,</span> <span class="n">variogram</span>
@@ -674,7 +674,7 @@ at its smallest lags is the sign.</p></li>
 perturbation does not represent it.</p></li>
 </ul>
 <p>The four values go into <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> under the same names, or into
-<a class="reference internal" href="../reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="runtraj.models.hysplit.HysplitConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitConfig</span></code></a>. Look at the fits before you trust
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitConfig</span></code></a>. Look at the fits before you trust
 them:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 

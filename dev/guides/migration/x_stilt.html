@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4e7df491"></script>
+    <script src="../../_static/documentation_options.js?v=a5c6efac"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev54+gd0a161786" />
+  <meta name="docsearch:version" content="0.1.0a33.dev1+gdd5d82de4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -564,7 +564,7 @@ the ones that have an equivalent.</p>
 </tr>
 <tr class="row-even"><td><p>Per-sounding averaging kernels (<code class="docutils literal notranslate"><span class="pre">get.wgt.funcv3</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wgt.trajec.foot*.r</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> with <code class="docutils literal notranslate"><span class="pre">table:</span></code> (<a class="reference internal" href="../../reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="runtraj.transforms.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.transforms.averaging_kernel_table()</span></code></a>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> with <code class="docutils literal notranslate"><span class="pre">table:</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.transforms.averaging_kernel_table()</span></code></a>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>First-order chemistry</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">chem_lifetime</span></code></p></td>
@@ -593,8 +593,8 @@ becomes one more variant.</p></td>
 </tr>
 <tr class="row-even"><td><p>Wind error statistics from radiosondes and surface stations</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">get.uverr</span></code>, <code class="docutils literal notranslate"><span class="pre">get.siguverr</span></code>, <code class="docutils literal notranslate"><span class="pre">cal.wind.err</span></code>, <code class="docutils literal notranslate"><span class="pre">grab.raob</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/runtraj.meteorology.variogram.html#runtraj.meteorology.variogram" title="runtraj.meteorology.variogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">variogram()</span></code></a> and
-<a class="reference internal" href="../../reference/_api/runtraj.meteorology.fit_variogram.html#runtraj.meteorology.fit_variogram" title="runtraj.meteorology.fit_variogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_variogram()</span></code></a> estimate all four error
+<td><p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.meteorology.variogram.html#runtraj.meteorology.variogram" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">variogram()</span></code></a> and
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.meteorology.fit_variogram.html#runtraj.meteorology.fit_variogram" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_variogram()</span></code></a> estimate all four error
 settings. X-STILT estimates only <code class="docutils literal notranslate"><span class="pre">siguverr</span></code> and fixes the others.
 The met is sampled at the observations with <code class="docutils literal notranslate"><span class="pre">arlmet.sample_points</span></code>
 instead of one HYSPLIT run per sonde, and sondes come from IGRA2

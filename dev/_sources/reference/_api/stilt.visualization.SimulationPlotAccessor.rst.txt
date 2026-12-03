@@ -1,0 +1,29 @@
+﻿stilt.visualization.SimulationPlotAccessor
+==========================================
+
+.. currentmodule:: stilt.visualization
+
+
+
+
+
+
+.. class-signature:: stilt.visualization.SimulationPlotAccessor
+
+
+.. class-parameters:: stilt.visualization.SimulationPlotAccessor
+
+
+
+
+
+Methods
+-------
+
+.. autosummary::
+   :toctree:
+
+   ~SimulationPlotAccessor.map
+
+
+

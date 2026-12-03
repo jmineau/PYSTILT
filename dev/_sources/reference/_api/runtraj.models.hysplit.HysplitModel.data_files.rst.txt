@@ -1,5 +1,0 @@
-runtraj.models.hysplit.HysplitModel.data\_files
-===============================================
-
-.. currentmodule:: runtraj.models.hysplit
-.. automethod:: HysplitModel.data_files

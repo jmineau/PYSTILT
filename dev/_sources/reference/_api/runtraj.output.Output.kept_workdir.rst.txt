@@ -1,5 +1,0 @@
-runtraj.output.Output.kept\_workdir
-===================================
-
-.. currentmodule:: runtraj.output
-.. automethod:: Output.kept_workdir

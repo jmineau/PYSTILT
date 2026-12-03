@@ -1,6 +1,0 @@
-﻿runtraj.exceptions.WorkerDiedError
-==================================
-
-.. currentmodule:: runtraj.exceptions
-
-.. autoexception:: WorkerDiedError

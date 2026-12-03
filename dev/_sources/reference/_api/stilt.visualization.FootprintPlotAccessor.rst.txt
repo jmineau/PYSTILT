@@ -1,0 +1,30 @@
+﻿stilt.visualization.FootprintPlotAccessor
+=========================================
+
+.. currentmodule:: stilt.visualization
+
+
+
+
+
+
+.. class-signature:: stilt.visualization.FootprintPlotAccessor
+
+
+.. class-parameters:: stilt.visualization.FootprintPlotAccessor
+
+
+
+
+
+Methods
+-------
+
+.. autosummary::
+   :toctree:
+
+   ~FootprintPlotAccessor.facet
+   ~FootprintPlotAccessor.map
+
+
+

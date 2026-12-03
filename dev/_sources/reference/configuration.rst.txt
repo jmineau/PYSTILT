@@ -69,7 +69,7 @@ HYSPLIT
 ~~~~~~~
 
 The keys of the ``hysplit`` block under ``models:``, the transport model's
-settings (:doc:`hysplit`). They are the defaults of every variant that runs
+settings (:doc:`runtraj:reference/hysplit`). They are the defaults of every variant that runs
 HYSPLIT, and a variant may override any of them by writing the key itself.
 Left out, the block is HYSPLIT with the defaults below, which are HYSPLIT's
 own. ``n_hours`` has no default, and ``capemin``, ``kblt``, ``kmixd``,
@@ -283,7 +283,7 @@ The settings that shape a run's particles belong to the transport model,
 and are written in its block under ``models:`` (``hysplit`` when the config
 has no ``models``). HYSPLIT's are in
 :class:`runtraj.models.hysplit.HysplitConfig`, under HYSPLIT's names (see
-:doc:`hysplit`). Each model's block holds all of its settings, the ones
+:doc:`runtraj:reference/hysplit`). Each model's block holds all of its settings, the ones
 PYSTILT reads itself among them (``n_hours`` and ``seed``): nothing passes
 from one model's block to another's.
 

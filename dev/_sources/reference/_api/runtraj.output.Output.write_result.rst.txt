@@ -1,5 +1,0 @@
-runtraj.output.Output.write\_result
-===================================
-
-.. currentmodule:: runtraj.output
-.. automethod:: Output.write_result

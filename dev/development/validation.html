@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=4e7df491"></script>
+    <script src="../_static/documentation_options.js?v=a5c6efac"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev54+gd0a161786" />
+  <meta name="docsearch:version" content="0.1.0a33.dev1+gdd5d82de4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -510,7 +510,7 @@ reasons are in <a class="reference internal" href="architecture.html"><span clas
 </section>
 <section id="met-sampled-at-particle-positions">
 <h2>Met sampled at particle positions<a class="headerlink" href="#met-sampled-at-particle-positions" title="Link to this heading">#</a></h2>
-<p><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code> reads <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, <code class="docutils literal notranslate"><span class="pre">dens</span></code>, <code class="docutils literal notranslate"><span class="pre">pres</span></code> and
+<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a> reads <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, <code class="docutils literal notranslate"><span class="pre">dens</span></code>, <code class="docutils literal notranslate"><span class="pre">pres</span></code> and
 <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> from the met files at each particle’s position. On two 6-hour HRRR
 runs from Salt Lake City (<code class="docutils literal notranslate"><span class="pre">tests/integration/test_sample_met.py</span></code> in
 runtraj), against HYSPLIT’s own columns:</p>
@@ -651,7 +651,7 @@ particles (<code class="docutils literal notranslate"><span class="pre">tests/in
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">richardson</span></code> is HYSPLIT’s own method ported
-(<code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code>): the height it finds, kept at
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a>): the height it finds, kept at
 least 150 m, has a median ratio of 0.999 to 1.000 to the <code class="docutils literal notranslate"><span class="pre">mlht</span></code> HYSPLIT
 wrote, and 73 to 94 % of rows are within 2 %; the lowest 5 % of ratios
 are 0.77 to 0.94, for reasons not yet looked into. With it, what is left of the

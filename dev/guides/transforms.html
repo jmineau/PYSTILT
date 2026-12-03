@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=4e7df491"></script>
+    <script src="../_static/documentation_options.js?v=a5c6efac"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev54+gd0a161786" />
+  <meta name="docsearch:version" content="0.1.0a33.dev1+gdd5d82de4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -566,7 +566,7 @@ was made with.</p>
 </pre></div>
 </div>
 <dl>
-<dt><code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> (<a class="reference internal" href="../reference/_api/runtraj.transforms.AveragingKernel.html#runtraj.transforms.AveragingKernel" title="runtraj.transforms.AveragingKernel"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.AveragingKernel</span></code></a>)</dt><dd><p>Multiplies each particle’s weight by the kernel, interpolated to the
+<dt><code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.AveragingKernel.html#runtraj.transforms.AveragingKernel" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.AveragingKernel</span></code></a>)</dt><dd><p>Multiplies each particle’s weight by the kernel, interpolated to the
 particle’s release height (<code class="docutils literal notranslate"><span class="pre">release_height</span></code>). The <code class="docutils literal notranslate"><span class="pre">levels</span></code> are in
 meters in the release’s vertical reference: above ground, or above sea level for a
 release built with <code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>. For a kernel on pressure
@@ -574,7 +574,7 @@ levels (hPa), set <code class="docutils literal notranslate"><span class="pre">c
 keeps its end values. Fold any instrument-specific factor, such as
 TCCON’s wet-air scaling, into <code class="docutils literal notranslate"><span class="pre">values</span></code>. Adds an <code class="docutils literal notranslate"><span class="pre">ak_weight</span></code> column.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">pressure_weighting</span></code> (<a class="reference internal" href="../reference/_api/runtraj.transforms.PressureWeighting.html#runtraj.transforms.PressureWeighting" title="runtraj.transforms.PressureWeighting"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.PressureWeighting</span></code></a>)</dt><dd><p>Weights each particle by the share of the column’s air mass it stands
+<dt><code class="docutils literal notranslate"><span class="pre">pressure_weighting</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.PressureWeighting.html#runtraj.transforms.PressureWeighting" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.PressureWeighting</span></code></a>)</dt><dd><p>Weights each particle by the share of the column’s air mass it stands
 for. A column instrument averages over air mass. HYSPLIT releases
 column particles evenly in height, so an unweighted mean gives too much
 weight to the thin air near the column top.</p>
@@ -607,11 +607,11 @@ starts above the ground still measures the air below it, so that
 particle carries the whole sub-column. Start the release at or near
 the surface unless that is what you want.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">first_order_lifetime</span></code> (<a class="reference internal" href="../reference/_api/runtraj.transforms.FirstOrderLifetime.html#runtraj.transforms.FirstOrderLifetime" title="runtraj.transforms.FirstOrderLifetime"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.FirstOrderLifetime</span></code></a>)</dt><dd><p>Multiplies the weight by <span class="math notranslate nohighlight">\(\exp(-\text{age} / \tau)\)</span>, where
+<dt><code class="docutils literal notranslate"><span class="pre">first_order_lifetime</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.FirstOrderLifetime.html#runtraj.transforms.FirstOrderLifetime" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.FirstOrderLifetime</span></code></a>)</dt><dd><p>Multiplies the weight by <span class="math notranslate nohighlight">\(\exp(-\text{age} / \tau)\)</span>, where
 <span class="math notranslate nohighlight">\(\tau\)</span> is <code class="docutils literal notranslate"><span class="pre">lifetime_hours</span></code>. The age is the particle’s time since
 release, its <code class="docutils literal notranslate"><span class="pre">age</span></code> column.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">dry_deposition</span></code> (<a class="reference internal" href="../reference/_api/runtraj.transforms.DryDeposition.html#runtraj.transforms.DryDeposition" title="runtraj.transforms.DryDeposition"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.DryDeposition</span></code></a>)</dt><dd><p>Multiplies the weight by the fraction of a depositing tracer that survives
+<dt><code class="docutils literal notranslate"><span class="pre">dry_deposition</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.DryDeposition.html#runtraj.transforms.DryDeposition" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.DryDeposition</span></code></a>)</dt><dd><p>Multiplies the weight by the fraction of a depositing tracer that survives
 from the particle’s position to the release. Use it for a soluble gas
 or a fine aerosol. While a particle is below <code class="docutils literal notranslate"><span class="pre">surface_layer_depth</span></code>,
 the tracer is lost at the rate <code class="docutils literal notranslate"><span class="pre">velocity</span></code> (m/s) divided by that depth,
@@ -630,11 +630,11 @@ night, 30 m gave a surviving fraction of 0.53 after 6 h and 75 m gave
 <code class="docutils literal notranslate"><span class="pre">outdt:</span> <span class="pre">0</span></code>, the default. It refuses hourly particles, which do not say
 how long a particle stayed near the ground. Wet removal and
 gravitational settling are not included.
-<a class="reference internal" href="../reference/_api/runtraj.transforms.dry_deposition_survival.html#runtraj.transforms.dry_deposition_survival" title="runtraj.transforms.dry_deposition_survival"><code class="xref py py-func docutils literal notranslate"><span class="pre">dry_deposition_survival()</span></code></a> gives the surviving
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.dry_deposition_survival.html#runtraj.transforms.dry_deposition_survival" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">dry_deposition_survival()</span></code></a> gives the surviving
 fraction for each row of the particle table, if you want the particles
 rather than a footprint.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">oxidation</span></code> (<a class="reference internal" href="../reference/_api/runtraj.transforms.Oxidation.html#runtraj.transforms.Oxidation" title="runtraj.transforms.Oxidation"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.Oxidation</span></code></a>)</dt><dd><p>Multiplies the weight by the fraction of the tracer that survives a reaction
+<dt><code class="docutils literal notranslate"><span class="pre">oxidation</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.Oxidation.html#runtraj.transforms.Oxidation" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.transforms.Oxidation</span></code></a>)</dt><dd><p>Multiplies the weight by the fraction of the tracer that survives a reaction
 with an oxidant on its way from the particle’s position to the
 release. Use it for a species lost mainly to OH, such as CO or ethane.
 At each row the loss rate is <span class="math notranslate nohighlight">\(k(T) [X]\)</span>: the rate constant
@@ -659,7 +659,7 @@ footprint changes by less than 0.1 %.</p>
 <h3>Other losses<a class="headerlink" href="#other-losses" title="Link to this heading">#</a></h3>
 <p>Any loss whose rate you can compute at every row works the same way, as
 long as the rate does not depend on how much tracer the particle carries.
-<a class="reference internal" href="../reference/_api/runtraj.transforms.survival.html#runtraj.transforms.survival" title="runtraj.transforms.survival"><code class="xref py py-func docutils literal notranslate"><span class="pre">survival()</span></code></a> takes a rate per row, in s⁻¹, and
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.survival.html#runtraj.transforms.survival" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">survival()</span></code></a> takes a rate per row, in s⁻¹, and
 returns the fraction that reaches the release; the built-in lifetime,
 deposition and oxidation transforms are special cases of it. Use it in your
 own transform for rain-out, photolysis, or a lifetime from a chemistry
@@ -683,7 +683,7 @@ footprint’s block:</p>
 </div>
 <p>The table has a <code class="docutils literal notranslate"><span class="pre">release</span></code> column with the release id, and one row per
 kernel point with its <code class="docutils literal notranslate"><span class="pre">level</span></code> and <code class="docutils literal notranslate"><span class="pre">value</span></code>. Build it with
-<a class="reference internal" href="../reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="runtraj.transforms.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a> from the releases you
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a> from the releases you
 added and the kernels in your product, and add it to the project:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">averaging_kernel_table</span>
 
@@ -765,7 +765,7 @@ import path. The other keys are the model’s fields:</p>
 <h3>What a transform may do<a class="headerlink" href="#what-a-transform-may-do" title="Link to this heading">#</a></h3>
 <p>The footprint is gridded from <code class="docutils literal notranslate"><span class="pre">foot</span></code> times <code class="docutils literal notranslate"><span class="pre">weight</span></code>, so a transform
 changes the footprint by multiplying <code class="docutils literal notranslate"><span class="pre">weight</span></code>, with
-<a class="reference internal" href="../reference/_api/runtraj.transforms.weigh.html#runtraj.transforms.weigh" title="runtraj.transforms.weigh"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.transforms.weigh()</span></code></a>. It may add columns as well, such as a
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.weigh.html#runtraj.transforms.weigh" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.transforms.weigh()</span></code></a>. It may add columns as well, such as a
 chemistry step’s per-particle concentrations. <code class="docutils literal notranslate"><span class="pre">sim.background</span></code> reads
 each particle’s weight at its endpoint, and <code class="docutils literal notranslate"><span class="pre">sim.transport_error</span></code>
 weights its enhancements the same way as the footprint, so a transform that
@@ -774,7 +774,7 @@ not the background’s weights.</p>
 <p>A few rules keep custom transforms working everywhere:</p>
 <ul class="simple">
 <li><p><strong>Return a copy.</strong> <code class="docutils literal notranslate"><span class="pre">sim.particles</span></code> must still hold the unweighted
-particles after a footprint is made. <a class="reference internal" href="../reference/_api/runtraj.transforms.weigh.html#runtraj.transforms.weigh" title="runtraj.transforms.weigh"><code class="xref py py-func docutils literal notranslate"><span class="pre">weigh()</span></code></a>
+particles after a footprint is made. <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.weigh.html#runtraj.transforms.weigh" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">weigh()</span></code></a>
 returns one.</p></li>
 <li><p><strong>Make it importable wherever it runs.</strong> Workers open the project from
 <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, so <code class="docutils literal notranslate"><span class="pre">mypkg</span></code> must be installed on the Slurm nodes or in
@@ -803,11 +803,11 @@ PYSTILT writes it back out to the footprint folder’s <code class="docutils lit
 and to each footprint file. A config that names a plain class fails to
 load. The Python <code class="docutils literal notranslate"><span class="pre">transforms=</span></code> argument takes any object with <code class="docutils literal notranslate"><span class="pre">apply</span></code>.</p>
 <p>The functions the built-ins use are public in <code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.transforms</span></code>:
-<a class="reference internal" href="../reference/_api/runtraj.transforms.weigh.html#runtraj.transforms.weigh" title="runtraj.transforms.weigh"><code class="xref py py-func docutils literal notranslate"><span class="pre">weigh()</span></code></a>,
-<a class="reference internal" href="../reference/_api/runtraj.transforms.release_coordinate.html#runtraj.transforms.release_coordinate" title="runtraj.transforms.release_coordinate"><code class="xref py py-func docutils literal notranslate"><span class="pre">release_coordinate()</span></code></a>,
-<a class="reference internal" href="../reference/_api/runtraj.transforms.particle_pwf.html#runtraj.transforms.particle_pwf" title="runtraj.transforms.particle_pwf"><code class="xref py py-func docutils literal notranslate"><span class="pre">particle_pwf()</span></code></a>,
-<a class="reference internal" href="../reference/_api/runtraj.transforms.ak_weights.html#runtraj.transforms.ak_weights" title="runtraj.transforms.ak_weights"><code class="xref py py-func docutils literal notranslate"><span class="pre">ak_weights()</span></code></a>, and
-<a class="reference internal" href="../reference/_api/runtraj.transforms.survival.html#runtraj.transforms.survival" title="runtraj.transforms.survival"><code class="xref py py-func docutils literal notranslate"><span class="pre">survival()</span></code></a>. Build on them before writing your own
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.weigh.html#runtraj.transforms.weigh" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">weigh()</span></code></a>,
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.release_coordinate.html#runtraj.transforms.release_coordinate" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">release_coordinate()</span></code></a>,
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.particle_pwf.html#runtraj.transforms.particle_pwf" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">particle_pwf()</span></code></a>,
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.ak_weights.html#runtraj.transforms.ak_weights" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">ak_weights()</span></code></a>, and
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.survival.html#runtraj.transforms.survival" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">survival()</span></code></a>. Build on them before writing your own
 weighting from scratch.</p>
 </section>
 </section>

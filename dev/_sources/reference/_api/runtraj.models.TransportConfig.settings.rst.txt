@@ -1,5 +1,0 @@
-runtraj.models.TransportConfig.settings
-=======================================
-
-.. currentmodule:: runtraj.models
-.. automethod:: TransportConfig.settings

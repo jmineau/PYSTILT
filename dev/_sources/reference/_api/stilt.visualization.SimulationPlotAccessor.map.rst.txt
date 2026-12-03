@@ -1,0 +1,5 @@
+stilt.visualization.SimulationPlotAccessor.map
+==============================================
+
+.. currentmodule:: stilt.visualization
+.. automethod:: SimulationPlotAccessor.map

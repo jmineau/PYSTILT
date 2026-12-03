@@ -5,8 +5,9 @@ Every public class and function, grouped by what it is for. To find out how
 to do something, start with the :doc:`../guides/index` instead.
 
 :doc:`core`
-   ``Project``, releases, simulations, particles, footprints, the
-   background and transport error, spatial geometries, and sampling.
+   ``Project``, releases, simulations, particles, footprints and their
+   plots, the Jacobian, the background and transport error, spatial
+   geometries, sampling, and exceptions.
 
 :doc:`particles`
    The particle table a transport model run gives: its columns and units.
@@ -17,29 +18,15 @@ to do something, start with the :doc:`../guides/index` instead.
 :doc:`configuration`
    Every ``config.yaml`` option.
 
-:doc:`meteorology`
-   Finding, downloading, and cropping meteorology files.
-
-:doc:`execution`
-   Running simulations locally or on Slurm.
-
-:doc:`transforms`
-   Particle weighting: averaging kernels, pressure weighting, and the loss
-   of a species to decay, deposition, or oxidation.
-
 :doc:`observations`
    Column, satellite and mobile measurements: product readers and their
    columns, sounding selection, releases from soundings and from tracks,
    slant geometry, the modeled column, and plume backgrounds.
 
-:doc:`project`
-   The project, its simulations, and the output directory.
-
-:doc:`hysplit`
-   The low-level HYSPLIT driver.
-
-:doc:`exceptions`
-   The exceptions PYSTILT raises.
+`runtraj's API reference <https://jmineau.github.io/runtraj/stable/reference/index.html>`_
+   The particle runs are runtraj's, and so are the classes and functions
+   behind them: the output directory, running locally or on a scheduler,
+   HYSPLIT, meteorology, particle transforms, and the exceptions.
 
 .. toctree::
    :maxdepth: 2
@@ -48,10 +35,4 @@ to do something, start with the :doc:`../guides/index` instead.
    particles
    layout
    configuration
-   meteorology
-   execution
-   transforms
    observations
-   project
-   hysplit
-   exceptions

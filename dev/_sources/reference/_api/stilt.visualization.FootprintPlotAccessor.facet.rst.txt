@@ -1,0 +1,5 @@
+stilt.visualization.FootprintPlotAccessor.facet
+===============================================
+
+.. currentmodule:: stilt.visualization
+.. automethod:: FootprintPlotAccessor.facet

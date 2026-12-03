@@ -1,6 +1,0 @@
-﻿runtraj.models.hysplit.run\_hycs\_std
-=====================================
-
-.. currentmodule:: runtraj.models.hysplit
-
-.. autofunction:: run_hycs_std

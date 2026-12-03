@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=4e7df491"></script>
+    <script src="../../../_static/documentation_options.js?v=a5c6efac"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev54+gd0a161786" />
+  <meta name="docsearch:version" content="0.1.0a33.dev1+gdd5d82de4" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -481,8 +481,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model</span>
 
 
-<div class="viewcode-block" id="run_model">
-<a class="viewcode-back" href="../../../reference/_api/runtraj.models.run_model.html#runtraj.models.run_model">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">run_model</span><span class="p">(</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span>
@@ -527,8 +525,7 @@
 <span class="sd">        no result (``NO_PARTICLE_DATA``, ``NO_CONCENTRATION_DATA``); or if where the particles of a column or multipoint</span>
 <span class="sd">        release started is not known (``NO_RELEASE_ROWS``).</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_run_one</span><span class="p">(</span><span class="n">get_model</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="n">workdir</span><span class="p">,</span> <span class="n">timeout</span><span class="p">)</span></div>
-
+    <span class="k">return</span> <span class="n">_run_one</span><span class="p">(</span><span class="n">get_model</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="n">workdir</span><span class="p">,</span> <span class="n">timeout</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_run_one</span><span class="p">(</span>
@@ -650,7 +647,7 @@
 
 
 <div class="viewcode-block" id="run_trajectories">
-<a class="viewcode-back" href="../../../reference/_api/stilt.run_trajectories.html#runtraj.models.run_trajectories">[docs]</a>
+<a class="viewcode-back" href="../../../reference/_api/stilt.run_trajectories.html#stilt.run_trajectories">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">run_trajectories</span><span class="p">(</span>
     <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span>
     <span class="n">met</span><span class="p">:</span> <span class="n">BaseModel</span> <span class="o">|</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
