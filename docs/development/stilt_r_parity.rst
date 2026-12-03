@@ -269,7 +269,8 @@ particles, 24 h backward, HRRR, ``krand=2`` and ``seed=42``, the same v5.1.0
 ``hycs_std`` on both sides). For each release, the PYSTILT trajectory was
 compared with a separate STILT-R ``calc_trajectory`` run, and the PYSTILT
 footprint with STILT-R's ``calc_footprint`` of the same particles, at 0.01°,
-0.05°, and 0.1°. All 200 releases matched.
+0.05°, and 0.1°. All 200 releases matched. The comparison ran in June 2026,
+on PYSTILT 0.1.0a4 and STILT-R ``0e290a6``.
 
 .. list-table::
    :header-rows: 1
@@ -299,6 +300,23 @@ the same file both at the top level (as a symlink) and in a ``YYYY/MM/``
 subdirectory, and older STILT-R listed it twice. The pinned commit also
 lists the next met file for a run that ends partway through a file
 (`uataq/stilt#149 <https://github.com/uataq/stilt/pull/149>`_), as PYSTILT does.
+
+The releases are in ``tests/r_stilt/wbb/releases.csv``, and
+``tests/r_stilt/wbb/compare.py`` reruns the comparison with the current code
+and the pinned STILT-R commit. It needs what the fidelity tests need, and
+HRRR ARL files for 2016 to 2024 named as NOAA's archive names them. Each
+call compares one release, so a scheduler can run them at once; from the
+repository root:
+
+.. code-block:: bash
+
+   python -m tests.r_stilt.wbb.compare 0 --met-dir /data/hrrr --out results
+   python -m tests.r_stilt.wbb.compare --summary results   # the worst of each quantity
+
+Rerun in December 2026 on three of the releases (rows 0, 100 and 150),
+against STILT-R ``278b1ef6``, it gave particles that differ by round-off
+(relative ``4.7e-16``), the same nonzero cells, cells within ``6.0e-8`` and
+totals within ``1.3e-7``.
 
 Moving to a newer STILT-R commit
 --------------------------------
