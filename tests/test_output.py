@@ -10,9 +10,10 @@ import xarray as xr
 import yaml
 from runtraj.identity import settings_hash, stage_hash
 from runtraj.output import Output, completed
+from runtraj.particles import read_particles
 from scipy import sparse
 
-from stilt.footprint import Jacobian, jacobian, open_footprints
+from stilt.footprint import Jacobian, jacobian, open_footprints, read_footprint
 from stilt.footprint.config import FootprintConfig, footprint_settings
 from stilt.footprint.grid import Grid
 from stilt.footprint.stage import store_empty_footprint, store_footprint
@@ -831,3 +832,45 @@ def test_a_stored_footprint_says_what_made_it(tmp_path):
     back = read_footprint(nc)
     assert back is not None
     assert back.attrs["stilt_particles_hash"] == FEET.result_hash
+
+
+# ---------------------------------------------------------------------------
+# An object store
+# ---------------------------------------------------------------------------
+
+
+def test_output_on_an_object_store_writes_lists_and_reads(store):
+    """
+    The same Output code reads and writes a URL such as ``s3://bucket/output``.
+
+    Listings go through fsspec, files are put directly, and pyarrow reads
+    through the store's filesystem (a local S3 server, moto).
+    """
+    out = Output(f"{store}/output/")
+    assert str(out.directory) == f"{store}/output"
+    release = release_at()
+    rid = str(release.id)
+
+    path = write_one(out, VARIANT, release)
+    assert str(path).startswith("s3://")
+    assert out.present("particles", VARIANT) == {rid}
+    assert out.hashes("particles") == {
+        out.folder("particles", VARIANT).name[len("settings=") :]: VARIANT.result_hash  # type: ignore[union-attr]
+    }
+    particles = read_particles(path)
+    assert len(particles) == len(fake_particles(release))
+    assert out.table("particles", VARIANT).num_rows == len(particles)
+
+    foot = fake_footprint(release)
+    store_footprint(out, FEET, foot)
+    assert out.present("footprint", FEET) == {rid}
+    back = read_footprint(out.path("footprint", FEET, rid))  # type: ignore[arg-type]
+    assert back is not None
+    assert float(abs(back - foot).max()) < 1e-6
+    ds = open_footprints([out.path("footprint", FEET, rid)])  # type: ignore[list-item]
+    assert float(ds.foot.sum()) == pytest.approx(float(foot.sum()), rel=1e-6)
+
+    later = release_at(hour=18)
+    store_empty_footprint(out, FEET, later)
+    assert out.present("footprint", FEET) == {rid, str(later.id)}
+    assert read_footprint(out.path("footprint", FEET, str(later.id))) is None  # type: ignore[arg-type]

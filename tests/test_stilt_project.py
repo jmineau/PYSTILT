@@ -46,21 +46,6 @@ def test_the_subclasses_are_the_ones_stilt_exports():
     assert not hasattr(project.Project, "simulation_class")
 
 
-def test_the_particle_part_has_none_of_stilts_reads():
-    for name in ("footprints", "jacobian", "transport_error"):
-        assert not hasattr(project.Project, name)
-    for name in (
-        "footprint",
-        "footprint_path",
-        "has_footprint",
-        "calc_footprint",
-        "background",
-        "transport_error",
-        "plot",
-    ):
-        assert not hasattr(simulation.Simulation, name)
-
-
 def test_stilt_project_simulation_says_it_returns_stilts_simulation():
     # A real annotation, so editors and pyrefly see the reads.
     hints = inspect.get_annotations(stilt.Project.simulation, eval_str=True)

@@ -3,6 +3,7 @@
 import datetime as dt
 import os
 import shutil
+import uuid
 from pathlib import Path
 
 import pytest
@@ -230,3 +231,44 @@ def rscript(r_stilt_dir) -> str:
     if not exe:
         pytest.skip("Rscript not found on PATH.")
     return exe
+
+
+# ---------------------------------------------------------------------------
+# Object store (a local S3 server; skip when s3fs or moto is not installed)
+# ---------------------------------------------------------------------------
+
+S3_BUCKET = "pystilt-test"
+
+
+@pytest.fixture(scope="module")
+def s3_server():
+    """A local S3 server for the module, with the credentials and endpoint boto reads."""
+    pytest.importorskip("s3fs")
+    moto_server = pytest.importorskip("moto.server")
+    import boto3
+    import s3fs
+
+    server = moto_server.ThreadedMotoServer(port=0, verbose=False)
+    server.start()
+    _, port = server.get_host_and_port()
+    names = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_DEFAULT_REGION")
+    saved = {k: os.environ.get(k) for k in (*names, "AWS_ENDPOINT_URL")}
+    os.environ.update(dict.fromkeys(names[:2], "testing"))
+    os.environ["AWS_DEFAULT_REGION"] = "us-east-1"
+    os.environ["AWS_ENDPOINT_URL"] = f"http://127.0.0.1:{port}"
+    s3fs.S3FileSystem.clear_instance_cache()
+    boto3.client("s3").create_bucket(Bucket=S3_BUCKET)
+    yield
+    server.stop()
+    s3fs.S3FileSystem.clear_instance_cache()
+    for key, value in saved.items():
+        if value is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = value
+
+
+@pytest.fixture
+def store(s3_server) -> str:
+    """A fresh folder on the S3 server."""
+    return f"s3://{S3_BUCKET}/{uuid.uuid4().hex}"

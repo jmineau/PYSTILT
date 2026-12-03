@@ -6,11 +6,16 @@ import pytest
 import xarray as xr
 
 import stilt
-from stilt.footprint._paris import _particle_locations
+from tests.fixtures.paris import (
+    LAT,
+    LON,
+    RELEASE_ID,
+    RELEASE_TIME,
+    exits_table,
+    layered,
+    locations,
+)
 from tests.fixtures.particles import random_walk
-
-RELEASE_TIME = pd.Timestamp("2024-01-15 18:00")
-RELEASE_ID = "202401151800_-111.85_40.77_5"
 
 
 @pytest.fixture
@@ -40,20 +45,6 @@ def particles():
 def footprint(particles, release, paris_grid):
     """An hourly footprint of the random walk, as PYSTILT makes it."""
     return stilt.calc_footprint(particles, release, paris_grid)
-
-
-def layered(hours_back, *, dim="time", lat=(40.5, 41.5), lon=(-112.5, -111.5)):
-    """A footprint with a layer starting each of *hours_back* hours before the release time; its value is that number."""
-    hours_back = sorted(hours_back, reverse=True)  # layers in time order
-    starts = RELEASE_TIME - pd.to_timedelta(hours_back, unit="h")
-    values = np.array(hours_back, dtype=float)[:, None, None] * np.ones(
-        (1, len(lat), len(lon))
-    )
-    return xr.DataArray(
-        values,
-        dims=(dim, "lat", "lon"),
-        coords={"time": (dim, starts), "lat": list(lat), "lon": list(lon)},
-    ).assign_coords(release=RELEASE_ID)
 
 
 def test_the_hour_before_the_release_time_is_h_back_1():
@@ -154,21 +145,6 @@ def test_a_footprint_without_its_release_is_refused():
 
 
 # A grid of 4 longitudes (-113 to -109) by 3 latitudes (40 to 43), 1 degree cells.
-LON = (-112.5, -111.5, -110.5, -109.5)
-LAT = (40.5, 41.5, 42.5)
-
-
-def exits_table(rows):
-    """A table of grid exits from (particle, edge, lon, lat, zagl) tuples."""
-    return pd.DataFrame(rows, columns=["particle", "edge", "lon", "lat", "zagl"])
-
-
-def locations(exits, n_particles, lat=LAT, lon=LON):
-    """The particle_locations variables of *exits* on a grid of *lat* by *lon* centers, as a dataset."""
-    variables = _particle_locations(exits, n_particles, np.array(lat), np.array(lon))
-    return xr.Dataset(variables, coords={"latitude": list(lat), "longitude": list(lon)})
-
-
 def test_particle_locations_count_each_exit_by_cell_and_height():
     exits = exits_table(
         [

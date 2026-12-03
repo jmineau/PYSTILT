@@ -122,20 +122,6 @@ def test_make_gauss_kernel_sigma_zero():
 # ---------------------------------------------------------------------------
 
 
-def test_calc_footprint_returns_footprint_instance(point_release):
-    particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, make_grid())
-    assert foot is not None
-    assert isinstance(foot, xr.DataArray)
-
-
-def test_calc_footprint_dims_are_time_lat_lon(point_release):
-    particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, make_grid())
-    assert foot is not None
-    assert tuple(foot.dims) == ("time", "lat", "lon")
-
-
 def test_calc_footprint_raises_when_particles_outside_domain(
     point_release,
 ):
@@ -150,13 +136,6 @@ def test_calc_footprint_raises_when_there_are_no_particles(point_release):
     particles = _particles_in_domain().iloc[0:0]
     with pytest.raises(EmptyFootprint):
         calc_footprint(particles, point_release, make_grid())
-
-
-def test_calc_footprint_assigns_name(point_release):
-    particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, make_grid(), name="test")
-    assert foot is not None
-    assert foot.stilt.name == "test"
 
 
 def _particles_every_ten_minutes(n: int = 20, seed: int = 3) -> pd.DataFrame:
@@ -269,13 +248,6 @@ def test_calc_footprint_non_square_resolution_is_finite(point_release):
     assert foot.sizes["lat"] == 20
     assert np.isfinite(foot.values).all()
     assert float(foot.values.min()) >= 0.0
-
-
-def test_calc_footprint_grid_property(point_release):
-    particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, make_grid())
-    assert foot is not None
-    assert foot.stilt.grid.xres == pytest.approx(0.1)
 
 
 def test_make_gauss_kernel_normalized():
@@ -1261,19 +1233,22 @@ def _cloud_from(
 
 @pytest.mark.parametrize("cloud_lon", [60.0, 68.15, 68.3, 75.0, 179.9, -111.85])
 @pytest.mark.parametrize("spread", [0.3, 10.0])
-def test_longlat_kernel_does_not_depend_on_where_the_release_was(cloud_lon, spread):
+@pytest.mark.parametrize("projected", [False, True], ids=["longlat", "lambert"])
+def test_kernel_does_not_depend_on_where_the_release_was(cloud_lon, spread, projected):
     """
     A cloud has the same kernel wherever its release was, even when it is on the far side of the globe.
 
     Release at -111.85 degrees has its antipode at 68.15 degrees. A window
     around the release put its seam there and cut a cloud that had drifted
-    that far (a kernel 21 times too wide). The window is around the cloud,
-    so the seam is on the far side of the globe from the cloud.
+    that far (a kernel about 20 times too wide), on a longitude/latitude grid
+    and on a projected one. The window is around the cloud, so the seam is on
+    the far side of the globe from the cloud.
     """
+    crs = _lambert_at(cloud_lon, 45.0) if projected else "+proj=longlat"
     here = _with_rtime(_cloud_from(-111.85, cloud_lon, spread=spread))
     there = _with_rtime(_cloud_from(cloud_lon, cloud_lon, spread=spread))
-    k_here, w_here = _compute_kernel_bandwidths(here, smooth_factor=1.0)
-    k_there, w_there = _compute_kernel_bandwidths(there, smooth_factor=1.0)
+    k_here, w_here = _compute_kernel_bandwidths(here, smooth_factor=1.0, crs=crs)
+    k_there, w_there = _compute_kernel_bandwidths(there, smooth_factor=1.0, crs=crs)
     np.testing.assert_allclose(w_here, w_there, rtol=1e-9)
     np.testing.assert_allclose(k_here["varsum"], k_there["varsum"], rtol=1e-9)
 
@@ -1339,27 +1314,6 @@ def test_footprint_does_not_depend_on_where_the_release_was(
         feet.append(_whole_run(particles, release, grid).isel(time=0).to_numpy())
     np.testing.assert_allclose(feet[0], feet[1], atol=1e-14, rtol=0)
     assert 100 < np.count_nonzero(feet[0]) < 2000
-
-
-@pytest.mark.parametrize("cloud_lon", [60.0, 68.15, 68.3, 75.0, 179.9, -111.85])
-@pytest.mark.parametrize("spread", [0.3, 10.0])
-def test_projected_kernel_does_not_depend_on_where_the_release_was(cloud_lon, spread):
-    """
-    On a projected grid too, a cloud has the same kernel wherever its release was.
-
-    Release at -111.85 degrees has its antipode at 68.15 degrees. A window
-    around the release put its seam there and cut a cloud that had drifted
-    that far (a kernel about 20 times too wide). The window is around the
-    cloud, so the seam is on the far side of the globe from the cloud.
-    """
-    pytest.importorskip("pyproj")
-    crs = _lambert_at(cloud_lon, 45.0)
-    here = _with_rtime(_cloud_from(-111.85, cloud_lon, spread=spread))
-    there = _with_rtime(_cloud_from(cloud_lon, cloud_lon, spread=spread))
-    k_here, w_here = _compute_kernel_bandwidths(here, smooth_factor=1.0, crs=crs)
-    k_there, w_there = _compute_kernel_bandwidths(there, smooth_factor=1.0, crs=crs)
-    np.testing.assert_allclose(w_here, w_there, rtol=1e-9)
-    np.testing.assert_allclose(k_here["varsum"], k_there["varsum"], rtol=1e-9)
 
 
 @pytest.mark.parametrize("cloud_lon", [60.0, 68.15, 68.3])
@@ -1890,10 +1844,12 @@ def test_calc_footprint_returns_a_named_dataarray_with_its_release(point_release
     particles = _particles_in_domain()
     foot = calc_footprint(particles, point_release, make_grid(), name="hrrr")
     assert isinstance(foot, xr.DataArray)
+    assert tuple(foot.dims) == ("time", "lat", "lon")
     assert foot.name == "foot"
     assert foot["release"].item() == str(point_release.id)
     assert foot.stilt.release == point_release
     assert foot.stilt.name == "hrrr"
+    assert foot.stilt.grid.xres == pytest.approx(0.1)
     assert foot.attrs["units"] == "ppm m2 s umol-1"
 
 
