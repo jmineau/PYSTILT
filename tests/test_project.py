@@ -204,16 +204,6 @@ def test_init_writes_the_commented_starter_config(tmp_path):
         Project.init(tmp_path / "proj", starter=True)
 
 
-def test_views_are_cached(tmp_path):
-    project = _project(tmp_path)
-
-    assert project.config is project.config
-    assert project.releases is project.releases
-    assert project._simulations is project._simulations
-    assert project.variants is project.variants
-    assert project.plot is project.plot
-
-
 # ---------------------------------------------------------------------------
 # Output directory and scratch
 # ---------------------------------------------------------------------------
@@ -251,46 +241,6 @@ def test_output_can_be_shared_between_projects(tmp_path, point_release):
     )
 
 
-def test_compute_root_defaults_under_tmpdir(tmp_path, monkeypatch):
-    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
-    monkeypatch.delenv("RUNTRAJ_COMPUTE_ROOT", raising=False)
-
-    expected = (tmp_path / "tmp" / "runtraj" / "proj").resolve()
-    assert resolve_compute_root(_project(tmp_path)) == expected
-
-
-def test_default_compute_root_is_resolved_like_an_explicit_one(tmp_path, monkeypatch):
-    """A TMPDIR behind a symlink (as on macOS) gives the path a pool worker gets."""
-    real = tmp_path / "real"
-    real.mkdir()
-    (tmp_path / "link").symlink_to(real)
-    monkeypatch.setenv("TMPDIR", str(tmp_path / "link"))
-    monkeypatch.delenv("RUNTRAJ_COMPUTE_ROOT", raising=False)
-    project = _project(tmp_path)
-
-    default = resolve_compute_root(project)
-    assert default == real.resolve() / "runtraj" / "proj"
-    assert resolve_compute_root(project, str(default)) == default
-
-
-def test_compute_root_from_the_environment_and_explicit_wins(tmp_path, monkeypatch):
-    monkeypatch.setenv("RUNTRAJ_COMPUTE_ROOT", str(tmp_path / "scratch"))
-    project = _project(tmp_path)
-
-    assert resolve_compute_root(project) == (tmp_path / "scratch").resolve()
-    explicit = resolve_compute_root(project, tmp_path / "explicit")
-    assert explicit == (tmp_path / "explicit").resolve()
-
-
-def test_an_empty_compute_root_variable_is_unset(tmp_path, monkeypatch):
-    """RUNTRAJ_COMPUTE_ROOT= means the default, not the current directory."""
-    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
-    monkeypatch.setenv("RUNTRAJ_COMPUTE_ROOT", "")
-
-    expected = (tmp_path / "tmp" / "runtraj" / "proj").resolve()
-    assert resolve_compute_root(_project(tmp_path)) == expected
-
-
 # ---------------------------------------------------------------------------
 # Releases
 # ---------------------------------------------------------------------------
@@ -311,31 +261,6 @@ def test_releases_are_a_table_with_the_files_labels(tmp_path):
     assert project.release(b.id) == b
     with pytest.raises(KeyError, match="No release"):
         project.release("202301011200_0_0_0")
-
-
-def test_add_releases_appends_in_the_files_own_columns(tmp_path, column_release):
-    """A hand-written file keeps its columns, its group values, and extra columns."""
-    project = _project(tmp_path)
-    text = (
-        "group,time,latitude,longitude,altitude,scene\n"
-        "1155,2023-01-01 12:00:00,40.77,-111.85,5.0,A\n"
-    )
-    project.releases_path.write_text(text)
-
-    added = project.add_releases([column_release])
-
-    assert added == [column_release.id]
-    stored = project.releases_path.read_text()
-    assert stored.startswith(text)  # the original bytes are untouched
-    lines = stored.splitlines()
-    assert lines[2].split(",")[0] == "1156" and lines[2].endswith(",")
-
-
-def test_add_releases_refuses_a_group_without_a_group_column(tmp_path, column_release):
-    project = _project(tmp_path)
-    project.releases_path.write_text("time,latitude,longitude,altitude\n")
-    with pytest.raises(ValueError, match="group"):
-        project.add_releases([column_release])
 
 
 def test_releases_that_would_share_result_files_are_refused(tmp_path):

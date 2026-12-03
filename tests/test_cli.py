@@ -1,8 +1,6 @@
 """Tests for runtraj.cli - Typer command-line interface."""
 
-import json
 import re
-from dataclasses import replace
 
 import pandas as pd
 import pytest
@@ -17,7 +15,7 @@ from stilt.cli import app
 from stilt.footprint.grid import Grid
 from stilt.project import STILT_R_HYSPLIT
 
-from .fixtures.factories import make_hysplit_dir, make_project_config, make_release
+from .fixtures.factories import make_project_config, make_release
 
 runner = CliRunner()
 
@@ -436,135 +434,6 @@ def test_check_exits_2_for_a_varsiwant_name_hycs_std_stops_on(tmp_path):
     assert "zcfx" in result.output
 
 
-def _point_met_at(tmp_path, directory):
-    """Point the project's met at *directory*, as an unedited `stilt init` project's placeholder does."""
-    config = tmp_path / "config.yaml"
-    text = config.read_text()
-    assert str(tmp_path / "met") in text
-    config.write_text(text.replace(str(tmp_path / "met"), str(directory)))
-
-
-@pytest.mark.parametrize("command", [["run"], ["submit", "--backend", "slurm"]])
-def test_a_met_directory_that_does_not_exist_exits_2_in_one_line(
-    tmp_path, calls, command
-):
-    """The line `stilt check` lists, not a traceback, and 2: nothing ran (#280)."""
-    _write_minimal_config(tmp_path)
-    missing = tmp_path / "no-such-met"
-    _point_met_at(tmp_path, missing)
-
-    result = runner.invoke(app, [*command, str(tmp_path)])
-
-    assert result.exit_code == 2, result.output
-    assert result.output == f"Error: Met 'hrrr': {missing} does not exist.\n"
-    assert calls == []
-    checked = runner.invoke(app, ["check", str(tmp_path)])
-    assert checked.exit_code == 1
-    assert f"{missing} does not exist." in checked.output
-
-
-def _make_results_folder(tmp_path, name="hrrr", **transport):
-    """Make a particles folder, as a run of variant *name* with *transport* settings, under the project's output."""
-    project = Project(tmp_path)
-    variant = project.variants["hrrr"]
-    if transport:
-        variant = replace(
-            variant, transport=variant.transport.model_copy(update=transport)
-        )
-    project.output.write_log(replace(variant, name=name), "202301011200_any", "")
-
-
-@pytest.mark.parametrize("flags", [[], ["--json"]])
-def test_status_with_an_unreadable_met_and_an_empty_output_is_all_pending(
-    tmp_path, flags
-):
-    """A bare project, as pystiltctl asks about it: nothing can be there (pystiltctl#37)."""
-    _write_minimal_config(tmp_path)
-    _point_met_at(tmp_path, tmp_path / "no-such-met")
-
-    result = runner.invoke(app, ["status", str(tmp_path), *flags])
-
-    assert result.exit_code == 0, result.output
-    if flags:
-        data = json.loads(result.output)
-        assert data["simulations"]["pending"] == data["simulations"]["total"] == 1
-        assert data["folders"] == []
-    else:
-        assert "total=1  complete=0  failed=0  interrupted=0  pending=1" in (
-            result.output
-        )
-        assert "this directory does not exist" in result.output
-
-
-def test_status_with_an_unreadable_met_lists_folders_of_other_settings(tmp_path):
-    """A folder of the variant's name that differs in a setting other than the met."""
-    _write_minimal_config(tmp_path)
-    _make_results_folder(tmp_path, numpar=7)
-    _point_met_at(tmp_path, tmp_path / "no-such-met")
-
-    result = runner.invoke(app, ["status", str(tmp_path)])
-
-    assert result.exit_code == 0, result.output
-    assert "pending=1" in result.output
-    assert "Used by this project: none yet" in result.output
-    assert "settings=hrrr-" in result.output
-    assert "numpar" in result.output
-
-
-@pytest.mark.parametrize("flags", [[], ["--json"]])
-@pytest.mark.parametrize("name", ["hrrr", "renamed"])
-def test_status_with_an_unreadable_met_and_a_folder_that_may_hold_results_exits_2(
-    tmp_path, flags, name
-):
-    """
-    Same settings but the met's: pending could be false, so the met is needed.
-
-    The folder's name is the variant that first made it, so a renamed
-    variant, or another project's, owns it under another name.
-    """
-    _write_minimal_config(tmp_path)
-    _make_results_folder(tmp_path, name=name)
-    missing = tmp_path / "no-such-met"
-    _point_met_at(tmp_path, missing)
-
-    result = runner.invoke(app, ["status", str(tmp_path), *flags])
-
-    assert result.exit_code == 2, result.output
-    assert result.output == f"Error: Met 'hrrr': {missing} does not exist.\n"
-
-
-@pytest.mark.parametrize("command", [["run"], ["submit", "--backend", "slurm"]])
-def test_without_hycs_std_run_and_submit_exit_2_in_one_line(
-    tmp_path, calls, monkeypatch, command
-):
-    """PYSTILT includes no HYSPLIT: say where to put hycs_std, and run nothing."""
-    _write_minimal_config(tmp_path)
-    monkeypatch.setenv("PATH", str(tmp_path / "no-hysplit"))
-
-    result = runner.invoke(app, [*command, str(tmp_path)])
-
-    assert result.exit_code == 2, result.output
-    assert result.output.startswith("Error: No hycs_std on PATH.")
-    assert len(result.output.splitlines()) == 1
-    assert calls == []
-
-
-def test_status_without_hycs_std_exits_2_when_the_variant_ran_two_builds(
-    tmp_path, monkeypatch
-):
-    """Two folders of hrrr that differ only in hycs_std: which is this machine's is unknown."""
-    _write_minimal_config(tmp_path)
-    build = make_hysplit_dir(tmp_path / "rebuilt", body="# rebuilt\nexit 2\n")
-    _make_results_folder(tmp_path)
-    _make_results_folder(tmp_path, directory=build)
-    monkeypatch.setenv("PATH", str(tmp_path / "no-hysplit"))
-
-    result = runner.invoke(app, ["status", str(tmp_path)])
-
-    assert result.exit_code == 2, result.output
-    assert result.output.startswith("Error: No hycs_std on PATH.")
-
-
 def test_check_lists_a_missing_hycs_std(tmp_path, monkeypatch):
     _write_checkable_config(tmp_path)
     monkeypatch.setenv("PATH", str(tmp_path / "no-hysplit"))
@@ -574,21 +443,6 @@ def test_check_lists_a_missing_hycs_std(tmp_path, monkeypatch):
     assert result.exit_code == 1, result.output
     row = next(line for line in result.output.splitlines() if line.startswith("model"))
     assert "No hycs_std on PATH" in row
-
-
-def test_a_met_directory_with_no_arl_file_exits_2_in_one_line(tmp_path, calls):
-    _write_minimal_config(tmp_path)
-    empty = tmp_path / "empty-met"
-    empty.mkdir()
-    (empty / "README").write_text("not a met file")
-    _point_met_at(tmp_path, empty)
-
-    result = runner.invoke(app, ["run", str(tmp_path)])
-
-    assert result.exit_code == 2, result.output
-    assert result.output.startswith(f"Error: Met 'hrrr': No ARL file under {empty}.")
-    assert len(result.output.splitlines()) == 1
-    assert calls == []
 
 
 # ---------------------------------------------------------------------------

@@ -165,7 +165,7 @@ the variance in pressure. Its scale height is 6.5 to 9 km, and its surface
 pressure is 800 to 900 hPa, as the site's 1,480 m elevation needs. Between
 runs of 100 and 1,000 particles, the weights' total agrees to 2 % and the
 weighted footprint's ratio to the unweighted one to 5 %
-(``tests/integration/test_pressure_weighting.py``).
+(runtraj's pressure-weighting integration tests).
 
 Reading a large met archive
 ---------------------------

@@ -212,7 +212,7 @@ fails when one breaks.
 
   ```bash
   STILT_TEST_FETCH_MET=1 uv run pytest \
-    tests/integration/test_pressure_weighting.py::test_hypsometric_fit_holds_on_a_real_winter_profile \
+    tests/integration/test_runs.py::test_forward_run \
     --setup-only -q
   ```
 
