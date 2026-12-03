@@ -14,8 +14,8 @@ and why:
 
 - the near-field correction of a release above sea level, whose plume
   PYSTILT grows from the ground
-- projected grids, where PYSTILT smooths as widely as on a
-  longitude/latitude grid and runs the early-time interpolation
+- projected grids, where it smooths as widely as on a longitude/latitude grid and runs the
+  early-time interpolation
 - grids near or across 180°, which PYSTILT treats as one stretch of
   longitude, and global grids written from 0° to 360°, which keep those
   longitudes
@@ -79,9 +79,11 @@ The workflow side by side
        0.2, ``xmin: -114.6``, ``xmax: -110.4``.
    * - ``xmn``, ``xmx``, ``ymn``, ``ymx``
      - ``grid: xmin``, ``xmax``, ``ymin``, ``ymax``, in the footprint's
-       block under ``stages:``
+       block under ``stages:``. With a ``projection``, these are in its
+       units: give the projected corners, (``xmn``, ``ymn``) and
+       (``xmx``, ``ymx``), and the grid has STILT-R's cells
    * - ``xres``, ``yres``, ``projection``
-     - ``grid: xres``, ``yres``, ``crs`` (``projection`` is read too)
+     - ``grid: xres``, ``yres``, ``crs`` (STILT-R's ``projection`` is named ``crs`` here)
    * - ``smooth_factor``, ``hnf_plume``
      - same names, in the footprint's block under ``stages:``
    * - ``time_integrate``
@@ -100,8 +102,10 @@ The workflow side by side
      - same names, under ``models: hysplit:``. The footprint reads
        ``veght`` for the near-field correction, as STILT-R does.
    * - ``ichem``, ``idsp``
-     - no setting: every run writes STILT-R's ``ICHEM=8`` and ``IDSP=2``,
-       the only values with which HYSPLIT writes particles
+     - no setting for ``idsp``, and ``ichem`` may only be 8: a run that makes
+       particles writes STILT-R's ``ICHEM=8`` and ``IDSP=2``, the only values
+       with which HYSPLIT writes particles. A concentration run
+       (``mode: concentration``) sets ``ichem``
    * - wind and mixing-depth error settings (``siguverr``, ``tluverr``,
        ``sigzierr``, …)
      - same names, usually on a variant of their own
@@ -243,16 +247,18 @@ Releases (receptors)
 --------------------
 
 ``releases.csv`` holds the same information as STILT-R's ``receptors`` data
-frame. PYSTILT says *release* where STILT-R says *receptor*. STILT-R's column names ``long``, ``lati``, and ``zagl`` work as they
-are. Rename ``run_time`` to ``time``. In the particle table, STILT-R's
+frame. PYSTILT says *release* where STILT-R says *receptor*. Rename STILT-R's
+``run_time``, ``long``, ``lati``, and ``zagl`` to ``time``, ``longitude``,
+``latitude``, and ``altitude``: a file with STILT-R's names is refused,
+naming the column to use. In the particle table, STILT-R's
 ``long``, ``lati``, ``indx``, ``time``, and ``xhgt`` are ``lon``, ``lat``,
 ``particle``, ``age``, and ``release_height``. PYSTILT's ``time`` column is
 the UTC time of each row, so a script that filters on STILT-R's ``time``
-in minutes must use ``age``.
+in minutes must use ``age``, which is in seconds.
 
 .. code-block:: text
 
-   time,long,lati,zagl
+   time,longitude,latitude,altitude
    2015-07-05 00:00:00,-111.8472,40.7665,21
 
 STILT-R makes a column receptor from a row with several ``zagl`` values. In
@@ -299,8 +305,10 @@ folder at a time:
 
 Each run's release comes from two files in its folder. The release points are
 the ones in ``CONTROL``, the numbers HYSPLIT read, so a point release's id is
-the folder's name. The time is the one in ``<id>_traj.rds``, which keeps the
-seconds that ``CONTROL`` drops. A folder without ``CONTROL`` stops the read
+the folder's name. The time is the one in ``<id>_traj.rds``, floored to the
+minute: a release time is to the minute, and ``CONTROL``, which HYSPLIT ran
+from, has only the minute too. ``import_stilt_r`` prints how many runs had
+seconds, in a comment above its YAML. A folder without ``CONTROL`` stops the read
 with an error that names it.
 
 A footprint's ``smooth_factor`` is not in ``<id>_foot.nc``. When STILT-R ran
@@ -363,9 +371,12 @@ STILT-R project folder:
    import stilt
    from stilt.migration import import_stilt_r
 
-   releases = import_stilt_r("my_project/out/by-id", "output", version="1d936c1")
+   releases, config = import_stilt_r(
+       "my_project/out/by-id", "output", version="1d936c1"
+   )
 
-It prints the blocks that name the imported folders, for ``config.yaml``:
+It returns the releases and ``config``, the blocks that name the imported
+folders, and prints the blocks as YAML for ``config.yaml``:
 the met, the ``stilt-r`` model (PYSTILT's model of imported runs, named by
 its import path, :class:`stilt.migration.StiltRModel`), the footprint stage,
 and the variant.
@@ -399,17 +410,25 @@ and the variant.
            hnf_plume: true
            transforms: []
 
-and returns the releases, for ``releases.csv``. Paste the printed lines into
-the ``config.yaml`` of a project whose ``output`` is that directory. In a
-project that already has blocks of those names, add the printed entries to
-them; with a ``hysplit`` block beside ``stilt-r``, each variant then names
-its ``model``. Then add the releases:
+``Project.init`` takes the blocks as keywords, so a new project whose
+``output`` is that directory is made from what the import returned:
+
+.. code-block:: python
+
+   project = stilt.Project.init(
+       "my_project_py", releases, output="output", **config
+   )
+   project.status()
+
+To use a project that already exists, paste the printed lines into its
+``config.yaml``. If it already has blocks of those names, add the printed
+entries to them; with a ``hysplit`` block beside ``stilt-r``, each variant
+then names its ``model``. Then add the releases:
 
 .. code-block:: python
 
    project = stilt.Project("my_project_py")
    project.add_releases(releases)
-   project.status()
 
 A ``stilt-r`` variant reads what the import wrote and runs nothing: a run of
 one fails (``NOT_RUNNABLE``), so its releases that STILT-R did not run stay

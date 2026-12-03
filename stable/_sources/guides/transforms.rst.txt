@@ -107,15 +107,17 @@ Built-in transforms
 ``dry_deposition`` (:class:`runtraj.transforms.DryDeposition`)
    Multiplies the weight by the fraction of a depositing tracer that survives
    from the particle's position to the release. Use it for a soluble gas
-   or a fine aerosol. While a particle is below ``surface_layer_depth``
-   (default 50 m), the tracer is lost at the rate ``velocity`` (m/s)
-   divided by that depth, HYSPLIT's own dry deposition rule. HYSPLIT does
-   not deposit in a STILT run, so one run serves every species.
+   or a fine aerosol. While a particle is below ``surface_layer_depth``,
+   the tracer is lost at the rate ``velocity`` (m/s) divided by that depth,
+   HYSPLIT's own dry deposition rule. HYSPLIT does not deposit in a STILT
+   run, so one run serves every species.
 
-   The depth is the one number to choose, and we recommend the default.
-   HYSPLIT takes its lowest internal level at or below 75 m, which is 50 m
-   on HRRR, and with 50 m the transform came within 0.5 % of HYSPLIT's own
-   mass loss in a forward and two backward runs. The choice matters most
+   The depth is the one number to choose, and we recommend leaving it
+   unset. Unset, it is HYSPLIT's: the highest internal level at or below
+   75 m of the grid the run's particles record, which is 50 m on HRRR. With
+   50 m the transform came within 0.5 % of HYSPLIT's own mass loss in a
+   forward and two backward runs. Particles that record no internal grid,
+   such as those of another transport model, need the depth set. The choice matters most
    at night near the ground: with particles released at 10 m on a stable
    night, 30 m gave a surviving fraction of 0.53 after 6 h and 75 m gave
    0.62.

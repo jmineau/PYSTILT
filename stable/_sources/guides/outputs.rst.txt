@@ -59,7 +59,7 @@ look at ``project.simulations``, a DataFrame with one row per simulation:
    project.simulations[["release", "variant"]]
 
 Plotting needs the ``visualization`` extra. If cartopy is installed, maps
-also show coastlines and state borders. There are a few other plots:
+also show coastlines and country borders. There are a few other plots:
 
 - ``foot.stilt.plot.facet()`` draws one panel per hour.
 - ``release.plot.map()`` shows where the release is.
@@ -363,7 +363,7 @@ Each particle is one trajectory. The coordinates are:
 ``zagl``
    Height above ground in meters (``standard_name: height``).
 
-``age``, the minutes since release, is a data variable, and so is every other
+``age``, the seconds since release, is a data variable, and so is every other
 numeric column of the table (``foot``, ``mlht``, ...). The columns PYSTILT
 and HYSPLIT write have units and long names; another column is kept without
 units. A table with several realizations is refused: select one first,
@@ -386,7 +386,7 @@ trajan reads the file through its ``traj`` accessor:
    ds = xr.open_dataset("trajectories.nc", decode_timedelta=False)
    ds.traj.plot()
 
-``decode_timedelta=False`` keeps ``age`` in minutes rather than reading it
+``decode_timedelta=False`` keeps ``age`` in seconds rather than reading it
 as a duration.
 
 Footprints for openghg
@@ -485,6 +485,10 @@ add it to openghg's object store:
        time_resolved=True,
    )
 
+The file name, ``site`` and ``domain`` are this example's: WBB is a tower
+in Salt Lake City and ``slv`` names the Salt Lake Valley domain. Use your
+site code and a domain name of your own.
+
 openghg is not a dependency of PYSTILT, and the versions of Python, pandas
 and numpy it supports can differ from PYSTILT's. Write the files with
 PYSTILT and add them from an environment of their own
@@ -524,7 +528,7 @@ question about thousands of simulations is one query:
    FROM read_parquet('output/particles/settings=hrrr-a3f9c2/date=2021-01-15/*.parquet', hive_partitioning = true)
    GROUP BY release, particle;
 
-A footprint file holds the cells the particles reached, as ``hour``,
+A footprint file holds the cells the particles reached, as ``layer``,
 ``y``, and ``x`` (the cell's row and column in the grid that the folder's
 ``_settings.yaml`` gives) and ``foot``. An empty footprint is a file with
 no rows, so a count of rows leaves it out. An ensemble's folders have a

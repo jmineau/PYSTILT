@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>stilt.footprint.gridding &#8212; PYSTILT 0.1.0a31</title>
+    <title>stilt.footprint.gridding &#8212; PYSTILT 0.1.0a32</title>
   
   
   
@@ -25,33 +25,33 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a2d71c7f" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=d32ae295"></script>
+    <script src="../../../_static/documentation_options.js?v=e4d268ff"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/stilt/footprint/gridding';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/PYSTILT/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0a31';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0a32';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a31" />
+  <meta name="docsearch:version" content="0.1.0a32" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -118,7 +118,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -229,14 +229,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -283,7 +283,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -367,14 +367,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -429,7 +429,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -476,19 +476,19 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">timedelta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_particles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">Release</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">haversine_km</span><span class="p">,</span> <span class="n">is_longlat</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">haversine_km</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyFootprint</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">_near_field</span><span class="p">,</span> <span class="n">_weighted</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">_east_edge</span><span class="p">,</span> <span class="n">_grid_cell_starts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">_east_edge</span><span class="p">,</span> <span class="n">_grid_cell_starts</span><span class="p">,</span> <span class="n">_is_longlat</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">_need_foot</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">_footprint_array</span>
@@ -529,7 +529,7 @@
 <span class="sd">    Refused: an infinite ``foot``; two rows of one particle at one ``age``</span>
 <span class="sd">    (a table concatenated twice, or several releases' particles); a</span>
 <span class="sd">    ``time`` column that does not equal the release time plus ``age``</span>
-<span class="sd">    (another release's time, or ``age`` in hours or seconds); and first</span>
+<span class="sd">    (another release's time, or ``age`` in minutes or hours); and first</span>
 <span class="sd">    positions farther from every release point than the particles could</span>
 <span class="sd">    have gone by then (another release's place). Rows with no ``particle``,</span>
 <span class="sd">    ``age``, ``lon``, ``lat`` or ``foot`` are left out of the footprint, with a</span>
@@ -576,7 +576,7 @@
     <span class="n">time</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-    <span class="n">released</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">particles</span><span class="p">[</span><span class="s2">"age"</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"min"</span><span class="p">))</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">released</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">particles</span><span class="p">[</span><span class="s2">"age"</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">))</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">released</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="n">release_time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
@@ -593,7 +593,7 @@
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"age does not agree with time on </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">off</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">off</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> "</span>
         <span class="s2">"particle rows: time is the release time plus age, and age is in "</span>
-        <span class="s2">"minutes since release. Is age in hours or seconds?"</span>
+        <span class="s2">"seconds since release. Is age in minutes or hours?"</span>
     <span class="p">)</span>
 
 
@@ -612,7 +612,7 @@
         <span class="n">points</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span>
     <span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">median</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">distance</span><span class="p">))</span>
-    <span class="n">minutes</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="s2">"_age"</span><span class="p">]))</span>
+    <span class="n">minutes</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">first</span><span class="p">[</span><span class="s2">"_age"</span><span class="p">]))</span> <span class="o">/</span> <span class="mi">60</span>
     <span class="k">if</span> <span class="n">median</span> <span class="o">&gt;</span> <span class="n">_RELEASE_MARGIN_KM</span> <span class="o">+</span> <span class="n">_MAX_KM_PER_MINUTE</span> <span class="o">*</span> <span class="n">minutes</span><span class="p">:</span>
         <span class="n">where</span> <span class="o">=</span> <span class="s2">"release point"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"nearest release point"</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -699,14 +699,14 @@
 <span class="sd">    the longitudes as written, so a step across the seam is taken through</span>
 <span class="sd">    the other side of the earth.</span>
 <span class="sd">    """</span>
-    <span class="n">early</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">])</span>
+    <span class="n">early</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">early</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">p</span>
 
     <span class="c1"># Match R: per-particle median(abs(diff(lon/lat))), then median across particles.</span>
     <span class="c1"># should_interpolate = median(dx) &gt; xres OR median(dy) &gt; yres</span>
     <span class="n">sorted_early</span> <span class="o">=</span> <span class="n">early</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">])</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_longlat</span><span class="p">(</span><span class="n">crs</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_longlat</span><span class="p">(</span><span class="n">crs</span><span class="p">):</span>
         <span class="c1"># The steps along the grid's axes, in its units.</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transformer</span>
 
@@ -715,16 +715,11 @@
             <span class="n">sorted_early</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">sorted_early</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
         <span class="p">)</span>
         <span class="n">sorted_early</span> <span class="o">=</span> <span class="n">sorted_early</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">lon</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">lat</span><span class="o">=</span><span class="n">y</span><span class="p">)</span>
-    <span class="n">diffs</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-        <span class="n">sorted_early</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"particle"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)[[</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">]]</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span>
-    <span class="p">)</span>
-    <span class="k">if</span> <span class="n">is_longlat</span><span class="p">(</span><span class="n">crs</span><span class="p">):</span>
+    <span class="n">diffs</span> <span class="o">=</span> <span class="n">sorted_early</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"particle"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)[[</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">]]</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">_is_longlat</span><span class="p">(</span><span class="n">crs</span><span class="p">):</span>
         <span class="c1"># A step across the seam is the short way round, not nearly 360 degrees.</span>
         <span class="n">diffs</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">=</span> <span class="n">diffs</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">diffs</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mf">180.0</span><span class="p">,</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="n">diffs</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">])</span>
-    <span class="n">per_particle_med</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">diffs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">sorted_early</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">])</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
-    <span class="p">)</span>
+    <span class="n">per_particle_med</span> <span class="o">=</span> <span class="n">diffs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">sorted_early</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">])</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
     <span class="n">dx_values</span> <span class="o">=</span> <span class="n">per_particle_med</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="n">dy_values</span> <span class="o">=</span> <span class="n">per_particle_med</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="n">dx_med</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">dx_values</span><span class="p">))</span> <span class="k">if</span> <span class="n">dx_values</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
@@ -843,34 +838,14 @@
     <span class="k">return</span> <span class="n">out</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_project_particles_to_crs</span><span class="p">(</span>
-    <span class="n">p</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">crs</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-    <span class="n">xmin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-    <span class="n">xmax</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-    <span class="n">ymin</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-    <span class="n">ymax</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Project particle positions and the grid bounds to the grid's CRS.</span>
-
-<span class="sd">    Grid bounds are given in degrees and projected along with the</span>
-<span class="sd">    particles.</span>
-<span class="sd">    """</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_project_particles_to_crs</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">crs</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the particles with their ``lon`` and ``lat`` projected to the grid's CRS."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transformer</span>
 
     <span class="n">tr</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="s2">"EPSG:4326"</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
-    <span class="n">corners_x</span><span class="p">,</span> <span class="n">corners_y</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">transform</span><span class="p">([</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">],</span> <span class="p">[</span><span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span><span class="p">])</span>
-    <span class="k">return</span> <span class="p">(</span>
-        <span class="n">p</span><span class="p">,</span>
-        <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">corners_x</span><span class="p">)),</span>
-        <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">corners_x</span><span class="p">)),</span>
-        <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">corners_y</span><span class="p">)),</span>
-        <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">corners_y</span><span class="p">)),</span>
-    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_compute_kernel_bandwidths</span><span class="p">(</span>
@@ -930,7 +905,7 @@
     <span class="n">ti</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">kernel_df</span><span class="p">[</span><span class="s2">"rtime"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span> <span class="o">/</span> <span class="mi">1440</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span>
     <span class="n">grid_conv</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">kernel_df</span><span class="p">[</span><span class="s2">"lat_mean"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">180</span><span class="p">)</span>
     <span class="n">w</span> <span class="o">=</span> <span class="n">smooth_factor</span> <span class="o">*</span> <span class="mf">0.06</span> <span class="o">*</span> <span class="n">di</span> <span class="o">*</span> <span class="n">ti</span> <span class="o">/</span> <span class="n">grid_conv</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_longlat</span><span class="p">(</span><span class="n">crs</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_longlat</span><span class="p">(</span><span class="n">crs</span><span class="p">):</span>
         <span class="c1"># The mean of unwrapped longitudes can pass 180; only those go back.</span>
         <span class="n">lon_mean</span> <span class="o">=</span> <span class="n">kernel_df</span><span class="p">[</span><span class="s2">"lon_mean"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
         <span class="n">outside</span> <span class="o">=</span> <span class="p">(</span><span class="n">lon_mean</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">180.0</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">lon_mean</span> <span class="o">&gt;=</span> <span class="mf">180.0</span><span class="p">)</span>
@@ -1048,6 +1023,7 @@
     <span class="n">xres</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">yres</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">layer_minutes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">time_sign</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">longlat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -1055,8 +1031,9 @@
 
 <span class="sd">    Returns ``(p, layers)``. ``p`` has columns ``loi, lai, time, rtime,</span>
 <span class="sd">    foot, layer``, and ``layers`` holds the sorted layer indices, each</span>
-<span class="sd">    *layer_minutes* minutes long from the release time. Both are empty</span>
-<span class="sd">    when no particle is on the padded grid. On a *longlat* grid a particle a whole turn from the</span>
+<span class="sd">    *layer_minutes* minutes long from the release time (a row at the end of</span>
+<span class="sd">    a layer belongs to it: ``floor(age / layer_minutes)`` backward,</span>
+<span class="sd">    ``ceil(age / layer_minutes) - 1`` forward). Both are empty when no particle is on the padded grid. On a *longlat* grid a particle a whole turn from the</span>
 <span class="sd">    padded grid is on it (``_onto_padded_axis``).</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">longlat</span><span class="p">:</span>
@@ -1065,16 +1042,13 @@
                 <span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">],</span> <span class="n">west</span><span class="o">=</span><span class="n">xmin</span> <span class="o">-</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span><span class="p">,</span> <span class="n">east</span><span class="o">=</span><span class="n">xmax</span> <span class="o">+</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span>
             <span class="p">)</span>
         <span class="p">)</span>
-    <span class="n">filtered</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-        <span class="n">p</span><span class="p">[</span>
-            <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
-            <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">xmin</span> <span class="o">-</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span><span class="p">)</span>
-            <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">xmax</span> <span class="o">+</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span><span class="p">)</span>
-            <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">ymin</span> <span class="o">-</span> <span class="n">ybufh</span> <span class="o">*</span> <span class="n">yres</span><span class="p">)</span>
-            <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">ymax</span> <span class="o">+</span> <span class="n">ybufh</span> <span class="o">*</span> <span class="n">yres</span><span class="p">)</span>
-        <span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
-    <span class="p">)</span>
+    <span class="n">filtered</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+        <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">xmin</span> <span class="o">-</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">xmax</span> <span class="o">+</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">ymin</span> <span class="o">-</span> <span class="n">ybufh</span> <span class="o">*</span> <span class="n">yres</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">ymax</span> <span class="o">+</span> <span class="n">ybufh</span> <span class="o">*</span> <span class="n">yres</span><span class="p">)</span>
+    <span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
     <span class="k">if</span> <span class="n">filtered</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">filtered</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
@@ -1096,13 +1070,13 @@
         <span class="o">-</span> <span class="mi">1</span>
     <span class="p">)</span>
     <span class="c1"># Sum foot for particles in the same cell at the same time step.</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-        <span class="n">filtered</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"loi"</span><span class="p">,</span> <span class="s2">"lai"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"rtime"</span><span class="p">],</span> <span class="n">as_index</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span><span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-    <span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">filtered</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"loi"</span><span class="p">,</span> <span class="s2">"lai"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"rtime"</span><span class="p">])[[</span><span class="s2">"foot"</span><span class="p">]]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
     <span class="c1"># Bin the time steps into layers of layer_minutes (tres).</span>
-    <span class="n">p</span><span class="p">[</span><span class="s2">"layer"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">/</span> <span class="n">layer_minutes</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="c1"># A row holds the step that ends at its age, so a row on a layer's far edge</span>
+    <span class="c1"># belongs to that layer: the row at +60 is the last minute of layer 0.</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">/</span> <span class="n">layer_minutes</span>
+    <span class="n">p</span><span class="p">[</span><span class="s2">"layer"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span> <span class="k">if</span> <span class="n">time_sign</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
     <span class="n">layers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"layer"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">p</span><span class="p">,</span> <span class="n">layers</span>
 
@@ -1198,12 +1172,12 @@
 <span class="sd">    does. This equals a convolution of the gridded step with the kernel, but</span>
 <span class="sd">    costs cells x kernel cells instead of grid cells x kernel cells.</span>
 <span class="sd">    """</span>
-    <span class="n">foot_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_lon_buf</span><span class="p">,</span> <span class="n">n_lat_buf</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">layers</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="c1"># Layer first, so the kernels are added into contiguous memory.</span>
+    <span class="n">foot_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">layers</span><span class="p">),</span> <span class="n">n_lon_buf</span><span class="p">,</span> <span class="n">n_lat_buf</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">kernel_cache</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="n">layer_index</span> <span class="o">=</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">layer</span><span class="p">):</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">layer</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">layers</span><span class="p">)}</span>
-    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"layer"</span><span class="p">,</span> <span class="s2">"rtime"</span><span class="p">],</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-        <span class="n">layer</span><span class="p">,</span> <span class="n">rtime_val</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">key</span><span class="p">)</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">rtime_val</span><span class="p">),</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"layer"</span><span class="p">,</span> <span class="s2">"rtime"</span><span class="p">],</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
         <span class="n">i</span> <span class="o">=</span> <span class="n">layer_index</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">layer</span><span class="p">)]</span>
 
         <span class="c1"># Nearest-neighbor kernel bandwidth for this rtime.</span>
@@ -1229,11 +1203,9 @@
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cells</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">continue</span>
         <span class="n">cell_foot</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">inverse</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">foot_vals</span><span class="p">[</span><span class="n">valid</span><span class="p">])</span>
-        <span class="n">_stamp_kernel</span><span class="p">(</span>
-            <span class="n">foot_arr</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">cells</span> <span class="o">//</span> <span class="n">n_lat_buf</span><span class="p">,</span> <span class="n">cells</span> <span class="o">%</span> <span class="n">n_lat_buf</span><span class="p">,</span> <span class="n">cell_foot</span><span class="p">,</span> <span class="n">k</span>
-        <span class="p">)</span>
+        <span class="n">_stamp_kernel</span><span class="p">(</span><span class="n">foot_arr</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">cells</span> <span class="o">//</span> <span class="n">n_lat_buf</span><span class="p">,</span> <span class="n">cells</span> <span class="o">%</span> <span class="n">n_lat_buf</span><span class="p">,</span> <span class="n">cell_foot</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">foot_arr</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">foot_arr</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="calc_footprint">
@@ -1300,7 +1272,7 @@
 <span class="sd">    table concatenated with itself, or several releases' particles) is</span>
 <span class="sd">    refused, as is an infinite ``foot``. When the table has a ``time``</span>
 <span class="sd">    column, ``time`` minus ``age`` must be the release time, which catches</span>
-<span class="sd">    another release's particles and an ``age`` in hours or seconds; without</span>
+<span class="sd">    another release's particles and an ``age`` in minutes or hours; without</span>
 <span class="sd">    one, the time is not checked. Each particle's first row must be within</span>
 <span class="sd">    10 km of a release point, plus 6 km (100 m/s) for each minute since</span>
 <span class="sd">    release. Rows with no ``particle``, ``age``, ``lon``, ``lat`` or</span>
@@ -1310,7 +1282,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    particles : pandas.DataFrame</span>
 <span class="sd">        Particle table, such as :func:`stilt.run_trajectories` returns or</span>
-<span class="sd">        ``sim.particles``, with columns ``particle``, ``age`` (minutes since</span>
+<span class="sd">        ``sim.particles``, with columns ``particle``, ``age`` (seconds since</span>
 <span class="sd">        release), ``lon``, ``lat``, and ``foot``.</span>
 <span class="sd">    release : Release</span>
 <span class="sd">        Release the particles were released from.</span>
@@ -1325,7 +1297,9 @@
 <span class="sd">    tres : str or timedelta, default "1h"</span>
 <span class="sd">        Length of each time layer from the release time, a duration in</span>
 <span class="sd">        whole minutes such as ``"15min"``, ``"1h"`` or ``"1D"``. A particle</span>
-<span class="sd">        row at ``age`` minutes falls in layer ``floor(age / minutes)``.</span>
+<span class="sd">        row ``age`` from release falls in layer ``floor(age / tres)`` on a</span>
+<span class="sd">        backward run and ``ceil(age / tres) - 1`` on a forward one, so a</span>
+<span class="sd">        row on the far edge of a layer is in it.</span>
 <span class="sd">    hnf_plume : bool, default True</span>
 <span class="sd">        Correct ``foot`` for the thin plume near the release first</span>
 <span class="sd">        (:func:`stilt.footprint.correct_near_field`), as STILT-R does by</span>
@@ -1385,12 +1359,6 @@
 <span class="sd">    ...     particles, release, grid, smooth_factor=0.5</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">"A footprint needs a grid. Give one, or derive it from a geometry "</span>
-            <span class="s2">"with stilt.Mesh.from_spec(geometry).to_grid()."</span>
-        <span class="p">)</span>
-    <span class="n">grid</span> <span class="o">=</span> <span class="n">Grid</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
     <span class="c1"># Checks the settings, and builds the transforms given as mappings.</span>
     <span class="n">config</span> <span class="o">=</span> <span class="n">FootprintConfig</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span>
         <span class="p">{</span>
@@ -1398,16 +1366,42 @@
             <span class="s2">"smooth_factor"</span><span class="p">:</span> <span class="n">smooth_factor</span><span class="p">,</span>
             <span class="s2">"tres"</span><span class="p">:</span> <span class="n">tres</span><span class="p">,</span>
             <span class="s2">"hnf_plume"</span><span class="p">:</span> <span class="n">hnf_plume</span><span class="p">,</span>
+            <span class="s2">"footprint_depth"</span><span class="p">:</span> <span class="n">footprint_depth</span><span class="p">,</span>
             <span class="s2">"transforms"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">transforms</span><span class="p">),</span>
             <span class="s2">"geometry_hash"</span><span class="p">:</span> <span class="n">geometry_hash</span><span class="p">,</span>
         <span class="p">}</span>
     <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_calc_footprint</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_calc_footprint</span><span class="p">(</span>
+    <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+    <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Calculate a footprint under *config*, which the footprint records whole.</span>
+
+<span class="sd">    This is :func:`calc_footprint` for a caller that holds the settings as a</span>
+<span class="sd">    :class:`FootprintConfig`, as the footprint stage and ``sim.calc_footprint``</span>
+<span class="sd">    do: no setting is passed one by one, and none is added to the record</span>
+<span class="sd">    afterwards. Raises the same errors.</span>
+<span class="sd">    """</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">grid</span>
+    <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"A footprint needs a grid. Give one, or derive it from a geometry "</span>
+            <span class="s2">"with stilt.Mesh.from_spec(geometry).to_grid()."</span>
+        <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">particles</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="n">_need_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">)</span>
         <span class="n">check_particles</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">need</span><span class="o">=</span><span class="p">(</span><span class="s2">"foot"</span><span class="p">,))</span>
         <span class="n">_check_particles_for_footprint</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">hnf_plume</span><span class="p">:</span>
-            <span class="n">particles</span> <span class="o">=</span> <span class="n">_near_field</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">footprint_depth</span><span class="p">)</span>
+            <span class="n">particles</span> <span class="o">=</span> <span class="n">_near_field</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="p">)</span>
     <span class="n">particles</span> <span class="o">=</span> <span class="n">_weighted</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">transforms</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
     <span class="n">crs</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">crs</span>
     <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">xres</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">xmin</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">xmax</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">xres</span>
@@ -1420,6 +1414,8 @@
 
     <span class="c1"># Only the columns the footprint is made from, as STILT-R passes them.</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="nb">list</span><span class="p">(</span><span class="n">_FOOTPRINT_INPUTS</span><span class="p">)]</span>
+    <span class="c1"># The footprint works in minutes since release, as STILT-R does.</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">age</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">60</span><span class="p">)</span>
     <span class="n">n_particles</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
     <span class="c1"># time_sign: -1 for backward runs, +1 for forward.</span>
     <span class="n">time_sign</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()))</span>
@@ -1441,14 +1437,7 @@
     <span class="n">kernel_df</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">_compute_kernel_bandwidths</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">smooth_factor</span><span class="o">=</span><span class="n">smooth_factor</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">grid</span><span class="o">.</span><span class="n">is_longlat</span><span class="p">:</span>
-        <span class="n">p</span><span class="p">,</span> <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span> <span class="o">=</span> <span class="n">_project_particles_to_crs</span><span class="p">(</span>
-            <span class="n">p</span><span class="p">,</span>
-            <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">,</span>
-            <span class="n">xmin</span><span class="o">=</span><span class="n">xmin</span><span class="p">,</span>
-            <span class="n">xmax</span><span class="o">=</span><span class="n">xmax</span><span class="p">,</span>
-            <span class="n">ymin</span><span class="o">=</span><span class="n">ymin</span><span class="p">,</span>
-            <span class="n">ymax</span><span class="o">=</span><span class="n">ymax</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">_project_particles_to_crs</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
 
     <span class="c1"># Output grid lower-left corners for half-open extents [min, max).</span>
     <span class="n">glong</span> <span class="o">=</span> <span class="n">_grid_cell_starts</span><span class="p">(</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="p">,</span> <span class="n">xres</span><span class="p">)</span>
@@ -1488,6 +1477,7 @@
         <span class="n">xres</span><span class="o">=</span><span class="n">xres</span><span class="p">,</span>
         <span class="n">yres</span><span class="o">=</span><span class="n">yres</span><span class="p">,</span>
         <span class="n">layer_minutes</span><span class="o">=</span><span class="n">layer_minutes</span><span class="p">,</span>
+        <span class="n">time_sign</span><span class="o">=</span><span class="n">time_sign</span><span class="p">,</span>
         <span class="n">longlat</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">is_longlat</span><span class="p">,</span>
     <span class="p">)</span>
 
@@ -1523,8 +1513,7 @@
     <span class="c1"># file has the same coordinates as the one calculated.</span>
     <span class="n">x_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">glong</span> <span class="o">+</span> <span class="n">xres</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
     <span class="n">y_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">glati</span> <span class="o">+</span> <span class="n">yres</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">_footprint_array</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">layers</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">x_coords</span><span class="p">,</span> <span class="n">y_coords</span><span class="p">)</span></div>
-
+    <span class="k">return</span> <span class="n">_footprint_array</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">layers</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">x_coords</span><span class="p">,</span> <span class="n">y_coords</span><span class="p">)</span>
 </pre></div>
 
                 </article>
@@ -1554,8 +1543,8 @@
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1588,7 +1577,7 @@
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

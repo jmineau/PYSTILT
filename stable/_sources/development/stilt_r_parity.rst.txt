@@ -116,6 +116,29 @@ What does not match
   fill value of ``-1``. PYSTILT writes CF-1.8 NetCDF with dimensions
   ``(time, lat, lon)``. Read PYSTILT files as ordinary CF NetCDF. Tools that
   expect STILT-R's layout will not read them.
+- **The bounds of a projected grid.** STILT-R takes them in degrees,
+  projects the two corners (``xmin``, ``ymin``) and (``xmax``, ``ymax``),
+  and lays the cells out between them. PYSTILT takes them in the grid's
+  own units, so the projected corners of a STILT-R grid give PYSTILT the
+  same cells. A longitude/latitude box has curved edges in most
+  projections, so STILT-R's rectangle leaves part of the box out (2 % of
+  the UTM box -113° to -110.5°, 40° to 42°, three quarters of the cap north
+  of 60° on a polar stereographic grid); in PYSTILT you choose the
+  rectangle. The fidelity and ``r_only`` tests on a projected grid give
+  STILT-R the longitude/latitude of PYSTILT's corners. Longitude/latitude
+  grids are not affected.
+- **The layer of a forward run's last row.** A particle row at ``age``
+  minutes holds the step that ends there. STILT-R puts it in layer
+  ``floor(age / tres)``, which is right backward (the row at -60 closes the
+  first hour back) and one layer late forward: the row at +60 closes the
+  first hour but lands in the second. A forward footprint then has a layer
+  past the end of the run (three layers for a two-hour run in hourly layers,
+  the last holding one minute), and 1/60 of each hour's footprint meets the
+  next hour's flux. PYSTILT uses ``ceil(age / tres) - 1`` for a forward run,
+  so a two-hour run has two layers. Backward runs are not affected.
+  The ``forward`` scenario gives STILT-R its times a
+  microsecond earlier so the two agree, and
+  ``test_forward_layers_intentionally_differ_from_r`` guards the difference.
 - **Smoothing on a projected grid.** The kernel width,
   ``0.06 * (var(x) + var(y))**0.25 * sqrt(|rtime| / 1440)``, is made for
   coordinates in degrees. STILT-R applies it to the projected coordinates,
@@ -218,6 +241,19 @@ What does not match
   over high terrain its correction does nothing. The ``msl_altitude``
   scenario compares the uncorrected ``foot_no_hnf_dilution``, and
   ``test_msl_hnf_foot_intentionally_differs_from_r`` guards the difference.
+- **The release heights of a column's particles.** HYSPLIT releases a
+  column in slabs of equal depth, one per particle of a time step, and
+  puts each particle at a random height in its slab; a release of a
+  minute or less with ``numpar = 1000`` is one step of 1001 particles,
+  the last cut by ``MAXPAR``. runtraj gives particle ``k`` the middle of
+  slab ``k`` of those 1001, where HYSPLIT released it. STILT-R's ``xhgt``
+  cuts the column into ``numpar`` slabs, so for the 0–1000 m ``column``
+  scenario its heights are higher by ``(k - 0.5) / 1001`` m, up to 1 m at
+  the top. The near-field correction grows the plume from these heights,
+  so the corrected ``foot`` differs by up to 9e-4 (relative) in the 227
+  rows it changes, all from the lowest 64 particles. The ``column``
+  scenario compares the uncorrected ``foot_no_hnf_dilution``, which
+  matches.
 - **Untested inputs.** Runs longer than 24 h backward, latitudes above 80°,
   and grids finer than 0.001° have not been compared.
 - **Other STILT-R commits.** The fidelity tests run only against the pinned

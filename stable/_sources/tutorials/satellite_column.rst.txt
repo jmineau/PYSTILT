@@ -66,7 +66,7 @@ with one row per pixel. Its columns are the same for every reader
 
    df = read_tropomi_ch4(
        "S5P_OFFL_L2__CH4____20231019T192749_20231019T210918_31176_03_020500_20231021T113213.nc",
-       lon_range=(-113.5, -110.5), lat_range=(39.5, 42.0),
+       bbox=(-113.5, 39.5, -110.5, 42.0),
    )
    df = df[df.good]
 
@@ -200,12 +200,12 @@ Comparing absolute columns
 
 To compare the retrieved value itself, with a background from a model
 field, add the prior the retrieval carries where it is not sensitive.
-:func:`~stilt.observations.modelled_column` does that:
+:func:`~stilt.observations.modeled_column` does that:
 
 .. code-block:: python
 
    import numpy as np
-   from stilt.observations import modelled_column
+   from stilt.observations import modeled_column
 
    cams = xr.open_dataarray("cams_ch4.nc").rename(level="pres")   # (time, pres, lat, lon), ppb
 
@@ -220,7 +220,7 @@ field, add the prior the retrieval carries where it is not sensitive.
    profile = cams.sel(time=row.time, lat=row.latitude, lon=row.longitude, method="nearest")
    above = float(np.sum((w * row.ak * profile.interp(pres=row.ak_pressure).values)[up]))
 
-   column = modelled_column(
+   column = modeled_column(
        1000 * float(sim.footprint.stilt.enhancement(flux).sum()),
        sim.background(cams).value + above,
        ak=row.ak, prior=row.apriori, pressure_weight=w,

@@ -88,6 +88,69 @@ cells across the smallest one. ``sim.calc_footprint`` applies the
 variant's particle transforms, as the stored footprint did, and does not
 overwrite the stored file.
 
+.. _footprint-geometry:
+
+Footprints for shapefiles, hexagons, or point sources
+-----------------------------------------------------
+
+There are two routes to footprints over areas. The one above makes the
+footprints on a fine grid and sums them after the run, and it serves every
+set of areas you try later. The other names the areas in a variant's
+footprint ``geometry`` in place of a grid, so the run makes each footprint
+on a grid fine enough for them. Take it when you know the areas before the
+run: PYSTILT works out the grid, and each footprint records the areas it
+was made for. The grid is the one :meth:`stilt.Mesh.to_grid` picks. This
+needs the ``geometry`` extra
+(``pip install "pystilt[geometry]"``).
+
+.. code-block:: yaml
+
+   stages:
+     footprint:
+       class: stilt.footprint.FootprintStage
+       geometry:
+         kind: file          # a shapefile, GeoPackage, or GeoJSON
+         path: counties.shp
+         ids: NAME           # attribute column used as cell ids
+
+The other kinds are ``h3`` hexagons and ``windows`` around point sources.
+To make footprints for several geometries from the same particles, declare
+one variant per geometry; they share the particles:
+
+.. code-block:: yaml
+
+   variants:
+     hrrr: {}
+     hrrr-hexes:
+       stages:
+         footprint:
+           geometry:
+             kind: h3
+             resolution: 8
+             bounds: {xmin: -112.3, xmax: -111.6, ymin: 40.4, ymax: 41.0}
+           cells_per_target: 4   # grid cells across the smallest hexagon (default)
+     hrrr-sources:
+       stages:
+         footprint:
+           geometry:
+             kind: windows
+             coords: [[-111.97, 40.515], [-112.015, 40.779]]
+             size: 0.01
+             ids: [landfill, wwtp]
+
+To make the grid PYSTILT picks finer or coarser, change
+``cells_per_target``. The grid is saved with each footprint, so you do not
+need the shapefile again to read one, and
+``stilt.Mesh.from_spec(sim.variant.stages["footprint"].geometry)`` gives back the
+:class:`stilt.Mesh` to aggregate onto. ``foot.stilt.aggregate`` warns if the
+mesh you pass no longer matches the one the footprint was made for, for
+example because the shapefile was edited after the run.
+
+.. note::
+
+   :class:`stilt.Zones` (groups of grid cells) cannot be written in YAML.
+   Build them in code with ``Zones.from_labels(base, labels)``.
+
 Many footprints: the Jacobian
 -----------------------------
 
@@ -165,6 +228,13 @@ the release's total. The flux is an :class:`xarray.DataArray` in
 :doc:`../tutorials/flux_inversion` uses it step by step. Two things decide
 whether the numbers are right: which flux step each footprint hour takes,
 and how the two grids line up.
+
+``sim.enhancement(flux)`` gives the same enhancement per particle, with
+the flux taken at each particle position instead of on the grid: it uses
+the ``foot``, near-field correction and transforms the footprint uses.
+``sim.particles.stilt.enhancement(flux)`` uses the particle table's
+``foot`` as it is, the transport model's. With ``pbl_height`` set the
+footprint computes its own ``foot`` and the two differ.
 
 Time steps
 ~~~~~~~~~~

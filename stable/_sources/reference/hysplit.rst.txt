@@ -104,7 +104,7 @@ out (``MET_COVERAGE``), since particles that leave the domain end at its
 edge (:doc:`/development/validation`). A known failure, a timeout, or a run
 without particle output raises a
 :class:`~runtraj.exceptions.SimulationError` whose ``reason`` is a
-:class:`runtraj.models.hysplit.FailureReason`. The worker records it, and
+:class:`runtraj.exceptions.FailureReason`. The worker records it, and
 :attr:`stilt.Simulation.failure` and ``stilt status`` report it.
 
 Each reason, what happened, and what to do:
@@ -158,6 +158,24 @@ Each reason, what happened, and what to do:
    * - ``NO_PARTICLE_DATA``
      - The transport model ran but wrote no particles. Read the log
        (``sim.log``): it usually says why.
+   * - ``NO_CONCENTRATION_DATA``
+     - A run with ``mode: concentration`` wrote no file for a grid, or a file
+       without samples, or with fewer samples than a whole run writes. Read
+       the log (``sim.log``).
+   * - ``NO_TRAJECTORIES_DATA``
+     - A run with ``mode: trajectory`` wrote no ``tdump``, or one without a
+       trajectory, or whose trajectories cannot be read. Read the log
+       (``sim.log``).
+   * - ``RELEASE_REFUSED``
+     - HYSPLIT cannot run the release as given, and the run stops before
+       ``hycs_std`` starts. The usual cause is a multipoint release whose
+       points share a horizontal location: use a ``ColumnRelease`` for a
+       column, or one ``PointRelease`` per height. ``stilt check`` lists
+       such a release.
+   * - ``NO_RELEASE_ROWS``
+     - The particles of a column or multipoint release have no row at
+       ``age = 0``, so where each started is not known. Read the log
+       (``sim.log``).
    * - ``FORTRAN_RUNTIME_ERROR``
      - HYSPLIT stopped with a Fortran error, which the message names. Read
        the log and the kept workdir's ``MESSAGE`` file.
@@ -187,4 +205,4 @@ Each reason, what happened, and what to do:
    :toctree: _api
    :nosignatures:
 
-   runtraj.models.hysplit.FailureReason
+   runtraj.exceptions.FailureReason

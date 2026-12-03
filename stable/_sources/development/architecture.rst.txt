@@ -26,8 +26,8 @@ it hashes to a new folder. :doc:`../reference/layout` describes the files.
 
 Whether a simulation is complete is decided by the files in the output
 directory, by ``runtraj.output.completed``: the particles exist, and the
-footprint when the variant has a grid. ``Output.complete``,
-``Simulation.is_complete``, and ``Project.status`` all apply it.
+footprint when the variant has a grid. ``Simulation.is_complete`` and
+``Project.status`` both apply it.
 :ref:`finished-work` explains the consequences.
 
 ``Project`` reads, and the workers write results. ``Project(path)`` opens a
@@ -128,7 +128,7 @@ project whose ``stages`` block names the footprint.
      exceptions.py      EmptyFootprint, the exception PYSTILT adds to runtraj's
      observations/      the X-STILT port: product readers and SOUNDING_SCHEMA,
                         overpass grouping and sounding selection, slant
-                        geometry and releases_from_soundings, modelled_column,
+                        geometry and releases_from_soundings, modeled_column,
                         plume backgrounds; releases_from_track for the
                         track of a moving platform; arrays in, plain
                         values out
@@ -205,10 +205,8 @@ file is remade with it. ``Stage.run(config, sim, path)`` writes the file
 itself, under a temporary name the worker moves into place, and the worker
 never looks inside. The stage's earlier file is removed before it runs, so
 a stage that fails leaves none, old or half-written. A stage whose input
-failed is left for the next run. A batched model (``batched = True``,
-with ``run_many``) is the exception: ``run_releases`` first runs each of its
-variant groups once for all the releases that need particles, then the
-per-release loop does the rest. HYSPLIT is not batched.
+failed is left for the next run. A transport model runs one release per
+call.
 
 HYSPLIT has to run in a local folder that holds its input files, the run's
 workdir. Each run's workdir is a new path in the compute root
@@ -218,7 +216,7 @@ realization in an ensemble, and a random part, as in
 compute root and two runs never clear each other's files. A simulation that
 runs twice at once keeps its own files in each. The compute root comes from
 ``--compute-root``, the ``RUNTRAJ_COMPUTE_ROOT`` environment variable, or
-``$TMPDIR/pystilt/<project>`` (``resolve_compute_root`` in the runner;
+``$TMPDIR/runtraj/<project>`` (``resolve_compute_root`` in the runner;
 ``Project`` does not read it). It changes where PYSTILT runs and never what it
 calculates, so it is not in ``config.yaml``.
 
@@ -441,8 +439,9 @@ there is refused with a message naming its block.
 - Every field is a plain pydantic ``Field(default, description=...)``, and
   the settings inside a block stay flat (``models={"hysplit": {"numpar": ...,
   "seed": ...}}``).
-  ``CONTRIBUTING.md`` explains how a HYSPLIT field is routed to
-  ``SETUP.CFG``, ``CONTROL``, ``WINDERR``, or ``ZIERR``.
+  runtraj's ``CONTRIBUTING.md`` ("Adding configuration fields") explains how
+  a HYSPLIT field is routed to ``SETUP.CFG``, ``CONTROL``, ``WINDERR``, or
+  ``ZIERR``.
 - ``ExecutionConfig`` (``execution:`` in ``config.yaml``) says where
   releases run. ``backend`` names the place, and each backend's settings
   are in the block of its name (``LocalConfig``, ``SlurmConfig``), ``cpus``
@@ -544,8 +543,10 @@ per file in a process).
 
 A local met's files are found from a table of what their headers say
 (``catalog.py``): the first index record gives the first time and the size of a
-time step, the second the spacing, and the file's size the number of steps. One
-table per folder is kept in ``subgrid_dir/catalogs/`` or the user's cache. A run
+time step, the second the spacing, and the file's size the number of steps. arlmet
+keeps one table per folder: beside the files when the folder is writable (a
+hidden ``.arlmet-catalog-recursive.csv``), else in ``ARLMET_CACHE_DIR`` or the
+platform's cache folder. A run
 trusts the table until it has a gap or a chosen file's size or modified time has
 changed, and then lists the folder once. ``stilt check`` always brings it up to
 date. The first build takes a lock, so a job array does not read an archive once
@@ -645,7 +646,7 @@ of 999 adjacent particles are non-monotone in pressure against release
 height. Raw first-step pressures give neighboring particles weights spanning
 a factor of 145; the fit gives 1.49, the true hydrostatic ratio across 3 km.
 Never "simplify" ``particle_pwf`` to use ``pres`` directly
-(``tests/integration/test_pressure_weighting.py`` guards this).
+(runtraj's pressure-weighting integration tests guard this).
 
 Exact release positions would not help either. ``PARTICLE.DAT`` starts at
 ``t = -DELT``, never ``t = 0``, but the scatter is not only transport:
@@ -664,10 +665,9 @@ core step the worker applies to any model's particles, as is
 left from, or which slab of a column. ``release_height`` is that point's
 altitude or that slab's center, never the random height inside the slab.
 
-For a multipoint or slant release, ``_multipoint_release_heights`` uses, in
-order: ``age = 0`` rows when present (exact); a match on height when every
-release altitude differs; then horizontal position, with a warning when
-points are closer than 1 km. HYSPLIT 5.1.0, STILT-R's build, writes no ``age = 0``
-row. A build that does can be used through ``directory``, and nothing in
-PYSTILT changes. runtraj's ``tests/transport/hysplit/test_release_assignment.py``
-covers closely spaced slant points.
+For a multipoint or slant release, ``_multipoint_release_heights`` tries the
+three ways in :ref:`the order the particle table gives <release-heights>`.
+A build that writes ``age = 0`` rows can be used through ``directory``, and
+nothing in PYSTILT changes. runtraj's
+``tests/transport/hysplit/test_release_assignment.py`` covers closely
+spaced slant points.

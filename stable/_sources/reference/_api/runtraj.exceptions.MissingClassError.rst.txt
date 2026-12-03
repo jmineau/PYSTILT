@@ -1,0 +1,6 @@
+﻿runtraj.exceptions.MissingClassError
+====================================
+
+.. currentmodule:: runtraj.exceptions
+
+.. autoexception:: MissingClassError

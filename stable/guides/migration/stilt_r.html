@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Coming From STILT-R &#8212; PYSTILT 0.1.0a31</title>
+    <title>Coming From STILT-R &#8212; PYSTILT 0.1.0a32</title>
   
   
   
@@ -26,33 +26,33 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=a2d71c7f" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=d32ae295"></script>
+    <script src="../../_static/documentation_options.js?v=e4d268ff"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'guides/migration/stilt_r';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://jmineau.github.io/PYSTILT/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0a31';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.1.0a32';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a31" />
+  <meta name="docsearch:version" content="0.1.0a32" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -121,7 +121,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -232,14 +232,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -274,7 +274,7 @@
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -288,7 +288,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -372,14 +372,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -415,22 +415,20 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Setting up a project</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Set up</span></p>
 <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../projects.html">Projects And Variants</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../releases.html">Releases (receptors)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tracks.html">Mobile Measurements</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../meteorology.html">Meteorology</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../projects.html">Projects And Variants</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../choosing_settings.html">Choosing Settings</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../transforms.html">Particle Weighting (Transforms)</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Running</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Run</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1 has-children"><a class="reference internal" href="../running.html">Running</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../slurm.html">On An HPC Cluster (Slurm)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../containers.html">In Containers (Docker, Kubernetes)</a></li>
-</ul>
-</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../running.html">Running</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../slurm.html">On An HPC Cluster (Slurm)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../containers.html">Containers And Kubernetes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../checking.html">Checking A Run</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
@@ -438,13 +436,15 @@
 <li class="toctree-l1"><a class="reference internal" href="../outputs.html">Footprints And Particles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../transport_error.html">Transport Error</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../background.html">Background</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Column and satellite measurements</span></p>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../readers.html">Reading Retrieval Products</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../slant_columns.html">Slant Columns</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../plume_background.html">Plume Background</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">HYSPLIT</span></p>
 <ul class="nav bd-sidenav">
@@ -494,7 +494,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -531,8 +531,8 @@ and why:</p>
 <ul class="simple">
 <li><p>the near-field correction of a release above sea level, whose plume
 PYSTILT grows from the ground</p></li>
-<li><p>projected grids, where PYSTILT smooths as widely as on a
-longitude/latitude grid and runs the early-time interpolation</p></li>
+<li><p>projected grids, where it smooths as widely as on a longitude/latitude grid and runs the
+early-time interpolation</p></li>
 <li><p>grids near or across 180°, which PYSTILT treats as one stretch of
 longitude, and global grids written from 0° to 360°, which keep those
 longitudes</p></li>
@@ -617,10 +617,12 @@ as <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">xmn</span></code>, <code class="docutils literal notranslate"><span class="pre">xmx</span></code>, <code class="docutils literal notranslate"><span class="pre">ymn</span></code>, <code class="docutils literal notranslate"><span class="pre">ymx</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">grid:</span> <span class="pre">xmin</span></code>, <code class="docutils literal notranslate"><span class="pre">xmax</span></code>, <code class="docutils literal notranslate"><span class="pre">ymin</span></code>, <code class="docutils literal notranslate"><span class="pre">ymax</span></code>, in the footprint’s
-block under <code class="docutils literal notranslate"><span class="pre">stages:</span></code></p></td>
+block under <code class="docutils literal notranslate"><span class="pre">stages:</span></code>. With a <code class="docutils literal notranslate"><span class="pre">projection</span></code>, these are in its
+units: give the projected corners, (<code class="docutils literal notranslate"><span class="pre">xmn</span></code>, <code class="docutils literal notranslate"><span class="pre">ymn</span></code>) and
+(<code class="docutils literal notranslate"><span class="pre">xmx</span></code>, <code class="docutils literal notranslate"><span class="pre">ymx</span></code>), and the grid has STILT-R’s cells</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xres</span></code>, <code class="docutils literal notranslate"><span class="pre">yres</span></code>, <code class="docutils literal notranslate"><span class="pre">projection</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">grid:</span> <span class="pre">xres</span></code>, <code class="docutils literal notranslate"><span class="pre">yres</span></code>, <code class="docutils literal notranslate"><span class="pre">crs</span></code> (<code class="docutils literal notranslate"><span class="pre">projection</span></code> is read too)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grid:</span> <span class="pre">xres</span></code>, <code class="docutils literal notranslate"><span class="pre">yres</span></code>, <code class="docutils literal notranslate"><span class="pre">crs</span></code> (STILT-R’s <code class="docutils literal notranslate"><span class="pre">projection</span></code> is named <code class="docutils literal notranslate"><span class="pre">crs</span></code> here)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">smooth_factor</span></code>, <code class="docutils literal notranslate"><span class="pre">hnf_plume</span></code></p></td>
 <td><p>same names, in the footprint’s block under <code class="docutils literal notranslate"><span class="pre">stages:</span></code></p></td>
@@ -646,8 +648,10 @@ for <code class="docutils literal notranslate"><span class="pre">n_hours</span> 
 <code class="docutils literal notranslate"><span class="pre">veght</span></code> for the near-field correction, as STILT-R does.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ichem</span></code>, <code class="docutils literal notranslate"><span class="pre">idsp</span></code></p></td>
-<td><p>no setting: every run writes STILT-R’s <code class="docutils literal notranslate"><span class="pre">ICHEM=8</span></code> and <code class="docutils literal notranslate"><span class="pre">IDSP=2</span></code>,
-the only values with which HYSPLIT writes particles</p></td>
+<td><p>no setting for <code class="docutils literal notranslate"><span class="pre">idsp</span></code>, and <code class="docutils literal notranslate"><span class="pre">ichem</span></code> may only be 8: a run that makes
+particles writes STILT-R’s <code class="docutils literal notranslate"><span class="pre">ICHEM=8</span></code> and <code class="docutils literal notranslate"><span class="pre">IDSP=2</span></code>, the only values
+with which HYSPLIT writes particles. A concentration run
+(<code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">concentration</span></code>) sets <code class="docutils literal notranslate"><span class="pre">ichem</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>wind and mixing-depth error settings (<code class="docutils literal notranslate"><span class="pre">siguverr</span></code>, <code class="docutils literal notranslate"><span class="pre">tluverr</span></code>,
 <code class="docutils literal notranslate"><span class="pre">sigzierr</span></code>, …)</p></td>
@@ -811,13 +815,15 @@ new folder and the old one stays until you delete it (see
 <section id="releases-receptors">
 <h2>Releases (receptors)<a class="headerlink" href="#releases-receptors" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">releases.csv</span></code> holds the same information as STILT-R’s <code class="docutils literal notranslate"><span class="pre">receptors</span></code> data
-frame. PYSTILT says <em>release</em> where STILT-R says <em>receptor</em>. STILT-R’s column names <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code> work as they
-are. Rename <code class="docutils literal notranslate"><span class="pre">run_time</span></code> to <code class="docutils literal notranslate"><span class="pre">time</span></code>. In the particle table, STILT-R’s
+frame. PYSTILT says <em>release</em> where STILT-R says <em>receptor</em>. Rename STILT-R’s
+<code class="docutils literal notranslate"><span class="pre">run_time</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code> to <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>,
+<code class="docutils literal notranslate"><span class="pre">latitude</span></code>, and <code class="docutils literal notranslate"><span class="pre">altitude</span></code>: a file with STILT-R’s names is refused,
+naming the column to use. In the particle table, STILT-R’s
 <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, and <code class="docutils literal notranslate"><span class="pre">xhgt</span></code> are <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code>,
 <code class="docutils literal notranslate"><span class="pre">particle</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code>, and <code class="docutils literal notranslate"><span class="pre">release_height</span></code>. PYSTILT’s <code class="docutils literal notranslate"><span class="pre">time</span></code> column is
 the UTC time of each row, so a script that filters on STILT-R’s <code class="docutils literal notranslate"><span class="pre">time</span></code>
-in minutes must use <code class="docutils literal notranslate"><span class="pre">age</span></code>.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,long,lati,zagl
+in minutes must use <code class="docutils literal notranslate"><span class="pre">age</span></code>, which is in seconds.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,altitude
 2015-07-05 00:00:00,-111.8472,40.7665,21
 </pre></div>
 </div>
@@ -858,8 +864,10 @@ folder at a time:</p>
 </div>
 <p>Each run’s release comes from two files in its folder. The release points are
 the ones in <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code>, the numbers HYSPLIT read, so a point release’s id is
-the folder’s name. The time is the one in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_traj.rds</span></code>, which keeps the
-seconds that <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> drops. A folder without <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> stops the read
+the folder’s name. The time is the one in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_traj.rds</span></code>, floored to the
+minute: a release time is to the minute, and <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code>, which HYSPLIT ran
+from, has only the minute too. <code class="docutils literal notranslate"><span class="pre">import_stilt_r</span></code> prints how many runs had
+seconds, in a comment above its YAML. A folder without <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> stops the read
 with an error that names it.</p>
 <p>A footprint’s <code class="docutils literal notranslate"><span class="pre">smooth_factor</span></code> is not in <code class="docutils literal notranslate"><span class="pre">&lt;id&gt;_foot.nc</span></code>. When STILT-R ran
 through Slurm, rslurm kept every run’s settings in
@@ -914,10 +922,13 @@ STILT-R project folder:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.migration</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_stilt_r</span>
 
-<span class="n">releases</span> <span class="o">=</span> <span class="n">import_stilt_r</span><span class="p">(</span><span class="s2">"my_project/out/by-id"</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"1d936c1"</span><span class="p">)</span>
+<span class="n">releases</span><span class="p">,</span> <span class="n">config</span> <span class="o">=</span> <span class="n">import_stilt_r</span><span class="p">(</span>
+    <span class="s2">"my_project/out/by-id"</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"1d936c1"</span>
+<span class="p">)</span>
 </pre></div>
 </div>
-<p>It prints the blocks that name the imported folders, for <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>:
+<p>It returns the releases and <code class="docutils literal notranslate"><span class="pre">config</span></code>, the blocks that name the imported
+folders, and prints the blocks as YAML for <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>:
 the met, the <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code> model (PYSTILT’s model of imported runs, named by
 its import path, <a class="reference internal" href="../../reference/_api/stilt.migration.StiltRModel.html#stilt.migration.StiltRModel" title="stilt.migration.StiltRModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.migration.StiltRModel</span></code></a>), the footprint stage,
 and the variant.</p>
@@ -949,14 +960,20 @@ and the variant.</p>
 <span class="w">        </span><span class="nt">transforms</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
 </pre></div>
 </div>
-<p>and returns the releases, for <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>. Paste the printed lines into
-the <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> of a project whose <code class="docutils literal notranslate"><span class="pre">output</span></code> is that directory. In a
-project that already has blocks of those names, add the printed entries to
-them; with a <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block beside <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code>, each variant then names
-its <code class="docutils literal notranslate"><span class="pre">model</span></code>. Then add the releases:</p>
+<p><code class="docutils literal notranslate"><span class="pre">Project.init</span></code> takes the blocks as keywords, so a new project whose
+<code class="docutils literal notranslate"><span class="pre">output</span></code> is that directory is made from what the import returned:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="o">.</span><span class="n">init</span><span class="p">(</span>
+    <span class="s2">"my_project_py"</span><span class="p">,</span> <span class="n">releases</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"output"</span><span class="p">,</span> <span class="o">**</span><span class="n">config</span>
+<span class="p">)</span>
+<span class="n">project</span><span class="o">.</span><span class="n">status</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>To use a project that already exists, paste the printed lines into its
+<code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>. If it already has blocks of those names, add the printed
+entries to them; with a <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block beside <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code>, each variant
+then names its <code class="docutils literal notranslate"><span class="pre">model</span></code>. Then add the releases:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Project</span><span class="p">(</span><span class="s2">"my_project_py"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">add_releases</span><span class="p">(</span><span class="n">releases</span><span class="p">)</span>
-<span class="n">project</span><span class="o">.</span><span class="n">status</span><span class="p">()</span>
 </pre></div>
 </div>
 <p>A <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code> variant reads what the import wrote and runs nothing: a run of
@@ -1089,7 +1106,7 @@ compare the footprints.</p></li>
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -1137,8 +1154,8 @@ compare the footprints.</p></li>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1171,7 +1188,7 @@ compare the footprints.</p></li>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.23.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
 </p></div>
       
     </div>

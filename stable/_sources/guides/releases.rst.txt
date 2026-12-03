@@ -161,13 +161,14 @@ A time with an offset, such as ``2023-07-15T12:00:00-06:00``, is converted
 to UTC; one without is taken as UTC. Other forms are refused, naming the
 row: ``05/07/2023`` could be 5 July or 7 May.
 
-The column names from STILT-R also work. Use ``long`` or ``lon`` for
-longitude, ``lati`` or ``lat`` for latitude, and ``zagl`` or ``zmsl`` for
-altitude. A ``zmsl`` column means the altitudes are above sea level. To mix
-the two in one file, add an ``altitude_ref`` (or ``height_ref``) column with
-``agl`` or ``msl`` on each row. A column under another name that holds only
-``agl`` and ``msl``, such as ``alt_ref``, is an error: it would be kept as a
-label, and every height read as above ground.
+Altitudes are in meters above ground. For heights above sea level, or to
+mix the two in one file, add an ``altitude_ref`` column with ``agl`` or
+``msl`` on each row. Each column has only the name shown here, in lower
+case: a file with STILT-R's ``long``, ``lati`` or ``zagl``, or with ``lat``
+or ``Time``, is refused, naming the column to use, since under another name
+the column would be kept as a label. So is a column under another name that
+holds only ``agl`` and ``msl``, such as ``alt_ref``: every height would be
+read as above ground.
 
 To build a column or multipoint release, give its rows the same ``group``
 value. Rows that share a ``group`` become one release, so they must also
@@ -193,7 +194,7 @@ results by it with pandas (see :doc:`outputs`):
    sims[sims.scene == "A"]
 
    releases = project.releases          # one row per release
-   releases[releases.site.isin(["WBB", "UOU"])]
+   releases[releases.site.isin(["tower_a", "tower_b"])]
 
 For a release built from several rows, the first row's labels are used.
 ``project.release(release_id)`` returns the release itself. A project
@@ -245,21 +246,9 @@ Advanced: release heights for multipoint and slant releases
 Vertical weighting needs each particle's release height, the
 ``release_height`` column of the particles. HYSPLIT does not record which
 release point a particle came from, so PYSTILT works it out from the first
-row HYSPLIT writes for the particle. With HYSPLIT 5.1.0, STILT-R's
-build, that row comes one timestep after release. By then the wind
-has moved the particle a few hundred meters, which can be more than the
-spacing between the points of a slant column.
-
-PYSTILT recovers release heights in this order:
-
-1. If the HYSPLIT build writes rows at release time (``age = 0``), it
-   uses them. The result is exact.
-2. If the release altitudes are all different, as they are in a slant
-   column, it matches particles by height. Height changes much less than
-   horizontal position over one timestep, so this is accurate to about
-   20 m.
-3. Otherwise it matches by horizontal position. It warns when the release
-   points are closer than 1 km, because the match cannot be trusted there.
+row HYSPLIT writes for the particle, which is accurate to about 20 m when
+the release altitudes all differ, as in a slant column
+(:ref:`the three ways, in order <release-heights>`).
 
 To get exact release heights, run a HYSPLIT build that writes rows at
 release time (:doc:`hysplit_build`):
@@ -288,10 +277,9 @@ All three classes have these members:
 
 ``release.id``
    A string of the form ``YYYYMMDDHHMM_{location}``. It names the release's
-   result files (see :doc:`projects`), so two different releases may
-   not share one. For a point or column release it spells out the time,
-   position, and heights, with ``msl`` at the end for heights above sea
-   level. ``release.location_id`` is the location part.
+   result files, so two different releases may not share one
+   (:ref:`how it is written <release-ids>`). ``release.location_id`` is the
+   location part.
 
 ``release.time``
    The release time, as a :class:`datetime.datetime` in UTC with no

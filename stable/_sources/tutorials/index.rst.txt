@@ -17,6 +17,10 @@ when these pages are built, so their numbers and figures are real output.
    Turn a TROPOMI methane orbit into releases with their own averaging
    kernels, run them, and compare modeled and observed enhancements.
 
+`Your first footprint on Colab <https://colab.research.google.com/github/jmineau/PYSTILT/blob/main/docs/tutorials/colab.ipynb>`_
+   Make one footprint in Google Colab, with nothing installed on your own
+   computer: PYSTILT, HYSPLIT from NOAA, and a day of sample meteorology.
+
 .. toctree::
    :maxdepth: 1
    :hidden:

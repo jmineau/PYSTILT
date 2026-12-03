@@ -24,6 +24,9 @@ The project folder
 :meth:`Project.init <stilt.Project.init>` instead, they are written to
 ``config.yaml`` once, so it reads the same either way. ``Project.init``
 stops if the folder already has a ``config.yaml``.
+The starter's footprint grid is a placeholder over northern Utah. Replace
+it with the area your releases' footprints cover (``stilt check`` reports
+releases outside it).
 
 Both files are yours to edit. PYSTILT never rewrites ``config.yaml``, and it
 only appends to ``releases.csv``. ``project.add_table("kernels", table)``
@@ -143,8 +146,8 @@ These footprint settings sit next to ``grid``, in the footprint's block:
    loss of a species that decays, deposits, or reacts on the way. See
    :doc:`transforms`.
 
-A ``grid`` can be projected, with a ``crs`` such as ``EPSG:32612`` and
-``xres`` and ``yres`` in the projection's units (meters for UTM), and it can
+A ``grid`` can be projected, with a ``crs`` such as ``EPSG:32612`` and its
+bounds, ``xres`` and ``yres`` in the projection's units (meters for UTM), and it can
 cross 180° (``xmin: 170``, ``xmax: -170``).
 :doc:`../reference/configuration` ("Footprint grids") says how the smoothing
 and the time layers work on such grids.
@@ -176,6 +179,9 @@ unchanged. Add more entries to run the same releases under other settings:
        zcoruverr: 450
        horcoruverr: 14
        stages: {footprint: null}  # particles only
+
+The wind-error values are for HRRR over the Salt Lake Valley and only show
+the syntax. :doc:`wind_error_statistics` says how to derive your own.
 
 Each variant of each release is one simulation, so 100 releases and
 three variants make 300 simulations. A variant may set:
@@ -244,7 +250,9 @@ A ``grid`` in a variant changes only the fields it names. A coarser version
 of the default domain is just ``stages: {footprint: {grid: {xres: 0.1,
 yres: 0.1}}}``. You may not
 need a variant at all: ``foot.stilt.aggregate`` sums a fine footprint onto
-coarser cells or irregular areas after the run.
+coarser cells or irregular areas after the run, and a variant can name
+counties, hexagons or point sources in place of a grid
+(:ref:`footprint-geometry`).
 
 The output directory
 --------------------
@@ -253,25 +261,10 @@ The output directory
 the project by default. Any path works, and projects that name the same
 directory share it.
 
-.. code-block:: text
-
-   output/
-     particles/
-       settings=hrrr-a3f9c2/                 # one folder per set of transport settings
-         _settings.yaml                      # the settings, written out in full
-         date=2023-07-15/<release id>.parquet
-       settings=hrrr-err-7be104/             # an ensemble: a folder per realization
-         realization=0/date=2023-07-15/<release id>.parquet
-     footprint/
-       settings=hrrr-93278c/                 # one folder per variant's footprint settings
-         _settings.yaml                      # names the particles folder it was made from
-         date=2023-07-15/<release id>.parquet
-     logs/
-       settings=hrrr-a3f9c2/date=2023-07-15/<release id>.log
-       settings=hrrr-a3f9c2/date=2023-07-15/<release id>.failure.yaml   # a failed run
-       settings=hrrr-93278c/date=2023-07-15/<release id>.failure.yaml   # a failed footprint
-     scratch/
-       settings=hrrr-a3f9c2/date=2023-07-15/<release id>/              # a kept workdir
+The directory has a ``particles/`` tree, a ``footprint/`` tree, ``logs/``
+and ``scratch/``, each split into settings folders and release dates;
+:doc:`../reference/layout` has the tree and describes every file, for a
+reader written without PYSTILT.
 
 Each :term:`settings folder` is named after the variant that first made it,
 plus a short code computed from the settings it was made with. That is why
@@ -283,37 +276,10 @@ workdirs are explained in :doc:`checking`.
 
 The folder names are what pyarrow, DuckDB, polars, and R's ``arrow``
 package read as columns, so ``output/footprint`` opens as one table with
-``settings`` and ``date`` columns, no PYSTILT needed. :doc:`../reference/layout`
-describes every file, for a reader written without PYSTILT.
+``settings`` and ``date`` columns, no PYSTILT needed.
 
-On an object store
-~~~~~~~~~~~~~~~~~~
-
-The output directory can be on an object store such as Amazon S3 or Google
-Cloud Storage. Write it as a URL:
-
-.. code-block:: yaml
-
-   output: s3://my-bucket/slv-2023
-
-PYSTILT reads and writes it through `fsspec
-<https://filesystem-spec.readthedocs.io>`_, so install the package for your
-store: ``pip install s3fs`` for ``s3://``, ``gcsfs`` for ``gs://``.
-Credentials come from where those packages look for them, such as
-``~/.aws/credentials`` or ``AWS_ACCESS_KEY_ID``. For another store that
-speaks the S3 protocol, set ``AWS_ENDPOINT_URL``.
-
-To use another output directory than ``config.yaml`` names, without
-editing it, give ``--output`` to ``stilt run``, ``stilt submit``, or
-``stilt status``, or open the project with ``stilt.Project(path,
-output="s3://my-bucket/slv-2023")``.
-
-Everything else is the same: the folder layout, reruns that skip finished
-simulations, ``stilt status``, and loading results. Runs write each result
-straight to the store, while HYSPLIT itself still runs in a workdir on local
-disk (``--compute-root`` or ``RUNTRAJ_COMPUTE_ROOT``). Listing an object
-store takes longer than listing a disk, so ``stilt status`` on a large
-project is slower.
+The output directory can be on an object store such as Amazon S3
+(:ref:`object-store`).
 
 Reruns skip finished work
 -------------------------
@@ -383,65 +349,6 @@ Taking a variant out of ``config.yaml`` does not delete its results.
 PYSTILT never deletes a folder, because another project may share the
 output directory. When you are sure, delete a folder by hand.
 
-Footprints for shapefiles, hexagons, or point sources
------------------------------------------------------
-
-You may plan to add footprints up over irregular areas, such as counties
-from a shapefile, H3 hexagons, or small windows around point sources. You
-can then name those areas in the footprint's ``geometry`` instead of giving a
-grid. PYSTILT
-picks a grid fine enough to resolve them (see
-:meth:`stilt.Mesh.to_grid`). This needs the ``geometry`` extra
-(``pip install "pystilt[geometry]"``).
-
-.. code-block:: yaml
-
-   stages:
-     footprint:
-       class: stilt.footprint.FootprintStage
-       geometry:
-         kind: file          # a shapefile, GeoPackage, or GeoJSON
-         path: counties.shp
-         ids: NAME           # attribute column used as cell ids
-
-The other kinds are ``h3`` hexagons and ``windows`` around point sources.
-To make footprints for several geometries from the same particles, declare
-one variant per geometry; they share the particles:
-
-.. code-block:: yaml
-
-   variants:
-     hrrr: {}
-     hrrr-hexes:
-       stages:
-         footprint:
-           geometry:
-             kind: h3
-             resolution: 8
-             bounds: {xmin: -112.3, xmax: -111.6, ymin: 40.4, ymax: 41.0}
-           cells_per_target: 4   # grid cells across the smallest hexagon (default)
-     hrrr-sources:
-       stages:
-         footprint:
-           geometry:
-             kind: windows
-             coords: [[-111.97, 40.515], [-112.015, 40.779]]
-             size: 0.01
-             ids: [landfill, wwtp]
-
-To make the grid PYSTILT picks finer or coarser, change
-``cells_per_target``. The grid is saved with each footprint, so you do not
-need the shapefile again to read one, and
-``stilt.Mesh.from_spec(sim.variant.stages["footprint"].geometry)`` gives back the
-:class:`stilt.Mesh` to aggregate onto. ``foot.stilt.aggregate`` warns if the
-mesh you pass no longer matches the one the footprint was made for, for
-example because the shapefile was edited after the run.
-
-.. note::
-
-   :class:`stilt.Zones` (groups of grid cells) cannot be written in YAML.
-   Build them in code with ``Zones.from_labels(base, labels)``.
-
 Simulation IDs
 --------------
 
@@ -450,22 +357,16 @@ ID and the variant name joined by a slash:
 
 .. code-block:: text
 
-   {YYYYMMDDHHMM}_{location}/{variant}
+   {release id}/{variant}
 
    202307151800_-111.848_40.766_10/hrrr
 
-For a point release, the location is the longitude, latitude, and
-altitude. A column release has ``X`` and its bottom and top in place of
-the altitude, as in ``202101150600_-112_40.5_X0-3000``. A multipoint
-release uses ``multi_`` and a short hash of its points, which does not
-change if you reorder them. Heights above mean sea level add ``msl`` at
-the end, as in ``_100msl`` or ``_X0-3000msl``. Heights above ground have no
-marker.
-
-In the output directory the release ID is the file name, in a folder for
-the day of the release time. Each particle file also has a ``release``
-column, so a scan of the whole ``particles/`` tree with pyarrow, DuckDB, or
-R can tell the releases apart.
+:ref:`How a release id is written <release-ids>`, for a point, a column
+and a multipoint release, is in the output layout. In the output
+directory the release ID is the file name, in a folder for the day of the
+release time. Each particle file also has a ``release`` column, so a scan
+of the whole ``particles/`` tree with pyarrow, DuckDB, or R can tell the
+releases apart.
 
 Opening a project again
 -----------------------

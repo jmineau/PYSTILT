@@ -1,0 +1,14 @@
+﻿runtraj.exceptions.FailureReason
+================================
+
+.. currentmodule:: runtraj.exceptions
+
+
+
+
+
+
+.. autoclass:: runtraj.exceptions.FailureReason
+   :members:
+   :undoc-members:
+   :show-inheritance:

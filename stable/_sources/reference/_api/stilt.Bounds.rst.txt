@@ -27,6 +27,7 @@ Methods
    :toctree:
 
    ~Bounds.contains
+   ~Bounds.from_bbox
 
 
 
