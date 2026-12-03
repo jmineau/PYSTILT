@@ -1,6 +1,9 @@
 Installation
 ============
 
+To try PYSTILT before installing it, run
+`Your first footprint on Colab <https://colab.research.google.com/github/jmineau/PYSTILT/blob/main/docs/tutorials/colab.ipynb>`__ in Google Colab.
+
 Install PYSTILT
 ---------------
 

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0e21f0e6"></script>
+    <script src="../_static/documentation_options.js?v=f76e521c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev48+g183af29ce" />
+  <meta name="docsearch:version" content="0.1.0a32.dev51+g754f09cb0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -436,6 +436,7 @@
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
@@ -443,6 +444,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="readers.html">Reading Retrieval Products</a></li>
 <li class="toctree-l1"><a class="reference internal" href="slant_columns.html">Slant Columns</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plume_background.html">Plume Background</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">HYSPLIT</span></p>
 <ul class="nav bd-sidenav">
@@ -607,7 +609,7 @@ check their spelling yourself.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_hours</span></code>, under <code class="docutils literal notranslate"><span class="pre">models:</span> <span class="pre">hysplit:</span></code></p></td>
 <td><p>How many hours to follow the particles. Negative values run backward
 in time, which is what footprints need. Positive values run forward
-from the release (see <a class="reference internal" href="background.html#plume-background"><span class="std std-ref">A background from a satellite swath</span></a>).</p></td>
+from the release (see <a class="reference internal" href="plume_background.html#plume-background"><span class="std std-ref">Plume Background</span></a>).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">-24</span></code> to <code class="docutils literal notranslate"><span class="pre">-72</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">numpar</span></code>, under <code class="docutils literal notranslate"><span class="pre">models:</span> <span class="pre">hysplit:</span></code></p></td>
@@ -698,7 +700,7 @@ unchanged. Add more entries to run the same releases under other settings:</p>
 </pre></div>
 </div>
 <p>The wind-error values are for HRRR over the Salt Lake Valley and only show
-the syntax. <a class="reference internal" href="transport_error.html"><span class="doc">Transport Error</span></a> says how to derive your own.</p>
+the syntax. <a class="reference internal" href="wind_error_statistics.html"><span class="doc">Wind-Error Statistics</span></a> says how to derive your own.</p>
 <p>Each variant of each release is one simulation, so 100 releases and
 three variants make 300 simulations. A variant may set:</p>
 <dl class="simple">

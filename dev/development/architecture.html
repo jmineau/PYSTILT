@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0e21f0e6"></script>
+    <script src="../_static/documentation_options.js?v=f76e521c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a32.dev48+g183af29ce" />
+  <meta name="docsearch:version" content="0.1.0a32.dev51+g754f09cb0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1072,7 +1072,7 @@ of 999 adjacent particles are non-monotone in pressure against release
 height. Raw first-step pressures give neighboring particles weights spanning
 a factor of 145; the fit gives 1.49, the true hydrostatic ratio across 3 km.
 Never “simplify” <code class="docutils literal notranslate"><span class="pre">particle_pwf</span></code> to use <code class="docutils literal notranslate"><span class="pre">pres</span></code> directly
-(<code class="docutils literal notranslate"><span class="pre">tests/integration/test_pressure_weighting.py</span></code> guards this).</p>
+(runtraj’s pressure-weighting integration tests guard this).</p>
 <p>Exact release positions would not help either. <code class="docutils literal notranslate"><span class="pre">PARTICLE.DAT</span></code> starts at
 <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">=</span> <span class="pre">-DELT</span></code>, never <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">=</span> <span class="pre">0</span></code>, but the scatter is not only transport:
 <code class="docutils literal notranslate"><span class="pre">emspnt.f</span></code> places each particle uniformly at random inside its own
