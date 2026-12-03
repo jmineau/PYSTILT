@@ -1,15 +1,21 @@
-"""Tests for stilt.footprint.foot: foot for a model that writes none, and the near-field correction."""
+"""Tests for stilt.footprint.foot: which foot a footprint uses, foot for a model that writes none, and the near-field correction."""
+
+import re
 
 import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
 from arlmet.vertical import G
+from runtraj.models import MetConfig
 from runtraj.releases import ColumnRelease, PointRelease
 
+from stilt.footprint import FootprintConfig
 from stilt.footprint import foot as foot_module
 from stilt.footprint.foot import add_foot, correct_near_field
+from stilt.footprint.grid import Grid
 
+from ..fixtures.factories import make_variant
 from ..fixtures.particles import NO_POINT, particles_basic, point_at
 
 
@@ -411,3 +417,271 @@ def test_add_foot_with_pbl_height_richardson_finds_it_from_the_profile(
         _positions(), ["met"], footprint_depth=0.5, pbl_height="richardson", z_top=1e4
     )
     assert seen["z_top"] == 1e4
+
+
+# -- which foot a footprint uses ----------------------------------------------
+
+
+def _particles(**columns) -> pd.DataFrame:
+    """Two rows of one particle, with *columns* added."""
+    return pd.DataFrame(
+        {
+            "particle": [1.0, 1.0],
+            "age": [-60.0, -120.0],
+            "lon": [-111.9, -112.0],
+            "lat": [40.7, 40.6],
+            "zagl": [5.0, 900.0],
+            **columns,
+        }
+    )
+
+
+@pytest.fixture
+def fake_add_foot(monkeypatch):
+    """Stand in for add_foot, recording what it was given."""
+    from stilt.footprint import foot as foot_module
+
+    seen: dict = {}
+
+    def fake(particles, met_files, footprint_depth, **mixed_layer):
+        seen.update(
+            columns=list(particles.columns),
+            met_files=met_files,
+            footprint_depth=footprint_depth,
+            **mixed_layer,
+        )
+        return particles.assign(foot=5.0, mlht=300.0)
+
+    monkeypatch.setattr(foot_module, "add_foot", fake)
+    return seen
+
+
+def test_the_models_own_foot_is_used_as_it_is(fake_add_foot):
+    from stilt.footprint import footprint_particles
+
+    particles = _particles(foot=[1e-3, 2e-3])
+    out = footprint_particles(particles, FootprintConfig(), [])
+    assert out is particles
+    assert fake_add_foot == {}
+
+
+def test_a_positions_only_run_gets_a_foot_from_its_met_files(
+    fake_add_foot, tmp_path, caplog
+):
+    from stilt.footprint import footprint_particles
+
+    met = tmp_path / "met"
+    met.touch()
+    particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
+    config = FootprintConfig(footprint_depth=0.3)
+    with caplog.at_level("INFO", logger="stilt.footprint.foot"):
+        out = footprint_particles(particles, config, [met], z_top=10000.0)
+
+    assert out["foot"].tolist() == [5.0, 5.0]
+    assert "foot" not in particles.columns  # stored nowhere, the input untouched
+    assert fake_add_foot["met_files"] == [met]
+    assert fake_add_foot["footprint_depth"] == 0.3
+    assert (fake_add_foot["pbl_height"], fake_add_foot["pbl_height_min"]) == (None, 0.0)
+    assert fake_add_foot["z_top"] == 10000.0
+    assert "foot computed by PYSTILT from the met's PBLH" in caplog.text
+
+
+def test_the_variants_model_opens_the_met_around_the_particles(
+    fake_add_foot, tmp_path, monkeypatch
+):
+    from runtraj import Bounds
+
+    from stilt.footprint import footprint_particles
+
+    met = tmp_path / "met"
+    met.touch()
+    variant = make_variant()
+    opened = xr.Dataset()
+    calls = []
+
+    def open_files(self, files, bounds=None):
+        calls.append((self, list(files), bounds))
+        return opened
+
+    monkeypatch.setattr(type(variant.met_config), "open", open_files)
+    particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
+    footprint_particles(particles, FootprintConfig(), [met], variant=variant)
+
+    assert calls == [
+        (
+            variant.met_config,
+            [met],
+            Bounds(xmin=-112.0, xmax=-111.9, ymin=40.6, ymax=40.7),
+        )
+    ]
+    assert fake_add_foot["met_files"] is opened
+
+
+def test_hysplits_met_files_reach_foot_as_the_paths_they_are(fake_add_foot, tmp_path):
+    from stilt.footprint import footprint_particles
+
+    met = tmp_path / "met"
+    met.touch()
+    particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
+    footprint_particles(particles, FootprintConfig(), [met], variant=make_variant())
+
+    assert fake_add_foot["met_files"] == [met]
+
+
+@pytest.mark.parametrize(
+    ("lons", "lats", "box"),
+    [
+        ([-111.9, -112.0], [40.7, 40.6], (-112.0, -111.9, 40.6, 40.7)),
+        ([179.5, -179.5, 179.9], [10.0, 11.0, 10.5], (179.5, -179.5, 10.0, 11.0)),
+        ([-112.0, -112.0], [40.6, 40.6], (-112.01, -111.99, 40.59, 40.61)),
+        ([-112.0, float("nan")], [40.6, 41.0], (-112.01, -111.99, 40.59, 40.61)),
+    ],
+    ids=["a box", "across 180", "one point", "nan rows left out"],
+)
+def test_the_met_is_opened_in_the_smallest_box_around_the_particles(lons, lats, box):
+    from stilt.footprint.foot import _particle_bounds
+
+    bounds = _particle_bounds(pd.DataFrame({"lon": lons, "lat": lats}))
+
+    assert (bounds.xmin, bounds.xmax, bounds.ymin, bounds.ymax) == pytest.approx(box)
+
+
+def test_particles_with_no_position_open_the_whole_met():
+    from stilt.footprint.foot import _particle_bounds
+
+    nowhere = pd.DataFrame({"lon": [float("nan")], "lat": [40.0]})
+    assert _particle_bounds(nowhere) is None
+
+
+def test_stored_particles_of_a_model_with_its_own_met_need_the_variant(
+    fake_add_foot, tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from stilt.footprint import foot as foot_module
+
+    met = tmp_path / "met"
+    met.touch()
+    meta = SimpleNamespace(met_files=[met], settings={"model": {"name": "gribmodel"}})
+    monkeypatch.setattr(foot_module, "particles_metadata", lambda path: meta)
+
+    class GribMet(MetConfig):
+        def settings(self):
+            return {}
+
+        def open(self, files, bounds=None):
+            return None
+
+    monkeypatch.setattr(
+        foot_module, "get_model", lambda name: SimpleNamespace(met_config_class=GribMet)
+    )
+    particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
+
+    with pytest.raises(ValueError, match="gribmodel.*variant=sim.variant"):
+        foot_module.stored_particles(
+            particles, FootprintConfig(), tmp_path / "p.parquet"
+        )
+    assert "met_files" not in fake_add_foot
+
+
+def test_pbl_height_replaces_the_models_foot(fake_add_foot, tmp_path, caplog):
+    from stilt.footprint import footprint_particles
+
+    met = tmp_path / "met"
+    met.touch()
+    particles = _particles(time=pd.Timestamp("2023-01-01"), foot=1e-3, mlht=800.0)
+    config = FootprintConfig(pbl_height="richardson", pbl_height_min=150)
+    with caplog.at_level("INFO", logger="stilt.footprint.foot"):
+        out = footprint_particles(particles, config, [met])
+
+    assert "foot" not in fake_add_foot["columns"]
+    assert (fake_add_foot["pbl_height"], fake_add_foot["pbl_height_min"]) == (
+        "richardson",
+        150,
+    )
+    assert out["foot"].tolist() == [5.0, 5.0]
+    assert particles["foot"].tolist() == [1e-3, 1e-3]
+    assert (
+        "the mixed layer found from the met's profile (HYSPLIT's kmixd 3), at "
+        "least 150 m,"
+    ) in caplog.text
+    assert "in place of the model's foot" in caplog.text
+
+
+def test_a_foot_to_compute_needs_the_met_files_where_the_run_read_them(
+    fake_add_foot, tmp_path
+):
+    from stilt.footprint import footprint_particles
+
+    with pytest.raises(FileNotFoundError, match="the run named none"):
+        footprint_particles(_particles(), FootprintConfig(), [])
+    gone = tmp_path / "hrrr_20230101"
+    with pytest.raises(
+        FileNotFoundError,
+        match=rf"{re.escape(str(gone))} is not there any more \(nor 1 more\). Put the met files back",
+    ):
+        footprint_particles(_particles(), FootprintConfig(), [gone, tmp_path / "b"])
+    assert fake_add_foot == {}
+
+
+def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
+    fake_add_foot, tmp_path, monkeypatch
+):
+    from runtraj.particles import write_particles
+    from runtraj.releases import PointRelease
+
+    from stilt.footprint import foot as foot_module
+
+    met = tmp_path / "met"
+    met.touch()
+    release = PointRelease(
+        time="2023-01-01 12:00", longitude=-111.9, latitude=40.7, altitude=5.0
+    )
+    path = write_particles(
+        tmp_path / "p.parquet", _particles(foot=1e-3), release, {}, [met]
+    )
+    particles = _particles(foot=1e-3)  # in memory, without time
+
+    # HYSPLIT's foot: the file's metadata is not read.
+    monkeypatch.setattr(
+        foot_module, "particles_metadata", lambda p: pytest.fail("read the metadata")
+    )
+    assert foot_module.stored_particles(particles, FootprintConfig(), path) is particles
+    monkeypatch.undo()
+    monkeypatch.setattr(foot_module, "add_foot", _record_time(fake_add_foot))
+
+    out = foot_module.stored_particles(
+        particles, FootprintConfig(pbl_height=500.0), path, start=release.time
+    )
+    assert fake_add_foot["met_files"] == [met]
+    assert fake_add_foot["time"] == [
+        pd.Timestamp("2023-01-01 11:59"),
+        pd.Timestamp("2023-01-01 11:58"),
+    ]
+    assert "time" not in out.columns  # given for add_foot, then taken off
+
+
+def _record_time(seen: dict):
+    """An add_foot that records the time and met files it was given."""
+
+    def fake(particles, met_files, footprint_depth, **mixed_layer):
+        seen.update(met_files=met_files, time=particles["time"].tolist())
+        return particles.drop(columns="foot", errors="ignore").assign(foot=5.0)
+
+    return fake
+
+
+def test_a_variant_without_a_footprint_corrects_with_its_runs_veght():
+    from stilt.footprint.foot import variant_footprint
+
+    plain = make_variant(veght=0.3)
+    assert variant_footprint(plain).footprint_depth == 0.3
+    own = make_variant(
+        footprint=FootprintConfig(
+            grid=Grid(
+                xmin=-113.0, xmax=-110.5, ymin=40.0, ymax=42.0, xres=0.01, yres=0.01
+            ),
+            footprint_depth=0.7,
+        )
+    )
+    assert variant_footprint(own).footprint_depth == 0.7
