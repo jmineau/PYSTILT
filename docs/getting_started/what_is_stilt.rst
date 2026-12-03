@@ -156,5 +156,6 @@ PYSTILT builds on a line of open-source transport models:
 If you use STILT in published work, please cite Lin et al. (2003) and
 Fasoli et al. (2018), plus Wu et al. (2018) for column work, and PYSTILT
 itself through its `Zenodo DOI <https://doi.org/10.5281/zenodo.22211796>`_.
+:doc:`../development/citing` says what else to report.
 
 Next: :doc:`installation`.

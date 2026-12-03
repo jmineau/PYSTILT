@@ -318,8 +318,10 @@ version string to bump.
 1. Write the changelog: `just changelog` drafts the entries from the commit
    messages since the last release. Edit them into `CHANGELOG.md` under
    `## [Unreleased]`, then rename that heading to `## [X.Y.Z] - YYYY-MM-DD` and
-   start a new empty `## [Unreleased]` above it. Commit (`chore(release): X.Y.Z`)
-   and push to `main`.
+   start a new empty `## [Unreleased]` above it. If the release gives different
+   footprints for the same settings, add its row to the table in
+   `docs/development/citing.rst`. Commit (`chore(release): X.Y.Z`) and push to
+   `main`.
 2. Run `just release X.Y.Z`. It checks that the tree is clean, that `main` is in
    sync with GitHub, and that the version is newer than every existing tag, then
    pushes the tag `vX.Y.Z`.
