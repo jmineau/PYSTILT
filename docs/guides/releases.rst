@@ -246,21 +246,9 @@ Advanced: release heights for multipoint and slant releases
 Vertical weighting needs each particle's release height, the
 ``release_height`` column of the particles. HYSPLIT does not record which
 release point a particle came from, so PYSTILT works it out from the first
-row HYSPLIT writes for the particle. With HYSPLIT 5.1.0, STILT-R's
-build, that row comes one timestep after release. By then the wind
-has moved the particle a few hundred meters, which can be more than the
-spacing between the points of a slant column.
-
-PYSTILT recovers release heights in this order:
-
-1. If the HYSPLIT build writes rows at release time (``age = 0``), it
-   uses them. The result is exact.
-2. If the release altitudes are all different, as they are in a slant
-   column, it matches particles by height. Height changes much less than
-   horizontal position over one timestep, so this is accurate to about
-   20 m.
-3. Otherwise it matches by horizontal position. It warns when the release
-   points are closer than 1 km, because the match cannot be trusted there.
+row HYSPLIT writes for the particle, which is accurate to about 20 m when
+the release altitudes all differ, as in a slant column
+(:ref:`the three ways, in order <release-heights>`).
 
 To get exact release heights, run a HYSPLIT build that writes rows at
 release time (:doc:`hysplit_build`):
@@ -289,10 +277,9 @@ All three classes have these members:
 
 ``release.id``
    A string of the form ``YYYYMMDDHHMM_{location}``. It names the release's
-   result files (see :doc:`projects`), so two different releases may
-   not share one. For a point or column release it spells out the time,
-   position, and heights, with ``msl`` at the end for heights above sea
-   level. ``release.location_id`` is the location part.
+   result files, so two different releases may not share one
+   (:ref:`how it is written <release-ids>`). ``release.location_id`` is the
+   location part.
 
 ``release.time``
    The release time, as a :class:`datetime.datetime` in UTC with no

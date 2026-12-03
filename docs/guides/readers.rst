@@ -207,37 +207,9 @@ From a file to releases
 ------------------------
 
 :func:`~stilt.observations.releases_from_soundings` makes a release for
-each sounding and the table of their averaging kernels. Here each TROPOMI
-sounding becomes a slant release on the retrieval's own levels, up to
-3 km above the surface:
-
-.. code-block:: python
-
-   import stilt
-   from stilt.observations import read_tropomi_ch4, releases_from_soundings
-
-   project = stilt.Project("./xch4")      # made with stilt init or Project.init
-
-   df = read_tropomi_ch4(path, bbox=(-113.5, 39.5, -110.5, 42.0))
-   releases, kernels = releases_from_soundings(df[df.good], "slant", top=3000)
-   project.add_releases(releases)
-   project.add_table("kernels", kernels)    # tables/kernels.parquet
-   project.run()
-
-Each release keeps its ``sounding_id`` as a column of ``releases.csv``,
-so the results join back to the soundings. The footprint's block under
-``stages:`` lists two transforms, the first reading the kernels by the
-table's name:
-
-.. code-block:: yaml
-
-   transforms:
-     - kind: averaging_kernel
-       table: kernels
-       coordinate: pres
-     - kind: pressure_weighting
-
-A few products need a change to this recipe:
+each sounding and the table of their averaging kernels;
+:doc:`../tutorials/satellite_column` goes through it step by step. A few
+products need a change to that recipe:
 
 - For a nadir column, pass ``"column"``: a :class:`~stilt.ColumnRelease`
   from the ground up to ``top``.

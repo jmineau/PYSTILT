@@ -123,13 +123,8 @@ stilt status ./my_project        # what has finished, and the settings folders
 ```
 
 `stilt run` exits with 0 when every simulation it ran is complete, 1 when some failed, and 3
-when it was stopped, or a connection error stopped some, before they finished. An error it did not expect exits with 3 when it is a
-connection or I/O error (a bucket that cannot be reached), which a retry may get past, and with 4
-for any other, which a retry would repeat. `stilt check` exits with 0 when it finds nothing and 1
-when it lists anything. Every command exits with 2 when its command line is wrong or the project's
-files are invalid (`config.yaml` that is not valid YAML, a bad row in `releases.csv`); `stilt run`
-and `stilt submit` also when a met directory does not exist or holds no met files, and `stilt status`
-also then, unless the output holds no result the project could own (it reports every simulation pending).
+when it was stopped before they finished, so a script can rerun on 3. The
+[docs](https://jmineau.github.io/PYSTILT/stable/guides/running.html#exit-codes) list every code.
 
 ## Variants
 
@@ -202,37 +197,9 @@ directory. The same `--task` runs a project as a Kubernetes indexed Job.
 
 ## Column and satellite soundings
 
-Read the soundings into a table with one row per sounding, then make a release for each.
-Each sounding has its own averaging kernel, which goes into the project as a table:
-
-```python
-import stilt
-from stilt.observations import read_tropomi_ch4, releases_from_soundings
-
-df = read_tropomi_ch4(path)                      # or read_oco2, read_tccon, or your own reader
-releases, kernels = releases_from_soundings(df[df.good], "slant", top=3000)
-
-project = stilt.Project("./my_project")         # a project with a config.yaml
-project.add_releases(releases)
-project.add_table("kernels", kernels)
-project.run()
-```
-
-Then name the table under `stages: footprint:` in `config.yaml`:
-
-```yaml
-stages:
-  footprint:
-    class: stilt.footprint.FootprintStage
-    grid: {xmin: -114.0, xmax: -111.0, ymin: 39.0, ymax: 42.0, xres: 0.01, yres: 0.01}
-    transforms:
-      - kind: averaging_kernel
-        table: kernels
-        coordinate: pres
-      - kind: pressure_weighting
-```
-
-`"column"` makes vertical columns in place of slant lines of sight. The
+`read_tropomi_ch4`, `read_oco2`, `read_tccon` and the other readers turn a product into a table with
+one row per sounding, and `releases_from_soundings` makes a release for each, with the table of their
+averaging kernels. The
 [satellite tutorial](https://jmineau.github.io/PYSTILT/stable/tutorials/satellite_column.html) goes from
 an orbit to modeled and observed enhancements.
 

@@ -368,10 +368,13 @@ Footprint values are in ppm per (µmol m⁻² s⁻¹), ``ppm m2 s umol-1``. The
 files do not say so; :func:`stilt.read_footprint` adds the units to the
 array it returns.
 
+.. _release-ids:
+
 Release ids and the release
 -----------------------------
 
-A release id is the release time to the minute, then the location:
+A release id is the release time to the minute, ``YYYYMMDDHHMM``, then the
+location:
 
 .. code-block:: text
 
@@ -379,8 +382,10 @@ A release id is the release time to the minute, then the location:
    202407151830_-111.85_40.77_X0-3000msl   a column: lon_lat_X<bottom>-<top>
    202407151830_multi_7bb3ffdc53           a multipoint: a hash of its points
 
-A location ends in ``msl`` when its heights are above sea level. Whole
-numbers are written without a decimal point.
+A location ends in ``msl`` when its heights are above sea level; heights
+above ground have no marker. The hash of a multipoint release does not
+change if you reorder its points. Whole numbers are written without a
+decimal point.
 
 ``runtraj:release`` holds the whole release as JSON. Its ``time`` keeps
 the seconds, and is UTC with no time zone:
