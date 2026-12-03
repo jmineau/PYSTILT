@@ -686,14 +686,10 @@ class Project(project.Project):
             read,
             list(self._releases(runs).values()),
             flux,
-            transforms=footprint.transforms,
+            footprint,
             directory=self.directory,
             workers=_threads(workers),
-            **{
-                "hnf_plume": footprint.hnf_plume,
-                "footprint_depth": footprint.footprint_depth,
-                **options,
-            },
+            **options,
         )
         result = found.reindex(frame["release"].to_numpy())
         result["realizations"] = result["realizations"].fillna(0).astype("int64")

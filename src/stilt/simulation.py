@@ -10,7 +10,6 @@ particle part, and nothing on disk names this class.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from datetime import timedelta
 from functools import cached_property
@@ -22,13 +21,17 @@ from runtraj import simulation
 
 from stilt.background import Background, background
 from stilt.exceptions import EmptyFootprint
-from stilt.footprint import gridding
-from stilt.footprint.config import FootprintConfig, footprint_settings
+from stilt.footprint.config import FootprintConfig
 from stilt.footprint.foot import _near_field, _weighted
 from stilt.footprint.grid import Grid
+from stilt.footprint.gridding import _calc_footprint
 from stilt.footprint.io import read_footprint
 from stilt.footprint.stage import simulation_particles, variant_footprint
-from stilt.transport_error import TransportError, transport_error
+from stilt.transport_error import (
+    TransportError,
+    _footprint_keywords,
+    transport_error,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -182,37 +185,32 @@ class Simulation(simulation.Simulation):
         ...     grid=hexes.to_grid(cells_per_target=4)
         ... )  # doctest: +SKIP
         """
-        own = self._footprint_config
-        # The variant's geometry names its own grid, not another one.
-        geometry_hash = own.geometry_hash if grid is None else None
-        grid = grid if grid is not None else own.grid
-        if grid is None:
+        settings = dict(self._footprint_config) | {
+            key: value
+            for key, value in {
+                "smooth_factor": smooth_factor,
+                "tres": tres,
+                "hnf_plume": hnf_plume,
+                "transforms": transforms,
+            }.items()
+            if value is not None
+        }
+        if grid is not None:
+            # The variant's geometry names its own grid, not another one.
+            settings |= {"grid": grid, "geometry": None, "geometry_hash": None}
+        if settings["grid"] is None:
             raise TypeError(f"{self} has no footprint settings; give a grid.")
-        particles = self._footprint_particles
+        config = FootprintConfig.model_validate(settings)
         try:
-            foot = gridding.calc_footprint(
-                particles,
+            return _calc_footprint(
+                self._footprint_particles,
                 self.release,
-                grid,
-                smooth_factor=own.smooth_factor
-                if smooth_factor is None
-                else smooth_factor,
-                tres=own.tres if tres is None else tres,
-                hnf_plume=own.hnf_plume if hnf_plume is None else hnf_plume,
-                footprint_depth=own.footprint_depth,
-                transforms=own.transforms if transforms is None else transforms,
-                name=self.variant.name,
-                directory=self.directory,
-                geometry_hash=geometry_hash,
+                config,
+                self.variant.name,
+                self.directory,
             )
         except EmptyFootprint:
             return None
-        # The foot was made with these too, which calc_footprint does not take.
-        mine = footprint_settings(own)
-        made = json.loads(foot.attrs["stilt_footprint"]) | {
-            key: mine[key] for key in ("pbl_height", "pbl_height_min")
-        }
-        return foot.assign_attrs(stilt_footprint=json.dumps(made))
 
     @cached_property
     def _footprint_particles(self) -> pd.DataFrame:
@@ -328,18 +326,13 @@ class Simulation(simulation.Simulation):
         """
         sims = [error] if isinstance(error, simulation.Simulation) else list(error)
         config = self._footprint_config
-        near_field: dict[str, Any] = {
-            "hnf_plume": config.hnf_plume,
-            "footprint_depth": config.footprint_depth,
-        }
         return transport_error(
             self._footprint_particles,
             [simulation_particles(e, config) for e in sims],
             flux,
-            transforms=config.transforms,
             release=self.release,
             directory=self.directory,
-            **{**near_field, **options},
+            **{**_footprint_keywords(config), **options},
         )
 
 
