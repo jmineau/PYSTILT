@@ -294,5 +294,6 @@ A run whose files are missing, damaged or cut short fails before HYSPLIT
 starts, as ``MET_COVERAGE``, and its message names the file or the hours.
 A run whose particles all leave the met's domain is a success, with a
 footprint of the hours they were inside it. :doc:`checking` explains each
-failure and what to do about it, and :doc:`../reference/meteorology` gives
-the exact rules for which files a run reads.
+failure and what to do about it, and runtraj's
+:doc:`meteorology reference <runtraj:reference/meteorology>` gives the exact
+rules for which files a run reads.

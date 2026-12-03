@@ -118,6 +118,33 @@ write particle and footprint files without a project.
    particles.ParticlesAccessor
    footprint.FootprintAccessor
 
+Plotting
+--------
+
+``foot.stilt.plot`` draws a footprint and ``sim.plot`` a simulation, its
+particles over its footprint (:doc:`/guides/outputs`). They need the
+``visualization`` extra.
+
+.. autosummary::
+   :toctree: _api
+   :nosignatures:
+
+   visualization.FootprintPlotAccessor
+   visualization.SimulationPlotAccessor
+
+The Jacobian
+------------
+
+:meth:`Project.jacobian` sums many footprints onto the cells of a flux
+grid or areas, one row per release, and returns a
+:class:`~stilt.footprint.Jacobian` (:doc:`/guides/aggregation`).
+
+.. autosummary::
+   :toctree: _api
+   :nosignatures:
+
+   footprint.Jacobian
+
 Output of STILT-R and X-STILT
 -----------------------------
 
@@ -132,6 +159,19 @@ it into an output directory, where a ``stilt-r`` variant reads it
 
    migration.read_stilt_r
    migration.import_stilt_r
+
+PYSTILT's ``stilt-r`` model (``class: stilt.migration.StiltRModel``) is a
+transport model that runs nothing: its variants read the runs
+:func:`~stilt.migration.import_stilt_r` imported, with the settings
+STILT-R's files record.
+
+.. autosummary::
+   :toctree: _api
+   :nosignatures:
+
+   migration.StiltRModel
+   migration.StiltRConfig
+   migration.StiltRMetConfig
 
 What the particles give beyond the footprint
 --------------------------------------------
@@ -204,9 +244,28 @@ Sampling fields
 a surface flux under a footprint or along particle paths
 (``foot.stilt.enhancement``, ``particles.stilt.enhancement``), or a
 mole-fraction field at particle endpoints (:func:`stilt.background`); it
-is listed with the transforms (:doc:`transforms`).
+is listed with runtraj's transforms.
 :func:`runtraj.sampling.sample_met` reads the met at particle
 positions, for the particle columns a transport model can write from the
 met, and :func:`runtraj.sampling.calc_pbl_height` finds the mixed-layer
 height from its profile. Both are runtraj's, and both take ARL met files or
 met in another format as one dataset (:meth:`runtraj.models.MetConfig.open`).
+
+Exceptions
+----------
+
+Every exception PYSTILT or runtraj raises is a :class:`runtraj.RuntrajError`,
+exported as ``stilt.RuntrajError``, so one ``except`` clause catches them
+all; runtraj's reference has the others. Each also subclasses the builtin
+that describes it.
+
+:class:`~stilt.exceptions.EmptyFootprint` is a finished result, not a
+failure. :func:`stilt.calc_footprint` raises it when no particle
+reaches the grid, and a run writes a footprint file with no rows, marked
+empty (:doc:`layout`). It is exported as ``stilt.EmptyFootprint``.
+
+.. autosummary::
+   :toctree: _api
+   :nosignatures:
+
+   exceptions.EmptyFootprint

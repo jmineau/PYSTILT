@@ -12,6 +12,7 @@ docs_intersphinx:
     pyarrow: https://arrow.apache.org/docs/
     pydantic: https://pydantic.dev/docs/validation/latest/
     pyproj: https://pyproj4.github.io/pyproj/stable/
+    runtraj: https://jmineau.github.io/runtraj/stable/
     shapely: https://shapely.readthedocs.io/en/stable/
     xarray: https://docs.xarray.dev/en/stable/
 docs_notebooks: false

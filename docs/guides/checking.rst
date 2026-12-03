@@ -224,8 +224,8 @@ wrong. Three reasons cover most failures:
    The run took longer than ``timeout`` under ``execution:``. Raise it, or
    look for a slow node or a met file read over a slow filesystem.
 
-Every reason, with what to do, is in :doc:`../reference/hysplit` ("Failure
-reasons"). An error that is not a known reason is recorded by its class,
+Every reason, with what to do, is in runtraj's
+:doc:`HYSPLIT reference <runtraj:reference/hysplit>` ("Failure reasons"). An error that is not a known reason is recorded by its class,
 such as ``ValueError``, with its traceback. That is usually a bug, and worth
 reporting.
 
