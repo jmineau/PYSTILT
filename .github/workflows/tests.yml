@@ -3,19 +3,24 @@ name: Tests
 on:
   push:
     branches: [main]
+  # Every base branch, so a pull request stacked on another is checked too. `edited`
+  # covers a base change (the pull request it was stacked on merged); the jobs skip other edits
+  # (give a job you add the same `if:`).
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A skipped edit run gets its own group, so it cancels no real run.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
   cancel-in-progress: true
 
 jobs:
   test:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -74,6 +79,7 @@ jobs:
   # The lowest versions pyproject.toml allows, on the oldest Python. Every
   # direct dependency needs a minimum: without one, uv picks its oldest release.
   floors:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: minimum dependencies / Python 3.11
     runs-on: ubuntu-latest
     env:
@@ -99,6 +105,7 @@ jobs:
   # openghg is in no dependency group (it supports Python 3.13 at most), so
   # the tests that read the PARIS export back with its parser skip elsewhere.
   openghg:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: openghg / Python 3.13
     runs-on: ubuntu-latest
     env:
@@ -124,6 +131,7 @@ jobs:
         run: uv run pytest tests/footprint/test_paris_openghg.py --no-cov -n 0
 
   integration:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: Integration tests
     runs-on: ubuntu-latest  # STILT-R's hycs_std is linux_x64
     env:
@@ -179,6 +187,7 @@ jobs:
         run: uv run pytest tests/ -v -m integration -n auto --dist loadgroup
 
   package:
+    if: github.event.action != 'edited' || github.event.changes.base
     name: Package smoke test
     runs-on: ubuntu-latest
     env:

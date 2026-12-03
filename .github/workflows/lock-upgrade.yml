@@ -2,11 +2,10 @@ name: Upgrade lock
 
 # Once a month, re-lock every dependency to its newest release and open one pull
 # request when uv.lock changes (`uv lock --upgrade`). It is the only thing that
-# updates uv.lock (the pins of actions and hooks come from the template). Dependabot's uv
-# updates would leave a package whose newest release needs a newer Python than the
-# oldest one this project supports at its old version, so CI would test a release
-# that users on a newer Python no longer get. `uv lock --upgrade` locks the newest
-# release for each Python (a fork in uv.lock).
+# updates uv.lock (the pins of actions and hooks come from the template). When a
+# dependency's newest release needs a newer Python than the oldest one this project
+# supports, `uv lock --upgrade` locks that release for the newer Pythons and an older
+# one for the rest (a fork in uv.lock), so CI tests what users on each Python get.
 #
 # Setup, once: Settings > Actions > General > Workflow permissions > tick "Allow
 # GitHub Actions to create and approve pull requests".

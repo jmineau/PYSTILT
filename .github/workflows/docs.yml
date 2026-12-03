@@ -9,15 +9,19 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  # Every base branch, so a pull request stacked on another is checked too. `edited`
+  # covers a base change (the pull request it was stacked on merged); the jobs skip other edits
+  # (give a job you add the same `if:`).
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: docs-${{ github.ref }}
+  # A skipped edit run gets its own group, so it cancels no real run.
+  group: docs-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edit' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -30,6 +34,7 @@ env:
 
 jobs:
   build:
+    if: github.event.action != 'edited' || github.event.changes.base
     runs-on: ubuntu-latest
     env:
       UV_NO_SYNC: "1"  # `just` recipes run in the environment synced below
