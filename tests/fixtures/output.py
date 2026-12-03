@@ -36,6 +36,14 @@ def output_variant(
 VARIANT = output_variant()
 #: VARIANT with footprints on GRID.
 FEET = output_variant(footprint=FootprintConfig(grid=GRID))
+#: FEET with fifteen-minute layers.
+QUARTERS = output_variant(footprint=FootprintConfig(grid=GRID, tres="15min"))
+
+
+def six_hour_bins() -> pd.IntervalIndex:
+    """Return the four six-hour bins of 2024-07-15, closed on the left."""
+    edges = pd.date_range("2024-07-15 00:00", "2024-07-16 00:00", freq="6h")
+    return pd.IntervalIndex.from_breaks(edges, closed="left")
 
 
 def release_at(hour: int = 12, day: int = 15) -> PointRelease:
