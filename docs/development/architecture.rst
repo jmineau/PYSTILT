@@ -162,7 +162,7 @@ Configuration
 PYSTILT adds:
 
 - HYSPLIT's settings default to HYSPLIT's own values in runtraj. STILT-R's
-  values are PYSTILT's side: ``stilt.project.STILT_R_HYSPLIT``, which
+  values are PYSTILT's side: :data:`stilt.project.STILT_R_HYSPLIT`, which
   ``stilt init`` (the starter config) and ``stilt.Project.init`` write into
   the ``hysplit`` block where it gives none, so what a project runs is in
   its file. ``run_trajectories`` and a hand-written config get HYSPLIT's. A

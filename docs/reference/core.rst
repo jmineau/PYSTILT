@@ -38,13 +38,17 @@ Project interface
 :class:`runtraj.Project`, which runs the transport model and reads the
 particles, with the reads of what STILT makes from the particles added: the
 footprints, the Jacobian, and the transport error of a selection. Both open
-the same directory; the workers use runtraj's.
+the same directory; the workers use runtraj's. :meth:`Project.init` writes
+the HYSPLIT values STILT-R runs with (:data:`project.STILT_R_HYSPLIT`), or
+the commented starter ``config.yaml`` (:data:`project.STARTER_CONFIG`).
 
 .. autosummary::
    :toctree: _api
    :nosignatures:
 
    Project
+   project.STILT_R_HYSPLIT
+   project.STARTER_CONFIG
 
 Release objects
 ----------------
@@ -270,4 +274,5 @@ empty (:doc:`layout`). It is exported as ``stilt.EmptyFootprint``.
    :toctree: _api
    :nosignatures:
 
+   RuntrajError
    exceptions.EmptyFootprint

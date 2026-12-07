@@ -19,7 +19,8 @@ The project folder
      releases.csv      # your releases: where and when to release particles
      tables/            # other inputs, such as averaging kernels (project.add_table)
 
-``stilt init`` writes a starter ``config.yaml`` with comments, and so does
+``stilt init`` writes a starter ``config.yaml`` with comments
+(:data:`~stilt.project.STARTER_CONFIG`), and so does
 ``stilt.Project.init(path, starter=True)`` in Python. If you pass settings to
 :meth:`Project.init <stilt.Project.init>` instead, they are written to
 ``config.yaml`` once, so it reads the same either way. ``Project.init``
