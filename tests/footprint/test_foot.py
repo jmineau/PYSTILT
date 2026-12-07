@@ -51,18 +51,18 @@ def test_correct_near_field_grows_the_plume_by_taylors_spread():
     """One minute out the plume has grown by Taylor's spread, never more than sigw t (#507)."""
     p = pd.DataFrame(
         {
-            "age": [-1.0],
+            "age": [-60.0],
             "particle": [1],
             "foot": [1e-3],
             "dens": [1.2],
-            "samt": [1.0],
+            "samt": [60.0],
             "sigw": [0.5],
             "tlgr": [100.0],
             "mlht": [1000.0],
             "release_height": [5.0],
         }
     )
-    out = correct_near_field(p, _NO_POINT, 0.5)
+    out = correct_near_field(p, NO_POINT, 0.5)
     plume = 0.02897 / (out["foot"].iloc[0] * 1.2) * 60
     t, tl, sw = 60.0, 100.0, 0.5
     taylor = np.sqrt(2) * sw * np.sqrt(tl * t + tl**2 * np.exp(-t / tl) - tl**2)
