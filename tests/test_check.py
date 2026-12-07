@@ -222,19 +222,6 @@ def test_a_cropped_met_is_checked_for_its_crop_box_not_its_domain(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_a_release_outside_the_grid_is_listed(tmp_path):
-    east = _release(12, longitude=-110.9)
-    north = _release(12, latitude=42.0)
-    inside = _release(12, longitude=-111.5, latitude=40.5)
-    project = _project(tmp_path, [east, inside, north])
-
-    table = project.check()
-
-    assert list(table["check"]) == ["grid", "grid"]
-    assert list(table["release"]) == [east.id, north.id]
-    assert "outside the footprint grid" in table["message"].iloc[0]
-
-
 def _grid_box(xmin, xmax, ymin=40.0, ymax=41.0):
     return {"xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax}
 

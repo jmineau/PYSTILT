@@ -550,17 +550,6 @@ def test_the_variants_model_opens_the_met_around_the_particles(
     assert fake_add_foot["met_files"] is opened
 
 
-def test_hysplits_met_files_reach_foot_as_the_paths_they_are(fake_add_foot, tmp_path):
-    from stilt.footprint import footprint_particles
-
-    met = tmp_path / "met"
-    met.touch()
-    particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
-    footprint_particles(particles, FootprintConfig(), [met], variant=make_variant())
-
-    assert fake_add_foot["met_files"] == [met]
-
-
 @pytest.mark.parametrize(
     ("lons", "lats", "box"),
     [

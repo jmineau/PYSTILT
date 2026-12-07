@@ -11,7 +11,7 @@ from runtraj.identity import stage_hash
 from runtraj.particles import PARTICLE_SCHEMA
 from runtraj.stages import check_stage, get_stage
 
-from stilt.footprint import FootprintConfig, FootprintStage
+from stilt.footprint import FootprintConfig, FootprintStage, MapConfig, MapStage
 from stilt.footprint.grid import Grid
 from stilt.footprint.targets import Mesh
 
@@ -35,16 +35,37 @@ def _resolve(config: FootprintConfig, directory=None, **model_settings):
     return FootprintStage().resolve(config, "hysplit", model_settings, directory)
 
 
-def test_the_stage_is_what_the_import_path_names():
-    stage = get_stage("stilt.footprint.FootprintStage")
-    assert isinstance(stage, FootprintStage)
-    assert (stage.name, stage.suffix, stage.reads) == ("footprint", ".parquet", ())
-    assert stage.config_class is FootprintConfig
+@pytest.mark.parametrize(
+    ("path", "stage_class", "contract", "config_class"),
+    [
+        (
+            "stilt.footprint.FootprintStage",
+            FootprintStage,
+            ("footprint", ".parquet", ()),
+            FootprintConfig,
+        ),
+        (
+            "stilt.footprint.MapStage",
+            MapStage,
+            ("map", ".json", ("footprint",)),
+            MapConfig,
+        ),
+    ],
+)
+def test_the_stage_is_what_the_import_path_names(
+    path, stage_class, contract, config_class
+):
+    stage = get_stage(path)
+    assert isinstance(stage, stage_class)
+    assert (stage.name, stage.suffix, stage.reads) == contract
+    assert stage.config_class is config_class
 
 
 @pytest.mark.parametrize(
     "config",
     [
+        MapConfig(),
+        MapConfig(vmin=1e-6, vmax=1.0, colormap="magma"),
         FootprintConfig(grid=GRID),
         FootprintConfig(grid=GRID, smooth_factor=0.5, tres="15min", hnf_plume=False),
         FootprintConfig(grid=GRID, geometry=H3, geometry_hash="abc123"),
@@ -53,7 +74,9 @@ def test_the_stage_is_what_the_import_path_names():
     ],
 )
 def test_the_config_reads_back_what_the_stage_records(config):
-    check_stage(FootprintStage(), config)
+    check_stage(
+        MapStage() if isinstance(config, MapConfig) else FootprintStage(), config
+    )
 
 
 #: The footprint hashes of three variants on particles with the hash below,
@@ -120,7 +143,6 @@ def test_resolve_replaces_a_geometry_hash_written_in_the_config():
 def test_resolve_reads_a_geometry_file_once_and_again_when_it_changes(
     tmp_path, monkeypatch
 ):
-    pytest.importorskip("geopandas")
     from stilt.footprint import stage as stage_module
 
     def write(shift: float) -> None:
@@ -339,6 +361,29 @@ def test_a_footprint_stage_under_another_name_writes_its_own_files(tmp_path):
     assert meta[b"stilt:particles_hash"].decode() == variant.result_hash
     foot = read_footprint(path)
     assert foot is not None and foot.stilt.config.smooth_factor == 0.5
+
+
+def test_the_stage_writes_the_realization_it_is_given(tmp_path):
+    """open_footprints reads it back as the dataset's realization."""
+    from runtraj.output import Output
+    from runtraj.simulation import Simulation
+
+    from stilt.footprint import open_footprints
+
+    from ..fixtures.factories import make_release
+    from ..fixtures.particles import finished, random_walk
+
+    config = FootprintConfig(grid=GRID)
+    variant = make_variant(footprint=config, krand=4, realizations=3)
+    release = make_release(dt.datetime(2024, 1, 15, 18))  # where the walk starts
+    sim = Simulation(release, variant, Output(tmp_path / "output"), realization=2)
+    sim.__dict__["particles"] = finished(random_walk(), release)
+    path = sim.output.make_path("footprint", variant, release.id, 2)
+    path.parent.mkdir(parents=True)
+
+    FootprintStage().run(config, sim, path)
+
+    assert open_footprints([path]).attrs["realization"] == 2
 
 
 # -- the depth and foot -------------------------------------------------------

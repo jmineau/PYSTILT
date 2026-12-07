@@ -437,23 +437,6 @@ def test_a_variant_turns_the_footprint_off_with_null(tmp_path, grid):
     variants = config.resolve()
     assert variants["hrrr"].stages.get("footprint") is not None
     assert variants["hrrr-err"].stages.get("footprint") is None
-    # A footprint with its grid taken away has nothing to grid on: say how to turn it off.
-    without_grid = ProjectConfig(
-        models={"hysplit": {"n_hours": -24}},
-        mets=_met_config(tmp_path),
-        stages={"footprint": stage},
-        variants={
-            "hrrr": {},
-            "hrrr-err": {"stages": {"footprint": {"grid": None}}},
-        },
-    )
-    with pytest.raises(
-        ValueError,
-        match=r"Variant 'hrrr-err', stages: footprint: the footprint has no grid. "
-        r"[\s\S]*set the stage to null under the variant's stages: to make "
-        "particles only",
-    ):
-        without_grid.resolve()
 
 
 def test_a_stored_record_with_the_removed_time_integrate_reads_like_any_unknown_key(
@@ -836,7 +819,6 @@ def test_footprint_needs_a_grid(point_release):
 
 
 def test_footprint_h3_geometry(tmp_path):
-    pytest.importorskip("h3")
     fc = _resolved_footprint(
         tmp_path,
         geometry={
@@ -850,7 +832,7 @@ def test_footprint_h3_geometry(tmp_path):
 
 
 def test_model_config_yaml_roundtrip_with_geometry(tmp_path):
-    gpd = pytest.importorskip("geopandas")
+    import geopandas as gpd
     import shapely
 
     gdf = gpd.GeoDataFrame(
@@ -893,7 +875,7 @@ def test_model_config_yaml_roundtrip_with_geometry(tmp_path):
 
 
 def test_file_geometry_spec_layer_and_where(tmp_path):
-    gpd = pytest.importorskip("geopandas")
+    import geopandas as gpd
     import shapely
 
     from stilt.footprint.config import FileGeometrySpec
@@ -931,7 +913,10 @@ def test_a_footprint_without_a_grid_is_an_error(tmp_path, grid):
         variants={"hrrr": {}},
     )
     with pytest.raises(
-        ValueError, match="Variant 'hrrr', stages: footprint: the footprint has no grid"
+        ValueError,
+        match=r"Variant 'hrrr', stages: footprint: the footprint has no grid. "
+        r"[\s\S]*set the stage to null under the variant's stages: to make "
+        "particles only",
     ):
         config.resolve()
     # The block may leave the grid to each variant.
@@ -1173,7 +1158,7 @@ def test_an_unknown_key_names_the_nearest_setting(tmp_path, settings, message):
 def test_a_relative_geometry_file_starts_from_the_project_directory(
     tmp_path, monkeypatch
 ):
-    gpd = pytest.importorskip("geopandas")
+    import geopandas as gpd
     import shapely
 
     project = tmp_path / "proj"

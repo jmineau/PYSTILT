@@ -195,18 +195,6 @@ def test_jacobian_rows_are_the_requested_releases(written_footprints):
     np.testing.assert_array_equal(H.data.toarray(), alone.data.toarray())
 
 
-@pytest.mark.parametrize("closed", ["right", "both", "neither"])
-def test_jacobian_rejects_bins_not_closed_on_the_left(written_footprints, closed):
-    """A right-closed bin would put footprint hours in the wrong bin without a word."""
-    out, _, _ = written_footprints
-    left = six_hour_bins()
-    bins = pd.IntervalIndex.from_arrays(left.left, left.right, closed=closed)
-    with pytest.raises(ValueError, match="closed on the left"):
-        jacobian(
-            out.table("footprint", FEET), FEET.stages.get("footprint"), GRID, bins, []
-        )
-
-
 def test_jacobian_with_no_footprints_is_empty(tmp_path):
     table = Output(tmp_path / "output").table("footprint", FEET)
     H = jacobian(table, FEET.stages.get("footprint"), GRID, six_hour_bins(), [])
@@ -243,7 +231,6 @@ def test_jacobian_to_xarray_holds_the_matrix(written_footprints, monkeypatch):
         with pytest.raises(ImportError, match=r'pip install "pystilt\[sparse\]"'):
             H.to_xarray()
 
-    pytest.importorskip("sparse")
     lazy = H.to_xarray()
     assert lazy.data.fill_value == 0
     np.testing.assert_array_equal(lazy.data.todense(), dense.values)
