@@ -298,7 +298,7 @@ def releases_from_soundings(
         an attribute (a column of ``releases.csv``).
     kernels : pandas.DataFrame or None
         The averaging kernels by release
-        (:func:`~runtraj.transforms.averaging_kernel_table`), for
+        (:func:`~stilt.averaging_kernel_table`), for
         ``project.add_table("kernels", kernels)``. ``None`` when the
         soundings have no kernel (GGG ``.oof`` files).
 
