@@ -145,10 +145,10 @@ def test_status_counts_full_simulation_completion(tmp_path):
             "lon": [-113.5],
             "lat": [39.5],
             "zagl": [10.0],
-            "foot": [1e-5],
+            "flux_sensitivity": [1e-5],
         }
     )
-    sim.output.write_particles(sim.variant, release, particles, [])
+    sim.output.write_result(sim.variant, release, particles, [])
 
     result = runner.invoke(app, ["status", str(tmp_path)])
 
@@ -286,10 +286,11 @@ def test_check_tells_a_release_above_sea_level_to_add_zsfc_and_exits_1(tmp_path)
     result = runner.invoke(app, ["check", str(tmp_path)])
 
     assert result.exit_code == 1, result.output
-    row = next(line for line in result.output.splitlines() if line.startswith("zsfc"))
-    assert "zsfc is not in HYSPLIT's varsiwant" in row
-    assert "varsiwant: [time, indx, long, lati, zagl, foot, mlht" in row
-    assert "Found 1 problem: zsfc 1" in result.output
+    row = next(
+        line for line in result.output.splitlines() if line.startswith("terrain_height")
+    )
+    assert "is not asked for terrain_height" in row
+    assert "Found 1 problem: terrain_height 1" in result.output
 
 
 @pytest.mark.parametrize("command", ["check", "status", "run"])

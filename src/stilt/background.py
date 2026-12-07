@@ -64,7 +64,7 @@ def _particle_background(particles: pd.DataFrame, field: xr.DataArray) -> pd.Ser
         if zdim not in ends.columns:
             raise ValueError(
                 f"The field's vertical dimension {zdim!r} is not a particle column. "
-                "Name it after the column to match it against ('pres' or 'zagl'), "
+                "Name it after the column to match it against ('pressure' or 'zagl'), "
                 "or add that column to the particles."
             )
         z = ends[zdim].to_numpy(dtype=float)
@@ -160,10 +160,10 @@ def background(
         reader. A field is sampled at each particle's endpoint, the row farthest in
         time from release (``particles.stilt.endpoints()``). Its vertical
         dimension must be named after the particle column it is matched
-        against: ``pres`` for pressure in hPa, ``zagl`` for height above
+        against: ``pressure`` for pressure in hPa, ``zagl`` for height above
         ground in meters, or a column you add, such as height above sea
-        level from ``zagl + zsfc``. Rename it with, for example,
-        ``field.rename(level="pres")``. A field with a ``time`` dimension is
+        level from ``zagl + terrain_height``. Rename it with, for example,
+        ``field.rename(level="pressure")``. A field with a ``time`` dimension is
         sampled at the endpoint's ``time``.
     transforms : sequence, optional
         The footprint's particle transforms (``sim.variant.stages["footprint"].transforms``), so

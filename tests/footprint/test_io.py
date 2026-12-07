@@ -135,14 +135,14 @@ def test_netcdf_with_unimportable_transform_still_loads(tmp_path):
     ds.close()
     settings = json.loads(ds["foot"].attrs["stilt_footprint"])
     settings["transforms"] = [
-        {"kind": missing_kind, "levels": [0.0, 1000.0], "values": [0.1, 0.9]}
+        {"class": missing_kind, "levels": [0.0, 1000.0], "values": [0.1, 0.9]}
     ]
     ds["foot"].attrs["stilt_footprint"] = json.dumps(settings)
     ds.to_netcdf(patched)
 
-    recorded = {"kind": missing_kind, "levels": [0.0, 1000.0], "values": [0.1, 0.9]}
+    recorded = {"class": missing_kind, "levels": [0.0, 1000.0], "values": [0.1, 0.9]}
     loaded = read_footprint(patched)
-    with pytest.warns(UserWarning, match="could not be imported"):
+    with pytest.warns(UserWarning, match="is not installed here"):
         assert loaded.stilt.config.transforms == [recorded]
 
     # The mapping survives another write/read unchanged. The accessor read the
@@ -277,7 +277,7 @@ def test_write_footprint_refuses_a_grid_wider_than_int16(tmp_path):
             "lon": [-110.25],
             "lat": [40.0005],
             "zagl": 5.0,
-            "foot": [1.0],
+            "flux_sensitivity": [1.0],
         }
     )
     grid = Grid(xmin=-114, xmax=-110, ymin=40.0, ymax=40.002, xres=0.0001, yres=0.001)
@@ -297,7 +297,7 @@ def _two_particle_rows(age: float) -> pd.DataFrame:
             "lon": [-111.85, -111.85],
             "lat": [40.77, 40.77],
             "zagl": 5.0,
-            "foot": [1.0, 1.0],
+            "flux_sensitivity": [1.0, 1.0],
         }
     )
 

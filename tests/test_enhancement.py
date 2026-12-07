@@ -18,7 +18,7 @@ def _particles():
             "particle": [1, 1, 2, 2, 3],
             "lon": [-112.0, -111.0, -110.0, -100.0, -111.0],
             "lat": [40.0, 40.0, 41.0, 41.0, 41.0],
-            "foot": [2.0, 3.0, 1.0, 5.0, 0.0],
+            "flux_sensitivity": [2.0, 3.0, 1.0, 5.0, 0.0],
             "time": pd.to_datetime(["2023-01-01"] * 5),
         }
     )
@@ -40,9 +40,11 @@ def test_particles_enhancement_time_varying_needs_time():
 
 
 def test_particles_enhancement_without_foot_says_how_to_get_one():
-    """A positions-only model's ``sim.particles`` has no ``foot``: the footprint stage stores its own nowhere."""
-    with pytest.raises(ValueError, match="no 'foot' column.*footprint_particles"):
-        _particles().drop(columns="foot").stilt.enhancement(lonlat_field())
+    """A positions-only model's ``sim.particles`` has no ``flux_sensitivity``: the footprint stage stores its own nowhere."""
+    with pytest.raises(
+        ValueError, match="no 'flux_sensitivity' column.*footprint_particles"
+    ):
+        _particles().drop(columns="flux_sensitivity").stilt.enhancement(lonlat_field())
 
 
 def _footprint(point_release, values):

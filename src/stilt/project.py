@@ -22,9 +22,10 @@ import pandas as pd
 import xarray as xr
 import yaml
 from runtraj import project
-from runtraj.config import ProjectConfig, Variant
+from runtraj.config import ProjectConfig
 from runtraj.particles import read_particles
 from runtraj.releases import Release
+from runtraj.variant import Variant
 
 from stilt.footprint import Geometry, Jacobian
 from stilt.footprint.aggregation import _jacobian

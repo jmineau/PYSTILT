@@ -312,7 +312,7 @@ def test_each_result_file_names_its_settings_and_the_version_that_wrote_it(tmp_p
 
     release = release_at()
     out = Output(tmp_path / "output")
-    particles = out.write_particles(FEET, release, fake_particles(release), [])
+    particles = out.write_result(FEET, release, fake_particles(release), [])
     footprint = store_footprint(out, FEET, fake_footprint(release))
     empty = store_empty_footprint(out, FEET, release_at(13))
 

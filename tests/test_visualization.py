@@ -67,7 +67,7 @@ def minimal_trajectories(release):
             "lon": [-111.85, -111.90, -111.95],
             "lat": [40.77, 40.75, 40.73],
             "zagl": [100.0, 200.0, 300.0],
-            "foot": [0.1, 0.2, 0.3],
+            "flux_sensitivity": [0.1, 0.2, 0.3],
         }
     )
     return data
@@ -146,9 +146,9 @@ def test_log10_safe_zero_and_negative_become_nan():
 def test_trajectories_map_color_by_foot_without_foot_says_how_to_get_one(
     minimal_trajectories,
 ):
-    particles = minimal_trajectories.drop(columns="foot")
-    with pytest.raises(ValueError, match="no numeric column 'foot'"):
-        particles.stilt.plot.map(color_by="foot")
+    particles = minimal_trajectories.drop(columns="flux_sensitivity")
+    with pytest.raises(ValueError, match="no numeric column 'flux_sensitivity'"):
+        particles.stilt.plot.map(color_by="flux_sensitivity")
 
 
 # ---------------------------------------------------------------------------
@@ -555,7 +555,7 @@ def test_simulation_map_across_180_fits_the_footprint(dateline_footprint):
             "lon": [-179.9, 179.9, 175.0],
             "lat": [45.0, 45.1, 45.2],
             "zagl": [10.0, 20.0, 30.0],
-            "foot": [0.1, 0.2, 0.3],
+            "flux_sensitivity": [0.1, 0.2, 0.3],
         }
     )
     sim = _simulation(dateline_footprint.stilt.release, dateline_footprint, particles)

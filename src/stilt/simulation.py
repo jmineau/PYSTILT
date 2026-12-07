@@ -144,7 +144,7 @@ class Simulation(simulation.Simulation):
 
         This is :func:`stilt.calc_footprint` with this simulation's
         particles, release, and footprint settings filled in, as the
-        footprint stage makes it: the particles get the ``foot`` those
+        footprint stage makes it: the particles get the ``flux_sensitivity`` those
         settings ask for (:func:`stilt.footprint.footprint_particles`).
         Each setting given replaces the variant's own. Use it to try other settings; the
         workers write the variant's own footprint. A relative file name in
@@ -163,7 +163,7 @@ class Simulation(simulation.Simulation):
             Length of each time layer, such as ``"15min"``. Defaults to the
             variant's.
         hnf_plume : bool, optional
-            Whether to correct ``foot`` for the thin plume near the release.
+            Whether to correct ``flux_sensitivity`` for the thin plume near the release.
             Defaults to the variant's.
         transforms : sequence, optional
             Particle transforms applied before the footprint is calculated,
@@ -218,7 +218,7 @@ class Simulation(simulation.Simulation):
 
     @cached_property
     def _footprint_particles(self) -> pd.DataFrame:
-        """The particles with the ``foot`` and ``mlht`` the footprint uses (:func:`stilt.footprint.footprint_particles`), read once per simulation."""
+        """The particles with the ``flux_sensitivity`` and ``mixed_layer_height`` the footprint uses (:func:`stilt.footprint.footprint_particles`), read once per simulation."""
         return simulation_particles(self, self._footprint_config)
 
     @property
@@ -232,12 +232,12 @@ class Simulation(simulation.Simulation):
         """
         Return each particle's enhancement, from the particles the footprint is made from.
 
-        The particles get the ``foot`` the footprint uses
+        The particles get the ``flux_sensitivity`` the footprint uses
         (:func:`stilt.footprint.footprint_particles`), its near-field
         correction and its transforms' weights, so the mean over particles
         is the enhancement ``sim.footprint`` gives, without its gridding and
         smoothing. ``sim.particles.stilt.enhancement(flux)`` uses the
-        particle table's own ``foot`` as it is, which with ``pbl_height``
+        particle table's own ``flux_sensitivity`` as it is, which with ``pbl_height``
         set is not the footprint's.
 
         Parameters
@@ -255,7 +255,7 @@ class Simulation(simulation.Simulation):
         ------
         FileNotFoundError
             If the particles have not been written yet, or the footprint
-            computes its ``foot`` and a met file the run read is gone.
+            computes its ``flux_sensitivity`` and a met file the run read is gone.
 
         Examples
         --------
@@ -280,12 +280,14 @@ class Simulation(simulation.Simulation):
         ----------
         field : xarray.DataArray or pandas.Series
             A mole-fraction field such as CarbonTracker, whose vertical
-            dimension is named after a particle column (``pres`` or
+            dimension is named after a particle column (``pressure`` or
             ``zagl``), or one value per particle, indexed by ``particle``.
 
         Examples
         --------
-        >>> ct = xr.open_dataarray("ct_ch4.nc").rename(level="pres")  # doctest: +SKIP
+        >>> ct = xr.open_dataarray("ct_ch4.nc").rename(
+        ...     level="pressure"
+        ... )  # doctest: +SKIP
         >>> sim.background(ct).value  # doctest: +SKIP
         """
         return background(

@@ -30,11 +30,11 @@ How the footprints differ
        (``smooth_factor``).
    * - Near the release
      - No correction.
-     - The near-field correction of ``foot`` (``hnf_plume``), as in
+     - The near-field correction of ``flux_sensitivity`` (``hnf_plume``), as in
        STILT-R.
    * - Mass
      - Particles whose ``dmass`` leaves the range 1e-3 to 1e3 are dropped.
-       ``foot`` is weighted by ``dmass``, divided by its mean over the
+       ``flux_sensitivity`` is weighted by ``dmass``, divided by its mean over the
        particles at each step.
      - Not used.
    * - Grid edges

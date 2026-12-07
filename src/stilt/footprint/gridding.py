@@ -57,7 +57,7 @@ def _make_gauss_kernel(rs: tuple[float, float], sigma: float) -> np.ndarray:
 #: The particle columns a footprint is made from. STILT-R's ``simulation_step``
 #: passes ``calc_footprint`` only these (``footprint_varsiwant``), so the rows the
 #: early-time interpolation inserts have no missing values and are kept.
-_FOOTPRINT_INPUTS = ("particle", "age", "lon", "lat", "foot")
+_FOOTPRINT_INPUTS = ("particle", "age", "lon", "lat", "flux_sensitivity")
 
 
 #: How far a particle's first row may be from its release point, in km, before
@@ -71,21 +71,21 @@ def _check_particles_for_footprint(particles: pd.DataFrame, release: Release) ->
     """
     Refuse a particle table that would give a wrong footprint, and warn about rows left out.
 
-    Refused: an infinite ``foot``; two rows of one particle at one ``age``
+    Refused: an infinite ``flux_sensitivity``; two rows of one particle at one ``age``
     (a table concatenated twice, or several releases' particles); a
     ``time`` column that does not equal the release time plus ``age``
     (another release's time, or ``age`` in minutes or hours); and first
     positions farther from every release point than the particles could
     have gone by then (another release's place). Rows with no ``particle``,
-    ``age``, ``lon``, ``lat`` or ``foot`` are left out of the footprint, with a
+    ``age``, ``lon``, ``lat`` or ``flux_sensitivity`` are left out of the footprint, with a
     warning that counts them.
     """
     p = particles.loc[:, list(_FOOTPRINT_INPUTS)]
-    n_inf = int(np.isinf(p["foot"].to_numpy(dtype=float)).sum())
+    n_inf = int(np.isinf(p["flux_sensitivity"].to_numpy(dtype=float)).sum())
     if n_inf:
         raise ValueError(
-            f"foot is infinite on {n_inf:,} of {len(p):,} particle rows; a "
-            "footprint needs a finite foot on every row."
+            f"flux_sensitivity is infinite on {n_inf:,} of {len(p):,} particle rows; a "
+            "footprint needs a finite flux_sensitivity on every row."
         )
     missing = p.isna()
     n_missing = int(missing.any(axis=1).sum())
@@ -181,7 +181,7 @@ def _interpolation_times(time_sign: int) -> np.ndarray:
     They are built as R builds them, so they match STILT-R's to the last bit:
     R's ``seq(0, 10, by = 0.1)`` holds ``2.9000000000000004``, not ``2.9``.
     A position interpolated at a time one bit off can fall in the next grid
-    cell, which moves that step's ``foot`` with it.
+    cell, which moves that step's ``flux_sensitivity`` with it.
     """
     times = np.concatenate(
         [_r_seq(0, 10, 0.1), _r_seq(10.2, 20, 0.2), _r_seq(20.5, 100, 0.5)]
@@ -224,8 +224,8 @@ def _interpolate_early_timesteps(
 
     Near the release, particles can move more than a grid cell per output
     step. When the median step does, along either axis of the grid,
-    positions and ``foot`` are linearly interpolated onto finer times (every
-    0.1 min to 10 min, 0.2 min to 20 min, and 0.5 min to 100 min). ``foot``
+    positions and ``flux_sensitivity`` are linearly interpolated onto finer times (every
+    0.1 min to 10 min, 0.2 min to 20 min, and 0.5 min to 100 min). ``flux_sensitivity``
     is then rescaled so each of those three windows keeps its total, as
     STILT-R does.
 
@@ -278,9 +278,9 @@ def _interpolate_early_timesteps(
     # Store pre-interpolation foot sums per window for rescaling later.
     atime = np.abs(p["age"])
     foot_sums = [
-        p.loc[atime <= 10, "foot"].sum(),
-        p.loc[(atime > 10) & (atime <= 20), "foot"].sum(),
-        p.loc[(atime > 20) & (atime <= 100), "foot"].sum(),
+        p.loc[atime <= 10, "flux_sensitivity"].sum(),
+        p.loc[(atime > 10) & (atime <= 20), "flux_sensitivity"].sum(),
+        p.loc[(atime > 20) & (atime <= 100), "flux_sensitivity"].sum(),
     ]
 
     p = _interpolate_particle_tracks(p, t_new=t_new)
@@ -294,9 +294,9 @@ def _interpolate_early_timesteps(
         (atime > 20) & (atime <= 100),
     ]
     for mask, total in zip(masks, foot_sums, strict=False):
-        s = p.loc[mask, "foot"].sum()
+        s = p.loc[mask, "flux_sensitivity"].sum()
         if s > 0:
-            p.loc[mask, "foot"] *= total / s
+            p.loc[mask, "flux_sensitivity"] *= total / s
 
     return p
 
@@ -331,7 +331,7 @@ def _interpolate_particle_tracks(p: pd.DataFrame, *, t_new: np.ndarray) -> pd.Da
         frame = expanded.merge(
             join_group, on=["particle", "age"], how="left", sort=False
         )
-        for col in ["lon", "lat", "foot"]:
+        for col in ["lon", "lat", "flux_sensitivity"]:
             values = group[col].to_numpy(dtype=float)[order][unique_idx]
             if len(unique_time) >= 2 and col == "lon":
                 frame[col] = _interpolate_longitudes(target_time, unique_time, values)
@@ -572,7 +572,7 @@ def _filter_and_rasterize_particles(
     longlat: bool = False,
 ) -> tuple[pd.DataFrame, np.ndarray]:
     """
-    Sum ``foot`` by padded grid cell and time step for particles on the padded grid.
+    Sum ``flux_sensitivity`` by padded grid cell and time step for particles on the padded grid.
 
     Returns ``(p, layers)``. ``p`` has columns ``loi, lai, time, rtime,
     foot, layer``, and ``layers`` holds the sorted layer indices, each
@@ -588,7 +588,7 @@ def _filter_and_rasterize_particles(
             )
         )
     filtered = p.loc[
-        (p["foot"] > 0)
+        (p["flux_sensitivity"] > 0)
         & (p["lon"] >= xmin - xbufh * xres)
         & (p["lon"] < xmax + xbufh * xres)
         & (p["lat"] >= ymin - ybufh * yres)
@@ -615,7 +615,11 @@ def _filter_and_rasterize_particles(
         - 1
     )
     # Sum foot for particles in the same cell at the same time step.
-    p = filtered.groupby(["loi", "lai", "age", "rtime"])[["foot"]].sum().reset_index()
+    p = (
+        filtered.groupby(["loi", "lai", "age", "rtime"])[["flux_sensitivity"]]
+        .sum()
+        .reset_index()
+    )
 
     # Bin the time steps into layers of layer_minutes (tres).
     # A row holds the step that ends at its age, so a row on a layer's far edge
@@ -709,7 +713,7 @@ def _accumulate_smoothed_footprint(
     rs: tuple[float, float],
 ) -> np.ndarray:
     """
-    Grid each time step's ``foot`` on the padded grid and smooth it with a Gaussian kernel.
+    Grid each time step's ``flux_sensitivity`` on the padded grid and smooth it with a Gaussian kernel.
 
     Returns an array of shape ``(n_lon_buf, n_lat_buf, n_layers)``. Each
     step's particles are summed by cell, then the step's kernel is added at
@@ -734,7 +738,7 @@ def _accumulate_smoothed_footprint(
 
         loi_arr = step["loi"].to_numpy().astype(int)
         lai_arr = step["lai"].to_numpy().astype(int)
-        foot_vals = step["foot"].to_numpy(dtype=float)
+        foot_vals = step["flux_sensitivity"].to_numpy(dtype=float)
         valid = (
             (loi_arr >= 0)
             & (loi_arr < n_lon_buf)
@@ -774,7 +778,7 @@ def calc_footprint(
     particle *transforms*, in order, so the footprint records exactly what
     it was made with. Near the release,
     particle tracks are interpolated to finer times when particles cross
-    more than a grid cell per step. Each particle's ``foot`` is added to the
+    more than a grid cell per step. Each particle's ``flux_sensitivity`` is added to the
     cell it is in, and each time step is smoothed with a Gaussian kernel
     that widens with the particles' spread and age. The sum is divided by
     the number of particles and binned into time layers *tres* long
@@ -813,20 +817,20 @@ def calc_footprint(
     The particle table is checked first for mistakes that would otherwise
     give a plausible footprint. A particle with two rows at one ``age`` (a
     table concatenated with itself, or several releases' particles) is
-    refused, as is an infinite ``foot``. When the table has a ``time``
+    refused, as is an infinite ``flux_sensitivity``. When the table has a ``time``
     column, ``time`` minus ``age`` must be the release time, which catches
     another release's particles and an ``age`` in minutes or hours; without
     one, the time is not checked. Each particle's first row must be within
     10 km of a release point, plus 6 km (100 m/s) for each minute since
     release. Rows with no ``particle``, ``age``, ``lon``, ``lat`` or
-    ``foot`` are left out of the footprint, with a warning that counts them.
+    ``flux_sensitivity`` are left out of the footprint, with a warning that counts them.
 
     Parameters
     ----------
     particles : pandas.DataFrame
         Particle table, such as :func:`stilt.run_trajectories` returns or
         ``sim.particles``, with columns ``particle``, ``age`` (seconds since
-        release), ``lon``, ``lat``, and ``foot``.
+        release), ``lon``, ``lat``, and ``flux_sensitivity``.
     release : Release
         Release the particles were released from.
     grid : Grid
@@ -844,15 +848,15 @@ def calc_footprint(
         backward run and ``ceil(age / tres) - 1`` on a forward one, so a
         row on the far edge of a layer is in it.
     hnf_plume : bool, default True
-        Correct ``foot`` for the thin plume near the release first
+        Correct ``flux_sensitivity`` for the thin plume near the release first
         (:func:`stilt.footprint.correct_near_field`), as STILT-R does by
         default. Particles without the columns it reads get no correction,
         and a warning is logged.
     footprint_depth : float, default 0.5
         The depth surface fluxes are mixed through, which the near-field
-        correction reads: the depth ``foot`` was made with. For HYSPLIT's
-        own ``foot`` that is the run's ``veght``
-        (``sim.variant.transport.veght``); for a ``foot`` the footprint
+        correction reads: the depth ``flux_sensitivity`` was made with. For HYSPLIT's
+        own ``flux_sensitivity`` that is the run's ``veght``
+        (``sim.variant.transport.veght``); for a ``flux_sensitivity`` the footprint
         stage computes (``pbl_height``), the footprint's ``footprint_depth``.
         ``sim.variant.stages["footprint"].footprint_depth`` is the right one
         either way.
@@ -886,11 +890,11 @@ def calc_footprint(
         If a transform is a mapping whose ``kind`` cannot be imported.
     ValueError
         If *tres* is not a positive whole number of minutes, or the
-        particles fail a check above: rows repeated, an infinite ``foot``,
+        particles fail a check above: rows repeated, an infinite ``flux_sensitivity``,
         a ``time`` that is not the release time plus ``age``, or first
         positions too far from the release.
     EmptyFootprint
-        If no particle is over the grid, no row has a positive ``foot``,
+        If no particle is over the grid, no row has a positive ``flux_sensitivity``,
         or the table has no rows. Its message says which.
 
     Examples
@@ -940,7 +944,7 @@ def _calc_footprint(
         )
     if not particles.empty:
         _need_foot(particles)
-        check_particles(particles, need=("foot",))
+        check_particles(particles, need=("flux_sensitivity",))
         _check_particles_for_footprint(particles, release)
         if config.hnf_plume:
             particles = _near_field(particles, release, config.footprint_depth)
@@ -1005,7 +1009,7 @@ def _calc_footprint(
         ybuf=ybuf,
     )
 
-    any_foot = bool((p["foot"] > 0).any())
+    any_foot = bool((p["flux_sensitivity"] > 0).any())
     p, layers = _filter_and_rasterize_particles(
         p,
         glong_buf=glong_buf,
@@ -1027,7 +1031,7 @@ def _calc_footprint(
         raise EmptyFootprint(
             "No particle is over the footprint grid."
             if any_foot
-            else "No particle row has a positive foot."
+            else "No particle row has a positive flux_sensitivity."
         )
 
     foot_arr = _accumulate_smoothed_footprint(

@@ -231,10 +231,10 @@ and how the two grids line up.
 
 ``sim.enhancement(flux)`` gives the same enhancement per particle, with
 the flux taken at each particle position instead of on the grid: it uses
-the ``foot``, near-field correction and transforms the footprint uses.
+the ``flux_sensitivity``, near-field correction and transforms the footprint uses.
 ``sim.particles.stilt.enhancement(flux)`` uses the particle table's
-``foot`` as it is, the transport model's. With ``pbl_height`` set the
-footprint computes its own ``foot`` and the two differ.
+``flux_sensitivity`` as it is, the transport model's. With ``pbl_height`` set the
+footprint computes its own ``flux_sensitivity`` and the two differ.
 
 Time steps
 ~~~~~~~~~~

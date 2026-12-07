@@ -14,11 +14,11 @@ These parts are covered by the test suite:
 - Footprints from HYSPLIT's particles that match `uataq/stilt
   <https://github.com/uataq/stilt>`_ (STILT-R) at ``rtol=1e-7`` per cell
   (:doc:`stilt_r_parity`)
-- ``foot`` computed from the met files for a model that writes only
+- ``flux_sensitivity`` computed from the met files for a model that writes only
   positions, so its particles make footprints
   (:func:`stilt.footprint.add_foot`). Such a footprint has no near-field
   correction, and :doc:`validation` says how far it moves.
-- The mixed-layer height of a computed ``foot``: the met's ``PBLH``,
+- The mixed-layer height of a computed ``flux_sensitivity``: the met's ``PBLH``,
   HYSPLIT's Richardson-number method (``kmixd: 3``), or a fixed depth, with
   a minimum (``pbl_height``, ``pbl_height_min``). HYSPLIT's ``kmixd: 1`` and
   ``2`` are not ported.
@@ -83,7 +83,7 @@ feature.
      - Implemented (see the *Slant Columns* guide)
    * - Slant altitudes from a retrieval's pressure levels (``pressure_altitudes``)
      - Implemented
-   * - User-defined transforms via ``kind: my.module.Class``
+   * - User-defined transforms via ``class: my.module.Class``
      - Implemented
    * - Per-sounding averaging kernels in batch runs (``averaging_kernel`` with ``table:``)
      - Implemented

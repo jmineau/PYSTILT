@@ -79,7 +79,7 @@ hours back:
 
 .. ipython:: python
 
-   from runtraj.meteorology import run_window
+   from runtraj.models import run_window
    from runtraj.models.hysplit import Met, HysplitMetConfig
 
    hrrr = Met("hrrr", HysplitMetConfig(directory=met_dir))

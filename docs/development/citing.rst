@@ -72,7 +72,7 @@ HYSPLIT you install).
        particles, so the weighted footprint no longer scales with
        ``numpar``.
    * - 0.1.0a8
-     - Weighted by pressure (``coordinate="pres"``)
+     - Weighted by pressure (``coordinate="pressure"``)
      - Each particle's weight comes from its release row, not from each
        row along its path.
    * - 0.1.0a12

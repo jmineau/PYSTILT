@@ -142,10 +142,10 @@ release uses the same setting:
    transforms:
      - kind: averaging_kernel
        table: kernels
-       coordinate: pres
+       coordinate: pressure
      - kind: pressure_weighting
 
-TROPOMI gives its kernel on pressures, so ``coordinate: pres`` matches it
+TROPOMI gives its kernel on pressures, so ``coordinate: pressure`` matches it
 to each particle's pressure at its first output step, with nothing to
 convert to height. TROPOMI's kernels are layer averages, and the reader's
 ``ak_pressure`` holds the layer midpoints. OCO-2 kernels are values at
@@ -215,7 +215,7 @@ field, add the prior the retrieval carries where it is not sensitive.
    import numpy as np
    from stilt.observations import modeled_column
 
-   cams = xr.open_dataarray("cams_ch4.nc").rename(level="pres")   # (time, pres, lat, lon), ppb
+   cams = xr.open_dataarray("cams_ch4.nc").rename(level="pressure")   # (time, pressure, lat, lon), ppb
 
    sounding_id = compare.index[0]              # any sounding with a footprint
    rec = project.releases.set_index("sounding_id").loc[sounding_id]
@@ -226,7 +226,7 @@ field, add the prior the retrieval carries where it is not sensitive.
    w = -np.diff(p) / (p[0] - p[-1])            # each layer's share of the column
    up = row.altitude_levels[:-1] >= row.surface_altitude + 3000   # layers above the release's top
    profile = cams.sel(time=row.time, lat=row.latitude, lon=row.longitude, method="nearest")
-   above = float(np.sum((w * row.ak * profile.interp(pres=row.ak_pressure).values)[up]))
+   above = float(np.sum((w * row.ak * profile.interp(pressure=row.ak_pressure).values)[up]))
 
    column = modeled_column(
        1000 * float(sim.footprint.stilt.enhancement(flux).sum()),

@@ -4,7 +4,7 @@ Particle Weighting (Transforms)
 A footprint is the mean surface influence of a simulation's particles. A
 *transform* changes how much each particle counts in that mean. It
 multiplies the particle table's ``weight`` column, and the footprint is made
-from ``foot`` times ``weight``. You need one in two cases:
+from ``flux_sensitivity`` times ``weight``. You need one in two cases:
 
 - **A column measurement** (satellite, TCCON, EM27/SUN). List
   ``averaging_kernel`` and then ``pressure_weighting``, so the footprint
@@ -55,7 +55,7 @@ Built-in transforms
    particle's release height (``release_height``). The ``levels`` are in
    meters in the release's vertical reference: above ground, or above sea level for a
    release built with ``altitude_ref="msl"``. For a kernel on pressure
-   levels (hPa), set ``coordinate: pres``. Outside ``levels`` the kernel
+   levels (hPa), set ``coordinate: pressure``. Outside ``levels`` the kernel
    keeps its end values. Fold any instrument-specific factor, such as
    TCCON's wet-air scaling, into ``values``. Adds an ``ak_weight`` column.
 
@@ -144,10 +144,11 @@ Built-in transforms
    outside the field has no loss there. ``stilt check`` reports a missing
    file or variable before the run.
 
-   The temperature is the particles' ``temz`` when ``varsiwant`` has it.
-   Otherwise it comes from ``pres`` and ``dens``, which are there by
+   The temperature is the particles' ``temperature`` when ``varsiwant`` has
+   ``temz``.
+   Otherwise it comes from ``pressure`` and ``density``, which are there by
    default, through the ideal gas law. That is within about 1 K of
-   HYSPLIT's ``temz`` in dry air, about 2 % in the rate for methane and OH.
+   HYSPLIT's ``temperature`` in dry air, about 2 % in the rate for methane and OH.
 
    For methane at regional scales you do not need it: its lifetime
    against OH is about nine years, and over a few days of trajectory the
@@ -179,7 +180,7 @@ footprint's block:
    transforms:
      - kind: averaging_kernel
        table: kernels
-       coordinate: pres
+       coordinate: pressure
      - kind: pressure_weighting
 
 The table has a ``release`` column with the release id, and one row per
@@ -265,25 +266,25 @@ set in YAML. Return a new table and leave the one you are given unchanged.
            keep = z.reindex(particles["particle"].to_numpy()) <= self.max_height
            return weigh(particles, np.where(keep.to_numpy(), 1.0, 0.0))
 
-In the footprint's block of ``config.yaml``, set ``kind`` to the class's
+In the footprint's block of ``config.yaml``, set ``class`` to the class's
 import path. The other keys are the model's fields:
 
 .. code-block:: yaml
 
    transforms:
-     - kind: mypkg.transforms.BoundaryLayerOnly
+     - class: mypkg.transforms.BoundaryLayerOnly
        max_height: 1200
 
 What a transform may do
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-The footprint is gridded from ``foot`` times ``weight``, so a transform
+The footprint is gridded from ``flux_sensitivity`` times ``weight``, so a transform
 changes the footprint by multiplying ``weight``, with
 :func:`runtraj.transforms.weigh`. It may add columns as well, such as a
 chemistry step's per-particle concentrations. ``sim.background`` reads
 each particle's weight at its endpoint, and ``sim.transport_error``
 weights its enhancements the same way as the footprint, so a transform that
-changes ``foot`` itself, rather than ``weight``, changes the footprint but
+changes ``flux_sensitivity`` itself, rather than ``weight``, changes the footprint but
 not the background's weights.
 
 A few rules keep custom transforms working everywhere:
@@ -310,7 +311,7 @@ A few rules keep custom transforms working everywhere:
   directory and returns what is wrong, as ``(check, release id or None,
   message)`` tuples, so a missing input file shows up before any run. The
   ``averaging_kernel`` checks its table this way. Set ``reads_zsfc = True``
-  on the class if it reads ``zsfc`` for a release above sea level, as
+  on the class if it reads ``terrain_height`` for a release above sea level, as
   ``pressure_weighting`` does, and ``stilt check`` says when ``varsiwant``
   lacks it.
 

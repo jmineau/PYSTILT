@@ -19,7 +19,9 @@ from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 from pydantic import TypeAdapter
+from runtraj.models.hysplit.config import PARTICLE_COLUMNS
 from runtraj.stages import Stage
+from runtraj.transforms import transform_kind
 
 from stilt._paths import absolute
 from stilt.exceptions import EmptyFootprint
@@ -109,9 +111,9 @@ class FootprintStage(Stage[FootprintConfig]):
         only by a geometry is derived from it (:meth:`stilt.Mesh.to_grid`).
         A relative geometry file starts from *directory*.
 
-        When the footprint is made from the transport model's own ``foot``
+        When the footprint is made from the transport model's own ``flux_sensitivity``
         (``pbl_height`` unset, and a model that records the depth it made
-        ``foot`` with, HYSPLIT's ``veght``), ``footprint_depth`` becomes
+        ``flux_sensitivity`` with, HYSPLIT's ``veght``), ``footprint_depth`` becomes
         that depth: the near-field correction reads it, and the footprint
         records it.
 
@@ -122,7 +124,7 @@ class FootprintStage(Stage[FootprintConfig]):
             near-field correction is on and the transport model is not asked
             for a particle column it reads (HYSPLIT's ``varsiwant``), or a
             ``footprint_depth`` is written for a footprint made from the
-            model's ``foot`` and differs from the model's depth.
+            model's ``flux_sensitivity`` and differs from the model's depth.
         """
         if config.grid is None and config.geometry is None:
             raise ValueError(
@@ -130,9 +132,14 @@ class FootprintStage(Stage[FootprintConfig]):
                 "set the stage to null under the variant's stages: to make "
                 "particles only."
             )
-        columns = model_settings.get("varsiwant")
-        if config.hnf_plume and columns is not None:
-            missing = sorted(set(HNF_PLUME_COLUMNS) - set(columns))
+        codes = model_settings.get("varsiwant")
+        if config.hnf_plume and codes is not None:
+            columns = {PARTICLE_COLUMNS.get(code, code) for code in codes}
+            missing = sorted(
+                code
+                for code, name in PARTICLE_COLUMNS.items()
+                if name in set(HNF_PLUME_COLUMNS) - columns
+            )
             if missing:
                 raise ValueError(
                     "the near-field correction (hnf_plume) reads the particle "
@@ -146,11 +153,11 @@ class FootprintStage(Stage[FootprintConfig]):
             if written and config.footprint_depth != depth:
                 raise ValueError(
                     f"footprint_depth is {config.footprint_depth:g}, and the "
-                    f"footprint is made from the {model} model's own foot, "
+                    f"footprint is made from the {model} model's own flux_sensitivity, "
                     f"which it made with veght {depth:g}. Set veght: "
                     f"{config.footprint_depth:g} in the model's settings for "
                     "that depth, or set pbl_height so that PYSTILT computes "
-                    "foot with footprint_depth."
+                    "flux_sensitivity with footprint_depth."
                 )
             update["footprint_depth"] = depth
         if config.geometry is not None:
@@ -165,16 +172,20 @@ class FootprintStage(Stage[FootprintConfig]):
         return footprint_settings(config)
 
     def check(
-        self, config: FootprintConfig, releases: pd.DataFrame, directory: Path | None
+        self,
+        config: FootprintConfig,
+        releases: pd.DataFrame,
+        directory: Path | None,
+        columns: tuple[str, ...],
     ) -> list[_Finding]:
         """
         Return what would stop the footprints of *releases*, found without a run.
 
         The releases with a release point outside the footprint grid
-        (``grid``), and what each transform finds wrong with its own inputs,
-        such as an averaging kernel's table. A missing ``zsfc`` is the
-        project check's to find (:attr:`FootprintConfig.zsfc_reasons` says
-        what needs it).
+        (``grid``), what each transform finds wrong with its own inputs,
+        such as an averaging kernel's table, and what goes wrong for
+        releases above sea level when the transport model writes no
+        ``terrain_height`` (one of *columns*, the particle columns it writes).
         """
         found: list[_Finding] = []
         if (grid := config.grid) is not None:
@@ -184,13 +195,14 @@ class FootprintStage(Stage[FootprintConfig]):
             if check is None:
                 continue
             found += _transform_findings(check, releases, directory)
+        found += _terrain_height(config, releases, columns)
         return found
 
     def run(self, config: FootprintConfig, sim: Simulation, path: Path | UPath) -> None:
         """
         Calculate a simulation's footprint from its particles and write it at *path*.
 
-        The particles get the ``foot`` the settings ask for
+        The particles get the ``flux_sensitivity`` the settings ask for
         (:func:`footprint_particles`): the transport model's own, or one
         computed from the met files the run read, which is used and not
         stored. The near-field correction reads ``footprint_depth``. A
@@ -224,6 +236,47 @@ class FootprintStage(Stage[FootprintConfig]):
         except EmptyFootprint:
             foot = None
         _write(path, config, sim.variant, sim.release, foot, sim.realization, self.name)
+
+
+def _terrain_height(
+    config: FootprintConfig, releases: pd.DataFrame, columns: tuple[str, ...]
+) -> list[_Finding]:
+    """
+    Say what goes wrong for the releases above sea level when the particles will have no ``terrain_height``.
+
+    The near-field correction is skipped for such a release, and a
+    transform that reads the terrain height (``reads_zsfc``) fails. No
+    *columns* means the variant makes no particles, and so no footprint.
+    """
+    if not columns or "terrain_height" in columns:
+        return []
+    n_msl = releases.loc[releases["altitude_ref"] == "msl", "release"].nunique()
+    reasons = []
+    if config.hnf_plume:
+        reasons.append("the near-field correction (hnf_plume) is skipped for them")
+    kinds = list(
+        dict.fromkeys(
+            transform_kind(t)
+            for t in config.transforms
+            if getattr(t, "reads_zsfc", False)
+        )
+    )
+    if kinds:
+        noun = "transform fails" if len(kinds) == 1 else "transforms fail"
+        reasons.append(f"the {' and '.join(kinds)} {noun} their footprints")
+    if not n_msl or not reasons:
+        return []
+    are = f"{n_msl} release is" if n_msl == 1 else f"{n_msl} releases are"
+    return [
+        (
+            "terrain_height",
+            None,
+            f"The transport model is not asked for terrain_height, and {are} "
+            f"above sea level: {'; '.join(reasons)}. Ask the transport model "
+            "for it in config.yaml (HYSPLIT: add zsfc to varsiwant). That "
+            "changes the settings folder, so the particles are made again",
+        )
+    ]
 
 
 def _transform_findings(

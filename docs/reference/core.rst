@@ -14,7 +14,7 @@ One release, without a project
 :func:`run_trajectories` runs the transport model for one release and
 returns its particles, and :func:`calc_footprint` makes a footprint from
 them. :func:`footprint.footprint_particles` gives the particles the
-``foot`` a footprint's settings ask for, as a project's footprint stage
+``flux_sensitivity`` a footprint's settings ask for, as a project's footprint stage
 does. A project runs the same two steps for each of its releases and
 stores the results.
 
@@ -62,7 +62,7 @@ Release objects
 Simulation objects
 ------------------
 
-A :class:`~runtraj.config.Variant` is one variant of a project, resolved: its configs, its
+A :class:`~runtraj.variant.Variant` is one variant of a project, resolved: its configs, its
 met, the transport model build, and the hashes that find its results.
 ``project.variants`` holds them, and :meth:`ProjectConfig.resolve` makes
 them from a config.
