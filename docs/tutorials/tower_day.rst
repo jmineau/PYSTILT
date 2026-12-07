@@ -191,6 +191,6 @@ details of the night-time boundary layer.
 Next
 ----
 
-- Turn footprints into modeled concentrations in :doc:`flux_inversion`.
+- Turn footprints into modeled concentrations in :doc:`footprints_to_concentrations`.
 - Load and plot results in other ways: :doc:`../guides/outputs`.
 - Run a whole year on a cluster: :doc:`../guides/slurm`.

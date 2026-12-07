@@ -225,7 +225,7 @@ gives the enhancement, the rise in concentration at the release that the
 flux explains, for each hour of the footprint. Sum it over the hours for
 the release's total. The flux is an :class:`xarray.DataArray` in
 µmol m⁻² s⁻¹ with ``lat`` and ``lon`` dimensions.
-:doc:`../tutorials/flux_inversion` uses it step by step. Two things decide
+:doc:`../tutorials/footprints_to_concentrations` uses it step by step. Two things decide
 whether the numbers are right: which flux step each footprint hour takes,
 and how the two grids line up.
 

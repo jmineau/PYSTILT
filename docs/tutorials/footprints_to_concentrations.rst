@@ -32,7 +32,7 @@ The footprints
 
 We use a small project of four hourly releases at the University of Utah
 on 15 January 2021, from 06:00 to 09:00 UTC. The project from
-:doc:`wbb_stationary`, or any project with footprints, works the same way.
+:doc:`tower_day`, or any project with footprints, works the same way.
 
 .. ipython:: python
 

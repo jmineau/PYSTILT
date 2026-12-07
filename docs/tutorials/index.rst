@@ -5,11 +5,11 @@ Each tutorial answers a question from start to finish. They assume
 :doc:`../getting_started/quickstart` and nothing else. The first two run
 when these pages are built, so their numbers and figures are real output.
 
-:doc:`wbb_stationary`
+:doc:`tower_day`
    Run a footprint for every hour of a winter day at a rooftop tower, and
    compare where the air comes from in the afternoon and at night.
 
-:doc:`flux_inversion`
+:doc:`footprints_to_concentrations`
    Multiply footprints by an emissions map and a few point sources to model
    the enhancements a tower should have seen.
 
@@ -25,6 +25,6 @@ when these pages are built, so their numbers and figures are real output.
    :maxdepth: 1
    :hidden:
 
-   wbb_stationary
-   flux_inversion
+   tower_day
+   footprints_to_concentrations
    satellite_column

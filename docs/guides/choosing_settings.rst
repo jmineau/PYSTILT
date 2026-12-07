@@ -151,7 +151,7 @@ with the seeds ``seed``, ``seed + 1``, and so on:
 Sum the footprint over the cells that matter to your study instead, or
 multiply it by your flux first (:doc:`aggregation`) to get the spread of
 the enhancement. In a paper, report ``numpar`` and this spread for the
-quantity you use (:doc:`../development/citing`).
+quantity you use (:doc:`../getting_started/citing`).
 
 The footprint grid
 ------------------
