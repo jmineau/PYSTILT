@@ -94,7 +94,7 @@ def _check_particles_for_footprint(particles: pd.DataFrame, release: Release) ->
         warnings.warn(
             f"{release.id}: {n_missing:,} of {len(p):,} particle rows have no "
             f"{columns} and are left out of the footprint.",
-            stacklevel=3,
+            stacklevel=4,
         )
     p = p.dropna()
     if p.empty:
@@ -921,6 +921,28 @@ def calc_footprint(
     return _calc_footprint(particles, release, config, name, directory)
 
 
+def _footprint_inputs(
+    particles: pd.DataFrame,
+    release: Release,
+    config: FootprintConfig,
+    directory: str | Path | None = None,
+) -> pd.DataFrame:
+    """
+    Return the particles a footprint under *config* is gridded from: checked, near-field corrected when ``hnf_plume`` is on, and weighted by its transforms.
+
+    The footprint, ``sim.enhancement`` and :func:`stilt.transport_error` all
+    start from these, so the three agree. Raises the particle checks' errors
+    (:func:`calc_footprint`).
+    """
+    if not particles.empty:
+        _need_foot(particles)
+        check_particles(particles, need=("flux_sensitivity",))
+        _check_particles_for_footprint(particles, release)
+        if config.hnf_plume:
+            particles = _near_field(particles, release, config.footprint_depth)
+    return _weighted(particles, config.transforms, release, directory)
+
+
 def _calc_footprint(
     particles: pd.DataFrame,
     release: Release,
@@ -942,13 +964,7 @@ def _calc_footprint(
             "A footprint needs a grid. Give one, or derive it from a geometry "
             "with stilt.Mesh.from_spec(geometry).to_grid()."
         )
-    if not particles.empty:
-        _need_foot(particles)
-        check_particles(particles, need=("flux_sensitivity",))
-        _check_particles_for_footprint(particles, release)
-        if config.hnf_plume:
-            particles = _near_field(particles, release, config.footprint_depth)
-    particles = _weighted(particles, config.transforms, release, directory)
+    particles = _footprint_inputs(particles, release, config, directory)
     crs = grid.crs
     xmin, xmax, xres = grid.xmin, grid.xmax, grid.xres
     ymin, ymax, yres = grid.ymin, grid.ymax, grid.yres

@@ -26,7 +26,7 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -36,10 +36,8 @@ from runtraj.transforms import release_coordinate
 
 from stilt.background import _fill_missing
 from stilt.background import background as _background_at
-from stilt.footprint.foot import _near_field, _weighted
-
-if TYPE_CHECKING:
-    from stilt.footprint.config import FootprintConfig
+from stilt.footprint.config import FootprintConfig
+from stilt.footprint.gridding import _footprint_inputs
 
 #: X-STILT's empirical mean vertical correlation length of transport errors, m.
 DEFAULT_LENGTH_SCALE = 356.0
@@ -363,6 +361,14 @@ def transport_error(
     -------
     TransportError
 
+    Raises
+    ------
+    ValueError
+        If an argument is out of range, or a table fails the checks a
+        footprint makes of its particles (:func:`stilt.calc_footprint`):
+        rows repeated, a ``time`` that is not the release time plus ``age``,
+        or first positions too far from the release.
+
     Notes
     -----
     Per level ``l`` with ``n_l`` of ``N`` particles, ``dvar_l`` is the change
@@ -411,9 +417,9 @@ def transport_error(
     --------
     For the variant ``hrrr-err`` with ``realizations: 4``, select one
     release's simulations and group their particles by realization. Grouping
-    by ``variant`` gives one table, which counts as one realization and gives
-    a wrong variance. Without the release, each realization's table holds
-    every release's particles.
+    by ``variant`` gives one table that repeats each particle once per
+    realization, which is refused, as is a table that holds several
+    releases' particles.
 
     >>> from stilt import transport_error  # doctest: +SKIP
     >>> sim = project.simulation(rid, "hrrr")  # doctest: +SKIP
@@ -448,14 +454,15 @@ def transport_error(
     )
     if not error_tables:
         raise ValueError("error_particles must hold at least one realization.")
+    footprint = FootprintConfig(
+        hnf_plume=hnf_plume, footprint_depth=footprint_depth, transforms=transforms
+    )
 
     def _prepare(
         table: pd.DataFrame,
     ) -> tuple[pd.Series, pd.Series, float]:
         """Return the modeled value and release height per particle, and the background."""
-        if hnf_plume:
-            table = _near_field(table, release, footprint_depth)
-        weighted = _weighted(table, transforms, release, directory)
+        weighted = _footprint_inputs(table, release, footprint, directory)
         x = weighted.stilt.enhancement(flux)
         if background is None:
             return x, _release_heights(weighted), 0.0

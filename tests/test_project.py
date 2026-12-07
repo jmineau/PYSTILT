@@ -580,13 +580,13 @@ def test_particles_reads_only_the_columns_asked_for(tmp_path):
 def _write_spread_particles(
     project: Project, release, variant, realization, spread, seed
 ) -> None:
-    """Write 300 particles scattered *spread* degrees around the release, with the same footprint value each."""
+    """Write 300 particles scattered *spread* degrees around the release an hour after it, with the same footprint value each."""
     sim = project.simulation(release.id, variant, realization)
     rng = np.random.default_rng(seed)
     n = 300
     particles = pd.DataFrame(
         {
-            "age": np.full(n, -60.0),
+            "age": np.full(n, -3600.0),
             "particle": np.arange(1, n + 1, dtype=float),
             "lon": release.longitude + rng.normal(0, spread, n),
             "lat": release.latitude + rng.normal(0, spread, n),
@@ -653,16 +653,15 @@ def test_transport_error_docstring_recipe_gives_the_realizations_of_sim_transpor
             expected.enhancement_perturbed
         )
 
-        # The old recipe: one variant is one table, so one realization.
+        # The old recipe, one table per variant, repeats every particle once per realization.
         ensemble = sims[(sims.variant == "hrrr-err") & (sims.release == rid)]
-        merged = transport_error(
-            sim.particles,
-            [rows for _, rows in project.particles(ensemble).groupby("variant")],
-            flux,
-            release=sim.release,
-        )
-        assert merged.realizations == 1
-        assert merged.variance != pytest.approx(expected.variance, rel=0.2)
+        with pytest.raises(ValueError, match="repeat a particle"):
+            transport_error(
+                sim.particles,
+                [rows for _, rows in project.particles(ensemble).groupby("variant")],
+                flux,
+                release=sim.release,
+            )
 
 
 def _write_aged_particles(
