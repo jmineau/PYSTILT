@@ -408,7 +408,9 @@ def test_projected_smoothing_intentionally_differs_from_r(
     on the 2 km UTM grid its kernel is meters wide, below one cell, and its
     footprint with ``smooth_factor=1`` is its unsmoothed one. PYSTILT works the
     width out in degrees and converts it to meters (#290), so its footprint
-    is spread over more cells with a lower peak. The scenario itself runs
+    is spread over more cells. Its peak is not checked: the peak cell holds
+    the first minutes' particles, whose kernel is narrower than a cell in
+    either tool, so both peaks are the unsmoothed one. The scenario itself runs
     unsmoothed, where both still match (test_footprint_matches_r). Guarding
     the difference keeps someone from "restoring parity" by computing the
     width in meters again.
@@ -445,7 +447,6 @@ def test_projected_smoothing_intentionally_differs_from_r(
         f"[{s.name}] PYSTILT's projected footprint is no longer spread wider "
         "than STILT-R's; the kernel width may be computed in meters again."
     )
-    assert py.max() < r.max(), f"[{s.name}] smoothing no longer lowers the peak."
 
 
 @_only(lambda s: s.shares_trajectory_with is None)
