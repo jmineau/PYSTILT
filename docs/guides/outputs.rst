@@ -153,7 +153,7 @@ The columns you are most likely to use:
    * - ``zagl``
      - Particle height above ground, m
    * - ``age``
-     - Minutes since release, negative for a backward run (STILT-R's
+     - Seconds since release, negative for a backward run (STILT-R's
        ``time``)
    * - ``time``
      - Time of the row, UTC, built from ``age`` when the table is read
