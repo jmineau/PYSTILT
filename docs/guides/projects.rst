@@ -266,7 +266,8 @@ the project by default. Any path works, and projects that name the same
 directory share it.
 
 The directory has a ``particles/`` tree, a ``footprint/`` tree, ``logs/``
-and ``scratch/``, each split into settings folders and release dates;
+and ``scratch/``, each split into settings folders and release dates, with
+one file or folder per release, named by its :ref:`release id <release-ids>`;
 :doc:`../reference/layout` has the tree and describes every file, for a
 reader written without PYSTILT.
 
@@ -352,25 +353,6 @@ Some settings do not change a result, so changing them changes no folder:
 Taking a variant out of ``config.yaml`` does not delete its results.
 PYSTILT never deletes a folder, because another project may share the
 output directory. When you are sure, delete a folder by hand.
-
-Simulation IDs
---------------
-
-A simulation is one release run under one variant. Its ID is the release
-ID and the variant name joined by a slash:
-
-.. code-block:: text
-
-   {release id}/{variant}
-
-   202307151800_-111.848_40.766_10/hrrr
-
-:ref:`How a release id is written <release-ids>`, for a point, a column
-and a multipoint release, is in the output layout. In the output
-directory the release ID is the file name, in a folder for the day of the
-release time. Each particle file also has a ``release`` column, so a scan
-of the whole ``particles/`` tree with pyarrow, DuckDB, or R can tell the
-releases apart.
 
 Opening a project again
 -----------------------
