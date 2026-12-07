@@ -76,6 +76,12 @@ def test_mesh_from_windows_ids_index_bounds():
     assert len(mesh.hash) == 10
 
 
+def test_mesh_from_windows_labels_sources_tens_of_meters_apart_differently():
+    """Two sources 30 m apart get their own labels, as two cells of a fine grid do (#611)."""
+    mesh = Mesh.from_windows([(-111.85012, 40.76121), (-111.85049, 40.76124)], 0.001)
+    assert mesh.index.tolist() == ["-111.85012,40.76121", "-111.85049,40.76124"]
+
+
 def test_mesh_default_ids_and_hash_changes_with_geometry():
     a = Mesh.from_windows([(1.0, 2.0)], 1.0)
     b = Mesh.from_windows([(1.0, 2.5)], 1.0)
