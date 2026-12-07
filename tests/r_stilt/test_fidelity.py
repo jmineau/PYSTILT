@@ -445,7 +445,9 @@ def test_projected_smoothing_intentionally_differs_from_r(
         f"[{s.name}] PYSTILT's projected footprint is no longer spread wider "
         "than STILT-R's; the kernel width may be computed in meters again."
     )
-    assert py.max() < r.max(), f"[{s.name}] smoothing no longer lowers the peak."
+    # Spreading lowers the sum of squares; the single peak can sit in an hour
+    # whose kernel is under one cell, where both footprints are the same.
+    assert (py**2).sum() < (r**2).sum(), f"[{s.name}] smoothing no longer spreads it."
 
 
 @_only(lambda s: s.shares_trajectory_with is None)
