@@ -129,6 +129,40 @@ array through sums and arithmetic.
 such as ``sim.footprint_path``, with nothing else around it. To write one as
 NetCDF for other tools, see `Results in other tools`_.
 
+.. _time-layers:
+
+The time layers
+~~~~~~~~~~~~~~~
+
+A footprint has one layer for each ``tres`` back from the release time (an
+hour by default). The layer axis has a different name in each place you
+meet it:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 25 45
+
+   * - Where
+     - Name
+     - Values
+   * - ``sim.footprint``, one simulation
+     - ``time``
+     - The clock time each layer starts.
+   * - ``project.footprints()``, many releases
+     - ``hour`` for ``1h`` (and ``6h``), ``day`` for ``1D``, ``minute`` for
+       ``15min``: the unit ``tres`` is written in
+     - When each layer starts after the release time, in that unit: ``hour``
+       -1, -2, ... for ``1h``, ``minute`` -15, -30, ... for ``15min``. The
+       ``time`` coordinate gives each release's clock times.
+   * - The stored footprint file
+     - ``layer``
+     - The layer number, counted from the release time in layers of
+       ``tres`` (:doc:`/reference/layout`).
+
+Sum over that name for one map of the whole run: ``foot.sum("time")`` on
+one simulation, ``footprints.foot.sum("hour")`` on hourly layers from a
+project.
+
 Particles
 ---------
 
@@ -243,9 +277,8 @@ does a boolean mask over ``project.simulations``.
 The footprints of one variant come back as one :class:`xarray.Dataset`
 with dimensions ``(release, hour, lat, lon)``. Releases at different
 times cannot share a time axis, so they line up on ``hour``: the hours
-after each release's time, where a backward run's first hour is -1. With
-other layers the dimension is named for the unit ``tres`` is written in
-(``day`` for ``1D``, ``minute`` for ``15min``) and counts in it. The
+after each release's time, where a backward run's first hour is -1
+(`The time layers`_ gives the name for other ``tres``). The
 ``time`` coordinate gives the clock time each release's hours start:
 
 .. ipython:: python
