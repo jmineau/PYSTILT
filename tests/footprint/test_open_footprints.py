@@ -44,6 +44,7 @@ def test_open_footprints_stacks_releases_on_the_hour(tmp_path):
 
     assert list(ds.release.values) == [late.id, early.id]
     assert ds.attrs["empty"] == [empty.id]
+    assert ds.attrs["stilt_name"] == "hrrr"
     assert ds.foot.dims == ("release", "hour", "lat", "lon")
     assert list(ds.hour.values) == [-3, -2, -1, 0]
     assert ds.foot.dtype == np.float32
