@@ -185,12 +185,14 @@ To open a particle file without a project:
 
 .. code-block:: python
 
+   from runtraj.particles import particles_metadata
+
    path = (
        "output/particles/settings=hrrr-a3f9c2/date=2021-01-15/"
        "202101150800_-111.848_40.766_10.parquet"
    )
    particles = stilt.read_particles(path)
-   meta = runtraj.particles.particles_metadata(path)
+   meta = particles_metadata(path)
    meta.release, meta.settings, meta.met_files, meta.realization
 
 The file holds the release, the meteorology files the run read, and the

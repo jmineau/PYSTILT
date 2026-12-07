@@ -137,8 +137,8 @@ These footprint settings sit next to ``grid``, in the footprint's block:
    :meth:`~stilt.Project.footprints` the layer dimension is named for the
    unit ``tres`` is written in and counts in it: ``hour`` -1, -2, ... for
    ``1h``, ``day`` -1, -2, ... for ``1D``, ``minute`` -15, -30, ... for
-   ``15min``. For one map of the whole run, sum the layers
-   (``foot.sum("time")``).
+   ``15min``. For one map of the whole run, sum over that
+   dimension (``foot.sum("hour")`` for ``1h``).
 
 ``transforms``
    Steps that weight the particles before the footprint is made: the
