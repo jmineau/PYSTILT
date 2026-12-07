@@ -165,6 +165,21 @@ def test_grid_to_xarray_longlat_centers():
     assert ds["lat"].attrs["units"] == "degrees_north"
 
 
+@pytest.mark.parametrize(
+    ("crs", "units"),
+    [
+        ("EPSG:32612", "m"),
+        ("EPSG:2229", "US_survey_foot"),  # California zone 5, in feet
+        ("+proj=utm +zone=12 +datum=WGS84 +units=km", "km"),
+    ],
+)
+def test_projected_axes_carry_the_units_of_the_crs(crs, units):
+    """The axes say what the CRS measures them in, not always meters (#612)."""
+    grid = Grid(xmin=1000, xmax=1003, ymin=1000, ymax=1003, xres=1, yres=1, crs=crs)
+    ds = grid.to_xarray()
+    assert ds["x"].attrs["units"] == ds["y"].attrs["units"] == units
+
+
 _LCC = "+proj=lcc +lat_1=38.5 +lat_2=38.5 +lat_0=38.5 +lon_0=-97.5 +R=6371229 +units=m"
 _NORTH_POLAR = "+proj=stere +lat_0=90 +lat_ts=70 +lon_0=-45"
 _ALASKA = "+proj=lcc +lat_1=50 +lat_2=60 +lat_0=55 +lon_0=180 +units=m"
