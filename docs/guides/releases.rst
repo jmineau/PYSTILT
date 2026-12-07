@@ -249,25 +249,9 @@ Advanced: release heights for multipoint and slant releases
 ------------------------------------------------------------
 
 Vertical weighting needs each particle's release height, the
-``release_height`` column of the particles. HYSPLIT does not record which
-release point a particle came from, so PYSTILT works it out from the first
-row HYSPLIT writes for the particle, which is accurate to about 20 m when
-the release altitudes all differ, as in a slant column
-(:ref:`the three ways, in order <release-heights>`).
-
-To get exact release heights, run a HYSPLIT build that writes rows at
-release time (:doc:`hysplit_build`):
-
-.. code-block:: yaml
-
-   # config.yaml
-   models:
-     hysplit:
-       directory: /path/to/hysplit    # holds exec/hycs_std
-
-The checksum of the build's ``hycs_std`` is part of the particles'
-settings, and the version it prints is recorded beside them, so you can
-tell which build made them.
+``release_height`` column of the particles. :ref:`release-heights` says how
+PYSTILT finds it, and how a HYSPLIT build that writes rows at release time
+makes it exact.
 
 
 Working with releases in code

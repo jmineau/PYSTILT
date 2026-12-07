@@ -92,8 +92,8 @@ Twenty points over 3 km is a typical spacing. HYSPLIT splits ``numpar``
 among the points, so raise ``numpar`` when you add points.
 
 Also add ``zsfc`` to ``varsiwant`` in ``config.yaml``. PYSTILT needs it to
-work out which point each particle started from (see `How the release
-heights come back`_), and to start the near-field correction at the ground:
+work out which point each particle started from (:ref:`release-heights`),
+and to start the near-field correction at the ground:
 without it the footprint is made without the correction, and a warning
 says so.
 ``stilt check`` lists a missing ``terrain_height`` before the run
@@ -214,18 +214,3 @@ pass it as ``temperature=`` with one value per level, in kelvin.
 HYSPLIT still sees these points as heights. The weighting in `Weighting`_
 applies unchanged. :doc:`../tutorials/satellite_column` shows how to choose
 which soundings to run.
-
-How the release heights come back
----------------------------------
-
-The weighting needs each particle's release height, but HYSPLIT does not
-record which point a particle started from. PYSTILT matches the height of
-the first row HYSPLIT writes for the particle to the nearest point, which
-works because the points of a slant are at different altitudes
-(:ref:`the order of the three ways <release-heights>`).
-
-For an MSL release the match uses ``zagl + terrain_height``, so ``zsfc`` must be in
-``varsiwant``. It is not there by default. Without it, PYSTILT falls back to
-matching on horizontal position, which is unreliable for points closer than
-1 km. :doc:`releases` shows how to run a HYSPLIT build that writes rows at
-the release time, which makes the match exact.
