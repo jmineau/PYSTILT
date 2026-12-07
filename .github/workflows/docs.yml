@@ -85,30 +85,6 @@ jobs:
           STILT_TEST_MET_DIR: ${{ github.workspace }}/tests/met_cache
         run: uv run just build-docs
 
-      - name: DEBUG quickstart map on committed tiles
-        if: always()
-        env:
-          STILT_TEST_MET_DIR: ${{ github.workspace }}/tests/met_cache
-        run: |
-          ls -l tests/met_cache; md5sum tests/met_cache/*
-          uv pip list 2>/dev/null | grep -i -E "arlmet|arl-met|runtraj|cartopy|matplotlib|ipython"
-          cd docs && uv run python -c "
-          import sys, os, traceback; sys.path.insert(0, '_ext')
-          import matplotlib; matplotlib.use('agg'); import matplotlib.pyplot as plt
-          import docs_examples, stilt
-          docs_examples.use_tiles()
-          met = docs_examples.met(); docs_examples.temp_workdir()
-          r = stilt.PointRelease(time='2021-01-14 19:00', longitude=-111.848, latitude=40.766, altitude=10)
-          p = stilt.run_trajectories(r, met, model='hysplit', n_hours=-12, numpar=200, krand=2, seed=42)
-          print(p.describe().T.to_string())
-          p.stilt.plot.map()
-          print('extent', plt.gca().get_extent())
-          try:
-              plt.gcf().savefig('x.png'); print('saved', os.path.getsize('x.png'))
-          except Exception:
-              traceback.print_exc()
-          "
-
       - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
