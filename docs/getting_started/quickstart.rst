@@ -294,8 +294,10 @@ Create a project folder with a starter ``config.yaml`` and ``releases.csv``:
    stilt init ./my_first_project
 
 Open ``my_first_project/config.yaml`` and set the meteorology folder and the
-footprint grid. The blocks are the same as in the Python example
-above:
+footprint grid. The blocks are the same as in the Python example above, and
+the lines below are the ones to change. Keep the starter's other ``hysplit``
+lines: they are STILT-R's values (:ref:`the list <stilt-r-hysplit-values>`),
+which a file written without them replaces with HYSPLIT's own defaults.
 
 .. code-block:: yaml
 
