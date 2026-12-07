@@ -104,6 +104,8 @@ settings and the met files the run read:
    )
    particles.stilt.enhancement(flux)
 
+.. _mixed-layer-height:
+
 The mixed-layer height
 ~~~~~~~~~~~~~~~~~~~~~~
 
