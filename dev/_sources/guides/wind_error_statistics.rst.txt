@@ -45,18 +45,21 @@ Step 1: the errors
 Sample the meteorology at the observations with
 `arlmet <https://github.com/jmineau/arl-met>`_. Winds in ARL files on
 projected grids are stored relative to the grid, so ask for earth-relative
-components (``earth_relative=True``). Radiosondes
-report geopotential height, so sample in meters above sea level:
+components (``earth_relative=True``). Pass the run's ``z_top``, the top of the
+model domain, as ``model_top``: the heights are on HYSPLIT's levels, which
+depend on it. Radiosondes report geopotential height, so sample in meters
+above sea level:
 
 .. code-block:: python
 
    import arlmet
    import pandas as pd
 
+   z_top = 25000   # the run's z_top; PYSTILT's default
    sondes = pd.read_csv("slc_2024_sondes.csv")   # time, lon, lat, height (m MSL), elevation, u, v
    points = sondes.rename(columns={"height": "z"})
    met = arlmet.sample_points(hrrr_files, points, ["UWND", "VWND"],
-                              z_kind="msl", earth_relative=True)
+                              z_kind="msl", earth_relative=True, model_top=z_top)
    upper = pd.DataFrame({
        "time": sondes["time"],
        "height": sondes["height"] - sondes["elevation"],   # m above ground
@@ -72,7 +75,7 @@ anemometer. Sample the 10 m wind, or the lowest model level:
    # stations: time, site, lon, lat, u, v
    points = stations.assign(z=10.0)
    met = arlmet.sample_points(hrrr_files, points, ["U10M", "V10M"],
-                              z_kind="agl", earth_relative=True)
+                              z_kind="agl", earth_relative=True, model_top=z_top)
    surface = pd.DataFrame({
        "time": stations["time"], "site": stations["site"],
        "lon": stations["lon"], "lat": stations["lat"],

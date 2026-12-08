@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=0385cbd4"></script>
+    <script src="../_static/documentation_options.js?v=afa9f509"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev24+gfe6a9ac69" />
+  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -553,15 +553,18 @@ and horizontal scales from surface stations.</p>
 <p>Sample the meteorology at the observations with
 <a class="reference external" href="https://github.com/jmineau/arl-met">arlmet</a>. Winds in ARL files on
 projected grids are stored relative to the grid, so ask for earth-relative
-components (<code class="docutils literal notranslate"><span class="pre">earth_relative=True</span></code>). Radiosondes
-report geopotential height, so sample in meters above sea level:</p>
+components (<code class="docutils literal notranslate"><span class="pre">earth_relative=True</span></code>). Pass the run’s <code class="docutils literal notranslate"><span class="pre">z_top</span></code>, the top of the
+model domain, as <code class="docutils literal notranslate"><span class="pre">model_top</span></code>: the heights are on HYSPLIT’s levels, which
+depend on it. Radiosondes report geopotential height, so sample in meters
+above sea level:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
+<span class="n">z_top</span> <span class="o">=</span> <span class="mi">25000</span>   <span class="c1"># the run's z_top; PYSTILT's default</span>
 <span class="n">sondes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"slc_2024_sondes.csv"</span><span class="p">)</span>   <span class="c1"># time, lon, lat, height (m MSL), elevation, u, v</span>
 <span class="n">points</span> <span class="o">=</span> <span class="n">sondes</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"height"</span><span class="p">:</span> <span class="s2">"z"</span><span class="p">})</span>
 <span class="n">met</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">sample_points</span><span class="p">(</span><span class="n">hrrr_files</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="p">[</span><span class="s2">"UWND"</span><span class="p">,</span> <span class="s2">"VWND"</span><span class="p">],</span>
-                           <span class="n">z_kind</span><span class="o">=</span><span class="s2">"msl"</span><span class="p">,</span> <span class="n">earth_relative</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                           <span class="n">z_kind</span><span class="o">=</span><span class="s2">"msl"</span><span class="p">,</span> <span class="n">earth_relative</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">model_top</span><span class="o">=</span><span class="n">z_top</span><span class="p">)</span>
 <span class="n">upper</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="s2">"time"</span><span class="p">:</span> <span class="n">sondes</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span>
     <span class="s2">"height"</span><span class="p">:</span> <span class="n">sondes</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span> <span class="o">-</span> <span class="n">sondes</span><span class="p">[</span><span class="s2">"elevation"</span><span class="p">],</span>   <span class="c1"># m above ground</span>
@@ -575,7 +578,7 @@ anemometer. Sample the 10 m wind, or the lowest model level:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># stations: time, site, lon, lat, u, v</span>
 <span class="n">points</span> <span class="o">=</span> <span class="n">stations</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">z</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
 <span class="n">met</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">sample_points</span><span class="p">(</span><span class="n">hrrr_files</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="p">[</span><span class="s2">"U10M"</span><span class="p">,</span> <span class="s2">"V10M"</span><span class="p">],</span>
-                           <span class="n">z_kind</span><span class="o">=</span><span class="s2">"agl"</span><span class="p">,</span> <span class="n">earth_relative</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                           <span class="n">z_kind</span><span class="o">=</span><span class="s2">"agl"</span><span class="p">,</span> <span class="n">earth_relative</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">model_top</span><span class="o">=</span><span class="n">z_top</span><span class="p">)</span>
 <span class="n">surface</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="s2">"time"</span><span class="p">:</span> <span class="n">stations</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="s2">"site"</span><span class="p">:</span> <span class="n">stations</span><span class="p">[</span><span class="s2">"site"</span><span class="p">],</span>
     <span class="s2">"lon"</span><span class="p">:</span> <span class="n">stations</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">],</span> <span class="s2">"lat"</span><span class="p">:</span> <span class="n">stations</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">],</span>
