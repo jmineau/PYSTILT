@@ -160,10 +160,12 @@ jobs:
         if: steps.met-cache.outputs.cache-hit != 'true'
         env:
           STILT_TEST_FETCH_MET: "1"
+        # arl-met warns on every crop of NOAA's TKEN field (jmineau/arl-met#385),
+        # and the suite's warnings-as-errors would stop the download.
         run: |
           uv run pytest \
             tests/integration/test_runs.py::test_forward_run \
-            --setup-only -q
+            --setup-only -q -W ignore::arlmet.ARLFormatWarning
 
       - name: Save HRRR met cache
         if: steps.met-cache.outputs.cache-hit != 'true'
