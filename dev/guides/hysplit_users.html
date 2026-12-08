@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e6d4e6fc"></script>
+    <script src="../_static/documentation_options.js?v=396bc144"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev19+ge78903fb3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -589,11 +589,11 @@ hour and are followed 6 hours forward:</p>
 <span class="gp">In [4]: </span><span class="n">cloud</span><span class="p">[[</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"particle"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"zagl"</span><span class="p">]]</span><span class="o">.</span><span class="n">tail</span><span class="p">()</span>
 <span class="gh">Out[4]: </span>
 <span class="go">                      time  particle       lon      lat       zagl</span>
-<span class="go">331082 2021-07-15 07:00:00     996.0 -111.0122  40.7976  1610.7959</span>
-<span class="go">331083 2021-07-15 07:00:00     997.0 -111.2759  41.1045   575.8449</span>
-<span class="go">331084 2021-07-15 07:00:00     998.0 -111.0393  40.8823   704.2510</span>
-<span class="go">331085 2021-07-15 07:00:00     999.0 -111.2079  40.5842  2606.4297</span>
-<span class="go">331086 2021-07-15 07:00:00    1000.0 -111.2491  40.9135     7.1518</span>
+<span class="go">331082 2021-07-15 07:00:00     996.0 -111.1807  40.7772  1507.9584</span>
+<span class="go">331083 2021-07-15 07:00:00     997.0 -111.0063  40.9791   708.8995</span>
+<span class="go">331084 2021-07-15 07:00:00     998.0 -111.2098  40.7906  1379.2334</span>
+<span class="go">331085 2021-07-15 07:00:00     999.0 -111.0689  40.6187  1935.1648</span>
+<span class="go">331086 2021-07-15 07:00:00    1000.0 -111.4296  40.9582    76.5167</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">n_hours</span></code> is <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code>’s total run time: positive runs forward, negative
@@ -619,10 +619,10 @@ particle with turbulence off follows the same path, so <code class="docutils lit
 <span class="gp">In [6]: </span><span class="n">path</span><span class="p">[[</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"zagl"</span><span class="p">]]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">59</span><span class="p">,</span> <span class="mi">179</span><span class="p">,</span> <span class="mi">359</span><span class="p">]]</span>
 <span class="gh">Out[6]: </span>
 <span class="go">                   time       lon      lat       zagl</span>
-<span class="go">0   2021-07-15 01:01:00 -111.8484  40.7694   509.8232</span>
-<span class="go">59  2021-07-15 02:00:00 -111.7095  40.7663   778.5793</span>
-<span class="go">179 2021-07-15 04:00:00 -111.2845  40.7416   329.5206</span>
-<span class="go">359 2021-07-15 07:00:00 -110.7134  40.5339  1548.1791</span>
+<span class="go">0   2021-07-15 01:01:00 -111.8484  40.7694   509.8996</span>
+<span class="go">59  2021-07-15 02:00:00 -111.7083  40.7672   772.1619</span>
+<span class="go">179 2021-07-15 04:00:00 -111.2853  40.7457   335.2930</span>
+<span class="go">359 2021-07-15 07:00:00 -110.7072  40.5359  1428.3129</span>
 </pre></div>
 </div>
 <p>We compared this run with <code class="docutils literal notranslate"><span class="pre">hyts_std</span></code> on the same met. After 6 hours the two

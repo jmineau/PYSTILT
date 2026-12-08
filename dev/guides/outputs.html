@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e6d4e6fc"></script>
+    <script src="../_static/documentation_options.js?v=396bc144"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev19+ge78903fb3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -697,17 +697,17 @@ what a transport model must write.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [20]: </span><span class="n">particles</span><span class="o">.</span><span class="n">stilt</span><span class="o">.</span><span class="n">endpoints</span><span class="p">()</span>    <span class="c1"># where each particle ends, one row each</span>
 <span class="gh">Out[20]: </span>
 <span class="go">           age  particle       lon  ...   sigw   tlgr                time</span>
-<span class="go">63040 -20040.0       1.0 -112.1365  ...  0.776  100.0 2021-01-15 02:26:00</span>
-<span class="go">74674 -32820.0       2.0 -112.3070  ...  0.071  100.0 2021-01-14 22:53:00</span>
-<span class="go">65550 -21540.0       3.0 -112.2374  ...  0.949  100.0 2021-01-15 02:01:00</span>
-<span class="go">55455 -16920.0       4.0 -112.1046  ...  0.237  100.0 2021-01-15 03:18:00</span>
-<span class="go">59587 -18480.0       5.0 -112.1333  ...  0.283  100.0 2021-01-15 02:52:00</span>
+<span class="go">96529 -39660.0       1.0 -112.5473  ...  0.086  100.0 2021-01-14 20:59:00</span>
+<span class="go">86574 -28980.0       2.0 -112.7361  ...  0.625  100.0 2021-01-14 23:57:00</span>
+<span class="go">80009 -25200.0       3.0 -112.4395  ...  0.177  100.0 2021-01-15 01:00:00</span>
+<span class="go">99035 -52320.0       4.0 -112.4462  ...  0.023  100.0 2021-01-14 17:28:00</span>
+<span class="go">78822 -24660.0       5.0 -112.5934  ...  0.195  100.0 2021-01-15 01:09:00</span>
 <span class="go">...        ...       ...       ...  ...    ...    ...                 ...</span>
-<span class="go">49317 -14820.0     196.0 -112.2293  ...  0.205  100.0 2021-01-15 03:53:00</span>
-<span class="go">50840 -15300.0     197.0 -112.1957  ...  0.185  100.0 2021-01-15 03:45:00</span>
-<span class="go">63617 -20280.0     198.0 -112.1395  ...  0.791  100.0 2021-01-15 02:22:00</span>
-<span class="go">69517 -25260.0     199.0 -112.2789  ...  0.356  100.0 2021-01-15 00:59:00</span>
-<span class="go">64255 -20640.0     200.0 -112.1801  ...  0.628  100.0 2021-01-15 02:16:00</span>
+<span class="go">76689 -23700.0     196.0 -112.4983  ...  0.379  100.0 2021-01-15 01:25:00</span>
+<span class="go">82149 -26220.0     197.0 -112.6915  ...  0.709  100.0 2021-01-15 00:43:00</span>
+<span class="go">90252 -31920.0     198.0 -112.5557  ...  0.329  100.0 2021-01-14 23:08:00</span>
+<span class="go">96310 -39180.0     199.0 -112.4741  ...  0.044  100.0 2021-01-14 21:07:00</span>
+<span class="go">96679 -39900.0     200.0 -112.5670  ...  0.034  100.0 2021-01-14 20:55:00</span>
 
 <span class="go">[200 rows x 13 columns]</span>
 
@@ -787,11 +787,11 @@ other layers the dimension is named for the unit <code class="docutils literal n
 
 <span class="gp">In [30]: </span><span class="n">footprints</span><span class="o">.</span><span class="n">foot</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">release</span><span class="o">=</span><span class="n">rid</span><span class="p">)</span>                      <span class="c1"># one release's hours</span>
 <span class="gh">Out[30]: </span>
-<span class="go">&lt;xarray.DataArray 'foot' (hour: 14, lat: 200, lon: 250)&gt; Size: 3MB</span>
-<span class="go">dask.array&lt;getitem, shape=(14, 200, 250), dtype=float32, chunksize=(14, 200, 250), chunktype=numpy.ndarray&gt;</span>
+<span class="go">&lt;xarray.DataArray 'foot' (hour: 16, lat: 200, lon: 250)&gt; Size: 3MB</span>
+<span class="go">dask.array&lt;getitem, shape=(16, 200, 250), dtype=float32, chunksize=(16, 200, 250), chunktype=numpy.ndarray&gt;</span>
 <span class="go">Coordinates:</span>
-<span class="go">  * hour     (hour) int64 112B -14 -13 -12 -11 -10 -9 -8 -7 -6 -5 -4 -3 -2 -1</span>
-<span class="go">    time     (hour) datetime64[us] 112B 2021-01-14T16:00:00 ... 2021-01-15T05...</span>
+<span class="go">  * hour     (hour) int64 128B -16 -15 -14 -13 -12 -11 -10 ... -6 -5 -4 -3 -2 -1</span>
+<span class="go">    time     (hour) datetime64[us] 128B 2021-01-14T14:00:00 ... 2021-01-15T05...</span>
 <span class="go">  * lat      (lat) float64 2kB 40.01 40.02 40.02 40.03 ... 41.98 41.98 41.99</span>
 <span class="go">  * lon      (lon) float64 2kB -113.0 -113.0 -113.0 ... -110.5 -110.5 -110.5</span>
 <span class="go">    release  &lt;U31 124B '202101150600_-111.848_40.766_10'</span>
@@ -802,8 +802,9 @@ other layers the dimension is named for the unit <code class="docutils literal n
 
 <span class="gp">In [31]: </span><span class="n">footprints</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">release</span><span class="o">=</span><span class="n">rid</span><span class="p">)</span>                      <span class="c1"># and when they start</span>
 <span class="gh">Out[31]: </span>
-<span class="go">&lt;xarray.DataArray 'time' (hour: 14)&gt; Size: 112B</span>
-<span class="go">array(['2021-01-14T16:00:00.000000', '2021-01-14T17:00:00.000000',</span>
+<span class="go">&lt;xarray.DataArray 'time' (hour: 16)&gt; Size: 128B</span>
+<span class="go">array(['2021-01-14T14:00:00.000000', '2021-01-14T15:00:00.000000',</span>
+<span class="go">       '2021-01-14T16:00:00.000000', '2021-01-14T17:00:00.000000',</span>
 <span class="go">       '2021-01-14T18:00:00.000000', '2021-01-14T19:00:00.000000',</span>
 <span class="go">       '2021-01-14T20:00:00.000000', '2021-01-14T21:00:00.000000',</span>
 <span class="go">       '2021-01-14T22:00:00.000000', '2021-01-14T23:00:00.000000',</span>
@@ -812,8 +813,8 @@ other layers the dimension is named for the unit <code class="docutils literal n
 <span class="go">       '2021-01-15T04:00:00.000000', '2021-01-15T05:00:00.000000'],</span>
 <span class="go">      dtype='datetime64[us]')</span>
 <span class="go">Coordinates:</span>
-<span class="go">  * hour     (hour) int64 112B -14 -13 -12 -11 -10 -9 -8 -7 -6 -5 -4 -3 -2 -1</span>
-<span class="go">    time     (hour) datetime64[us] 112B 2021-01-14T16:00:00 ... 2021-01-15T05...</span>
+<span class="go">  * hour     (hour) int64 128B -16 -15 -14 -13 -12 -11 -10 ... -6 -5 -4 -3 -2 -1</span>
+<span class="go">    time     (hour) datetime64[us] 128B 2021-01-14T14:00:00 ... 2021-01-15T05...</span>
 <span class="go">    release  &lt;U31 124B '202101150600_-111.848_40.766_10'</span>
 <span class="go">Attributes:</span>
 <span class="go">    standard_name:  time</span>
@@ -838,10 +839,10 @@ footprint as a <a class="reference external" href="https://docs.xarray.dev/en/st
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [32]: </span><span class="n">particles</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"release"</span><span class="p">)[</span><span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="gh">Out[32]: </span>
 <span class="go">release</span>
-<span class="go">202101150600_-111.848_40.766_10     88.836758</span>
-<span class="go">202101150700_-111.848_40.766_10     95.820162</span>
-<span class="go">202101150800_-111.848_40.766_10    165.770876</span>
-<span class="go">202101150900_-111.848_40.766_10    279.965419</span>
+<span class="go">202101150600_-111.848_40.766_10    100.013988</span>
+<span class="go">202101150700_-111.848_40.766_10    115.689757</span>
+<span class="go">202101150800_-111.848_40.766_10    172.466246</span>
+<span class="go">202101150900_-111.848_40.766_10    270.107339</span>
 <span class="go">Name: foot, dtype: float64</span>
 </pre></div>
 </div>
@@ -962,24 +963,24 @@ cf-xarray, and other tools that read CF trajectory files open:</p>
 
 <span class="gp">In [42]: </span><span class="n">ds</span>
 <span class="gh">Out[42]: </span>
-<span class="go">&lt;xarray.Dataset&gt; Size: 15MB</span>
-<span class="go">Dimensions:     (trajectory: 200, obs: 806)</span>
+<span class="go">&lt;xarray.Dataset&gt; Size: 18MB</span>
+<span class="go">Dimensions:     (trajectory: 200, obs: 962)</span>
 <span class="go">Coordinates:</span>
 <span class="go">  * trajectory  (trajectory) int32 800B 1 2 3 4 5 6 ... 195 196 197 198 199 200</span>
-<span class="go">    time        (trajectory, obs) datetime64[ns] 1MB 2021-01-15T08:59:00 ... NaT</span>
-<span class="go">    lon         (trajectory, obs) float64 1MB -111.8 -111.8 -111.8 ... nan nan</span>
-<span class="go">    lat         (trajectory, obs) float64 1MB 40.77 40.77 40.77 ... nan nan nan</span>
-<span class="go">    zagl        (trajectory, obs) float64 1MB 13.15 16.08 18.86 ... nan nan nan</span>
+<span class="go">    time        (trajectory, obs) datetime64[ns] 2MB 2021-01-15T08:59:00 ... NaT</span>
+<span class="go">    lon         (trajectory, obs) float64 2MB -111.8 -111.8 -111.8 ... nan nan</span>
+<span class="go">    lat         (trajectory, obs) float64 2MB 40.77 40.77 40.77 ... nan nan nan</span>
+<span class="go">    zagl        (trajectory, obs) float64 2MB 13.09 15.97 18.69 ... nan nan nan</span>
 <span class="go">Dimensions without coordinates: obs</span>
 <span class="go">Data variables:</span>
-<span class="go">    age         (trajectory, obs) float64 1MB -60.0 -120.0 -180.0 ... nan nan</span>
-<span class="go">    foot        (trajectory, obs) float64 1MB 0.02121 0.02121 ... nan nan</span>
-<span class="go">    mlht        (trajectory, obs) float64 1MB 150.0 150.0 150.0 ... nan nan nan</span>
-<span class="go">    pres        (trajectory, obs) float64 1MB 860.8 860.3 859.8 ... nan nan nan</span>
-<span class="go">    dens        (trajectory, obs) float64 1MB 1.093 1.092 1.091 ... nan nan nan</span>
-<span class="go">    samt        (trajectory, obs) float64 1MB 60.0 60.0 60.0 ... nan nan nan</span>
-<span class="go">    sigw        (trajectory, obs) float64 1MB 0.001 0.001 0.002 ... nan nan nan</span>
-<span class="go">    tlgr        (trajectory, obs) float64 1MB 1.321e+04 1.298e+04 ... nan nan</span>
+<span class="go">    age         (trajectory, obs) float64 2MB -60.0 -120.0 -180.0 ... nan nan</span>
+<span class="go">    foot        (trajectory, obs) float64 2MB 0.02123 0.02124 ... nan nan</span>
+<span class="go">    mlht        (trajectory, obs) float64 2MB 150.0 150.0 150.0 ... nan nan nan</span>
+<span class="go">    pres        (trajectory, obs) float64 2MB 859.7 859.2 858.7 ... nan nan nan</span>
+<span class="go">    dens        (trajectory, obs) float64 2MB 1.091 1.091 1.09 ... nan nan nan</span>
+<span class="go">    samt        (trajectory, obs) float64 2MB 60.0 60.0 60.0 ... nan nan nan</span>
+<span class="go">    sigw        (trajectory, obs) float64 2MB 0.001 0.001 0.002 ... nan nan nan</span>
+<span class="go">    tlgr        (trajectory, obs) float64 2MB 1.321e+04 1.298e+04 ... nan nan</span>
 <span class="go">Attributes:</span>
 <span class="go">    Conventions:  CF-1.10</span>
 <span class="go">    featureType:  trajectory</span>
@@ -1099,10 +1100,10 @@ quantity as the PARIS units, (mol/mol)/(mol/m2/s).</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [45]: </span><span class="n">per_hour</span> <span class="o">=</span> <span class="n">paris</span><span class="o">.</span><span class="n">srr_time_resolved</span><span class="o">.</span><span class="n">sum</span><span class="p">([</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">])</span>
 
 <span class="gp">In [46]: </span><span class="n">per_hour</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span>      <span class="c1"># H_back 0 is empty; 1 is layer -1</span>
-<span class="gh">Out[46]: </span><span class="go">array([0.        , 1.08723988, 0.01245038, 0.        ])</span>
+<span class="gh">Out[46]: </span><span class="go">array([0.00000000e+00, 1.03555858e+00, 3.58560747e-02, 3.46880002e-04])</span>
 
 <span class="gp">In [47]: </span><span class="nb">float</span><span class="p">(</span><span class="n">paris</span><span class="o">.</span><span class="n">srr</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="n">paris</span><span class="o">.</span><span class="n">srr_time_resolved</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="n">paris</span><span class="o">.</span><span class="n">srr_residual</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-<span class="gh">Out[47]: </span><span class="go">0.0</span>
+<span class="gh">Out[47]: </span><span class="go">4.440892098500626e-16</span>
 </pre></div>
 </div>
 <p>One release of <code class="docutils literal notranslate"><span class="pre">project.footprints().foot</span></code>,
@@ -1115,7 +1116,7 @@ Without the particles these are left out, and openghg refuses the file
 unless told not to expect them. A particle that never left the grid counts
 nowhere, so the four add up to the share that left:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [48]: </span><span class="nb">float</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">paris</span><span class="p">[</span><span class="sa">f</span><span class="s2">"particle_locations_</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="s2">"nesw"</span><span class="p">))</span>
-<span class="gh">Out[48]: </span><span class="go">0.0</span>
+<span class="gh">Out[48]: </span><span class="go">1.0</span>
 </pre></div>
 </div>
 <p>A PARIS file holds one site, with one entry along <code class="docutils literal notranslate"><span class="pre">time</span></code> for each release
