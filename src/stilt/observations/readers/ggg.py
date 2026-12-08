@@ -240,9 +240,9 @@ def read_ggg_netcdf(
         marks spectra beyond a private file's kernel table. ``apriori`` is
         the prior profile in the species' units. ``pressure_levels`` (hPa)
         and ``altitude_levels`` (m above sea level) are the prior's grid,
-        from the surface up, ready for
-        :func:`~stilt.observations.pressure_altitudes` and
-        :func:`~stilt.observations.slant_points`. ``surface_altitude`` is the
+        from sea level up, so its lowest levels are below the station;
+        :func:`~stilt.observations.releases_from_soundings` drops them.
+        ``surface_altitude`` is the
         instrument's altitude and ``surface_pressure`` the pressure it
         measured. ``zenith`` and ``azimuth`` are the solar angles, the
         direction the instrument looks. ``sounding_id`` is the spectrum name

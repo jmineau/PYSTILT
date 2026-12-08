@@ -129,8 +129,12 @@ def pressure_altitudes(
     Returns
     -------
     numpy.ndarray
-        Altitudes in meters above sea level, from the surface upward, so the
-        first one anchors the slant at the sounding's location.
+        Altitudes in meters above sea level, from the surface upward. The
+        first is the lowest level at or above the surface, and
+        :func:`slant_points` anchors the path there. When no level is at the
+        surface (a prior grid that starts below the station, as TCCON's
+        does), prepend ``surface_altitude`` so the path passes through the
+        sounding's location at the ground.
     """
     p = np.asarray(pressures, dtype=float).ravel()
     if p.size == 0:
@@ -277,10 +281,13 @@ def releases_from_soundings(
     kind : {"column", "slant"}
         ``column`` releases particles along the vertical from the ground to
         ``top`` meters above it, at the sounding's location
-        (:class:`~stilt.ColumnRelease`). ``slant`` releases them at the
-        retrieval's ``altitude_levels`` below ``surface_altitude + top``,
-        along the line of sight given by ``zenith`` and ``azimuth``
-        (:func:`slant_points`), above sea level.
+        (:class:`~stilt.ColumnRelease`). ``slant`` releases them at
+        ``surface_altitude`` and at the retrieval's ``altitude_levels``
+        between it and ``surface_altitude + top``, along the line of sight
+        given by ``zenith`` and ``azimuth`` (:func:`slant_points`), above sea
+        level. The line passes through the sounding's location at
+        ``surface_altitude``; levels below it, such as the bottom of a GGG
+        prior grid that starts at sea level, are dropped.
     top : float
         Height of the release's top above the surface, in meters.
 
@@ -299,8 +306,9 @@ def releases_from_soundings(
     ------
     ValueError
         If a slant release's columns (``altitude_levels``, ``zenith``,
-        ``azimuth``) are missing. For OCO-2, which gives pressures only,
-        add ``altitude_levels`` from :func:`pressure_altitudes` first.
+        ``azimuth``) are missing, or a sounding's ``surface_altitude`` is
+        NaN. For OCO-2, which gives pressures only, add ``altitude_levels``
+        from :func:`pressure_altitudes` first.
 
     Examples
     --------
@@ -337,8 +345,16 @@ def releases_from_soundings(
                 )
             )
             continue
+        ground = float(row["surface_altitude"])
+        if not math.isfinite(ground):
+            raise ValueError(
+                f"Sounding {attrs['sounding_id']} has no surface_altitude, where "
+                "a slant release starts."
+            )
+        # a prior grid can start below the station (GGG's starts at sea level):
+        # drop those levels and start the path at the station itself
         levels = np.asarray(row["altitude_levels"], dtype=float)
-        levels = levels[levels < float(row["surface_altitude"]) + top]
+        levels = np.r_[ground, levels[(levels > ground) & (levels < ground + top)]]
         points = slant_points(
             float(row["longitude"]),
             float(row["latitude"]),

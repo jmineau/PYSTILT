@@ -261,6 +261,30 @@ def test_tccon_slant_recipe():
         assert len(points) == len(alts) and points[0][2] == r.surface_altitude
 
 
+def test_tccon_slant_releases_start_at_the_station():
+    # the prior grid starts at sea level, under the 270 m station
+    df = read_tccon(TCCON, "xco2").head(1)
+    r = df.iloc[0]
+    assert r.altitude_levels[0] < r.surface_altitude
+    (release,), _ = releases_from_soundings(df, "slant", top=3000)
+    alts = np.asarray(release.altitudes)
+    assert alts[0] == r.surface_altitude and np.all(alts[1:] > r.surface_altitude)
+    assert (release.longitudes[0], release.latitudes[0]) == (r.longitude, r.latitude)
+    # each point is (altitude - station) * tan(zenith) from the station
+    expected = (alts - r.surface_altitude) * np.tan(np.radians(r.zenith))
+    north = np.radians(np.asarray(release.latitudes) - r.latitude) * 6_371_000.0
+    east = (
+        np.radians(np.asarray(release.longitudes) - r.longitude)
+        * 6_371_000.0
+        * np.cos(np.radians(r.latitude))
+    )
+    assert np.hypot(east, north) == pytest.approx(expected)
+
+    no_ground = df.assign(surface_altitude=np.nan)
+    with pytest.raises(ValueError, match="surface_altitude"):
+        releases_from_soundings(no_ground, "slant", top=3000)
+
+
 # -- OCO-2 and OCO-3 Lite (slices of real granules) ----------------------------
 
 
