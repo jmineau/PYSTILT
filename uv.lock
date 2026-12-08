@@ -4290,8 +4290,8 @@ requires-dist = [
     { name = "pystilt", extras = ["visualization"], marker = "extra == 'complete'" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rdata", marker = "extra == 'stilt-r'", specifier = ">=1.0" },
-    { name = "runtraj", git = "https://github.com/jmineau/runtraj?rev=b941369adb14631bfc7c32e1eae17d62b20e3cc8" },
-    { name = "runtraj", extras = ["download"], marker = "extra == 'download'", git = "https://github.com/jmineau/runtraj?rev=b941369adb14631bfc7c32e1eae17d62b20e3cc8" },
+    { name = "runtraj", specifier = ">=0.1.0a9,<0.1.0a10" },
+    { name = "runtraj", extras = ["download"], marker = "extra == 'download'" },
     { name = "s3fs", marker = "extra == 's3'", specifier = ">=2024.12" },
     { name = "scipy", specifier = ">=1.10" },
     { name = "shapely", specifier = ">=2.0" },
@@ -4648,8 +4648,8 @@ wheels = [
 
 [[package]]
 name = "runtraj"
-version = "0.1.0a9.dev57+gb941369ad"
-source = { git = "https://github.com/jmineau/runtraj?rev=b941369adb14631bfc7c32e1eae17d62b20e3cc8#b941369adb14631bfc7c32e1eae17d62b20e3cc8" }
+version = "0.1.0a9"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arlmet" },
     { name = "fsspec" },
@@ -4664,6 +4664,10 @@ dependencies = [
     { name = "typer" },
     { name = "universal-pathlib" },
     { name = "xarray" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ad/98/1d1c4a3f227180c22952b2b0776986ca28f9a7b102e2285fb6abea395dd2/runtraj-0.1.0a9.tar.gz", hash = "sha256:df37294f58904565eae33dfba9f9b9cdd40e4075a8afd27decaaa1441a97931e", size = 1416522, upload-time = "2026-12-08T23:21:10.255Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/24/94/8b1018b302505736ce207a1de63be1b685e72a873e84739da457aa68bde0/runtraj-0.1.0a9-py3-none-any.whl", hash = "sha256:122fdbd77680c5bcb0536b1e8e0f8e39527e2486c305ceeaccb851e957a9b26e", size = 371917, upload-time = "2026-12-08T23:21:08.987Z" },
 ]
 
 [package.optional-dependencies]
