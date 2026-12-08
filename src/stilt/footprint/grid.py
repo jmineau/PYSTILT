@@ -55,8 +55,17 @@ def _same_crs(a: str, b: str) -> bool:
         return False
 
 
+#: CF's names for the units a projected CRS commonly uses, by pyproj's name.
+_CF_UNITS = {
+    "metre": "m",
+    "kilometre": "km",
+    "foot": "ft",
+    "US survey foot": "US_survey_foot",
+}
+
+
 def _cf_axis_attrs(dim: str) -> dict[str, str]:
-    """Return the CF attributes for one coordinate axis: ``lon``, ``lat``, ``x`` or ``y``."""
+    """Return the CF attributes for one coordinate axis: ``lon``, ``lat``, ``x`` or ``y`` (``x`` and ``y`` without ``units``: they are the CRS's)."""
     return {
         "lon": {
             "standard_name": "longitude",
@@ -73,13 +82,11 @@ def _cf_axis_attrs(dim: str) -> dict[str, str]:
         "x": {
             "standard_name": "projection_x_coordinate",
             "long_name": "x coordinate of projection",
-            "units": "m",
             "axis": "X",
         },
         "y": {
             "standard_name": "projection_y_coordinate",
             "long_name": "y coordinate of projection",
-            "units": "m",
             "axis": "Y",
         },
     }[dim]
@@ -147,6 +154,10 @@ def _with_cf_grid(ds: xr.Dataset, crs: str) -> xr.Dataset:
     for dim in ("lon", "lat", "x", "y"):
         if dim in ds.coords:
             ds[dim].attrs.update(_cf_axis_attrs(dim))
+    unit = _crs_unit(crs)
+    for dim in ("x", "y"):
+        if dim in ds.coords:
+            ds[dim].attrs["units"] = _CF_UNITS.get(unit, unit)
     return ds
 
 
