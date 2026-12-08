@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=396bc144"></script>
+    <script src="../../../_static/documentation_options.js?v=f5eaccfe"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev23+gfe95f864c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -589,8 +589,12 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    numpy.ndarray</span>
-<span class="sd">        Altitudes in meters above sea level, from the surface upward, so the</span>
-<span class="sd">        first one anchors the slant at the sounding's location.</span>
+<span class="sd">        Altitudes in meters above sea level, from the surface upward. The</span>
+<span class="sd">        first is the lowest level at or above the surface, and</span>
+<span class="sd">        :func:`slant_points` anchors the path there. When no level is at the</span>
+<span class="sd">        surface (a prior grid that starts below the station, as TCCON's</span>
+<span class="sd">        does), prepend ``surface_altitude`` so the path passes through the</span>
+<span class="sd">        sounding's location at the ground.</span>
 <span class="sd">    """</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pressures</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -743,10 +747,13 @@
 <span class="sd">    kind : {"column", "slant"}</span>
 <span class="sd">        ``column`` releases particles along the vertical from the ground to</span>
 <span class="sd">        ``top`` meters above it, at the sounding's location</span>
-<span class="sd">        (:class:`~stilt.ColumnRelease`). ``slant`` releases them at the</span>
-<span class="sd">        retrieval's ``altitude_levels`` below ``surface_altitude + top``,</span>
-<span class="sd">        along the line of sight given by ``zenith`` and ``azimuth``</span>
-<span class="sd">        (:func:`slant_points`), above sea level.</span>
+<span class="sd">        (:class:`~stilt.ColumnRelease`). ``slant`` releases them at</span>
+<span class="sd">        ``surface_altitude`` and at the retrieval's ``altitude_levels``</span>
+<span class="sd">        between it and ``surface_altitude + top``, along the line of sight</span>
+<span class="sd">        given by ``zenith`` and ``azimuth`` (:func:`slant_points`), above sea</span>
+<span class="sd">        level. The line passes through the sounding's location at</span>
+<span class="sd">        ``surface_altitude``; levels below it, such as the bottom of a GGG</span>
+<span class="sd">        prior grid that starts at sea level, are dropped.</span>
 <span class="sd">    top : float</span>
 <span class="sd">        Height of the release's top above the surface, in meters.</span>
 
@@ -765,8 +772,9 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If a slant release's columns (``altitude_levels``, ``zenith``,</span>
-<span class="sd">        ``azimuth``) are missing. For OCO-2, which gives pressures only,</span>
-<span class="sd">        add ``altitude_levels`` from :func:`pressure_altitudes` first.</span>
+<span class="sd">        ``azimuth``) are missing, or a sounding's ``surface_altitude`` is</span>
+<span class="sd">        NaN. For OCO-2, which gives pressures only, add ``altitude_levels``</span>
+<span class="sd">        from :func:`pressure_altitudes` first.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -803,8 +811,16 @@
                 <span class="p">)</span>
             <span class="p">)</span>
             <span class="k">continue</span>
+        <span class="n">ground</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"surface_altitude"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ground</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Sounding </span><span class="si">{</span><span class="n">attrs</span><span class="p">[</span><span class="s1">'sounding_id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> has no surface_altitude, where "</span>
+                <span class="s2">"a slant release starts."</span>
+            <span class="p">)</span>
+        <span class="c1"># a prior grid can start below the station (GGG's starts at sea level):</span>
+        <span class="c1"># drop those levels and start the path at the station itself</span>
         <span class="n">levels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"altitude_levels"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-        <span class="n">levels</span> <span class="o">=</span> <span class="n">levels</span><span class="p">[</span><span class="n">levels</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"surface_altitude"</span><span class="p">])</span> <span class="o">+</span> <span class="n">top</span><span class="p">]</span>
+        <span class="n">levels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">ground</span><span class="p">,</span> <span class="n">levels</span><span class="p">[(</span><span class="n">levels</span> <span class="o">&gt;</span> <span class="n">ground</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">levels</span> <span class="o">&lt;</span> <span class="n">ground</span> <span class="o">+</span> <span class="n">top</span><span class="p">)]]</span>
         <span class="n">points</span> <span class="o">=</span> <span class="n">slant_points</span><span class="p">(</span>
             <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"longitude"</span><span class="p">]),</span>
             <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"latitude"</span><span class="p">]),</span>

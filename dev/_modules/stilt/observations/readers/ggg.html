@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=396bc144"></script>
+    <script src="../../../../_static/documentation_options.js?v=f5eaccfe"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev23+gfe95f864c" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -700,9 +700,9 @@
 <span class="sd">        marks spectra beyond a private file's kernel table. ``apriori`` is</span>
 <span class="sd">        the prior profile in the species' units. ``pressure_levels`` (hPa)</span>
 <span class="sd">        and ``altitude_levels`` (m above sea level) are the prior's grid,</span>
-<span class="sd">        from the surface up, ready for</span>
-<span class="sd">        :func:`~stilt.observations.pressure_altitudes` and</span>
-<span class="sd">        :func:`~stilt.observations.slant_points`. ``surface_altitude`` is the</span>
+<span class="sd">        from sea level up, so its lowest levels are below the station;</span>
+<span class="sd">        :func:`~stilt.observations.releases_from_soundings` drops them.</span>
+<span class="sd">        ``surface_altitude`` is the</span>
 <span class="sd">        instrument's altitude and ``surface_pressure`` the pressure it</span>
 <span class="sd">        measured. ``zenith`` and ``azimuth`` are the solar angles, the</span>
 <span class="sd">        direction the instrument looks. ``sounding_id`` is the spectrum name</span>

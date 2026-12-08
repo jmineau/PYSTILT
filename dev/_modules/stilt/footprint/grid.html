@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=396bc144"></script>
+    <script src="../../../_static/documentation_options.js?v=f5eaccfe"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev23+gfe95f864c" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -510,8 +510,17 @@
         <span class="k">return</span> <span class="kc">False</span>
 
 
+<span class="c1">#: CF's names for the units a projected CRS commonly uses, by pyproj's name.</span>
+<span class="n">_CF_UNITS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"metre"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span>
+    <span class="s2">"kilometre"</span><span class="p">:</span> <span class="s2">"km"</span><span class="p">,</span>
+    <span class="s2">"foot"</span><span class="p">:</span> <span class="s2">"ft"</span><span class="p">,</span>
+    <span class="s2">"US survey foot"</span><span class="p">:</span> <span class="s2">"US_survey_foot"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_cf_axis_attrs</span><span class="p">(</span><span class="n">dim</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return the CF attributes for one coordinate axis: ``lon``, ``lat``, ``x`` or ``y``."""</span>
+<span class="w">    </span><span class="sd">"""Return the CF attributes for one coordinate axis: ``lon``, ``lat``, ``x`` or ``y`` (``x`` and ``y`` without ``units``: they are the CRS's)."""</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"lon"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"longitude"</span><span class="p">,</span>
@@ -528,13 +537,11 @@
         <span class="s2">"x"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"projection_x_coordinate"</span><span class="p">,</span>
             <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"x coordinate of projection"</span><span class="p">,</span>
-            <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span>
             <span class="s2">"axis"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span>
         <span class="p">},</span>
         <span class="s2">"y"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"standard_name"</span><span class="p">:</span> <span class="s2">"projection_y_coordinate"</span><span class="p">,</span>
             <span class="s2">"long_name"</span><span class="p">:</span> <span class="s2">"y coordinate of projection"</span><span class="p">,</span>
-            <span class="s2">"units"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span>
             <span class="s2">"axis"</span><span class="p">:</span> <span class="s2">"Y"</span><span class="p">,</span>
         <span class="p">},</span>
     <span class="p">}[</span><span class="n">dim</span><span class="p">]</span>
@@ -602,6 +609,10 @@
     <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
             <span class="n">ds</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_cf_axis_attrs</span><span class="p">(</span><span class="n">dim</span><span class="p">))</span>
+    <span class="n">unit</span> <span class="o">=</span> <span class="n">_crs_unit</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">ds</span><span class="o">.</span><span class="n">coords</span><span class="p">:</span>
+            <span class="n">ds</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"units"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_CF_UNITS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">ds</span>
 
 

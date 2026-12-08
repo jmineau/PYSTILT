@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=396bc144"></script>
+    <script src="../../_static/documentation_options.js?v=f5eaccfe"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev23+gfe95f864c" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -729,7 +729,8 @@
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">Mesh.</span></span><span class="sig-name descname"><span class="pre">from_windows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'+proj=longlat'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/stilt/footprint/targets.html#Mesh.from_windows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.Mesh.from_windows" title="Link to this definition">#</a></dt>
 <dd><p>Return rectangular windows centered on points, such as known point sources.</p>
 <p><code class="docutils literal notranslate"><span class="pre">size</span></code> is the window width, or <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">height)</span></code>, in <code class="docutils literal notranslate"><span class="pre">crs</span></code>
-units. Without <code class="docutils literal notranslate"><span class="pre">ids</span></code>, each window is labeled <code class="docutils literal notranslate"><span class="pre">&quot;x,y&quot;</span></code>.</p>
+units. Without <code class="docutils literal notranslate"><span class="pre">ids</span></code>, each window is labeled <code class="docutils literal notranslate"><span class="pre">&quot;x,y&quot;</span></code> by its center,
+written in full when six digits would round it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mesh</span></code></span></p>

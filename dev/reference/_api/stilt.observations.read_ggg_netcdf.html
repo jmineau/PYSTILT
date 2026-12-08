@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=396bc144"></script>
+    <script src="../../_static/documentation_options.js?v=f5eaccfe"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev23+gfe95f864c" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -750,9 +750,9 @@ which holds only good data. <code class="docutils literal notranslate"><span cla
 marks spectra beyond a private file’s kernel table. <code class="docutils literal notranslate"><span class="pre">apriori</span></code> is
 the prior profile in the species’ units. <code class="docutils literal notranslate"><span class="pre">pressure_levels</span></code> (hPa)
 and <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code> (m above sea level) are the prior’s grid,
-from the surface up, ready for
-<a class="reference internal" href="stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a> and
-<a class="reference internal" href="stilt.observations.slant_points.html#stilt.observations.slant_points" title="stilt.observations.slant_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">slant_points()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> is the
+from sea level up, so its lowest levels are below the station;
+<a class="reference internal" href="stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_soundings()</span></code></a> drops them.
+<code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> is the
 instrument’s altitude and <code class="docutils literal notranslate"><span class="pre">surface_pressure</span></code> the pressure it
 measured. <code class="docutils literal notranslate"><span class="pre">zenith</span></code> and <code class="docutils literal notranslate"><span class="pre">azimuth</span></code> are the solar angles, the
 direction the instrument looks. <code class="docutils literal notranslate"><span class="pre">sounding_id</span></code> is the spectrum name

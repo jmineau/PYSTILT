@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=396bc144"></script>
+    <script src="../../_static/documentation_options.js?v=f5eaccfe"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev20+ga5de99dd3" />
+  <meta name="docsearch:version" content="0.1.0a33.dev23+gfe95f864c" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -732,10 +732,13 @@
 screened as you like, such as <code class="docutils literal notranslate"><span class="pre">df[df.good]</span></code>.</p></li>
 <li><p><strong>kind</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'column'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'slant'</span></span></code></span>]</span>) – <code class="docutils literal notranslate"><span class="pre">column</span></code> releases particles along the vertical from the ground to
 <code class="docutils literal notranslate"><span class="pre">top</span></code> meters above it, at the sounding’s location
-(<a class="reference internal" href="stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>). <code class="docutils literal notranslate"><span class="pre">slant</span></code> releases them at the
-retrieval’s <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code> below <code class="docutils literal notranslate"><span class="pre">surface_altitude</span> <span class="pre">+</span> <span class="pre">top</span></code>,
-along the line of sight given by <code class="docutils literal notranslate"><span class="pre">zenith</span></code> and <code class="docutils literal notranslate"><span class="pre">azimuth</span></code>
-(<a class="reference internal" href="stilt.observations.slant_points.html#stilt.observations.slant_points" title="stilt.observations.slant_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">slant_points()</span></code></a>), above sea level.</p></li>
+(<a class="reference internal" href="stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>). <code class="docutils literal notranslate"><span class="pre">slant</span></code> releases them at
+<code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> and at the retrieval’s <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code>
+between it and <code class="docutils literal notranslate"><span class="pre">surface_altitude</span> <span class="pre">+</span> <span class="pre">top</span></code>, along the line of sight
+given by <code class="docutils literal notranslate"><span class="pre">zenith</span></code> and <code class="docutils literal notranslate"><span class="pre">azimuth</span></code> (<a class="reference internal" href="stilt.observations.slant_points.html#stilt.observations.slant_points" title="stilt.observations.slant_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">slant_points()</span></code></a>), above sea
+level. The line passes through the sounding’s location at
+<code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code>; levels below it, such as the bottom of a GGG
+prior grid that starts at sea level, are dropped.</p></li>
 <li><p><strong>top</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Height of the release’s top above the surface, in meters.</p></li>
 </ul>
 </dd>
@@ -755,8 +758,9 @@ soundings have no kernel (GGG <code class="docutils literal notranslate"><span c
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a slant release’s columns (<code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code>, <code class="docutils literal notranslate"><span class="pre">zenith</span></code>,
-    <code class="docutils literal notranslate"><span class="pre">azimuth</span></code>) are missing. For OCO-2, which gives pressures only,
-    add <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code> from <a class="reference internal" href="stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a> first.</p>
+    <code class="docutils literal notranslate"><span class="pre">azimuth</span></code>) are missing, or a sounding’s <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> is
+    NaN. For OCO-2, which gives pressures only, add <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code>
+    from <a class="reference internal" href="stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a> first.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
