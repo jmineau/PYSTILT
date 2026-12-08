@@ -4,18 +4,23 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
+from runtraj.config import ProjectConfig
 from runtraj.output import Output
 
-from stilt.footprint import jacobian, open_footprints, read_footprint
+from stilt import Project
+from stilt.footprint import calc_footprint, jacobian, open_footprints, read_footprint
 from stilt.footprint.config import FootprintConfig
+from stilt.footprint.grid import Grid
 from stilt.footprint.io import store_empty_footprint, store_footprint
 
+from ..fixtures.factories import blocks, make_met_config
 from ..fixtures.output import (
     FEET,
     GRID,
     QUARTERS,
     as_written_with_hours,
     fake_footprint,
+    fake_particles,
     output_variant,
     release_at,
     six_hour_bins,
@@ -161,3 +166,52 @@ def test_open_footprints_refuses_mixed_settings(tmp_path):
         open_footprints(paths)
     with pytest.raises(ValueError, match="No footprint files"):
         open_footprints([])
+
+
+def test_a_footprint_on_a_projected_grid_reads_back_as_stored(tmp_path):
+    """A UTM footprint keeps its values, its x and y axes and its crs through the file and the three readers."""
+    from pyproj import CRS
+
+    grid = Grid(
+        xmin=426_000,
+        xmax=430_000,
+        ymin=4_512_000,
+        ymax=4_516_000,
+        xres=500,
+        yres=500,
+        crs="EPSG:32612",
+    )
+    release = release_at()
+    config = ProjectConfig(
+        **blocks(
+            mets={"hrrr": make_met_config(tmp_path / "met")},
+            variants={"hrrr": {}},
+            grid=grid,
+        )
+    )
+    project = Project.init(tmp_path / "project", config=config, releases=[release])
+    sim = project.simulation(release.id, "hrrr")
+    particles = fake_particles(release)
+    # fake_particles spreads 0.1 degrees; the grid covers the middle 0.04
+    particles["lon"] = -111.85 + (particles["lon"] + 111.85) / 20
+    particles["lat"] = 40.77 + (particles["lat"] - 40.77) / 20
+    foot = calc_footprint(particles, release, grid)
+    assert foot.dims == ("time", "y", "x") and float(foot.sum()) > 0
+    store_footprint(sim.output, sim.variant, foot)
+    path = sim.path("footprint")
+
+    x, y = grid.axes
+    read = read_footprint(path)
+    opened = open_footprints([path])
+    from_project = project.footprints(project.simulations)
+    assert read.dims == ("time", "y", "x")
+    np.testing.assert_allclose(read.values, foot.values, rtol=1e-6)
+    for ds in (opened, from_project):
+        assert ds.foot.dims == ("release", "hour", "y", "x")
+        np.testing.assert_allclose(ds.foot.values[0], foot.values, rtol=1e-6)
+    for found in (read, opened, from_project):
+        np.testing.assert_array_equal(found["x"].values, x)
+        np.testing.assert_array_equal(found["y"].values, y)
+    for ds in (opened, from_project):
+        assert CRS.from_wkt(ds["crs"].attrs["crs_wkt"]) == CRS.from_user_input(grid.crs)
+        assert ds["x"].attrs["units"] == ds["y"].attrs["units"] == "m"
