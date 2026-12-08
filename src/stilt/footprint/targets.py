@@ -170,7 +170,8 @@ class Mesh(BaseModel):
         Return rectangular windows centered on points, such as known point sources.
 
         ``size`` is the window width, or ``(width, height)``, in ``crs``
-        units. Without ``ids``, each window is labeled ``"x,y"``.
+        units. Without ``ids``, each window is labeled ``"x,y"`` by its center,
+        written in full when six digits would round it.
         """
         arr = np.asarray(list(coords), dtype=float)
         if arr.ndim != 2 or arr.shape[1] != 2:
@@ -185,7 +186,7 @@ class Mesh(BaseModel):
             arr[:, 0] - w / 2, arr[:, 1] - h / 2, arr[:, 0] + w / 2, arr[:, 1] + h / 2
         )
         if ids is None:
-            labels = tuple(f"{x:g},{y:g}" for x, y in arr)
+            labels = tuple(f"{_label(x)},{_label(y)}" for x, y in arr)
         else:
             labels = tuple(str(i) for i in ids)
         return cls(ids=labels, geometries=tuple(boxes.tolist()), crs=crs)
