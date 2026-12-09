@@ -174,8 +174,9 @@ coarser (:doc:`aggregation`, "Footprints times a flux"). We use 0.01°
 What else to set
 ----------------
 
-Most projects leave the other settings at their defaults, which follow
-STILT-R. Three are worth knowing:
+Most projects leave the other settings at the values ``stilt init`` writes,
+which follow STILT-R (:ref:`the list <stilt-r-hysplit-values>`). Three are
+worth knowing:
 
 - ``krand: 2`` with a ``seed`` makes the particles the same on every run, so
   a rerun or a colleague's run gives the same footprint
