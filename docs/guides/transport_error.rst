@@ -14,15 +14,15 @@ of each observation's model-data mismatch.
 Run with wind errors
 --------------------
 
-The perturbed run is a :doc:`variant <projects>` of its own. It uses
-the same releases and meteorology, with four wind-error settings added.
+The wind-error simulations are a :doc:`variant <projects>` of their own, with
+the same releases and meteorology and four wind-error settings added.
 The names are the same as in STILT-R.
 
 .. code-block:: yaml
 
    variants:
-     hrrr: {}                 # the unperturbed run
-     hrrr-err:                # the same run with perturbed winds
+     hrrr: {}                 # without wind errors
+     hrrr-err:                # the wind-error simulations
        siguverr: 2.6          # wind error standard deviation, m/s
        tluverr: 260           # its correlation time, min
        zcoruverr: 450         # its vertical correlation length, m
@@ -36,7 +36,7 @@ values for your own met and region.
 Every release then has a second simulation,
 ``project.simulation(rid, "hrrr-err")``, whose particles saw the perturbed
 winds. You can add the error variant to a finished project, and only the
-new simulations run. The error run costs as much as the original.
+new simulations run. A wind-error simulation costs as much as the original.
 ``stages: {footprint: null}`` skips the footprint, which the error
 calculation does not need. Leave the line out if you want to plot a
 perturbed footprint.
@@ -70,7 +70,7 @@ that every particle shares, use ``ziscale`` instead
 Several realizations
 ~~~~~~~~~~~~~~~~~~~~
 
-One error run is one random draw of the wind error. To average over
+One wind-error simulation is one random draw of the wind error. To average over
 several draws, set ``realizations`` on the error variant:
 
 .. code-block:: yaml
@@ -83,7 +83,7 @@ several draws, set ``realizations`` on the error variant:
 
 The variant then runs four times per release, as realizations ``0`` to
 ``3`` of ``hrrr-err``: the ``realization`` column of
-``project.simulations``. The unperturbed ``hrrr`` run is not repeated.
+``project.simulations``. The ``hrrr`` simulations are not repeated.
 Each realization needs a different random draw, and there are two ways to
 get one:
 
@@ -111,10 +111,11 @@ them before taking the difference:
    err.realizations  # 4
 
 More realizations help less than you might expect. They reduce the noise
-of the perturbed runs, but every realization is compared with the same
-unperturbed run, whose noise stays. When the two runs spread about alike,
+of the wind-error simulations, but every realization is compared with the
+same simulation without wind errors, whose noise stays. When the two spread
+about alike,
 the noise of the estimate falls by at most a factor of √2 (see `Notes`_).
-Realizations are worth their cost when a single run's
+Realizations are worth their cost when a single realization's
 ``variance`` is within a factor of two of its ``noise``. When ``variance``
 is far below ``noise``, check the wind-error scales instead.
 
@@ -176,7 +177,8 @@ and retrieval errors to get the total error of a modeled value.
 The transport error
 -------------------
 
-``project.transport_error`` takes a selection of the unperturbed run, the
+``project.transport_error`` takes a selection of the simulations without
+wind errors, the
 name of the wind-error variant, and the flux field:
 
 .. code-block:: python
@@ -414,10 +416,10 @@ Notes
   run does.
 - ``noise`` is a standard error. The variance of ``n`` values has the
   sampling variance ``(m4 - var²) / n``, where ``m4`` is their fourth
-  central moment. A level's ``noise`` adds this for the unperturbed run and
-  for the perturbed run, the second divided by the number of realizations
+  central moment. A level's ``noise`` adds this for the simulation without wind
+  errors and for the wind-error simulation, the second divided by the number of realizations
   ``N``, and ``result.noise`` is ``sqrt(((factor * noise) ** 2).sum())``.
-  For two runs that spread alike, the noise with ``N`` realizations is
-  ``sqrt((1 + 1/N) / 2)`` times that of a single run, which never falls
+  For two that spread alike, the noise with ``N`` realizations is
+  ``sqrt((1 + 1/N) / 2)`` times that of a single realization, which never falls
   below ``1/sqrt(2)``. With ``percentile`` below 1 the moments are those of
   the particles kept.

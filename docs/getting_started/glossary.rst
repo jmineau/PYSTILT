@@ -179,6 +179,28 @@ Glossary
       name. See
       :doc:`../guides/running`.
 
+   layer
+   tres
+      One time slice of a footprint: the influence of the particles over one
+      ``tres`` (an hour by default), counted back from the release time. A
+      footprint has one map per layer. The layer axis has a different name on
+      one simulation, on many, and on disk (:ref:`time-layers`).
+
+   enhancement
+      The rise in concentration at the release (receptor) that the fluxes
+      inside the footprint grid cause: the footprint times a flux, summed
+      over the cells and layers. See :doc:`../guides/aggregation`.
+
+   background
+      The concentration of the air before it entered the footprint grid. A
+      measurement is the background plus the :term:`enhancement`. See
+      :doc:`../guides/background`.
+
+   Jacobian
+      Many footprints summed onto the flux cells of an inversion, one row
+      per release, as one sparse matrix (``project.jacobian``). See
+      :doc:`../guides/aggregation`.
+
    empty footprint
       A simulation that ran fine but whose particles never touched the
       footprint grid, for example because the grid is too small or is not
