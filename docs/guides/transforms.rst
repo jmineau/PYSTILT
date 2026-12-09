@@ -185,12 +185,12 @@ footprint's block:
 
 The table has a ``release`` column with the release id, and one row per
 kernel point with its ``level`` and ``value``. Build it with
-:func:`~runtraj.transforms.averaging_kernel_table` from the releases you
+:func:`~stilt.averaging_kernel_table` from the releases you
 added and the kernels in your product, and add it to the project:
 
 .. code-block:: python
 
-   from runtraj.transforms import averaging_kernel_table
+   from stilt import averaging_kernel_table
 
    table = averaging_kernel_table(releases, levels=df.ak_pressure, values=df.ak)
    project.add_table("kernels", table)     # tables/kernels.parquet

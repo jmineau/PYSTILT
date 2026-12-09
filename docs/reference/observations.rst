@@ -6,9 +6,10 @@ Functions for column and satellite workflows, and for mobile measurements
 run, spread releases across a pixel, lay out slant lines of sight, and
 turn a retrieval's pressure levels into altitudes (:doc:`/tutorials/satellite_column`,
 :doc:`/guides/slant_columns`). They take plain arrays and tables and return
-the inputs for :class:`~stilt.Release` objects. Particle weighting,
-including per-release averaging-kernel tables, is in runtraj's
-:doc:`transforms reference <runtraj:reference/transforms>`.
+the inputs for :class:`~stilt.Release` objects. :func:`~stilt.averaging_kernel_table`
+builds the per-release averaging-kernel table a satellite column's
+``averaging_kernel`` transform reads; the other particle weights are in
+runtraj's :doc:`transforms reference <runtraj:reference/transforms>`.
 
 .. autosummary::
    :toctree: _api
@@ -20,6 +21,7 @@ including per-release averaging-kernel tables, is in runtraj's
    stilt.observations.jitter_points
    stilt.observations.slant_points
    stilt.observations.pressure_altitudes
+   stilt.averaging_kernel_table
 
 Product readers
 ---------------

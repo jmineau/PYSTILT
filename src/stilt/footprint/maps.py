@@ -340,14 +340,4 @@ def map_entry(
 #: The import path of the map stage, the ``class`` of its ``stages:`` block.
 MAP_STAGE = "stilt.footprint.MapStage"
 
-__all__ = [
-    "MAP_STAGE",
-    "MapConfig",
-    "MapStage",
-    "bounds",
-    "image",
-    "map_entry",
-    "mercator_y",
-    "png",
-    "utc",
-]
+__all__ = ["MAP_STAGE", "MapConfig", "MapStage"]
