@@ -211,7 +211,8 @@ Commands
 
 ``stilt schedule <project>``
    Run the project every hour on Kubernetes, for the sites in its
-   ``sites.csv`` (:doc:`containers`).
+   ``sites.csv``, one row each with a longitude, latitude and altitude
+   (:ref:`runtraj:kubernetes-schedule`).
 
 ``stilt tick <project>``
    What each hour of ``stilt schedule`` runs: add a release at each site

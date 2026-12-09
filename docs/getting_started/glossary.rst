@@ -173,8 +173,8 @@ Glossary
       with height, so a particle high in the column stands for less air.
 
    backend
-      Where the simulations run. The choices are ``local`` (your computer)
-      and ``slurm`` (an HPC cluster). Set it in the ``execution`` section
+      Where the simulations run. The choices are ``local`` (your computer),
+      ``slurm`` and ``pbs`` (HPC clusters), and ``kubernetes``. Set it in the ``execution`` section
       of ``config.yaml``, with that backend's settings in the block of its
       name. See
       :doc:`../guides/running`.

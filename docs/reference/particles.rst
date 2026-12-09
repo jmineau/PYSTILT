@@ -242,9 +242,10 @@ its domain, which a stored run records (for met that is not in ARL files,
 
 .. code-block:: python
 
+   from runtraj.particles import particles_metadata
    from runtraj.sampling import sample_met
 
-   meta = runtraj.particles.particles_metadata(sim.particles_path)
+   meta = particles_metadata(sim.particles_path)
    sampled = sample_met(
        sim.particles.drop(columns=["mixed_layer_height", "density"]),
        meta.met_files,
