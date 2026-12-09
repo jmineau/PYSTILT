@@ -17,10 +17,6 @@ for conventions and for how to write the docs, and open issues on
    How closely results match a reference, as measured, with the test behind
    each number.
 
-:doc:`citing`
-   What to cite and report in a paper, and which releases give different
-   footprints for the same settings.
-
 :doc:`roadmap`
    What is implemented and what is planned.
 
@@ -61,5 +57,4 @@ Common tasks:
    architecture
    stilt_r_parity
    validation
-   citing
    roadmap

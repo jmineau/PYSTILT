@@ -68,6 +68,7 @@ exclude_patterns = [
 html_theme = "pydata_sphinx_theme"
 html_title = f"{project} {version_match}"  # the site title (tab, search); not the full dev version
 html_static_path = ["_static"]
+html_extra_path = ["_redirects"]  # pages at the URLs of moved pages, sending readers on
 html_css_files = ["custom.css"]
 
 # Optional branding: drop files in docs/_static/ and the site uses them.

@@ -353,7 +353,7 @@ prints ``No problems found.`` and exits with 0.
 Next steps
 ----------
 
-- Run many releases: :doc:`../tutorials/wbb_stationary`
+- Run many releases: :doc:`../tutorials/tower_day`
 - Understand the different release types: :doc:`../guides/releases`
 - More plotting and analysis: :doc:`../guides/outputs`
 - Run thousands of simulations on a cluster: :doc:`../guides/slurm`
