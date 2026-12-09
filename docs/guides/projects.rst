@@ -141,12 +141,8 @@ These footprint settings sit next to ``grid``, in the footprint's block:
    Use ``15min`` for 15-minute observations such as EM27/SUN columns, or
    ``1D`` for daily layers in a coarse inversion. Layers are counted from
    the release time, so a release at 18:30 with ``tres: 15min`` has
-   layers starting at 18:15, 18:00, and so on. In
-   :meth:`~stilt.Project.footprints` the layer dimension is named for the
-   unit ``tres`` is written in and counts in it: ``hour`` -1, -2, ... for
-   ``1h``, ``day`` -1, -2, ... for ``1D``, ``minute`` -15, -30, ... for
-   ``15min``. For one map of the whole run, sum over that
-   dimension (``foot.sum("hour")`` for ``1h``).
+   layers starting at 18:15, 18:00, and so on. The layer axis is named
+   for the unit ``tres`` is written in (:ref:`time-layers`).
 
 ``transforms``
    Steps that weight the particles before the footprint is made: the
