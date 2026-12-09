@@ -91,11 +91,9 @@ hour, so build one release per averaging window, not one per day:
 Twenty points over 3 km is a typical spacing. HYSPLIT splits ``numpar``
 among the points, so raise ``numpar`` when you add points.
 
-Also add ``zsfc`` to ``varsiwant`` in ``config.yaml``. PYSTILT needs it to
-work out which point each particle started from (:ref:`release-heights`),
-and to start the near-field correction at the ground:
-without it the footprint is made without the correction, and a warning
-says so.
+Also add ``zsfc`` to ``varsiwant`` in ``config.yaml``: the points are
+given above sea level, and the release heights, the weighting and the
+near-field correction then need the terrain height (:ref:`terrain-height`).
 ``stilt check`` lists a missing ``terrain_height`` before the run
 (:doc:`checking`).
 

@@ -219,9 +219,8 @@ Some that PYSTILT reads:
    * - ``terrain_height`` (``zsfc``)
      - m
      - Terrain height above sea level. It is not in the default
-       ``varsiwant``. Add it for a release given above sea level
-       (``altitude_ref="msl"``): pressure weighting raises without it, and
-       the near-field correction is skipped without it.
+       ``varsiwant``; a release given above sea level needs it
+       (`When the particles need terrain_height`_).
    * - ``convective_displacement`` (``zcfx``)
      - m
      - Vertical displacement by convective flux along the trajectory,
@@ -255,6 +254,35 @@ its domain, which a stored run records (for met that is not in ARL files,
 
 The sampled values differ a little from HYSPLIT's own columns;
 :doc:`/development/validation` says by how much.
+
+.. _terrain-height:
+
+When the particles need terrain_height
+--------------------------------------
+
+The particles' heights are above ground (``zagl``). A release given above
+sea level (``altitude_ref="msl"``) is compared with them as
+``zagl + terrain_height``, so these need ``zsfc`` in ``varsiwant``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - What
+     - Without ``terrain_height``
+   * - The near-field correction
+     - The footprint is made without it, and the run's log says so.
+   * - Pressure weighting
+     - The transform raises, so the footprint fails.
+   * - The release heights of a multipoint or slant release
+       (`The release row`_)
+     - PYSTILT matches particles to release points by horizontal position,
+       which cannot be trusted for points closer than 1 km.
+
+A release above ground needs none of these. ``zsfc`` is not in the starter
+``config.yaml``, and it is a run setting, so adding it after the runs makes
+the particles again in a new settings folder. Add it before the first run;
+``stilt check`` lists it when a release needs it (:doc:`/guides/checking`).
 
 Columns PYSTILT adds
 --------------------
