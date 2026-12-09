@@ -137,42 +137,8 @@ and altitude; :ref:`runtraj:kubernetes-schedule`), which suits towers. Run
 Fetching before the Job starts
 ------------------------------
 
-Pods on one shared volume find the files the first pod fetched; pods with
-their own disks do not (:ref:`fetch-once`). Run
-``stilt fetch`` before the Job starts:
-
-.. code-block:: bash
-
-   stilt fetch /project
-
-For each met it gets the files that cover the time of every simulation that
-has yet to run, cropped to the met's subgrid. They are the files ``stilt
-run`` would ask for, so a run that follows finds them all and downloads
-nothing. Run it on one pod, with the met ``directory`` on the volume the
-Job's pods then mount. Simulations that are finished need no met and are
-left out; ``--output`` is as for ``stilt run``, so it reads the same
-results.
-
-A met without ``download`` is only checked: ``stilt fetch`` reports the
-files it lacks, as ``stilt check`` does, and does not make them.
-
-It exits as ``stilt run`` does (:ref:`exit-codes`), and with 1 when the
-archive does not have some files; it prints the times of the runs that
-need them.
-
-Run it again to get the missing files or to finish after a stop: the files
-it got are kept. A stop removes the file being downloaded. A process killed
-with SIGKILL, which cannot be caught, leaves a hidden
-``.<name>.<random>.partial`` file in the met directory; delete it.
-
-Fetches can overlap. Several ``stilt fetch`` processes, or a fetch beside
-runs, can share one met directory: each file is written under a temporary
-name and renamed into place when it is whole, so no one reads half a file.
-Two that start the same file both download it, and the second to finish
-replaces the first with the same contents.
-
-In Python, ``project.fetch()`` does the same and returns the files, one row
-each, with the times it could not get files for.
+Run ``stilt fetch /project`` on one pod before the Job starts, with the met
+``directory`` on the volume the Job's pods then mount (:ref:`fetch-once`).
 
 A Kubernetes indexed Job you write yourself
 -------------------------------------------
