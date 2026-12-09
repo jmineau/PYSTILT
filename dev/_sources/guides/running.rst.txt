@@ -211,7 +211,8 @@ Commands
 
 ``stilt schedule <project>``
    Run the project every hour on Kubernetes, for the sites in its
-   ``sites.csv`` (:doc:`containers`).
+   ``sites.csv``, one row each with a longitude, latitude and altitude
+   (:ref:`runtraj:kubernetes-schedule`).
 
 ``stilt tick <project>``
    What each hour of ``stilt schedule`` runs: add a release at each site
@@ -235,7 +236,33 @@ and once each on separate disks. A task (``stilt run --task``) never
 fetches for the others, so ``stilt fetch`` gets the files once, first.
 ``stilt submit`` does this on Slurm in a job the array waits for
 (:ref:`slurm-fetch`), and ``stilt run`` does it locally before the workers
-start when ``cpus`` is above 1.
+start when ``cpus`` is above 1. On another scheduler, or on Kubernetes
+when the pods have their own disks, run it yourself before the tasks start,
+with the met ``directory`` where the tasks will read it:
+
+.. code-block:: bash
+
+   stilt fetch /project
+
+For each met it gets the files that cover the time of every simulation that
+has yet to run, cropped to the met's subgrid. They are the files ``stilt
+run`` would ask for, so a run that follows finds them all and downloads
+nothing. Finished simulations need no met and are left out. It prints the
+times of the runs whose files the archive does not have.
+
+Run it again to get the missing files or to finish after a stop: the files
+it got are kept. A stop removes the file being downloaded. A process killed
+with SIGKILL, which cannot be caught, leaves a hidden
+``.<name>.<random>.partial`` file in the met directory; delete it.
+
+Fetches can overlap. Several ``stilt fetch`` processes, or a fetch beside
+runs, can share one met directory: each file is written under a temporary
+name and renamed into place when it is whole, so no one reads half a file.
+Two that start the same file both download it, and the second to finish
+replaces the first with the same contents.
+
+In Python, ``project.fetch()`` does the same and returns the files, one row
+each, with the times it could not get files for.
 
 .. _exit-codes:
 

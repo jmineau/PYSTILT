@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -481,7 +481,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -491,10 +491,8 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">_fill_missing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">background</span> <span class="k">as</span> <span class="n">_background_at</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">_near_field</span><span class="p">,</span> <span class="n">_weighted</span>
-
-<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.gridding</span><span class="w"> </span><span class="kn">import</span> <span class="n">_footprint_inputs</span>
 
 <span class="c1">#: X-STILT's empirical mean vertical correlation length of transport errors, m.</span>
 <span class="n">DEFAULT_LENGTH_SCALE</span> <span class="o">=</span> <span class="mf">356.0</span>
@@ -823,6 +821,14 @@
 <span class="sd">    -------</span>
 <span class="sd">    TransportError</span>
 
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If an argument is out of range, or a table fails the checks a</span>
+<span class="sd">        footprint makes of its particles (:func:`stilt.calc_footprint`):</span>
+<span class="sd">        rows repeated, a ``time`` that is not the release time plus ``age``,</span>
+<span class="sd">        or first positions too far from the release.</span>
+
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    Per level ``l`` with ``n_l`` of ``N`` particles, ``dvar_l`` is the change</span>
@@ -871,9 +877,9 @@
 <span class="sd">    --------</span>
 <span class="sd">    For the variant ``hrrr-err`` with ``realizations: 4``, select one</span>
 <span class="sd">    release's simulations and group their particles by realization. Grouping</span>
-<span class="sd">    by ``variant`` gives one table, which counts as one realization and gives</span>
-<span class="sd">    a wrong variance. Without the release, each realization's table holds</span>
-<span class="sd">    every release's particles.</span>
+<span class="sd">    by ``variant`` gives one table that repeats each particle once per</span>
+<span class="sd">    realization, which is refused, as is a table that holds several</span>
+<span class="sd">    releases' particles.</span>
 
 <span class="sd">    &gt;&gt;&gt; from stilt import transport_error  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; sim = project.simulation(rid, "hrrr")  # doctest: +SKIP</span>
@@ -908,14 +914,15 @@
     <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">error_tables</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"error_particles must hold at least one realization."</span><span class="p">)</span>
+    <span class="n">footprint</span> <span class="o">=</span> <span class="n">FootprintConfig</span><span class="p">(</span>
+        <span class="n">hnf_plume</span><span class="o">=</span><span class="n">hnf_plume</span><span class="p">,</span> <span class="n">footprint_depth</span><span class="o">=</span><span class="n">footprint_depth</span><span class="p">,</span> <span class="n">transforms</span><span class="o">=</span><span class="n">transforms</span>
+    <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_prepare</span><span class="p">(</span>
         <span class="n">table</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the modeled value and release height per particle, and the background."""</span>
-        <span class="k">if</span> <span class="n">hnf_plume</span><span class="p">:</span>
-            <span class="n">table</span> <span class="o">=</span> <span class="n">_near_field</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">footprint_depth</span><span class="p">)</span>
-        <span class="n">weighted</span> <span class="o">=</span> <span class="n">_weighted</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">transforms</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
+        <span class="n">weighted</span> <span class="o">=</span> <span class="n">_footprint_inputs</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">footprint</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
         <span class="n">x</span> <span class="o">=</span> <span class="n">weighted</span><span class="o">.</span><span class="n">stilt</span><span class="o">.</span><span class="n">enhancement</span><span class="p">(</span><span class="n">flux</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">background</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">_release_heights</span><span class="p">(</span><span class="n">weighted</span><span class="p">),</span> <span class="mf">0.0</span>

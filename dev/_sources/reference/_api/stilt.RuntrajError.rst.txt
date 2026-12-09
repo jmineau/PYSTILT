@@ -1,0 +1,6 @@
+﻿stilt.RuntrajError
+==================
+
+.. currentmodule:: stilt
+
+.. autoexception:: RuntrajError

@@ -96,7 +96,7 @@ The workflow side by side
    * - ``timeout``
      - ``execution: timeout``
    * - ``rm_dat``
-     - no setting: a successful run's working directory is removed;
+     - no setting: a successful run's workdir is removed;
        ``execution: keep_workdir`` keeps it
    * - HYSPLIT settings (``capemin``, ``kmix0``, ``tlfrac``, ``veght``, …)
      - same names, under ``models: hysplit:``. The footprint reads
@@ -139,6 +139,8 @@ The workflow side by side
      - the project folder
    * - ``lib.loc``
      - not needed
+
+.. _stilt-r-hysplit-values:
 
 STILT-R's HYSPLIT values
 ~~~~~~~~~~~~~~~~~~~~~~~~

@@ -151,7 +151,7 @@ with the seeds ``seed``, ``seed + 1``, and so on:
 Sum the footprint over the cells that matter to your study instead, or
 multiply it by your flux first (:doc:`aggregation`) to get the spread of
 the enhancement. In a paper, report ``numpar`` and this spread for the
-quantity you use (:doc:`../development/citing`).
+quantity you use (:doc:`../getting_started/citing`).
 
 The footprint grid
 ------------------
@@ -171,11 +171,36 @@ coarser (:doc:`aggregation`, "Footprints times a flux"). We use 0.01°
 
    os.chdir(docs_cwd)
 
+How flux_sensitivity is computed
+--------------------------------
+
+A particle's ``flux_sensitivity`` is how much a surface flux under it
+changes the measurement. It counts the time the particle spends below the
+depth surface fluxes are mixed through, ``footprint_depth`` of the
+mixed-layer height (half of it by default).
+
+For a HYSPLIT run, leave these settings unset. The footprint then uses
+HYSPLIT's own ``flux_sensitivity``, which HYSPLIT computes with its
+``veght`` setting, and which the STILT-R parity tests cover. To change the
+depth for HYSPLIT's own, set ``veght`` under ``models: hysplit:``; a
+``footprint_depth`` that differs from it is refused.
+
+Set ``pbl_height`` when you want PYSTILT to compute ``flux_sensitivity``
+itself from the met files the run read: to compare two transport models
+with the same mixed layer, so that only their transport differs, or to test
+how much the mixed-layer height matters. ``pbl_height: richardson`` with
+``pbl_height_min: 150`` matches HYSPLIT's defaults; ``met`` takes the met's
+``PBLH``; a number is a fixed height in meters. These are footprint
+settings, so a variant that changes only them shares your particles and
+runs no transport model. :ref:`mixed-layer-height` gives the details, and
+:doc:`../development/validation` how far each choice moves a footprint.
+
 What else to set
 ----------------
 
-Most projects leave the other settings at their defaults, which follow
-STILT-R. Three are worth knowing:
+Most projects leave the other settings at the values ``stilt init`` writes,
+which follow STILT-R (:ref:`the list <stilt-r-hysplit-values>`). Three are
+worth knowing:
 
 - ``krand: 2`` with a ``seed`` makes the particles the same on every run, so
   a rerun or a colleague's run gives the same footprint

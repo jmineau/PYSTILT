@@ -56,10 +56,8 @@ variant's name and its other settings, and exits with 2 when the variant
 has folders from two builds.
 
 A build that writes each particle's release as a row at ``age = 0`` gives
-exact release heights for multipoint and slant releases. HYSPLIT 5.1.0
-writes its first row one time step after release, and PYSTILT matches
-each particle to its release point from that first position
-(:doc:`../reference/particles`).
+exact release heights for multipoint and slant releases
+(:ref:`release-heights`).
 
 What a build reads from PYSTILT
 -------------------------------

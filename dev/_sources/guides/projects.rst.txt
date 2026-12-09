@@ -19,7 +19,8 @@ The project folder
      releases.csv      # your releases: where and when to release particles
      tables/            # other inputs, such as averaging kernels (project.add_table)
 
-``stilt init`` writes a starter ``config.yaml`` with comments, and so does
+``stilt init`` writes a starter ``config.yaml`` with comments
+(:data:`~stilt.project.STARTER_CONFIG`), and so does
 ``stilt.Project.init(path, starter=True)`` in Python. If you pass settings to
 :meth:`Project.init <stilt.Project.init>` instead, they are written to
 ``config.yaml`` once, so it reads the same either way. ``Project.init``
@@ -61,6 +62,12 @@ A typical config.yaml
    variants:
      hrrr: {}            # every release runs once, with these settings
 
+This example was written by hand, so its ``hysplit`` block has only the two
+settings shown and HYSPLIT's own defaults for the rest. ``stilt init`` and
+:meth:`stilt.Project.init` write STILT-R's values into the block instead
+(:ref:`the list <stilt-r-hysplit-values>`); keep them when you edit the
+file if you want particles like STILT-R's.
+
 The file is four blocks, and each names its entries. ``mets`` is your
 meteorology. ``models`` is the transport model that makes the particles,
 with its settings. ``stages`` is what is made from each simulation's
@@ -69,11 +76,13 @@ particles: the footprint, which ``class`` names, with its settings.
 the top of the file is refused with a message that names the block it
 belongs in.
 
-A key PYSTILT does not know is an error that names the nearest setting, so
-a typo such as ``smooth_factr`` is caught when the file loads, before
-anything runs. The one exception is inside a ``mets`` entry: extra keys
-there are passed on as download options (like ``domain`` for ``nams``), so
-check their spelling yourself.
+A key PYSTILT does not know is an error, so a typo such as
+``smooth_factr`` is caught when the file loads, before anything runs. A
+block's own keys name the nearest setting; a key inside a ``grid`` or
+``geometry`` is named with "Extra inputs are not permitted". The one
+exception is inside a ``mets`` entry: extra keys there are passed on as
+download options (like ``domain`` for ``nams``), so check their spelling
+yourself.
 
 The settings most people change
 -------------------------------
@@ -133,12 +142,8 @@ These footprint settings sit next to ``grid``, in the footprint's block:
    Use ``15min`` for 15-minute observations such as EM27/SUN columns, or
    ``1D`` for daily layers in a coarse inversion. Layers are counted from
    the release time, so a release at 18:30 with ``tres: 15min`` has
-   layers starting at 18:15, 18:00, and so on. In
-   :meth:`~stilt.Project.footprints` the layer dimension is named for the
-   unit ``tres`` is written in and counts in it: ``hour`` -1, -2, ... for
-   ``1h``, ``day`` -1, -2, ... for ``1D``, ``minute`` -15, -30, ... for
-   ``15min``. For one map of the whole run, sum the layers
-   (``foot.sum("time")``).
+   layers starting at 18:15, 18:00, and so on. The layer axis is named
+   for the unit ``tres`` is written in (:ref:`time-layers`).
 
 ``transforms``
    Steps that weight the particles before the footprint is made: the
@@ -262,7 +267,8 @@ the project by default. Any path works, and projects that name the same
 directory share it.
 
 The directory has a ``particles/`` tree, a ``footprint/`` tree, ``logs/``
-and ``scratch/``, each split into settings folders and release dates;
+and ``scratch/``, each split into settings folders and release dates, with
+one file or folder per release, named by its :ref:`release id <release-ids>`;
 :doc:`../reference/layout` has the tree and describes every file, for a
 reader written without PYSTILT.
 
@@ -348,25 +354,6 @@ Some settings do not change a result, so changing them changes no folder:
 Taking a variant out of ``config.yaml`` does not delete its results.
 PYSTILT never deletes a folder, because another project may share the
 output directory. When you are sure, delete a folder by hand.
-
-Simulation IDs
---------------
-
-A simulation is one release run under one variant. Its ID is the release
-ID and the variant name joined by a slash:
-
-.. code-block:: text
-
-   {release id}/{variant}
-
-   202307151800_-111.848_40.766_10/hrrr
-
-:ref:`How a release id is written <release-ids>`, for a point, a column
-and a multipoint release, is in the output layout. In the output
-directory the release ID is the file name, in a folder for the day of the
-release time. Each particle file also has a ``release`` column, so a scan
-of the whole ``particles/`` tree with pyarrow, DuckDB, or R can tell the
-releases apart.
 
 Opening a project again
 -----------------------

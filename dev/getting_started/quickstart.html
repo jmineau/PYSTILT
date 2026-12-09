@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -420,6 +420,7 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Your First Footprint</a></li>
 <li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing PYSTILT</a></li>
 </ul>
 </div>
 </nav></div>
@@ -749,8 +750,10 @@ outputs already exist and skips them. If you add releases with
 </pre></div>
 </div>
 <p>Open <code class="docutils literal notranslate"><span class="pre">my_first_project/config.yaml</span></code> and set the meteorology folder and the
-footprint grid. The blocks are the same as in the Python example
-above:</p>
+footprint grid. The blocks are the same as in the Python example above, and
+the lines below are the ones to change. Keep the starter’s other <code class="docutils literal notranslate"><span class="pre">hysplit</span></code>
+lines: they are STILT-R’s values (<a class="reference internal" href="../guides/migration/stilt_r.html#stilt-r-hysplit-values"><span class="std std-ref">the list</span></a>),
+which a file written without them replaces with HYSPLIT’s own defaults.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">mets</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">hrrr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/arl/hrrr</span>
 
@@ -795,7 +798,7 @@ prints <code class="docutils literal notranslate"><span class="pre">No</span> <s
 <section id="next-steps">
 <h2>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>Run many releases: <a class="reference internal" href="../tutorials/wbb_stationary.html"><span class="doc">Tutorial: A Day Of Tower Footprints</span></a></p></li>
+<li><p>Run many releases: <a class="reference internal" href="../tutorials/tower_day.html"><span class="doc">Tutorial: A Day Of Tower Footprints</span></a></p></li>
 <li><p>Understand the different release types: <a class="reference internal" href="../guides/releases.html"><span class="doc">Releases (receptors)</span></a></p></li>
 <li><p>More plotting and analysis: <a class="reference internal" href="../guides/outputs.html"><span class="doc">Footprints And Particles</span></a></p></li>
 <li><p>Run thousands of simulations on a cluster: <a class="reference internal" href="../guides/slurm.html"><span class="doc">On An HPC Cluster (Slurm)</span></a></p></li>

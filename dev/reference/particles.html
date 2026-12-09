@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -428,6 +428,8 @@
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Project.transport_error.html">stilt.Project.transport_error</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.project.STILT_R_HYSPLIT.html">stilt.project.STILT_R_HYSPLIT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.project.STARTER_CONFIG.html">stilt.project.STARTER_CONFIG</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.Release.html">stilt.Release</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Release.geometry.html">stilt.Release.geometry</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Release.id.html">stilt.Release.id</a></li>
@@ -561,6 +563,7 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.Geometry.html">stilt.footprint.Geometry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.overlap_weights.html">stilt.footprint.overlap_weights</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.check_resolution.html">stilt.footprint.check_resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.RuntrajError.html">stilt.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -637,6 +640,7 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.jitter_points.html">stilt.observations.jitter_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.slant_points.html">stilt.observations.slant_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.pressure_altitudes.html">stilt.observations.pressure_altitudes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.averaging_kernel_table.html">stilt.averaging_kernel_table</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.check_soundings.html">stilt.observations.check_soundings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.read_tropomi_ch4.html">stilt.observations.read_tropomi_ch4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.read_oco2.html">stilt.observations.read_oco2</a></li>
@@ -828,7 +832,7 @@ settings and the met files the run read:</p>
 </pre></div>
 </div>
 <section id="the-mixed-layer-height">
-<h2>The mixed-layer height<a class="headerlink" href="#the-mixed-layer-height" title="Link to this heading">#</a></h2>
+<span id="mixed-layer-height"></span><h2>The mixed-layer height<a class="headerlink" href="#the-mixed-layer-height" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> depends on the mixed-layer height, the <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> column, through the
 depth surface fluxes are mixed through (<code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code> of it). The
 <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> setting says where PYSTILT takes that height from when it
@@ -945,9 +949,8 @@ Some that PYSTILT reads:</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> (<code class="docutils literal notranslate"><span class="pre">zsfc</span></code>)</p></td>
 <td><p>m</p></td>
 <td><p>Terrain height above sea level. It is not in the default
-<code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>. Add it for a release given above sea level
-(<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>): pressure weighting raises without it, and
-the near-field correction is skipped without it.</p></td>
+<code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>; a release given above sea level needs it
+(<a class="reference internal" href="#when-the-particles-need-terrain-height">When the particles need terrain_height</a>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">convective_displacement</span></code> (<code class="docutils literal notranslate"><span class="pre">zcfx</span></code>)</p></td>
 <td><p>m</p></td>
@@ -968,9 +971,10 @@ reads <code class="docutils literal notranslate"><span class="pre">mixed_layer_h
 particle’s position and time. Give it the files the run read and the top of
 its domain, which a stored run records (for met that is not in ARL files,
 <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a> opens it as the transport model reads it):</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_met</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles_metadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_met</span>
 
-<span class="n">meta</span> <span class="o">=</span> <span class="n">runtraj</span><span class="o">.</span><span class="n">particles</span><span class="o">.</span><span class="n">particles_metadata</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span><span class="p">)</span>
+<span class="n">meta</span> <span class="o">=</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span><span class="p">)</span>
 <span class="n">sampled</span> <span class="o">=</span> <span class="n">sample_met</span><span class="p">(</span>
     <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"mixed_layer_height"</span><span class="p">,</span> <span class="s2">"density"</span><span class="p">]),</span>
     <span class="n">meta</span><span class="o">.</span><span class="n">met_files</span><span class="p">,</span>
@@ -981,6 +985,41 @@ its domain, which a stored run records (for met that is not in ARL files,
 </div>
 <p>The sampled values differ a little from HYSPLIT’s own columns;
 <a class="reference internal" href="../development/validation.html"><span class="doc">Validation</span></a> says by how much.</p>
+</section>
+<section id="when-the-particles-need-terrain-height">
+<span id="terrain-height"></span><h3>When the particles need terrain_height<a class="headerlink" href="#when-the-particles-need-terrain-height" title="Link to this heading">#</a></h3>
+<p>The particles’ heights are above ground (<code class="docutils literal notranslate"><span class="pre">zagl</span></code>). A release given above
+sea level (<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>) is compared with them as
+<code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">terrain_height</span></code>, so these need <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> in <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>What</p></th>
+<th class="head"><p>Without <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>The near-field correction</p></td>
+<td><p>The footprint is made without it, and the run’s log says so.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pressure weighting</p></td>
+<td><p>The transform raises, so the footprint fails.</p></td>
+</tr>
+<tr class="row-even"><td><p>The release heights of a multipoint or slant release
+(<a class="reference internal" href="#the-release-row">The release row</a>)</p></td>
+<td><p>PYSTILT matches particles to release points by horizontal position,
+which cannot be trusted for points closer than 1 km.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A release above ground needs none of these. <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> is not in the starter
+<code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, and it is a run setting, so adding it after the runs makes
+the particles again in a new settings folder. Add it before the first run;
+<code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">check</span></code> lists it when a release needs it (<a class="reference internal" href="../guides/checking.html"><span class="doc">Checking A Run</span></a>).</p>
 </section>
 <section id="columns-pystilt-adds">
 <h3>Columns PYSTILT adds<a class="headerlink" href="#columns-pystilt-adds" title="Link to this heading">#</a></h3>
@@ -1113,6 +1152,7 @@ from PYSTILT, are not corrected, and a warning says so.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-mixed-layer-height">The mixed-layer height</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-release-row">The release row</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#columns-the-model-adds">Columns the model adds</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#when-the-particles-need-terrain-height">When the particles need terrain_height</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#columns-pystilt-adds">Columns PYSTILT adds</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checking-a-table">Checking a table</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#after-a-run">After a run</a><ul class="nav section-nav flex-column">

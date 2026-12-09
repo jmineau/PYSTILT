@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -428,6 +428,8 @@
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Project.transport_error.html">stilt.Project.transport_error</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.project.STILT_R_HYSPLIT.html">stilt.project.STILT_R_HYSPLIT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.project.STARTER_CONFIG.html">stilt.project.STARTER_CONFIG</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.Release.html">stilt.Release</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Release.geometry.html">stilt.Release.geometry</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Release.id.html">stilt.Release.id</a></li>
@@ -561,6 +563,7 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.Geometry.html">stilt.footprint.Geometry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.overlap_weights.html">stilt.footprint.overlap_weights</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.check_resolution.html">stilt.footprint.check_resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.RuntrajError.html">stilt.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -637,6 +640,7 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.jitter_points.html">stilt.observations.jitter_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.slant_points.html">stilt.observations.slant_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.pressure_altitudes.html">stilt.observations.pressure_altitudes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.averaging_kernel_table.html">stilt.averaging_kernel_table</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.check_soundings.html">stilt.observations.check_soundings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.read_tropomi_ch4.html">stilt.observations.read_tropomi_ch4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.read_oco2.html">stilt.observations.read_oco2</a></li>
@@ -723,9 +727,10 @@
 run, spread releases across a pixel, lay out slant lines of sight, and
 turn a retrieval’s pressure levels into altitudes (<a class="reference internal" href="../tutorials/satellite_column.html"><span class="doc">Tutorial: A Satellite Column, Start To Finish</span></a>,
 <a class="reference internal" href="../guides/slant_columns.html"><span class="doc">Slant Columns</span></a>). They take plain arrays and tables and return
-the inputs for <a class="reference internal" href="_api/stilt.Release.html#stilt.Release" title="stilt.Release"><code class="xref py py-class docutils literal notranslate"><span class="pre">Release</span></code></a> objects. Particle weighting,
-including per-release averaging-kernel tables, is in runtraj’s
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/transforms.html" title="(in runtraj v0.1.0a9)"><span class="xref std std-doc">transforms reference</span></a>.</p>
+the inputs for <a class="reference internal" href="_api/stilt.Release.html#stilt.Release" title="stilt.Release"><code class="xref py py-class docutils literal notranslate"><span class="pre">Release</span></code></a> objects. <a class="reference internal" href="_api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>
+builds the per-release averaging-kernel table a satellite column’s
+<code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> transform reads; the other particle weights are in
+runtraj’s <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/transforms.html" title="(in runtraj v0.1.0a9)"><span class="xref std std-doc">transforms reference</span></a>.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stilt.observations.releases_from_soundings</span></code></a></p></td>
@@ -745,6 +750,9 @@ including per-release averaging-kernel tables, is in runtraj’s
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stilt.observations.pressure_altitudes</span></code></a></p></td>
 <td><p>Return the altitudes above sea level of a retrieval's pressure levels.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stilt.averaging_kernel_table</span></code></a></p></td>
+<td><p>Return a table of averaging kernels, one per release, for <code class="xref py py-class docutils literal notranslate"><span class="pre">AveragingKernel</span></code>.</p></td>
 </tr>
 </tbody>
 </table>

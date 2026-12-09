@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -653,7 +653,7 @@ with the seeds <code class="docutils literal notranslate"><span class="pre">seed
 <p>Sum the footprint over the cells that matter to your study instead, or
 multiply it by your flux first (<a class="reference internal" href="aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>) to get the spread of
 the enhancement. In a paper, report <code class="docutils literal notranslate"><span class="pre">numpar</span></code> and this spread for the
-quantity you use (<a class="reference internal" href="../development/citing.html"><span class="doc">Citing PYSTILT</span></a>).</p>
+quantity you use (<a class="reference internal" href="../getting_started/citing.html"><span class="doc">Citing PYSTILT</span></a>).</p>
 </section>
 </section>
 <section id="the-footprint-grid">
@@ -667,10 +667,32 @@ footprints by, so that every inventory is as coarse as the footprint or
 coarser (<a class="reference internal" href="aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>, “Footprints times a flux”). We use 0.01°
 (about 1 km) for a city and 0.1° for a region.</p>
 </section>
+<section id="how-flux-sensitivity-is-computed">
+<h2>How flux_sensitivity is computed<a class="headerlink" href="#how-flux-sensitivity-is-computed" title="Link to this heading">#</a></h2>
+<p>A particle’s <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is how much a surface flux under it
+changes the measurement. It counts the time the particle spends below the
+depth surface fluxes are mixed through, <code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code> of the
+mixed-layer height (half of it by default).</p>
+<p>For a HYSPLIT run, leave these settings unset. The footprint then uses
+HYSPLIT’s own <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, which HYSPLIT computes with its
+<code class="docutils literal notranslate"><span class="pre">veght</span></code> setting, and which the STILT-R parity tests cover. To change the
+depth for HYSPLIT’s own, set <code class="docutils literal notranslate"><span class="pre">veght</span></code> under <code class="docutils literal notranslate"><span class="pre">models:</span> <span class="pre">hysplit:</span></code>; a
+<code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code> that differs from it is refused.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> when you want PYSTILT to compute <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>
+itself from the met files the run read: to compare two transport models
+with the same mixed layer, so that only their transport differs, or to test
+how much the mixed-layer height matters. <code class="docutils literal notranslate"><span class="pre">pbl_height:</span> <span class="pre">richardson</span></code> with
+<code class="docutils literal notranslate"><span class="pre">pbl_height_min:</span> <span class="pre">150</span></code> matches HYSPLIT’s defaults; <code class="docutils literal notranslate"><span class="pre">met</span></code> takes the met’s
+<code class="docutils literal notranslate"><span class="pre">PBLH</span></code>; a number is a fixed height in meters. These are footprint
+settings, so a variant that changes only them shares your particles and
+runs no transport model. <a class="reference internal" href="../reference/particles.html#mixed-layer-height"><span class="std std-ref">The mixed-layer height</span></a> gives the details, and
+<a class="reference internal" href="../development/validation.html"><span class="doc">Validation</span></a> how far each choice moves a footprint.</p>
+</section>
 <section id="what-else-to-set">
 <h2>What else to set<a class="headerlink" href="#what-else-to-set" title="Link to this heading">#</a></h2>
-<p>Most projects leave the other settings at their defaults, which follow
-STILT-R. Three are worth knowing:</p>
+<p>Most projects leave the other settings at the values <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">init</span></code> writes,
+which follow STILT-R (<a class="reference internal" href="migration/stilt_r.html#stilt-r-hysplit-values"><span class="std std-ref">the list</span></a>). Three are
+worth knowing:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">krand:</span> <span class="pre">2</span></code> with a <code class="docutils literal notranslate"><span class="pre">seed</span></code> makes the particles the same on every run, so
 a rerun or a colleague’s run gives the same footprint
@@ -737,6 +759,7 @@ meteorology change the modeled enhancement (<a class="reference internal" href="
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-footprint-grid">The footprint grid</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-flux-sensitivity-is-computed">How flux_sensitivity is computed</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-else-to-set">What else to set</a></li>
 </ul>
   </nav></div>

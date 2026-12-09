@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -815,7 +815,7 @@
 <span class="sd">        ``stilt init`` does.</span>
 
 <span class="sd">        Either way, a project that runs HYSPLIT gets STILT-R's values where</span>
-<span class="sd">        they differ from HYSPLIT's own defaults (:data:`STILT_R_HYSPLIT`)</span>
+<span class="sd">        they differ from HYSPLIT's own defaults (:data:`~stilt.project.STILT_R_HYSPLIT`)</span>
 <span class="sd">        in its ``models: hysplit:`` block, unless the settings give them,</span>
 <span class="sd">        so it runs as STILT-R does. Otherwise it is</span>
 <span class="sd">        :meth:`runtraj.project.Project.init`.</span>
@@ -830,7 +830,7 @@
 <span class="sd">            The settings. Or give them as keywords instead.</span>
 <span class="sd">        starter : bool, default False</span>
 <span class="sd">            Write the commented starter ``config.yaml``</span>
-<span class="sd">            (:data:`STARTER_CONFIG`) in place of a config. Without</span>
+<span class="sd">            (:data:`~stilt.project.STARTER_CONFIG`) in place of a config. Without</span>
 <span class="sd">            releases, ``releases.csv`` gets only its header.</span>
 <span class="sd">        **settings</span>
 <span class="sd">            The blocks of :class:`~stilt.ProjectConfig`: ``mets``, ``models``,</span>

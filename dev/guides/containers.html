@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -629,41 +629,15 @@ to the image’s user, 10001, so they can write a new one. Kubernetes retries
 a pod by its exit code (<a class="reference internal" href="#exit-codes">Exit codes</a>): 3 up to three times per task, 1 and
 4 fail that task, 2 fails the Job. <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">status</span></code> counts the simulations
 and lists the project’s Jobs. <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">schedule</span></code> runs the project every
-hour instead, for the sites in a <code class="docutils literal notranslate"><span class="pre">sites.csv</span></code>, which suits towers. Run
+hour instead, for the sites in a <code class="docutils literal notranslate"><span class="pre">sites.csv</span></code> (one row each with a longitude, latitude
+and altitude; <a class="reference external" href="https://jmineau.github.io/runtraj/stable/guides/kubernetes.html#kubernetes-schedule" title="(in runtraj v0.1.0a9)"><span>Running every hour</span></a>), which suits towers. Run
 <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code> before a Job whose pods share a met volume with
 <code class="docutils literal notranslate"><span class="pre">download</span></code> (<a class="reference internal" href="#fetching-before-the-job-starts">Fetching before the Job starts</a>).</p>
 </section>
 <section id="fetching-before-the-job-starts">
 <h2>Fetching before the Job starts<a class="headerlink" href="#fetching-before-the-job-starts" title="Link to this heading">#</a></h2>
-<p>Pods on one shared volume find the files the first pod fetched; pods with
-their own disks do not (<a class="reference internal" href="running.html#fetch-once"><span class="std std-ref">Fetching the meteorology once</span></a>). Run
-<code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code> before the Job starts:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>stilt<span class="w"> </span>fetch<span class="w"> </span>/project
-</pre></div>
-</div>
-<p>For each met it gets the files that cover the time of every simulation that
-has yet to run, cropped to the met’s subgrid. They are the files <code class="docutils literal notranslate"><span class="pre">stilt</span>
-<span class="pre">run</span></code> would ask for, so a run that follows finds them all and downloads
-nothing. Run it on one pod, with the met <code class="docutils literal notranslate"><span class="pre">directory</span></code> on the volume the
-Job’s pods then mount. Simulations that are finished need no met and are
-left out; <code class="docutils literal notranslate"><span class="pre">--output</span></code> is as for <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span></code>, so it reads the same
-results.</p>
-<p>A met without <code class="docutils literal notranslate"><span class="pre">download</span></code> is only checked: <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code> reports the
-files it lacks, as <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">check</span></code> does, and does not make them.</p>
-<p>It exits as <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span></code> does (<a class="reference internal" href="running.html#exit-codes"><span class="std std-ref">Exit codes</span></a>), and with 1 when the
-archive does not have some files; it prints the times of the runs that
-need them.</p>
-<p>Run it again to get the missing files or to finish after a stop: the files
-it got are kept. A stop removes the file being downloaded. A process killed
-with SIGKILL, which cannot be caught, leaves a hidden
-<code class="docutils literal notranslate"><span class="pre">.&lt;name&gt;.&lt;random&gt;.partial</span></code> file in the met directory; delete it.</p>
-<p>Fetches can overlap. Several <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code> processes, or a fetch beside
-runs, can share one met directory: each file is written under a temporary
-name and renamed into place when it is whole, so no one reads half a file.
-Two that start the same file both download it, and the second to finish
-replaces the first with the same contents.</p>
-<p>In Python, <code class="docutils literal notranslate"><span class="pre">project.fetch()</span></code> does the same and returns the files, one row
-each, with the times it could not get files for.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span> <span class="pre">/project</span></code> on one pod before the Job starts, with the met
+<code class="docutils literal notranslate"><span class="pre">directory</span></code> on the volume the Job’s pods then mount (<a class="reference internal" href="running.html#fetch-once"><span class="std std-ref">Fetching the meteorology once</span></a>).</p>
 </section>
 <section id="a-kubernetes-indexed-job-you-write-yourself">
 <h2>A Kubernetes indexed Job you write yourself<a class="headerlink" href="#a-kubernetes-indexed-job-you-write-yourself" title="Link to this heading">#</a></h2>

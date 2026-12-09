@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -428,6 +428,8 @@
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Project.transport_error.html">stilt.Project.transport_error</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.project.STILT_R_HYSPLIT.html">stilt.project.STILT_R_HYSPLIT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.project.STARTER_CONFIG.html">stilt.project.STARTER_CONFIG</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.Release.html">stilt.Release</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Release.geometry.html">stilt.Release.geometry</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.Release.id.html">stilt.Release.id</a></li>
@@ -561,6 +563,7 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.Geometry.html">stilt.footprint.Geometry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.overlap_weights.html">stilt.footprint.overlap_weights</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.footprint.check_resolution.html">stilt.footprint.check_resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.RuntrajError.html">stilt.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -637,6 +640,7 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.jitter_points.html">stilt.observations.jitter_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.slant_points.html">stilt.observations.slant_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.pressure_altitudes.html">stilt.observations.pressure_altitudes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="_api/stilt.averaging_kernel_table.html">stilt.averaging_kernel_table</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.check_soundings.html">stilt.observations.check_soundings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.read_tropomi_ch4.html">stilt.observations.read_tropomi_ch4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.observations.read_oco2.html">stilt.observations.read_oco2</a></li>
@@ -755,11 +759,19 @@ stores the results.</p>
 <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.Project.html#runtraj.Project" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.Project</span></code></a>, which runs the transport model and reads the
 particles, with the reads of what STILT makes from the particles added: the
 footprints, the Jacobian, and the transport error of a selection. Both open
-the same directory; the workers use runtraj’s.</p>
+the same directory; the workers use runtraj’s. <a class="reference internal" href="_api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Project.init()</span></code></a> writes
+the HYSPLIT values STILT-R runs with (<a class="reference internal" href="_api/stilt.project.STILT_R_HYSPLIT.html#stilt.project.STILT_R_HYSPLIT" title="stilt.project.STILT_R_HYSPLIT"><code class="xref py py-data docutils literal notranslate"><span class="pre">project.STILT_R_HYSPLIT</span></code></a>), or
+the commented starter <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> (<a class="reference internal" href="_api/stilt.project.STARTER_CONFIG.html#stilt.project.STARTER_CONFIG" title="stilt.project.STARTER_CONFIG"><code class="xref py py-data docutils literal notranslate"><span class="pre">project.STARTER_CONFIG</span></code></a>).</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.Project.html#stilt.Project" title="stilt.Project"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Project</span></code></a></p></td>
 <td><p>A STILT project: releases, settings, the simulations they define, and their footprints.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.project.STILT_R_HYSPLIT.html#stilt.project.STILT_R_HYSPLIT" title="stilt.project.STILT_R_HYSPLIT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">project.STILT_R_HYSPLIT</span></code></a></p></td>
+<td><p>STILT-R's HYSPLIT settings where they differ from what HYSPLIT does on its own: <code class="docutils literal notranslate"><span class="pre">stilt.Project.init</span></code> and <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">init</span></code> write them into a new project's <code class="docutils literal notranslate"><span class="pre">models:</span> <span class="pre">hysplit:</span></code> block, so it runs HYSPLIT as STILT-R does.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.project.STARTER_CONFIG.html#stilt.project.STARTER_CONFIG" title="stilt.project.STARTER_CONFIG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">project.STARTER_CONFIG</span></code></a></p></td>
+<td><p>The commented <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> that <code class="docutils literal notranslate"><span class="pre">stilt.Project.init(path,</span> <span class="pre">starter=True)</span></code> and <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">init</span></code> write, to edit by hand.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1036,7 +1048,10 @@ reaches the grid, and a run writes a footprint file with no rows, marked
 empty (<a class="reference internal" href="layout.html"><span class="doc">Output Layout</span></a>). It is exported as <code class="docutils literal notranslate"><span class="pre">stilt.EmptyFootprint</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.exceptions.EmptyFootprint.html#stilt.exceptions.EmptyFootprint" title="stilt.exceptions.EmptyFootprint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">exceptions.EmptyFootprint</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.RuntrajError.html#stilt.RuntrajError" title="stilt.RuntrajError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RuntrajError</span></code></a></p></td>
+<td><p>Base class for every exception runtraj raises.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.exceptions.EmptyFootprint.html#stilt.exceptions.EmptyFootprint" title="stilt.exceptions.EmptyFootprint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">exceptions.EmptyFootprint</span></code></a></p></td>
 <td><p>No particle is over the footprint grid, so there is no footprint.</p></td>
 </tr>
 </tbody>

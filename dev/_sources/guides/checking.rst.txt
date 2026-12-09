@@ -100,7 +100,7 @@ stop on it.
      - The ``averaging_kernel`` table is missing, lacks a column, has no
        kernel for a release, or has one for an id that is no release.
      - Make the table with ``project.add_table("kernels", table)``
-       (:func:`~runtraj.transforms.averaging_kernel_table`). Ids that differ
+       (:func:`~stilt.averaging_kernel_table`). Ids that differ
        from the releases' in a digit were made from other coordinates.
    * - ``oxidant_file``
      - The ``oxidation`` transform's ``oxidant`` file does not exist, cannot
@@ -313,8 +313,7 @@ The near-field correction
 
 The units
    Footprints are in ppm per (µmol m⁻² s⁻¹), per time layer (an hour unless
-   ``tres`` says otherwise). ``foot.sum("time")`` gives one map of the whole
-   run.
+   ``tres`` says otherwise; :ref:`time-layers`).
 
 PYSTILT's footprints match STILT-R's to a relative 10⁻⁷ per cell
 (:doc:`../development/stilt_r_parity`). If yours differ from a STILT-R run

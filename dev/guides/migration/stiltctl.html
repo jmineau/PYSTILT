@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -521,9 +521,9 @@
 <h1>Coming From stiltctl<a class="headerlink" href="#coming-from-stiltctl" title="Link to this heading">#</a></h1>
 <p>This page is for stiltctl users who run STILT on cloud infrastructure.
 PYSTILT does not run a service: there is no work queue and no long-lived
-worker. It runs a project’s unfinished releases on one machine, as a Slurm
-job array or as a Kubernetes indexed Job, and decides what is finished from
-the output files.</p>
+worker. It runs a project’s unfinished releases on the backend the project
+names (this machine, a Slurm or PBS job array, or a Kubernetes indexed Job),
+and decides what is finished from the output files.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 30.0%" />

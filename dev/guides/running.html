@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -707,7 +707,8 @@ Kubernetes indexed Job, and return as soon as it is submitted
 (<a class="reference internal" href="slurm.html"><span class="doc">On An HPC Cluster (Slurm)</span></a>, <a class="reference internal" href="#other-schedulers"><span class="std std-ref">PBS and other schedulers</span></a>, <a class="reference internal" href="containers.html"><span class="doc">Containers And Kubernetes</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">schedule</span> <span class="pre">&lt;project&gt;</span></code></dt><dd><p>Run the project every hour on Kubernetes, for the sites in its
-<code class="docutils literal notranslate"><span class="pre">sites.csv</span></code> (<a class="reference internal" href="containers.html"><span class="doc">Containers And Kubernetes</span></a>).</p>
+<code class="docutils literal notranslate"><span class="pre">sites.csv</span></code>, one row each with a longitude, latitude and altitude
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/guides/kubernetes.html#kubernetes-schedule" title="(in runtraj v0.1.0a9)"><span>Running every hour</span></a>).</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">tick</span> <span class="pre">&lt;project&gt;</span></code></dt><dd><p>What each hour of <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">schedule</span></code> runs: add a release at each site
 for the hours now due, then run them here, with <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span></code>’s exit
@@ -728,7 +729,28 @@ and once each on separate disks. A task (<code class="docutils literal notransla
 fetches for the others, so <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code> gets the files once, first.
 <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">submit</span></code> does this on Slurm in a job the array waits for
 (<a class="reference internal" href="slurm.html#slurm-fetch"><span class="std std-ref">Met files that download</span></a>), and <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">run</span></code> does it locally before the workers
-start when <code class="docutils literal notranslate"><span class="pre">cpus</span></code> is above 1.</p>
+start when <code class="docutils literal notranslate"><span class="pre">cpus</span></code> is above 1. On another scheduler, or on Kubernetes
+when the pods have their own disks, run it yourself before the tasks start,
+with the met <code class="docutils literal notranslate"><span class="pre">directory</span></code> where the tasks will read it:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>stilt<span class="w"> </span>fetch<span class="w"> </span>/project
+</pre></div>
+</div>
+<p>For each met it gets the files that cover the time of every simulation that
+has yet to run, cropped to the met’s subgrid. They are the files <code class="docutils literal notranslate"><span class="pre">stilt</span>
+<span class="pre">run</span></code> would ask for, so a run that follows finds them all and downloads
+nothing. Finished simulations need no met and are left out. It prints the
+times of the runs whose files the archive does not have.</p>
+<p>Run it again to get the missing files or to finish after a stop: the files
+it got are kept. A stop removes the file being downloaded. A process killed
+with SIGKILL, which cannot be caught, leaves a hidden
+<code class="docutils literal notranslate"><span class="pre">.&lt;name&gt;.&lt;random&gt;.partial</span></code> file in the met directory; delete it.</p>
+<p>Fetches can overlap. Several <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">fetch</span></code> processes, or a fetch beside
+runs, can share one met directory: each file is written under a temporary
+name and renamed into place when it is whole, so no one reads half a file.
+Two that start the same file both download it, and the second to finish
+replaces the first with the same contents.</p>
+<p>In Python, <code class="docutils literal notranslate"><span class="pre">project.fetch()</span></code> does the same and returns the files, one row
+each, with the times it could not get files for.</p>
 </section>
 <section id="exit-codes">
 <span id="id1"></span><h2>Exit codes<a class="headerlink" href="#exit-codes" title="Link to this heading">#</a></h2>

@@ -1,0 +1,6 @@
+﻿stilt.project.STARTER\_CONFIG
+=============================
+
+.. currentmodule:: stilt.project
+
+.. autodata:: STARTER_CONFIG

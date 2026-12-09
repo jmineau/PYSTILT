@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -428,6 +428,8 @@
 <li class="toctree-l3"><a class="reference internal" href="stilt.Project.transport_error.html">stilt.Project.transport_error</a></li>
 </ul>
 </details></li>
+<li class="toctree-l2"><a class="reference internal" href="stilt.project.STILT_R_HYSPLIT.html">stilt.project.STILT_R_HYSPLIT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stilt.project.STARTER_CONFIG.html">stilt.project.STARTER_CONFIG</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.Release.html">stilt.Release</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.Release.geometry.html">stilt.Release.geometry</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.Release.id.html">stilt.Release.id</a></li>
@@ -561,6 +563,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.footprint.Geometry.html">stilt.footprint.Geometry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.footprint.overlap_weights.html">stilt.footprint.overlap_weights</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.footprint.check_resolution.html">stilt.footprint.check_resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stilt.RuntrajError.html">stilt.RuntrajError</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.exceptions.EmptyFootprint.html">stilt.exceptions.EmptyFootprint</a></li>
 </ul>
 </details></li>
@@ -637,6 +640,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.observations.jitter_points.html">stilt.observations.jitter_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.observations.slant_points.html">stilt.observations.slant_points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.observations.pressure_altitudes.html">stilt.observations.pressure_altitudes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stilt.averaging_kernel_table.html">stilt.averaging_kernel_table</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.observations.check_soundings.html">stilt.observations.check_soundings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.observations.read_tropomi_ch4.html">stilt.observations.read_tropomi_ch4</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.observations.read_oco2.html">stilt.observations.read_oco2</a></li>
@@ -733,7 +737,7 @@
 writes the commented starter config instead, to edit by hand, as
 <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">init</span></code> does.</p>
 <p>Either way, a project that runs HYSPLIT gets STILT-R’s values where
-they differ from HYSPLIT’s own defaults (<code class="xref py py-data docutils literal notranslate"><span class="pre">STILT_R_HYSPLIT</span></code>)
+they differ from HYSPLIT’s own defaults (<a class="reference internal" href="stilt.project.STILT_R_HYSPLIT.html#stilt.project.STILT_R_HYSPLIT" title="stilt.project.STILT_R_HYSPLIT"><code class="xref py py-data docutils literal notranslate"><span class="pre">STILT_R_HYSPLIT</span></code></a>)
 in its <code class="docutils literal notranslate"><span class="pre">models:</span> <span class="pre">hysplit:</span></code> block, unless the settings give them,
 so it runs as STILT-R does. Otherwise it is
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.project.Project.init()</span></code>.</p>
@@ -744,7 +748,7 @@ so it runs as STILT-R does. Otherwise it is
 <li><p><strong>releases</strong> (<span class="sphinx_autodoc_typehints-type">runtraj.releases.Release | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[runtraj.releases.Release] | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Releases, or the path of a releases CSV to copy them from.</p></li>
 <li><p><strong>config</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.ProjectConfig.html#runtraj.ProjectConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProjectConfig</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The settings. Or give them as keywords instead.</p></li>
 <li><p><strong>starter</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Write the commented starter <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>
-(<code class="xref py py-data docutils literal notranslate"><span class="pre">STARTER_CONFIG</span></code>) in place of a config. Without
+(<a class="reference internal" href="stilt.project.STARTER_CONFIG.html#stilt.project.STARTER_CONFIG" title="stilt.project.STARTER_CONFIG"><code class="xref py py-data docutils literal notranslate"><span class="pre">STARTER_CONFIG</span></code></a>) in place of a config. Without
 releases, <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code> gets only its header.</p></li>
 <li><p><strong>**settings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The blocks of <a class="reference internal" href="stilt.ProjectConfig.html#stilt.ProjectConfig" title="stilt.ProjectConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProjectConfig</span></code></a>: <code class="docutils literal notranslate"><span class="pre">mets</span></code>, <code class="docutils literal notranslate"><span class="pre">models</span></code>,
 <code class="docutils literal notranslate"><span class="pre">stages</span></code> and <code class="docutils literal notranslate"><span class="pre">variants</span></code>, and <code class="docutils literal notranslate"><span class="pre">execution</span></code> and <code class="docutils literal notranslate"><span class="pre">output</span></code>.</p></li>

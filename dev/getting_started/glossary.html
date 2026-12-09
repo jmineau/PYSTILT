@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,13 +59,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Tutorials" href="../tutorials/index.html" />
+    <link rel="next" title="Citing PYSTILT" href="citing.html" />
     <link rel="prev" title="Your First Footprint" href="quickstart.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -420,6 +420,7 @@
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Your First Footprint</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing PYSTILT</a></li>
 </ul>
 </div>
 </nav></div>
@@ -493,11 +494,15 @@ other models in this format.</p>
 <dt id="term-averaging-kernel">averaging kernel<a class="headerlink" href="#term-averaging-kernel" title="Link to this term">#</a></dt><dd><p>How sensitive a column retrieval is to each height in the atmosphere.
 Applying it weights particles released at each height accordingly.</p>
 </dd>
-<dt id="term-backend">backend<a class="headerlink" href="#term-backend" title="Link to this term">#</a></dt><dd><p>Where the simulations run. The choices are <code class="docutils literal notranslate"><span class="pre">local</span></code> (your computer)
-and <code class="docutils literal notranslate"><span class="pre">slurm</span></code> (an HPC cluster). Set it in the <code class="docutils literal notranslate"><span class="pre">execution</span></code> section
+<dt id="term-backend">backend<a class="headerlink" href="#term-backend" title="Link to this term">#</a></dt><dd><p>Where the simulations run. The choices are <code class="docutils literal notranslate"><span class="pre">local</span></code> (your computer),
+<code class="docutils literal notranslate"><span class="pre">slurm</span></code> and <code class="docutils literal notranslate"><span class="pre">pbs</span></code> (HPC clusters), and <code class="docutils literal notranslate"><span class="pre">kubernetes</span></code>. Set it in the <code class="docutils literal notranslate"><span class="pre">execution</span></code> section
 of <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, with that backend’s settings in the block of its
 name. See
 <a class="reference internal" href="../guides/running.html"><span class="doc">Running</span></a>.</p>
+</dd>
+<dt id="term-background">background<a class="headerlink" href="#term-background" title="Link to this term">#</a></dt><dd><p>The concentration of the air before it entered the footprint grid. A
+measurement is the background plus the <a class="reference internal" href="#term-enhancement"><span class="xref std std-term">enhancement</span></a>. See
+<a class="reference internal" href="../guides/background.html"><span class="doc">Background</span></a>.</p>
 </dd>
 <dt id="term-compute-root">compute root<a class="headerlink" href="#term-compute-root" title="Link to this term">#</a></dt><dd><p>The folder the workdirs are made in, usually fast local disk: the
 <code class="docutils literal notranslate"><span class="pre">--compute-root</span></code> option, else <code class="docutils literal notranslate"><span class="pre">RUNTRAJ_COMPUTE_ROOT</span></code>, else
@@ -512,6 +517,10 @@ variant with no overrides runs them as they are.</p>
 footprint grid, for example because the grid is too small or is not
 upwind. PYSTILT writes a footprint file with no cells, marked empty,
 and counts the simulation as complete.</p>
+</dd>
+<dt id="term-enhancement">enhancement<a class="headerlink" href="#term-enhancement" title="Link to this term">#</a></dt><dd><p>The rise in concentration at the release (receptor) that the fluxes
+inside the footprint grid cause: the footprint times a flux, summed
+over the cells and layers. See <a class="reference internal" href="../guides/aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>.</p>
 </dd>
 <dt id="term-footprint">footprint<a class="headerlink" href="#term-footprint" title="Link to this term">#</a></dt><dd><p>A map of how much each surface grid cell influenced a measurement.
 Each value is the concentration change at the release (receptor) per unit of
@@ -528,6 +537,15 @@ plume model.</p>
 <dt id="term-HYSPLIT">HYSPLIT<a class="headerlink" href="#term-HYSPLIT" title="Link to this term">#</a></dt><dd><p>NOAA’s particle transport program, written in Fortran. PYSTILT runs it
 to move particles but does not include it: you download it from NOAA
 (<a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>).</p>
+</dd>
+<dt id="term-Jacobian">Jacobian<a class="headerlink" href="#term-Jacobian" title="Link to this term">#</a></dt><dd><p>Many footprints summed onto the flux cells of an inversion, one row
+per release, as one sparse matrix (<code class="docutils literal notranslate"><span class="pre">project.jacobian</span></code>). See
+<a class="reference internal" href="../guides/aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>.</p>
+</dd>
+<dt id="term-layer">layer<a class="headerlink" href="#term-layer" title="Link to this term">#</a></dt><dt id="term-tres">tres<a class="headerlink" href="#term-tres" title="Link to this term">#</a></dt><dd><p>One time slice of a footprint: the influence of the particles over one
+<code class="docutils literal notranslate"><span class="pre">tres</span></code> (an hour by default), counted back from the release time. A
+footprint has one map per layer. The layer axis has a different name on
+one simulation, on many, and on disk (<a class="reference internal" href="../guides/outputs.html#time-layers"><span class="std std-ref">The time layers</span></a>).</p>
 </dd>
 <dt id="term-met">met<a class="headerlink" href="#term-met" title="Link to this term">#</a></dt><dd><p>One named set of meteorology files in your settings, such as
 <code class="docutils literal notranslate"><span class="pre">hrrr</span></code>, written under <code class="docutils literal notranslate"><span class="pre">mets</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>. Each
@@ -656,11 +674,11 @@ run. It is removed after a successful run and kept under
       </div>
     </a>
     <a class="right-next"
-       href="../tutorials/index.html"
+       href="citing.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Tutorials</p>
+        <p class="prev-next-title">Citing PYSTILT</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

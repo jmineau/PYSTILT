@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -572,10 +572,8 @@ release points at one time</p></td>
 converted to UTC. Altitudes are in meters above ground level. Pass
 <code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code> to give them above mean sea level instead.
 Heights above sea level need <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> in <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>,
-which the starter config leaves out. Without it the footprint is made
-without the near-field correction, and adding it later changes the
-particle settings, so the run is made again in a new settings folder. Add
-it before the first run; <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">check</span></code> lists it when it is missing.</p>
+which the starter config leaves out. Add it before the first run
+(<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a> says what needs it).</p>
 <section id="pointrelease">
 <h2>PointRelease<a class="headerlink" href="#pointrelease" title="Link to this heading">#</a></h2>
 <p>This is the most common type. Use it for a fixed surface site or an airborne
@@ -744,22 +742,9 @@ cuts a multipoint release short fails as <code class="docutils literal notransla
 <section id="advanced-release-heights-for-multipoint-and-slant-releases">
 <h2>Advanced: release heights for multipoint and slant releases<a class="headerlink" href="#advanced-release-heights-for-multipoint-and-slant-releases" title="Link to this heading">#</a></h2>
 <p>Vertical weighting needs each particle’s release height, the
-<code class="docutils literal notranslate"><span class="pre">release_height</span></code> column of the particles. HYSPLIT does not record which
-release point a particle came from, so PYSTILT works it out from the first
-row HYSPLIT writes for the particle, which is accurate to about 20 m when
-the release altitudes all differ, as in a slant column
-(<a class="reference internal" href="../reference/particles.html#release-heights"><span class="std std-ref">the three ways, in order</span></a>).</p>
-<p>To get exact release heights, run a HYSPLIT build that writes rows at
-release time (<a class="reference internal" href="hysplit_build.html"><span class="doc">Your Own HYSPLIT Build And Data Tables</span></a>):</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># config.yaml</span>
-<span class="nt">models</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">hysplit</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/hysplit</span><span class="w">    </span><span class="c1"># holds exec/hycs_std</span>
-</pre></div>
-</div>
-<p>The checksum of the build’s <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> is part of the particles’
-settings, and the version it prints is recorded beside them, so you can
-tell which build made them.</p>
+<code class="docutils literal notranslate"><span class="pre">release_height</span></code> column of the particles. <a class="reference internal" href="../reference/particles.html#release-heights"><span class="std std-ref">The release row</span></a> says how
+PYSTILT finds it, and how a HYSPLIT build that writes rows at release time
+makes it exact.</p>
 </section>
 <section id="working-with-releases-in-code">
 <h2>Working with releases in code<a class="headerlink" href="#working-with-releases-in-code" title="Link to this heading">#</a></h2>

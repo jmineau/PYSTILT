@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -599,11 +599,9 @@ hour, so build one release per averaging window, not one per day:</p>
 </div>
 <p>Twenty points over 3 km is a typical spacing. HYSPLIT splits <code class="docutils literal notranslate"><span class="pre">numpar</span></code>
 among the points, so raise <code class="docutils literal notranslate"><span class="pre">numpar</span></code> when you add points.</p>
-<p>Also add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>. PYSTILT needs it to
-work out which point each particle started from (see <a class="reference internal" href="#how-the-release-heights-come-back">How the release
-heights come back</a>), and to start the near-field correction at the ground:
-without it the footprint is made without the correction, and a warning
-says so.
+<p>Also add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>: the points are
+given above sea level, and the release heights, the weighting and the
+near-field correction then need the terrain height (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).
 <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">check</span></code> lists a missing <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> before the run
 (<a class="reference internal" href="checking.html"><span class="doc">Checking A Run</span></a>).</p>
 <p>Before running, check the geometry. Plot <code class="docutils literal notranslate"><span class="pre">release.longitudes</span></code> and
@@ -634,11 +632,11 @@ kernels. Take them from the run’s <code class="docutils literal notranslate"><
 <a class="reference internal" href="../reference/_api/stilt.observations.read_ggg_netcdf.html#stilt.observations.read_ggg_netcdf" title="stilt.observations.read_ggg_netcdf"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_ggg_netcdf()</span></code></a>, which expands GGG’s kernel
 table for each spectrum. You can also use a site table keyed by solar
 zenith angle, as PROFFAST provides. Make the table with
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a> and add it to the project
+<a class="reference internal" href="../reference/_api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a> and add it to the project
 with <code class="docutils literal notranslate"><span class="pre">project.add_table</span></code>. The <code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> transform then looks
 up each release’s kernel:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_ggg_netcdf</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">averaging_kernel_table</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">averaging_kernel_table</span>
 
 <span class="n">ak</span> <span class="o">=</span> <span class="n">read_ggg_netcdf</span><span class="p">(</span><span class="s2">"ha20230715_20230715.private.nc"</span><span class="p">,</span> <span class="s2">"xch4"</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)</span>
 <span class="c1"># one kernel per window: the spectrum nearest the window's midpoint</span>
@@ -708,19 +706,6 @@ applies unchanged. <a class="reference internal" href="../tutorials/satellite_co
 which soundings to run.</p>
 </section>
 </section>
-<section id="how-the-release-heights-come-back">
-<h2>How the release heights come back<a class="headerlink" href="#how-the-release-heights-come-back" title="Link to this heading">#</a></h2>
-<p>The weighting needs each particle’s release height, but HYSPLIT does not
-record which point a particle started from. PYSTILT matches the height of
-the first row HYSPLIT writes for the particle to the nearest point, which
-works because the points of a slant are at different altitudes
-(<a class="reference internal" href="../reference/particles.html#release-heights"><span class="std std-ref">the order of the three ways</span></a>).</p>
-<p>For an MSL release the match uses <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">terrain_height</span></code>, so <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> must be in
-<code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>. It is not there by default. Without it, PYSTILT falls back to
-matching on horizontal position, which is unreliable for points closer than
-1 km. <a class="reference internal" href="releases.html"><span class="doc">Releases (receptors)</span></a> shows how to run a HYSPLIT build that writes rows at
-the release time, which makes the match exact.</p>
-</section>
 </section>
 
 
@@ -777,7 +762,6 @@ the release time, which makes the match exact.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#altitudes-from-the-retrieval-s-pressure-levels">Altitudes from the retrieval’s pressure levels</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-the-release-heights-come-back">How the release heights come back</a></li>
 </ul>
   </nav></div>
 

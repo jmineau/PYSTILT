@@ -3,9 +3,9 @@ Coming From stiltctl
 
 This page is for stiltctl users who run STILT on cloud infrastructure.
 PYSTILT does not run a service: there is no work queue and no long-lived
-worker. It runs a project's unfinished releases on one machine, as a Slurm
-job array or as a Kubernetes indexed Job, and decides what is finished from
-the output files.
+worker. It runs a project's unfinished releases on the backend the project
+names (this machine, a Slurm or PBS job array, or a Kubernetes indexed Job),
+and decides what is finished from the output files.
 
 .. list-table::
    :header-rows: 1

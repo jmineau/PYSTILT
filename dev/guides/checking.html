@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
+    <script src="../_static/documentation_options.js?v=4b846d85"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
+  <meta name="docsearch:version" content="0.1.0a33.dev41+g90c8b65f0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -616,7 +616,7 @@ downwind, is still listed.</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> table is missing, lacks a column, has no
 kernel for a release, or has one for an id that is no release.</p></td>
 <td><p>Make the table with <code class="docutils literal notranslate"><span class="pre">project.add_table(&quot;kernels&quot;,</span> <span class="pre">table)</span></code>
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>). Ids that differ
+(<a class="reference internal" href="../reference/_api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>). Ids that differ
 from the releases’ in a digit were made from other coordinates.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oxidant_file</span></code></p></td>
@@ -833,8 +833,7 @@ shares your variant’s particles and runs no transport model; its
 footprint shows how much of yours is near the release.</p>
 </dd>
 <dt>The units</dt><dd><p>Footprints are in ppm per (µmol m⁻² s⁻¹), per time layer (an hour unless
-<code class="docutils literal notranslate"><span class="pre">tres</span></code> says otherwise). <code class="docutils literal notranslate"><span class="pre">foot.sum(&quot;time&quot;)</span></code> gives one map of the whole
-run.</p>
+<code class="docutils literal notranslate"><span class="pre">tres</span></code> says otherwise; <a class="reference internal" href="outputs.html#time-layers"><span class="std std-ref">The time layers</span></a>).</p>
 </dd>
 </dl>
 <p>PYSTILT’s footprints match STILT-R’s to a relative 10⁻⁷ per cell

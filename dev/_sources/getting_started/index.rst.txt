@@ -10,6 +10,9 @@ If you are new to PYSTILT, read these pages in order.
 The :doc:`glossary` defines STILT's terms, such as release, footprint,
 ``numpar``, and ARL. Keep it open in another tab.
 
+Writing a paper? :doc:`citing` says what to cite and report, and which
+releases give different footprints for the same settings.
+
 Already know another STILT, such as STILT-R or X-STILT? Start with
 :ref:`Coming from another STILT <coming-from-another-stilt>`, then come back
 to the quickstart.
@@ -22,3 +25,4 @@ to the quickstart.
    installation
    quickstart
    glossary
+   citing
