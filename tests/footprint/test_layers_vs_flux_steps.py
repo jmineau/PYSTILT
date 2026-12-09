@@ -26,7 +26,7 @@ def _footprint(tres: str) -> xr.DataArray:
                 "lon": -112.0,
                 "lat": 40.5,
                 "zagl": 10.0,
-                "foot": 0.01,
+                "flux_sensitivity": 0.01,
                 "time": T0 + pd.to_timedelta(ages, unit="s"),
             }
         )

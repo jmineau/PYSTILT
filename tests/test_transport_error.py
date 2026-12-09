@@ -38,7 +38,7 @@ def _particles(release_height, foot):
             "lon": np.full(n, -111.0),
             "lat": np.full(n, 41.0),
             "release_height": np.asarray(release_height, dtype=float),
-            "foot": np.asarray(foot, dtype=float),
+            "flux_sensitivity": np.asarray(foot, dtype=float),
             "time": pd.to_datetime(["2023-01-01"] * n),
         }
     )
@@ -68,7 +68,7 @@ def _column(n_levels=4, per_level=200, spread=1.0, seed=0, level_spacing=500.0):
             "lon": np.full(n, -111.0),
             "lat": np.full(n, 41.0),
             "release_height": release_height,
-            "foot": 10.0 + spread * rng.standard_normal(n),
+            "flux_sensitivity": 10.0 + spread * rng.standard_normal(n),
             "time": pd.to_datetime(["2023-01-01"] * n),
         }
     )
@@ -84,7 +84,7 @@ def test_no_perturbation_gives_zero_error_and_the_enhancement():
     assert isinstance(result, TransportError)
     assert result.variance == pytest.approx(0.0)
     assert result.sd == pytest.approx(0.0)
-    assert result.enhancement == pytest.approx(p["foot"].mean(), rel=1e-12)
+    assert result.enhancement == pytest.approx(p["flux_sensitivity"].mean(), rel=1e-12)
     assert result.enhancement_perturbed == result.enhancement
     assert result.noise > 0  # a variance of 200 particles is not exact
     assert len(result.levels) == 4
@@ -205,7 +205,9 @@ def test_noise_is_the_spread_of_the_variance_with_no_perturbation(column):
 def test_percentile_clips_the_top_of_each_level():
     main = _column(spread=1.0, seed=3)
     err = _column(spread=1.0, seed=4)
-    err.loc[err.index[0], "foot"] = 1e4  # one absurd particle (0.5%) in level 0
+    err.loc[err.index[0], "flux_sensitivity"] = (
+        1e4  # one absurd particle (0.5%) in level 0
+    )
 
     clipped = transport_error(main, err, FLUX, percentile=0.99)
     raw = transport_error(main, err, FLUX)  # default keeps every particle
@@ -224,7 +226,9 @@ def test_level_statistics_are_numpy_means_and_variances():
     result = transport_error(main, errs, FLUX, percentile=0.9)
 
     def stats(p, level):
-        v = p.loc[p["release_height"] == 250.0 + 500.0 * level, "foot"].to_numpy()
+        v = p.loc[
+            p["release_height"] == 250.0 + 500.0 * level, "flux_sensitivity"
+        ].to_numpy()
         return v.mean(), v[v <= np.quantile(v, 0.9)].var()
 
     for level, row in result.levels.iterrows():
@@ -346,10 +350,12 @@ def test_noise_is_the_standard_error_from_both_runs():
 
     result = transport_error(main, err, FLUX)
 
-    expected = np.sqrt(_var_of_var(main["foot"]) + _var_of_var(err["foot"]))
+    expected = np.sqrt(
+        _var_of_var(main["flux_sensitivity"]) + _var_of_var(err["flux_sensitivity"])
+    )
     assert result.noise == pytest.approx(expected)
     # the perturbed run spreads more, so it carries most of the noise
-    assert result.noise > np.sqrt(2.0 * _var_of_var(main["foot"]))
+    assert result.noise > np.sqrt(2.0 * _var_of_var(main["flux_sensitivity"]))
 
 
 def test_background_field_adds_the_endpoint_spread_to_the_error():
@@ -369,7 +375,7 @@ def test_background_field_adds_the_endpoint_spread_to_the_error():
 
     assert still.background == pytest.approx(1.0)
     assert still.background == pytest.approx(background(main, field).value)
-    assert still.enhancement == pytest.approx(main["foot"].mean() + 1.0)
+    assert still.enhancement == pytest.approx(main["flux_sensitivity"].mean() + 1.0)
     assert still.variance == pytest.approx(0.0)
     # the perturbed endpoints alternate between 0 and 2: +1 variance per level,
     # combined uncorrelated over four equal levels -> sum(w^2) = 0.25
@@ -406,8 +412,12 @@ def test_realizations_keep_the_variance_and_tighten_the_noise():
     def noise(realizations):
         total = 0.0
         for height in main["release_height"].unique():
-            of_main = _var_of_var(main.loc[main["release_height"] == height, "foot"])
-            of_err = _var_of_var(err.loc[err["release_height"] == height, "foot"])
+            of_main = _var_of_var(
+                main.loc[main["release_height"] == height, "flux_sensitivity"]
+            )
+            of_err = _var_of_var(
+                err.loc[err["release_height"] == height, "flux_sensitivity"]
+            )
             total += 0.25**4 * (of_main + of_err / realizations)
         return np.sqrt(total)
 
@@ -452,7 +462,13 @@ def test_the_near_field_correction_is_applied_to_both_tables():
     """With hnf_plume, the error is of the enhancement the footprint gives."""
     release = POINT
     rng = np.random.default_rng(0)
-    near = {"dens": 1.2, "samt": 1.0, "sigw": 0.1, "tlgr": 10.0, "mlht": 500.0}
+    near = {
+        "density": 1.2,
+        "surface_layer_time": 1.0,
+        "vertical_wind_std": 0.1,
+        "lagrangian_timescale": 10.0,
+        "mixed_layer_height": 500.0,
+    }
     main = _particles(np.full(40, 5.0), rng.uniform(0, 1e-3, 40)).assign(
         age=-1.0, **near
     )

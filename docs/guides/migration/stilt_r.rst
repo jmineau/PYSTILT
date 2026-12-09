@@ -332,10 +332,10 @@ PYSTILT's column names (``indx``, ``time``, ``long``, ``lati``, and ``xhgt``
 become ``particle``, ``age``, ``lon``, ``lat``, and ``release_height``) and a
 ``time`` column of UTC times. The footprint is ``<id>_foot.nc`` as a PYSTILT
 footprint, or ``None`` when the folder has none. Both are kept as STILT-R
-made them: the near-field correction STILT-R applied stays in ``foot``, and
+made them: the near-field correction STILT-R applied stays in ``flux_sensitivity``, and
 the footprint's values are the file's. To make a footprint on another grid,
 pass the particles to :func:`stilt.calc_footprint` with
-``hnf_plume=False``, since their ``foot`` is corrected already.
+``hnf_plume=False``, since their ``flux_sensitivity`` is corrected already.
 
 Some of what STILT-R saved is not read:
 
@@ -463,7 +463,7 @@ STILT-R projects that differ only in ``n_hours`` land in two folders.
    * - the footprint's ``hnf_plume``
      - the particles: STILT-R's near-field correction adds
        ``foot_no_hnf_dilution``. The particles are stored with it as
-       ``foot``, uncorrected, as PYSTILT stores its own
+       ``flux_sensitivity``, uncorrected, as PYSTILT stores its own
    * - ``seed``
      - none: STILT-R sets no seed
    * - the met

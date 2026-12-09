@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from pydantic import BaseModel
 from runtraj.exceptions import MeteorologyError
-from runtraj.meteorology import run_window
+from runtraj.models import run_window
 from runtraj.models.hysplit import HysplitConfig, Met
 from runtraj.releases import (
     ColumnRelease,
@@ -433,7 +433,7 @@ def test_an_inline_kernel_has_no_table_to_check(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# zsfc in varsiwant
+# terrain_height among the particle columns
 # ---------------------------------------------------------------------------
 
 _WEIGHTING = {"transforms": [{"kind": "pressure_weighting"}]}
@@ -479,7 +479,7 @@ def _column(altitude_ref: str) -> ColumnRelease:
 def test_a_release_above_sea_level_needs_zsfc_for_the_near_field_correction(tmp_path):
     project = _project(tmp_path, [_above_sea_level_point()])
 
-    table = _found(project.check(), "zsfc")
+    table = _found(project.check(), "terrain_height")
 
     assert len(table) == 1
     assert pd.isna(table["release"].iloc[0])
@@ -490,26 +490,12 @@ def test_a_release_above_sea_level_needs_zsfc_for_the_near_field_correction(tmp_
     assert "multipoint" not in message
 
 
-def test_the_message_gives_the_varsiwant_line_that_adds_zsfc(tmp_path):
-    project = _project(
-        tmp_path,
-        [_multipoint("msl")],
-        varsiwant=["time", "indx", "long", "lati", "zagl", "pres"],
-        hnf_plume=False,
-    )
-
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
-
-    assert "varsiwant: [time, indx, long, lati, zagl, pres, zsfc]" in message
-
-
-def test_the_default_varsiwant_line_keeps_the_defaults(tmp_path):
+def test_the_message_says_how_to_ask_hysplit_for_the_terrain_height(tmp_path):
     project = _project(tmp_path, [_above_sea_level_point()])
 
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
+    message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
-    assert "varsiwant: [time, indx, long, lati, zagl, foot, mlht, pres, " in message
-    assert message.count("zsfc") == 2
+    assert "add zsfc to varsiwant" in message
 
 
 def test_a_multipoint_release_above_sea_level_needs_zsfc_to_match_its_heights(
@@ -517,10 +503,9 @@ def test_a_multipoint_release_above_sea_level_needs_zsfc_to_match_its_heights(
 ):
     project = _project(tmp_path, [_multipoint("msl")], hnf_plume=False)
 
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
+    message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
-    assert "1 of them is a multipoint release" in message
-    assert "less than 1 km apart and at different altitudes" in message
+    assert "less than 1 km apart at different altitudes" in message
     assert "near-field" not in message
 
 
@@ -532,7 +517,7 @@ def test_pressure_weighting_of_a_release_above_sea_level_needs_zsfc(tmp_path):
         variants={"hrrr": _WEIGHTING},
     )
 
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
+    message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
     assert "pressure_weighting" in message
     assert "multipoint" not in message
@@ -545,7 +530,7 @@ def test_a_slant_release_from_soundings_is_one_the_check_finds(tmp_path):
     slant = Release.from_points(NOON, points, altitude_ref="msl")
     project = _project(tmp_path, [slant], variants={"hrrr": _WEIGHTING})
 
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
+    message = " ".join(_found(project.check(), "terrain_height")["message"])
 
     assert all(
         phrase in message
@@ -560,9 +545,9 @@ def test_a_slant_release_alone_is_found_by_its_release_heights(tmp_path):
     slant = Release.from_points(NOON, points, altitude_ref="msl")
     project = _project(tmp_path, [slant], hnf_plume=False)
 
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
+    message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
-    assert "1 of them is a multipoint release" in message
+    assert "less than 1 km apart at different altitudes" in message
     assert "near-field" not in message
     assert "pressure_weighting" not in message
 
@@ -571,7 +556,7 @@ def test_a_multipoint_release_with_one_altitude_does_not_need_zsfc(tmp_path):
     level = _multipoint("msl", altitudes=(2000.0, 2000.0, 2000.0))
     project = _project(tmp_path, [level], hnf_plume=False)
 
-    assert _found(project.check(), "zsfc").empty
+    assert _found(project.check(), "terrain_height").empty
 
 
 def test_a_multipoint_release_with_two_points_at_one_altitude_does_not_need_zsfc(
@@ -580,14 +565,14 @@ def test_a_multipoint_release_with_two_points_at_one_altitude_does_not_need_zsfc
     shared = _multipoint("msl", altitudes=(1500.0, 1500.0, 3000.0))
     project = _project(tmp_path, [shared], hnf_plume=False)
 
-    assert _found(project.check(), "zsfc").empty
+    assert _found(project.check(), "terrain_height").empty
 
 
 def test_a_multipoint_release_with_points_far_apart_does_not_need_zsfc(tmp_path):
     spread = _multipoint("msl", step=0.05)  # about 4 km
     project = _project(tmp_path, [spread], hnf_plume=False)
 
-    assert _found(project.check(), "zsfc").empty
+    assert _found(project.check(), "terrain_height").empty
 
 
 def test_a_multipoint_release_with_one_altitude_still_needs_zsfc_for_the_rest(
@@ -596,7 +581,7 @@ def test_a_multipoint_release_with_one_altitude_still_needs_zsfc_for_the_rest(
     level = _multipoint("msl", altitudes=(2000.0, 2000.0, 2000.0))
     project = _project(tmp_path, [level], variants={"hrrr": _WEIGHTING})
 
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
+    message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
     assert "multipoint" not in message
     assert "near-field correction" in message
@@ -610,7 +595,7 @@ def test_only_the_releases_above_sea_level_are_counted(tmp_path):
         variants={"hrrr": _WEIGHTING},
     )
 
-    message = _found(project.check(), "zsfc")["message"].iloc[0]
+    message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
     assert "1 release is above sea level" in message
     assert "fails their footprints" in message
@@ -623,10 +608,12 @@ def test_every_reason_is_named_once_for_all_the_releases(tmp_path):
         variants={"hrrr": _WEIGHTING},
     )
 
-    table = _found(project.check(), "zsfc")
+    messages = _found(project.check(), "terrain_height")["message"]
 
-    assert len(table) == 1
-    assert "2 releases are above sea level" in table["message"].iloc[0]
+    # One row from the footprint stage for every release; the other is
+    # runtraj's, about the multipoint release's heights.
+    assert len(messages) == 2
+    assert messages.str.contains("2 releases are above sea level").sum() == 1
 
 
 def test_no_zsfc_is_needed_when_it_is_in_varsiwant(tmp_path):
@@ -637,7 +624,7 @@ def test_no_zsfc_is_needed_when_it_is_in_varsiwant(tmp_path):
         varsiwant=_WITH_ZSFC,
     )
 
-    assert _found(project.check(), "zsfc").empty
+    assert _found(project.check(), "terrain_height").empty
 
 
 def test_no_zsfc_is_needed_for_releases_above_ground(tmp_path):
@@ -647,13 +634,13 @@ def test_no_zsfc_is_needed_for_releases_above_ground(tmp_path):
         variants={"hrrr": _WEIGHTING},
     )
 
-    assert _found(project.check(), "zsfc").empty
+    assert _found(project.check(), "terrain_height").empty
 
 
 def test_no_zsfc_is_needed_when_nothing_reads_it(tmp_path):
     project = _project(tmp_path, [_above_sea_level_point()], hnf_plume=False)
 
-    assert _found(project.check(), "zsfc").empty
+    assert _found(project.check(), "terrain_height").empty
 
 
 def test_variants_that_need_zsfc_for_the_same_reason_share_the_row(tmp_path):
@@ -663,7 +650,7 @@ def test_variants_that_need_zsfc_for_the_same_reason_share_the_row(tmp_path):
         variants={"hrrr": {}, "hrrr-b": {"veght": 0.3}},
     )
 
-    table = _found(project.check(), "zsfc")
+    table = _found(project.check(), "terrain_height")
 
     assert list(table["variant"]) == ["hrrr, hrrr-b"]
 
@@ -675,7 +662,7 @@ def test_a_variant_with_zsfc_is_not_listed_with_one_without(tmp_path):
         variants={"hrrr": {}, "hrrr-z": {"varsiwant": _WITH_ZSFC}},
     )
 
-    table = _found(project.check(), "zsfc")
+    table = _found(project.check(), "terrain_height")
 
     assert list(table["variant"]) == ["hrrr"]
 
@@ -716,7 +703,9 @@ def test_a_transform_checks_its_own_inputs_and_says_it_reads_zsfc(tmp_path):
         tmp_path,
         [_column("msl")],
         hnf_plume=False,
-        variants={"hrrr": {"transforms": [{"kind": "tests.test_check._SelfChecking"}]}},
+        variants={
+            "hrrr": {"transforms": [{"class": "tests.test_check._SelfChecking"}]}
+        },
     )
 
     found = project.check()
@@ -724,5 +713,5 @@ def test_a_transform_checks_its_own_inputs_and_says_it_reads_zsfc(tmp_path):
     mine = _found(found, "my_input")
     assert list(mine["release"]) == [str(project.releases["release"].iloc[0])]
     assert str(project.directory) in mine["message"].iloc[0]
-    zsfc = _found(found, "zsfc")["message"].iloc[0]
+    zsfc = _found(found, "terrain_height")["message"].iloc[0]
     assert "the tests.test_check._SelfChecking transform fails their footprints" in zsfc

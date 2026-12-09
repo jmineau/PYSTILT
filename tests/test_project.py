@@ -84,12 +84,12 @@ def _particles() -> pd.DataFrame:
             "lon": [-113.9, -113.5],
             "lat": [39.7, 39.6],
             "zagl": [10.0, 20.0],
-            "foot": [1e-5, 2e-5],
-            "dens": [1.2, 1.2],
-            "samt": [1.0, 1.0],
-            "sigw": [0.1, 0.1],
-            "tlgr": [10.0, 10.0],
-            "mlht": [500.0, 500.0],
+            "flux_sensitivity": [1e-5, 2e-5],
+            "density": [1.2, 1.2],
+            "surface_layer_time": [1.0, 1.0],
+            "vertical_wind_std": [0.1, 0.1],
+            "lagrangian_timescale": [10.0, 10.0],
+            "mixed_layer_height": [500.0, 500.0],
         }
     )
 
@@ -100,9 +100,7 @@ def _write_trajectory(
     """Write a small particle file for one simulation into the output directory."""
     sim = project.simulation(release.id, variant, realization)
     particles = finished(_particles(), sim.release)
-    return sim.output.write_particles(
-        sim.variant, sim.release, particles, [], realization
-    )
+    return sim.output.write_result(sim.variant, sim.release, particles, [], realization)
 
 
 def _write_footprint(
@@ -554,24 +552,24 @@ def test_particles_reads_only_the_columns_asked_for(tmp_path):
     _write_trajectory(project, a)
     every = project.particles()
 
-    some = project.particles(columns=["lon", "lat", "foot"])
+    some = project.particles(columns=["lon", "lat", "flux_sensitivity"])
     assert list(some.columns) == [
         "release",
         "variant",
         "realization",
         "lon",
         "lat",
-        "foot",
+        "flux_sensitivity",
     ]
     pd.testing.assert_frame_equal(some, every[list(some.columns)])
 
-    timed = project.particles(columns=["time", "foot"])
+    timed = project.particles(columns=["time", "flux_sensitivity"])
     assert list(timed.columns) == [
         "release",
         "variant",
         "realization",
         "time",
-        "foot",
+        "flux_sensitivity",
     ]
     assert (timed["time"] == every["time"]).all()
 
@@ -593,11 +591,11 @@ def _write_spread_particles(
             "lon": release.longitude + rng.normal(0, spread, n),
             "lat": release.latitude + rng.normal(0, spread, n),
             "zagl": np.full(n, 10.0),
-            "foot": np.full(n, 1e-3),
+            "flux_sensitivity": np.full(n, 1e-3),
         }
     )
     particles = finished(particles, sim.release)
-    sim.output.write_particles(sim.variant, sim.release, particles, [], realization)
+    sim.output.write_result(sim.variant, sim.release, particles, [], realization)
 
 
 def _run_docstring_examples(func, **names):
@@ -681,7 +679,7 @@ def _write_aged_particles(
             "lon": release.longitude + rng.normal(0, spread, n),
             "lat": release.latitude + rng.normal(0, spread, n),
             "zagl": np.full(n, 10.0),
-            "foot": np.full(n, 1e-3),
+            "flux_sensitivity": np.full(n, 1e-3),
         }
     )
     if hasattr(release, "bottom"):
@@ -692,11 +690,11 @@ def _write_aged_particles(
             lon=release.longitude,
             lat=release.latitude,
             zagl=release.bottom + (release.top - release.bottom) * rng.random(n),
-            foot=0.0,
+            flux_sensitivity=0.0,
         )
         particles = pd.concat([start, particles], ignore_index=True)
     particles = finished(particles, sim.release)
-    sim.output.write_particles(sim.variant, sim.release, particles, [], realization)
+    sim.output.write_result(sim.variant, sim.release, particles, [], realization)
 
 
 def _flux() -> xr.DataArray:

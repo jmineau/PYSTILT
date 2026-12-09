@@ -106,11 +106,13 @@ stop on it.
      - The ``oxidation`` transform's ``oxidant`` file does not exist, cannot
        be read, or lacks the variable it names.
      - Correct the path (relative to the project folder) or ``variable``.
-   * - ``zsfc``
-     - ``varsiwant`` lacks ``zsfc``, the terrain height, and a release
-       given above sea level (``altitude_ref="msl"``) needs it for the
-       near-field correction, the release heights of a multipoint
-       release, or pressure weighting. The message says which.
+   * - ``terrain_height``
+     - The transport model is not asked for ``terrain_height`` (HYSPLIT's
+       ``zsfc``), and a release given above sea level
+       (``altitude_ref="msl"``) needs it for the near-field correction or
+       pressure weighting (one row, from the footprint), or for the release
+       heights of a multipoint release (one row, from runtraj). Each row
+       says why.
      - Add ``zsfc`` to ``varsiwant`` before the runs. It is a run setting,
        so adding it later makes the particles again in a new folder.
 

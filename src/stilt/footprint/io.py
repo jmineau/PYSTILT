@@ -37,8 +37,8 @@ from stilt.footprint.config import (
 from stilt.footprint.grid import Grid, _with_cf_grid
 
 if TYPE_CHECKING:
-    from runtraj.config import Variant
     from runtraj.output import Output
+    from runtraj.variant import Variant
     from upath import UPath
 
 

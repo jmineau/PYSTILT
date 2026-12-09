@@ -418,8 +418,10 @@ def test_pbl_height_is_the_footprints_and_shares_the_run(
     assert computed.particles_path == own.particles_path
     assert len(project.output.hashes("footprint")) == 2
     # The particle file holds HYSPLIT's foot; the computed one is stored nowhere.
-    stored = pd.read_parquet(own.particles_path, columns=["foot"])["foot"]
-    assert stored.equals(own.particles["foot"])
+    stored = pd.read_parquet(own.particles_path, columns=["flux_sensitivity"])[
+        "flux_sensitivity"
+    ]
+    assert stored.equals(own.particles["flux_sensitivity"])
     assert own.footprint is not None and computed.footprint is not None
     assert float(abs(own.footprint - computed.footprint).sum()) > 0
     # The stored footprint is the one the simulation makes again.
@@ -521,8 +523,8 @@ def test_error_realizations(tmp_path, wbb_release, traj_only_config):
 
     particles = model.particles(sims)
     e0, e1 = (particles[particles.realization == k] for k in (0, 1))
-    s0 = e0.groupby("particle")["foot"].sum()
-    s1 = e1.groupby("particle")["foot"].sum().reindex(s0.index)
+    s0 = e0.groupby("particle")["flux_sensitivity"].sum()
+    s1 = e1.groupby("particle")["flux_sensitivity"].sum().reindex(s0.index)
     assert not np.allclose(s0.to_numpy(), s1.to_numpy())
 
     # Resume: drop one realization; only it reruns.
@@ -562,11 +564,11 @@ def test_seeded_error_realizations_differ_and_reproduce(
     sims = a.simulations
     particles = a.particles(sims[sims.variant == "err"])
     e0, e1 = (particles[particles.realization == k] for k in (0, 1))
-    s0 = e0.groupby("particle")["foot"].sum()
-    s1 = e1.groupby("particle")["foot"].sum().reindex(s0.index)
+    s0 = e0.groupby("particle")["flux_sensitivity"].sum()
+    s1 = e1.groupby("particle")["flux_sensitivity"].sum().reindex(s0.index)
     assert not np.allclose(s0.to_numpy(), s1.to_numpy())
     main = a.simulation(*_sim_id(wbb_release)).particles
-    s_main = main.groupby("particle")["foot"].sum().reindex(s0.index)
+    s_main = main.groupby("particle")["flux_sensitivity"].sum().reindex(s0.index)
     assert not np.allclose(s_main.to_numpy(), s0.to_numpy())
 
     b = run(tmp_path / "b")

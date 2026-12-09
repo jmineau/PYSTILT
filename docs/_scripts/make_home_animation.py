@@ -159,7 +159,7 @@ def render(project: Path) -> None:
     # three orders of magnitude; the color bar says only low and high.
     top = float(foot.sum("time").max())
     norm = LogNorm(vmin=top / 1000, vmax=top)
-    sensitive = particles.loc[particles["foot"] > 0, "foot"]
+    sensitive = particles.loc[particles["flux_sensitivity"] > 0, "flux_sensitivity"]
     ptop = float(sensitive.quantile(0.999))
     pnorm = LogNorm(vmin=ptop / 1000, vmax=ptop)
     cmap = plt.get_cmap("plasma")
@@ -253,8 +253,8 @@ def render(project: Path) -> None:
             artist.remove()
         dynamic = []
         now = particles[particles["age"] == age]
-        quiet = now[now["foot"] <= pnorm.vmin]
-        loud = now[now["foot"] > pnorm.vmin].sort_values("foot")
+        quiet = now[now["flux_sensitivity"] <= pnorm.vmin]
+        loud = now[now["flux_sensitivity"] > pnorm.vmin].sort_values("flux_sensitivity")
         dynamic.append(
             left.scatter(
                 quiet["lon"],
@@ -272,7 +272,7 @@ def render(project: Path) -> None:
                 loud["lon"],
                 loud["lat"],
                 s=14,
-                c=loud["foot"],
+                c=loud["flux_sensitivity"],
                 cmap=cmap,
                 norm=pnorm,
                 alpha=0.8,

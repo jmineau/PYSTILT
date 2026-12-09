@@ -20,7 +20,7 @@ from ..fixtures.particles import NO_POINT, particles_basic, point_at
 
 
 def test_correct_near_field_requires_columns():
-    p = pd.DataFrame({"age": [-60], "particle": [1], "foot": [1e-5]})
+    p = pd.DataFrame({"age": [-60], "particle": [1], "flux_sensitivity": [1e-5]})
     with pytest.raises(ValueError, match="needs the particle columns"):
         correct_near_field(p, point_at(5.0), 0.5)
 
@@ -42,9 +42,15 @@ def test_correct_near_field_reads_footprint_depth_above_one_as_meters():
     as_fraction = correct_near_field(p, NO_POINT, 0.5)  # below 250 m
     as_meters = correct_near_field(p, NO_POINT, 50.0)  # below 50 m
 
-    assert as_meters["foot"].iloc[0] == pytest.approx(as_fraction["foot"].iloc[0])
-    assert as_fraction["foot"].iloc[1] != pytest.approx(p["foot"].iloc[1])
-    assert as_meters["foot"].iloc[1] == pytest.approx(p["foot"].iloc[1])
+    assert as_meters["flux_sensitivity"].iloc[0] == pytest.approx(
+        as_fraction["flux_sensitivity"].iloc[0]
+    )
+    assert as_fraction["flux_sensitivity"].iloc[1] != pytest.approx(
+        p["flux_sensitivity"].iloc[1]
+    )
+    assert as_meters["flux_sensitivity"].iloc[1] == pytest.approx(
+        p["flux_sensitivity"].iloc[1]
+    )
 
 
 def test_correct_near_field_grows_outward_from_release_when_forward():
@@ -58,14 +64,16 @@ def test_correct_near_field_grows_outward_from_release_when_forward():
     fwd_out = correct_near_field(forward, NO_POINT, 0.5)
 
     # sigma depends on |time| only, so mirroring the track must not change foot
-    assert fwd_out["foot"].to_numpy() == pytest.approx(back_out["foot"].to_numpy())
+    assert fwd_out["flux_sensitivity"].to_numpy() == pytest.approx(
+        back_out["flux_sensitivity"].to_numpy()
+    )
     # foot scales as 1 / plume, so it shrinks as the plume grows away from release
-    assert fwd_out["foot"].iloc[0] > fwd_out["foot"].iloc[1]
+    assert fwd_out["flux_sensitivity"].iloc[0] > fwd_out["flux_sensitivity"].iloc[1]
 
 
 def test_correct_near_field_starts_an_msl_release_at_the_ground():
     """An MSL release's plume starts at its height above ground, not above sea level (#287)."""
-    p = particles_basic().drop(columns=["zagl"]).assign(zsfc=1300.0)
+    p = particles_basic().drop(columns=["zagl"]).assign(terrain_height=1300.0)
     agl = PointRelease(
         time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, altitude=5.0
     )
@@ -80,12 +88,16 @@ def test_correct_near_field_starts_an_msl_release_at_the_ground():
     from_agl = correct_near_field(p, agl, 0.5)
     from_msl = correct_near_field(p, msl, 0.5)
 
-    assert from_agl["foot"].iloc[0] != pytest.approx(p["foot"].iloc[0])
-    assert from_msl["foot"].to_numpy() == pytest.approx(from_agl["foot"].to_numpy())
+    assert from_agl["flux_sensitivity"].iloc[0] != pytest.approx(
+        p["flux_sensitivity"].iloc[0]
+    )
+    assert from_msl["flux_sensitivity"].to_numpy() == pytest.approx(
+        from_agl["flux_sensitivity"].to_numpy()
+    )
 
 
 def test_correct_near_field_puts_an_msl_release_below_the_terrain_at_the_ground():
-    p = particles_basic().drop(columns=["zagl"]).assign(zsfc=1300.0)
+    p = particles_basic().drop(columns=["zagl"]).assign(terrain_height=1300.0)
     below = PointRelease(
         time="2023-01-01 12:00",
         longitude=-111.85,
@@ -93,7 +105,7 @@ def test_correct_near_field_puts_an_msl_release_below_the_terrain_at_the_ground(
         altitude=1290.0,
         altitude_ref="msl",
     )
-    foot = correct_near_field(p, below, 0.5)["foot"]
+    foot = correct_near_field(p, below, 0.5)["flux_sensitivity"]
     assert np.isfinite(foot).all() and (foot > 0).all()
 
 
@@ -107,7 +119,7 @@ def test_correct_near_field_needs_zsfc_for_an_msl_release():
         top=2300,
         altitude_ref="msl",
     )
-    with pytest.raises(ValueError, match="zsfc"):
+    with pytest.raises(ValueError, match="terrain_height"):
         correct_near_field(p, msl, 0.5)
 
 
@@ -132,18 +144,18 @@ def test_correct_near_field_gives_the_hand_computed_foot():
         {
             "age": [-60.0, -120.0],
             "particle": [1, 1],
-            "foot": [1e-5, 1e-5],
-            "dens": [1.2, 1.2],
-            "samt": [60.0, 60.0],
-            "sigw": [0.5, 0.5],
+            "flux_sensitivity": [1e-5, 1e-5],
+            "density": [1.2, 1.2],
+            "surface_layer_time": [60.0, 60.0],
+            "vertical_wind_std": [0.5, 0.5],
             # tlgr = 1 s, so tlgr^2 and the 1 STILT-R subtracts under the root agree.
-            "tlgr": [1.0, 1.0],
-            "mlht": [1000.0, 1000.0],
+            "lagrangian_timescale": [1.0, 1.0],
+            "mixed_layer_height": [1000.0, 1000.0],
             "release_height": [5.0, 5.0],
         }
     )
 
-    foot = correct_near_field(p, NO_POINT, 0.5)["foot"]
+    foot = correct_near_field(p, NO_POINT, 0.5)["flux_sensitivity"]
 
     np.testing.assert_allclose(foot, [0.138859727, 0.0798290900], rtol=1e-8)
 
@@ -184,39 +196,39 @@ def test_hnf_correction_invariants():
             "lon": [-112.0] * n,
             "lat": [40.5] * n,
             "zagl": [5.0] * n,
-            "foot": raw_foot,
-            "mlht": [500.0] * n,  # pbl_mixing = 0.5 * 500 = 250 m
-            "dens": [1.2] * n,
-            "samt": [3600.0] * n,
-            "sigw": sigw,
-            "tlgr": [100.0] * n,
+            "flux_sensitivity": raw_foot,
+            "mixed_layer_height": [500.0] * n,  # pbl_mixing = 0.5 * 500 = 250 m
+            "density": [1.2] * n,
+            "surface_layer_time": [3600.0] * n,
+            "vertical_wind_std": sigw,
+            "lagrangian_timescale": [100.0] * n,
         }
     )
 
     result = correct_near_field(particles.copy(), point_at(5.0), 0.5)
 
     # Invariant 1: corrected foot is always positive.
-    assert np.all(result["foot"].values > 0), (
+    assert np.all(result["flux_sensitivity"].values > 0), (
         "HNF-corrected foot values must be positive"
     )
 
     # Invariant 2: identity path — particles where plume >= pbl_mixing
     # are unchanged.  Reconstruct plume = r_zagl + sigma to find them.
     abs_time_s = np.abs(particles["age"])
-    tlgr = particles["tlgr"]
+    tlgr = particles["lagrangian_timescale"]
     sigma = (
-        particles["samt"]
+        particles["surface_layer_time"]
         / 60  # STILT-R's plume growth takes samt in minutes
         * np.sqrt(2)
-        * particles["sigw"]
+        * particles["vertical_wind_std"]
         * np.sqrt(tlgr * abs_time_s + tlgr**2 * np.exp(-abs_time_s / tlgr) - 1)
     )
     plume = 5.0 + sigma  # r_zagl=5 + sigma (single timestep, cumsum is sigma itself)
-    pbl_mixing = 0.5 * particles["mlht"]
+    pbl_mixing = 0.5 * particles["mixed_layer_height"]
     identity_mask = (plume >= pbl_mixing).to_numpy()
 
     np.testing.assert_allclose(
-        result.loc[identity_mask, "foot"].values,
+        result.loc[identity_mask, "flux_sensitivity"].values,
         raw_foot[identity_mask],
         rtol=1e-12,
         err_msg="Particles with plume >= pbl_mixing must have foot unchanged",
@@ -243,7 +255,7 @@ def _positions(**columns) -> pd.DataFrame:
             "lat": 40.5,
             "zagl": [50.0, 80.0, 50.0, 900.0],
             "time": pd.Timestamp("2023-01-01 12:00"),
-            "mlht": 1000.0,
+            "mixed_layer_height": 1000.0,
         }
     )
     return base.assign(**columns)
@@ -262,10 +274,10 @@ def met(monkeypatch):
     def sample_met(particles, files, columns, *, z_top):
         met["calls"].append((list(columns), z_top, files))
         off = particles["lon"] == 0
-        if columns == ["mlht"]:
-            return particles.assign(mlht=np.where(off, np.nan, 1000.0))
+        if columns == ["mixed_layer_height"]:
+            return particles.assign(mixed_layer_height=np.where(off, np.nan, 1000.0))
         pres = 1000.0 - met["density"] * G / 100 * particles["zagl"]
-        return particles.assign(pres=np.where(off, np.nan, pres))
+        return particles.assign(pressure=np.where(off, np.nan, pres))
 
     monkeypatch.setattr(foot_module, "sample_met", sample_met)
     return met
@@ -280,15 +292,15 @@ def test_add_foot_hands_a_dataset_to_the_met_as_it_is(met):
 
 
 def test_add_foot_counts_a_whole_step_below_the_mixing_depth_and_none_above(met):
-    foot = add_foot(_positions(), ["met"], footprint_depth=0.5)["foot"]
+    foot = add_foot(_positions(), ["met"], footprint_depth=0.5)["flux_sensitivity"]
 
     np.testing.assert_allclose(foot, [_ONE_MINUTE_IN_500_M] * 3 + [0.0])
     # The pressure at the ground and at the depth, on the met's own levels.
-    assert met["calls"] == [(["pres"], None, ["met"])]
+    assert met["calls"] == [(["pressure"], None, ["met"])]
 
 
 def test_add_foot_reads_footprint_depth_above_1_as_meters(met):
-    foot = add_foot(_positions(), ["met"], footprint_depth=800.0)["foot"]
+    foot = add_foot(_positions(), ["met"], footprint_depth=800.0)["flux_sensitivity"]
 
     np.testing.assert_allclose(foot, [0.02897 * 60 / 800] * 3 + [0.0])
 
@@ -296,8 +308,10 @@ def test_add_foot_reads_footprint_depth_above_1_as_meters(met):
 def test_add_foot_divides_by_the_air_below_the_depth(met):
     met["density"] = 2.0
     foot = add_foot(
-        _positions(mlht=[1000.0, 2000.0, 500.0, 1e4]), ["met"], footprint_depth=0.5
-    )["foot"]
+        _positions(mixed_layer_height=[1000.0, 2000.0, 500.0, 1e4]),
+        ["met"],
+        footprint_depth=0.5,
+    )["flux_sensitivity"]
 
     np.testing.assert_allclose(
         foot,
@@ -306,11 +320,15 @@ def test_add_foot_divides_by_the_air_below_the_depth(met):
 
 
 def test_add_foot_samples_the_mets_mlht_when_the_table_has_none(met):
-    out = add_foot(_positions().drop(columns="mlht"), ["met"], footprint_depth=0.5)
+    out = add_foot(
+        _positions().drop(columns="mixed_layer_height"), ["met"], footprint_depth=0.5
+    )
 
-    assert out["mlht"].tolist() == [1000.0] * 4
-    np.testing.assert_allclose(out["foot"], [_ONE_MINUTE_IN_500_M] * 3 + [0.0])
-    assert [call[0] for call in met["calls"]] == [["mlht"], ["pres"]]
+    assert out["mixed_layer_height"].tolist() == [1000.0] * 4
+    np.testing.assert_allclose(
+        out["flux_sensitivity"], [_ONE_MINUTE_IN_500_M] * 3 + [0.0]
+    )
+    assert [call[0] for call in met["calls"]] == [["mixed_layer_height"], ["pressure"]]
 
 
 def test_add_foot_takes_each_step_from_the_particle_s_own_rows(met):
@@ -323,12 +341,13 @@ def test_add_foot_takes_each_step_from_the_particle_s_own_rows(met):
             "lat": 40.5,
             "zagl": 10.0,
             "time": pd.Timestamp("2023-01-01 12:00"),
-            "mlht": 1000.0,
+            "mixed_layer_height": 1000.0,
         }
     )
 
     foot = (
-        add_foot(particles, ["met"], footprint_depth=0.5)["foot"] / _ONE_MINUTE_IN_500_M
+        add_foot(particles, ["met"], footprint_depth=0.5)["flux_sensitivity"]
+        / _ONE_MINUTE_IN_500_M
     )
 
     np.testing.assert_allclose(foot, [10.0, 5.0, 0.0, 0.0, 10.0, 20.0])
@@ -336,8 +355,10 @@ def test_add_foot_takes_each_step_from_the_particle_s_own_rows(met):
 
 def test_add_foot_uses_the_time_below_the_layer_a_model_writes(met):
     foot = add_foot(
-        _positions(samt=[30.0, 60.0, 0.0, 15.0]), ["met"], footprint_depth=0.5
-    )["foot"]
+        _positions(surface_layer_time=[30.0, 60.0, 0.0, 15.0]),
+        ["met"],
+        footprint_depth=0.5,
+    )["flux_sensitivity"]
 
     np.testing.assert_allclose(
         foot, np.array([0.5, 1.0, 0.0, 0.25]) * _ONE_MINUTE_IN_500_M
@@ -345,53 +366,63 @@ def test_add_foot_uses_the_time_below_the_layer_a_model_writes(met):
 
 
 def test_add_foot_gives_nan_off_the_mets_grid(met):
-    foot = add_foot(_positions(lon=[0.0, -112.0, -112.0, -112.0]), ["met"], 0.5)["foot"]
+    foot = add_foot(_positions(lon=[0.0, -112.0, -112.0, -112.0]), ["met"], 0.5)[
+        "flux_sensitivity"
+    ]
 
     assert np.isnan(foot[0])
     assert np.isfinite(foot[1:]).all()
 
 
 def test_add_foot_refuses_a_table_that_has_foot(met):
-    with pytest.raises(ValueError, match="foot column already"):
-        add_foot(_positions(foot=1.0), ["met"], footprint_depth=0.5)
+    with pytest.raises(ValueError, match="flux_sensitivity column already"):
+        add_foot(_positions(flux_sensitivity=1.0), ["met"], footprint_depth=0.5)
 
 
 def test_add_foot_with_a_fixed_pbl_height_replaces_mlht_and_ignores_samt(met):
-    particles = _positions(samt=[30.0, 60.0, 0.0, 15.0])
+    particles = _positions(surface_layer_time=[30.0, 60.0, 0.0, 15.0])
     out = add_foot(particles, ["met"], footprint_depth=1.0, pbl_height=500.0)
 
-    assert out["mlht"].tolist() == [500.0] * 4
+    assert out["mixed_layer_height"].tolist() == [500.0] * 4
     # samt counts the time below the model's own layer, so it is not used.
-    np.testing.assert_allclose(out["foot"], [_ONE_MINUTE_IN_500_M] * 3 + [0.0])
-    assert [call[0] for call in met["calls"]] == [["pres"]]
+    np.testing.assert_allclose(
+        out["flux_sensitivity"], [_ONE_MINUTE_IN_500_M] * 3 + [0.0]
+    )
+    assert [call[0] for call in met["calls"]] == [["pressure"]]
 
 
 def test_add_foot_with_pbl_height_met_samples_pblh_over_the_models_mlht(met):
     out = add_foot(
-        _positions(mlht=300.0), ["met"], footprint_depth=0.5, pbl_height="met"
+        _positions(mixed_layer_height=300.0),
+        ["met"],
+        footprint_depth=0.5,
+        pbl_height="met",
     )
 
-    assert out["mlht"].tolist() == [1000.0] * 4
-    assert [call[0] for call in met["calls"]] == [["mlht"], ["pres"]]
+    assert out["mixed_layer_height"].tolist() == [1000.0] * 4
+    assert [call[0] for call in met["calls"]] == [["mixed_layer_height"], ["pressure"]]
 
 
 def test_add_foot_keeps_a_height_it_finds_at_least_pbl_height_min(met):
     out = add_foot(
-        _positions().drop(columns="mlht"),
+        _positions().drop(columns="mixed_layer_height"),
         ["met"],
         footprint_depth=0.5,
         pbl_height_min=1200.0,
     )
 
-    assert out["mlht"].tolist() == [1200.0] * 4
+    assert out["mixed_layer_height"].tolist() == [1200.0] * 4
 
 
 def test_add_foot_applies_no_minimum_to_the_models_own_mlht(met):
     out = add_foot(
-        _positions(mlht=300.0), ["met"], footprint_depth=0.5, pbl_height_min=1200.0
+        _positions(mixed_layer_height=300.0),
+        ["met"],
+        footprint_depth=0.5,
+        pbl_height_min=1200.0,
     )
 
-    assert out["mlht"].tolist() == [300.0] * 4
+    assert out["mixed_layer_height"].tolist() == [300.0] * 4
 
 
 def test_add_foot_with_pbl_height_richardson_finds_it_from_the_profile(
@@ -407,11 +438,11 @@ def test_add_foot_with_pbl_height_richardson_finds_it_from_the_profile(
     monkeypatch.setattr(foot_module, "calc_pbl_height", calc_pbl_height)
     out = add_foot(_positions(), ["met"], footprint_depth=0.5, pbl_height="richardson")
 
-    assert "mlht" not in seen["columns"]
+    assert "mixed_layer_height" not in seen["columns"]
     assert seen["files"] == ["met"]
     assert seen["method"] == "hysplit"  # kmixd: 3, whatever model the particles record
     assert "z_top" not in seen  # calc_pbl_height's default, HYSPLIT's 25 km
-    assert out["mlht"].tolist() == [400.0] * 4
+    assert out["mixed_layer_height"].tolist() == [400.0] * 4
 
     add_foot(
         _positions(), ["met"], footprint_depth=0.5, pbl_height="richardson", z_top=1e4
@@ -450,7 +481,7 @@ def fake_add_foot(monkeypatch):
             footprint_depth=footprint_depth,
             **mixed_layer,
         )
-        return particles.assign(foot=5.0, mlht=300.0)
+        return particles.assign(flux_sensitivity=5.0, mixed_layer_height=300.0)
 
     monkeypatch.setattr(foot_module, "add_foot", fake)
     return seen
@@ -459,7 +490,7 @@ def fake_add_foot(monkeypatch):
 def test_the_models_own_foot_is_used_as_it_is(fake_add_foot):
     from stilt.footprint import footprint_particles
 
-    particles = _particles(foot=[1e-3, 2e-3])
+    particles = _particles(flux_sensitivity=[1e-3, 2e-3])
     out = footprint_particles(particles, FootprintConfig(), [])
     assert out is particles
     assert fake_add_foot == {}
@@ -477,13 +508,15 @@ def test_a_positions_only_run_gets_a_foot_from_its_met_files(
     with caplog.at_level("INFO", logger="stilt.footprint.foot"):
         out = footprint_particles(particles, config, [met], z_top=10000.0)
 
-    assert out["foot"].tolist() == [5.0, 5.0]
-    assert "foot" not in particles.columns  # stored nowhere, the input untouched
+    assert out["flux_sensitivity"].tolist() == [5.0, 5.0]
+    assert (
+        "flux_sensitivity" not in particles.columns
+    )  # stored nowhere, the input untouched
     assert fake_add_foot["met_files"] == [met]
     assert fake_add_foot["footprint_depth"] == 0.3
     assert (fake_add_foot["pbl_height"], fake_add_foot["pbl_height_min"]) == (None, 0.0)
     assert fake_add_foot["z_top"] == 10000.0
-    assert "foot computed by PYSTILT from the met's PBLH" in caplog.text
+    assert "flux_sensitivity computed by PYSTILT from the met's PBLH" in caplog.text
 
 
 def test_the_variants_model_opens_the_met_around_the_particles(
@@ -589,23 +622,25 @@ def test_pbl_height_replaces_the_models_foot(fake_add_foot, tmp_path, caplog):
 
     met = tmp_path / "met"
     met.touch()
-    particles = _particles(time=pd.Timestamp("2023-01-01"), foot=1e-3, mlht=800.0)
+    particles = _particles(
+        time=pd.Timestamp("2023-01-01"), flux_sensitivity=1e-3, mixed_layer_height=800.0
+    )
     config = FootprintConfig(pbl_height="richardson", pbl_height_min=150)
     with caplog.at_level("INFO", logger="stilt.footprint.foot"):
         out = footprint_particles(particles, config, [met])
 
-    assert "foot" not in fake_add_foot["columns"]
+    assert "flux_sensitivity" not in fake_add_foot["columns"]
     assert (fake_add_foot["pbl_height"], fake_add_foot["pbl_height_min"]) == (
         "richardson",
         150,
     )
-    assert out["foot"].tolist() == [5.0, 5.0]
-    assert particles["foot"].tolist() == [1e-3, 1e-3]
+    assert out["flux_sensitivity"].tolist() == [5.0, 5.0]
+    assert particles["flux_sensitivity"].tolist() == [1e-3, 1e-3]
     assert (
         "the mixed layer found from the met's profile (HYSPLIT's kmixd 3), at "
         "least 150 m,"
     ) in caplog.text
-    assert "in place of the model's foot" in caplog.text
+    assert "in place of the model's flux_sensitivity" in caplog.text
 
 
 def test_a_foot_to_compute_needs_the_met_files_where_the_run_read_them(
@@ -638,9 +673,9 @@ def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
         time="2023-01-01 12:00", longitude=-111.9, latitude=40.7, altitude=5.0
     )
     path = write_particles(
-        tmp_path / "p.parquet", _particles(foot=1e-3), release, {}, [met]
+        tmp_path / "p.parquet", _particles(flux_sensitivity=1e-3), release, {}, [met]
     )
-    particles = _particles(foot=1e-3)  # in memory, without time
+    particles = _particles(flux_sensitivity=1e-3)  # in memory, without time
 
     # HYSPLIT's foot: the file's metadata is not read.
     monkeypatch.setattr(
@@ -666,7 +701,9 @@ def _record_time(seen: dict):
 
     def fake(particles, met_files, footprint_depth, **mixed_layer):
         seen.update(met_files=met_files, time=particles["time"].tolist())
-        return particles.drop(columns="foot", errors="ignore").assign(foot=5.0)
+        return particles.drop(columns="flux_sensitivity", errors="ignore").assign(
+            flux_sensitivity=5.0
+        )
 
     return fake
 

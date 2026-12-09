@@ -237,12 +237,12 @@ jobs:
       - name: Without hycs_std, the installed package says what to set
         run: |
           .pkgtest/bin/python - <<'PY'
-          from runtraj.exceptions import HYSPLITNotFoundError
+          from runtraj.exceptions import ProgramNotFoundError
           from runtraj.models.hysplit import find_hycs_std
 
           try:
               find_hycs_std()
-          except HYSPLITNotFoundError as err:
+          except ProgramNotFoundError as err:
               print(err)
           else:
               raise SystemExit("found a hycs_std on a runner that has none")

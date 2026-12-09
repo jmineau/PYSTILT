@@ -1,12 +1,12 @@
 """
-What STILT computes from a particle table before gridding it: ``foot`` and the near-field correction.
+What STILT computes from a particle table before gridding it: ``flux_sensitivity`` and the near-field correction.
 
 :func:`add_foot` gives each particle its sensitivity to surface fluxes
-(``foot``) for a transport model that writes only positions, or with
+(``flux_sensitivity``) for a transport model that writes only positions, or with
 another mixed-layer height (``pbl_height``). :func:`correct_near_field`
-corrects ``foot`` for the thin plume close to the release, as STILT-R's
+corrects ``flux_sensitivity`` for the thin plume close to the release, as STILT-R's
 ``calc_plume_dilution`` does. The footprint stage applies both, and
-:func:`footprint_particles` chooses which ``foot`` it uses: the transport
+:func:`footprint_particles` chooses which ``flux_sensitivity`` it uses: the transport
 model's own, or one :func:`add_foot` computes. A particle file holds what
 the model wrote.
 """
@@ -34,14 +34,21 @@ from runtraj.transforms import WEIGHT, apply_transforms
 from stilt.footprint.config import FootprintConfig
 
 if TYPE_CHECKING:
-    from runtraj.config import Variant
     from runtraj.simulation import Simulation
+    from runtraj.variant import Variant
     from upath import UPath
 
 logger = logging.getLogger(__name__)
 
 #: Particle columns the near-field plume correction reads (``varsiwant`` must include them).
-HNF_PLUME_COLUMNS: tuple[str, ...] = ("dens", "samt", "sigw", "tlgr", "foot", "mlht")
+HNF_PLUME_COLUMNS: tuple[str, ...] = (
+    "density",
+    "surface_layer_time",
+    "vertical_wind_std",
+    "lagrangian_timescale",
+    "flux_sensitivity",
+    "mixed_layer_height",
+)
 
 #: Molar mass of dry air, kg/mol.
 _MOLAR_MASS_DRY_AIR = 0.02897
@@ -51,7 +58,7 @@ def _above_ground(p: pd.DataFrame, start: pd.Series) -> pd.Series:
     """
     Return release heights above sea level (*start*, one per row) as heights above ground.
 
-    The terrain under a release height is the median ``zsfc`` of the first
+    The terrain under a release height is the median ``terrain_height`` of the first
     rows of the particles released there: a step after release they have
     moved a little, so the median stands for the terrain at the release
     point. A height below that terrain is the ground.
@@ -61,7 +68,7 @@ def _above_ground(p: pd.DataFrame, start: pd.Series) -> pd.Series:
         .sort_values("_age", kind="stable")
         .drop_duplicates(subset="particle")
     )
-    terrain = first.groupby("_start")["zsfc"].median()
+    terrain = first.groupby("_start")["terrain_height"].median()
     return (start - start.map(terrain)).clip(lower=0.0)
 
 
@@ -79,39 +86,39 @@ def add_foot(
     z_top: float | None = None,
 ) -> pd.DataFrame:
     """
-    Add ``foot``, each particle's sensitivity to surface fluxes, for a transport model that writes only positions.
+    Add ``flux_sensitivity``, each particle's sensitivity to surface fluxes, for a transport model that writes only positions.
 
     A particle below the depth surface fluxes are mixed through,
-    *footprint_depth* times ``mlht`` (or *footprint_depth* meters when it is
+    *footprint_depth* times ``mixed_layer_height`` (or *footprint_depth* meters when it is
     above 1), takes up the
-    flux for the time it spends there. Its ``foot`` for one output step is
+    flux for the time it spends there. Its ``flux_sensitivity`` for one output step is
     that time divided by the air in the layer, STILT's footprint (Lin et
     al., 2003)::
 
-        foot = M · t / (ρ̄ · depth)
+        flux_sensitivity = M · t / (ρ̄ · depth)
 
     in ppm per (µmol m⁻² s⁻¹), with M = 0.02897 kg mol⁻¹, the molar mass of
     dry air, t the time in seconds, and ρ̄ the mean air density below the
     depth. ρ̄ · depth, the mass of air in the layer, is the drop in pressure
     from the ground to the depth over g, from the met files under the
-    particle. The time is ``samt`` when the table has it. Otherwise the
+    particle. The time is ``surface_layer_time`` when the table has it. Otherwise the
     particle counts for the whole step when it is below the depth at the
     end of the step, and not at all when it is above. A step is the time
     since the particle's previous row, or since its release for its first
     row, so a release row at ``age = 0`` gets zero.
 
-    The mixed-layer height comes from *pbl_height*. Unset, a ``mlht``
-    column is used as it is, with ``samt``; without one, the met's
-    boundary-layer height is sampled. Set, ``mlht`` is replaced with the
-    height it names, and ``samt``, which counts the seconds below the
+    The mixed-layer height comes from *pbl_height*. Unset, a ``mixed_layer_height``
+    column is used as it is, with ``surface_layer_time``; without one, the met's
+    boundary-layer height is sampled. Set, ``mixed_layer_height`` is replaced with the
+    height it names, and ``surface_layer_time``, which counts the seconds below the
     model's own layer, is not used. Every model moved its particles with
     its own mixed layer, so a height found here can differ from the one the
     particles were moved with.
 
-    HYSPLIT computes ``foot`` itself in STILT mode, the same way in its
+    HYSPLIT computes ``flux_sensitivity`` itself in STILT mode, the same way in its
     turbulence steps. :doc:`/development/validation` says how far a
-    footprint made from this ``foot`` is from one made from HYSPLIT's. The
-    footprint stage calls it when it needs a ``foot`` the particles do not
+    footprint made from this ``flux_sensitivity`` is from one made from HYSPLIT's. The
+    footprint stage calls it when it needs a ``flux_sensitivity`` the particles do not
     have (:func:`stilt.footprint.footprint_particles`), and stores it
     nowhere.
 
@@ -119,7 +126,7 @@ def add_foot(
     ----------
     particles : pandas.DataFrame
         Particle table with ``time``, the release time plus ``age``
-        seconds. A ``mlht`` column (m above ground) is used as it is
+        seconds. A ``mixed_layer_height`` column (m above ground) is used as it is
         unless *pbl_height* is set.
     met : iterable of path-like, or xarray.Dataset
         ARL met files that cover the particles' times, such as the files
@@ -136,7 +143,7 @@ def add_foot(
         (:func:`runtraj.sampling.sample_met`), ``"richardson"`` finds it from
         the met's profile as HYSPLIT's ``kmixd: 3`` does
         (:func:`runtraj.sampling.calc_pbl_height`), and a number is a fixed
-        height in meters. ``None`` uses the particles' ``mlht``, or the
+        height in meters. ``None`` uses the particles' ``mixed_layer_height``, or the
         met's ``PBLH`` when they have none.
     pbl_height_min : float, default 0
         Lowest mixed-layer height in meters, for a height found here rather
@@ -149,19 +156,19 @@ def add_foot(
     Returns
     -------
     pandas.DataFrame
-        A copy of *particles* with ``foot``, and ``mlht`` when it was
+        A copy of *particles* with ``flux_sensitivity``, and ``mixed_layer_height`` when it was
         found here. A row off the met's grid gets NaN, which no footprint
         counts.
 
     Raises
     ------
     ValueError
-        If *particles* has a ``foot`` column already, has no ``time``
+        If *particles* has a ``flux_sensitivity`` column already, has no ``time``
         column, or has a row outside the met's times.
 
     Examples
     --------
-    >>> particles = sim.particles.drop(columns="foot")  # doctest: +SKIP
+    >>> particles = sim.particles.drop(columns="flux_sensitivity")  # doctest: +SKIP
     >>> meta = runtraj.particles.particles_metadata(
     ...     sim.particles_path
     ... )  # doctest: +SKIP
@@ -169,34 +176,40 @@ def add_foot(
     ...     particles, meta.met_files, footprint_depth=0.5
     ... )  # doctest: +SKIP
     """
-    if "foot" in particles.columns:
+    if "flux_sensitivity" in particles.columns:
         raise ValueError(
-            "The particles have a foot column already. Drop it first to compute it."
+            "The particles have a flux_sensitivity column already. Drop it first to compute it."
         )
     met = met if isinstance(met, xr.Dataset) else list(met)
-    own_mlht = pbl_height is None and "mlht" in particles.columns
+    own_mlht = pbl_height is None and "mixed_layer_height" in particles.columns
     out = particles.copy()
     if not own_mlht:
         found = _pbl_height(
-            out.drop(columns="mlht", errors="ignore"), met, pbl_height, z_top
+            out.drop(columns="mixed_layer_height", errors="ignore"),
+            met,
+            pbl_height,
+            z_top,
         )
-        out["mlht"] = np.maximum(found, pbl_height_min)
+        out["mixed_layer_height"] = np.maximum(found, pbl_height_min)
     depth = np.broadcast_to(
-        np.asarray(_mixing_depth(out["mlht"], footprint_depth), dtype=float), len(out)
+        np.asarray(
+            _mixing_depth(out["mixed_layer_height"], footprint_depth), dtype=float
+        ),
+        len(out),
     )
     # The pressure at the ground and at the depth, in one call.
     where = out[["lon", "lat", "time"]]
     ends = pd.concat(
         [where.assign(zagl=0.0), where.assign(zagl=depth)], ignore_index=True
     )
-    pres = sample_met(ends, met, ["pres"], z_top=None)["pres"].to_numpy()
+    pres = sample_met(ends, met, ["pressure"], z_top=None)["pressure"].to_numpy()
     air = 100.0 * (pres[: len(out)] - pres[len(out) :]) / G  # kg m⁻²
-    if own_mlht and "samt" in out.columns:
-        seconds = out["samt"].to_numpy(dtype=float)
+    if own_mlht and "surface_layer_time" in out.columns:
+        seconds = out["surface_layer_time"].to_numpy(dtype=float)
     else:
         below = out["zagl"].to_numpy(dtype=float) < depth
         seconds = np.where(below, _step_seconds(out), 0.0)
-    out["foot"] = _MOLAR_MASS_DRY_AIR * seconds / air
+    out["flux_sensitivity"] = _MOLAR_MASS_DRY_AIR * seconds / air
     return out
 
 
@@ -208,7 +221,9 @@ def _pbl_height(
 ) -> np.ndarray:
     """Return the mixed-layer height at each row that *pbl_height* names, the met's ``PBLH`` for ``None``."""
     if pbl_height is None or pbl_height == "met":
-        return sample_met(particles, met, ["mlht"], z_top=None)["mlht"].to_numpy()
+        return sample_met(particles, met, ["mixed_layer_height"], z_top=None)[
+            "mixed_layer_height"
+        ].to_numpy()
     if pbl_height == "richardson":
         if z_top is None:
             return calc_pbl_height(particles, met, method="hysplit")
@@ -239,25 +254,25 @@ def correct_near_field(
     particles: pd.DataFrame, release: Release, footprint_depth: float
 ) -> pd.DataFrame:
     """
-    Correct ``foot`` for plume dilution in the hyper-near field, as STILT-R's ``calc_plume_dilution`` does.
+    Correct ``flux_sensitivity`` for plume dilution in the hyper-near field, as STILT-R's ``calc_plume_dilution`` does.
 
-    ``foot`` assumes surface fluxes are mixed through the air below
+    ``flux_sensitivity`` assumes surface fluxes are mixed through the air below
     *footprint_depth*: a fraction of the mixed-layer height when it is 1 or
     less, and a height in meters above ground when it is larger, as HYSPLIT
     reads ``VEGHT``. Close to the release, the plume from the release point is
     thinner than that. Following STILT-R, the plume depth grows from the
     release height with the turbulence each particle meets. While it is
-    below that height, ``foot`` is recalculated with the plume
+    below that height, ``flux_sensitivity`` is recalculated with the plume
     depth in its place. :func:`stilt.calc_footprint` applies it to any
     model's particles when ``hnf_plume`` is set, so a stored particle file
-    holds the uncorrected ``foot``; call it yourself before gridding the
+    holds the uncorrected ``flux_sensitivity``; call it yourself before gridding the
     particles another way, or before ``particles.stilt.enhancement``.
 
     Needs the columns :data:`HNF_PLUME_COLUMNS`, and the release height:
     ``release_height`` (:func:`runtraj.particles.add_release_heights`) or the altitude of a point
     release. The plume grows from the ground, so for a release whose
     heights are above sea level (``altitude_ref="msl"``) it starts at the
-    release height minus the terrain under it, the median ``zsfc`` of the
+    release height minus the terrain under it, the median ``terrain_height`` of the
     first rows of the particles released there, which must be a column too.
 
     Parameters
@@ -274,7 +289,7 @@ def correct_near_field(
     Returns
     -------
     pandas.DataFrame
-        A copy of *particles* with ``foot`` corrected and the original
+        A copy of *particles* with ``flux_sensitivity`` corrected and the original
         values in ``foot_no_hnf_dilution``.
 
     Raises
@@ -283,8 +298,8 @@ def correct_near_field(
         If a required column is missing, or the release height is unknown.
     """
     missing = set(HNF_PLUME_COLUMNS) - set(particles.columns)
-    if release.altitude_ref == "msl" and "zsfc" not in particles.columns:
-        missing.add("zsfc")
+    if release.altitude_ref == "msl" and "terrain_height" not in particles.columns:
+        missing.add("terrain_height")
     if missing:
         raise ValueError(
             "The near-field correction needs the particle columns "
@@ -293,22 +308,23 @@ def correct_near_field(
     r_zagl = release.altitude if isinstance(release, PointRelease) else None
 
     p = particles.copy()
-    p["foot_no_hnf_dilution"] = p["foot"]
+    p["foot_no_hnf_dilution"] = p["flux_sensitivity"]
 
     abs_time_s = np.abs(p["age"])
-    # STILT-R's plume growth takes samt in minutes.
+    # STILT-R's plume growth takes surface_layer_time in minutes.
     p["sigma"] = (
-        p["samt"]
+        p["surface_layer_time"]
         / 60
         * np.sqrt(2)
-        * p["sigw"]
+        * p["vertical_wind_std"]
         * np.sqrt(
-            p["tlgr"] * abs_time_s
-            + p["tlgr"] ** 2 * np.exp(-abs_time_s / p["tlgr"])
+            p["lagrangian_timescale"] * abs_time_s
+            + p["lagrangian_timescale"] ** 2
+            * np.exp(-abs_time_s / p["lagrangian_timescale"])
             - 1
         )
     )
-    p["pbl_mixing"] = _mixing_depth(p["mlht"], footprint_depth)
+    p["pbl_mixing"] = _mixing_depth(p["mixed_layer_height"], footprint_depth)
 
     start_h = p["release_height"] if "release_height" in p.columns else r_zagl
     if start_h is None:
@@ -317,7 +333,7 @@ def correct_near_field(
             "add release_height first (add_release_heights)."
         )
     if release.altitude_ref == "msl":
-        # mlht and footprint_depth are heights above ground, so the plume is too.
+        # mixed_layer_height and footprint_depth are heights above ground, so the plume is too.
         start_h = _above_ground(p, pd.Series(start_h, index=p.index, dtype=float))
     # The plume grows outward from the release point, so the cumsum must walk
     # each particle track in order of elapsed time since release. That is
@@ -329,10 +345,10 @@ def correct_near_field(
         .cumsum()
         .reindex(p.index)
     )
-    p["foot"] = np.where(
+    p["flux_sensitivity"] = np.where(
         p["plume"] < p["pbl_mixing"],
-        _MOLAR_MASS_DRY_AIR / (p["plume"] * p["dens"]) * p["samt"],
-        p["foot"],
+        _MOLAR_MASS_DRY_AIR / (p["plume"] * p["density"]) * p["surface_layer_time"],
+        p["flux_sensitivity"],
     )
     return p.drop(columns=["sigma", "pbl_mixing", "plume", "elapsed"])
 
@@ -343,12 +359,12 @@ def _near_field(
     """
     Return *particles* with the near-field correction, or as they are when they lack its columns.
 
-    A transport model that writes no ``dens``, ``samt``, ``sigw``,
-    ``tlgr``, or ``mlht`` (or no ``zsfc``, for a release above sea level)
+    A transport model that writes no ``density``, ``surface_layer_time``, ``vertical_wind_std``,
+    ``lagrangian_timescale``, or ``mixed_layer_height`` (or no ``terrain_height``, for a release above sea level)
     gets no correction, and a warning says so.
     """
     needed = set(HNF_PLUME_COLUMNS) | (
-        {"zsfc"} if release.altitude_ref == "msl" else set()
+        {"terrain_height"} if release.altitude_ref == "msl" else set()
     )
     missing = sorted(needed - set(particles.columns))
     if missing:
@@ -368,10 +384,10 @@ def _weighted(
     directory: str | Path | None = None,
 ) -> pd.DataFrame:
     """
-    Return the particles with *transforms* applied and ``foot`` multiplied by their ``weight``.
+    Return the particles with *transforms* applied and ``flux_sensitivity`` multiplied by their ``weight``.
 
     A transform multiplies the ``weight`` column (:mod:`runtraj.transforms`);
-    the footprint is gridded from ``foot``, so the two meet here. Returns
+    the footprint is gridded from ``flux_sensitivity``, so the two meet here. Returns
     ``particles`` itself when there are no transforms.
     """
     transforms = list(transforms)
@@ -379,7 +395,7 @@ def _weighted(
         return particles
     out = apply_transforms(particles, transforms, release, directory)
     if WEIGHT in out.columns:
-        out = out.assign(foot=out["foot"] * out[WEIGHT])
+        out = out.assign(flux_sensitivity=out["flux_sensitivity"] * out[WEIGHT])
     return out
 
 
@@ -392,14 +408,14 @@ def footprint_particles(
     variant: Variant | None = None,
 ) -> pd.DataFrame:
     """
-    Return the particles a footprint under *config* is made from, with the ``foot`` it uses.
+    Return the particles a footprint under *config* is made from, with the ``flux_sensitivity`` it uses.
 
-    The particles are returned as they are when they have ``foot`` and
-    ``pbl_height`` is unset: the transport model's own ``foot``, such as
-    HYSPLIT's. Otherwise PYSTILT computes ``foot`` with ``footprint_depth``,
+    The particles are returned as they are when they have ``flux_sensitivity`` and
+    ``pbl_height`` is unset: the transport model's own ``flux_sensitivity``, such as
+    HYSPLIT's. Otherwise PYSTILT computes ``flux_sensitivity`` with ``footprint_depth``,
     ``pbl_height`` and ``pbl_height_min`` (:func:`stilt.footprint.add_foot`),
     in place of the model's, and returns a copy with it. The particles
-    passed in are not changed, and the computed ``foot`` is stored
+    passed in are not changed, and the computed ``flux_sensitivity`` is stored
     nowhere: each footprint computes it again.
 
     Parameters
@@ -411,11 +427,11 @@ def footprint_particles(
     met_files : iterable of path-like
         The met files the run read, which a particle file records
         (:func:`runtraj.particles.particles_metadata`). They are read only
-        when ``foot`` is computed, and must still be at those paths then.
+        when ``flux_sensitivity`` is computed, and must still be at those paths then.
     z_top : float, optional
         The top of the run's domain, HYSPLIT's ``z_top``, which
         ``pbl_height: richardson`` reads.
-    variant : runtraj.config.Variant, optional
+    variant : runtraj.variant.Variant, optional
         The variant that made the particles, such as ``sim.variant``. Its
         met opens its files in the format its transport model reads
         (:meth:`runtraj.models.MetConfig.open`), around the particles. Without it
@@ -425,12 +441,12 @@ def footprint_particles(
     Returns
     -------
     pandas.DataFrame
-        The particles, with ``foot``.
+        The particles, with ``flux_sensitivity``.
 
     Raises
     ------
     FileNotFoundError
-        If ``foot`` is computed and the run named no met files, or one of
+        If ``flux_sensitivity`` is computed and the run named no met files, or one of
         them is no longer there.
 
     Examples
@@ -450,19 +466,19 @@ def footprint_particles(
     files = [Path(f) for f in met_files]
     if not files:
         raise FileNotFoundError(
-            "The footprint needs a foot computed by PYSTILT, from the met "
+            "The footprint needs a flux_sensitivity computed by PYSTILT, from the met "
             "files the run read, and the run named none."
         )
     gone = [f for f in files if not f.exists()]
     if gone:
         raise FileNotFoundError(
-            f"The footprint needs a foot computed by PYSTILT from the met files "
+            f"The footprint needs a flux_sensitivity computed by PYSTILT from the met files "
             f"the run read, and {gone[0]} is not there any more"
             f"{f' (nor {len(gone) - 1} more)' if len(gone) > 1 else ''}. Put the "
             "met files back where the run read them."
         )
-    had_foot = "foot" in particles.columns
-    out = particles.drop(columns="foot") if had_foot else particles
+    had_foot = "flux_sensitivity" in particles.columns
+    out = particles.drop(columns="flux_sensitivity") if had_foot else particles
     met = (
         files
         if variant is None
@@ -477,10 +493,10 @@ def footprint_particles(
         z_top=z_top,
     )
     logger.info(
-        "foot computed by PYSTILT from %s and the air below it in the met files "
+        "flux_sensitivity computed by PYSTILT from %s and the air below it in the met files "
         "(stilt.footprint.add_foot)%s",
         _mixed_layer(particles, config),
-        " in place of the model's foot" if had_foot else "",
+        " in place of the model's flux_sensitivity" if had_foot else "",
     )
     return out
 
@@ -520,10 +536,10 @@ def _to_180(lon: np.ndarray) -> np.ndarray:
 
 
 def _mixed_layer(particles: pd.DataFrame, config: FootprintConfig) -> str:
-    """Say where the mixed-layer height of a ``foot`` PYSTILT computes comes from."""
+    """Say where the mixed-layer height of a ``flux_sensitivity`` PYSTILT computes comes from."""
     pbl_height = config.pbl_height
-    if pbl_height is None and "mlht" in particles.columns:
-        return "the model's mlht"
+    if pbl_height is None and "mixed_layer_height" in particles.columns:
+        return "the model's mixed_layer_height"
     if pbl_height is None or pbl_height == "met":
         found = "the met's PBLH"
     elif pbl_height == "richardson":
@@ -545,10 +561,10 @@ def stored_particles(
     variant: Variant | None = None,
 ) -> pd.DataFrame:
     """
-    Return particles read from the file at *path* with the ``foot`` a footprint under *config* uses (:func:`footprint_particles`).
+    Return particles read from the file at *path* with the ``flux_sensitivity`` a footprint under *config* uses (:func:`footprint_particles`).
 
     The met files are read from the particle file's metadata only when
-    ``foot`` is computed. For that, particles without ``time`` (the run's
+    ``flux_sensitivity`` is computed. For that, particles without ``time`` (the run's
     own, in memory) get it from *start*, the release time, and lose it
     again. *variant*, the variant that made the particles, says how its
     transport model opens the met files (:func:`footprint_particles`).
@@ -556,7 +572,7 @@ def stored_particles(
     Raises
     ------
     ValueError
-        If ``foot`` is computed, *variant* is not given, and the particle
+        If ``flux_sensitivity`` is computed, *variant* is not given, and the particle
         file's transport model reads met that is not in ARL files.
     """
     if not _computes_foot(particles, config):
@@ -595,7 +611,7 @@ def _refuse_own_met(model: str, path: Path | UPath) -> None:
 
 
 def simulation_particles(sim: Simulation, config: FootprintConfig) -> pd.DataFrame:
-    """Return a simulation's particles with the ``foot`` a footprint under *config* uses (:func:`stored_particles`)."""
+    """Return a simulation's particles with the ``flux_sensitivity`` a footprint under *config* uses (:func:`stored_particles`)."""
     return stored_particles(
         sim.particles,
         config,
@@ -610,7 +626,7 @@ def variant_footprint(variant: Variant) -> FootprintConfig:
     """
     Return *variant*'s footprint settings, or the defaults when it has no footprint.
 
-    The defaults get the depth of the transport model's own ``foot``, as
+    The defaults get the depth of the transport model's own ``flux_sensitivity``, as
     :meth:`stilt.footprint.FootprintStage.resolve` gives it (:func:`model_foot_depth`), so a
     footprint made from particles of a variant without one corrects the
     near field as its run would.
@@ -624,19 +640,19 @@ def variant_footprint(variant: Variant) -> FootprintConfig:
 
 
 def _computes_foot(particles: pd.DataFrame, config: FootprintConfig) -> bool:
-    """Whether a footprint under *config* is made from a ``foot`` PYSTILT computes: ``pbl_height`` is set, or *particles* have none."""
-    return config.pbl_height is not None or "foot" not in particles.columns
+    """Whether a footprint under *config* is made from a ``flux_sensitivity`` PYSTILT computes: ``pbl_height`` is set, or *particles* have none."""
+    return config.pbl_height is not None or "flux_sensitivity" not in particles.columns
 
 
 def model_foot_depth(
     config: FootprintConfig, model_settings: Mapping[str, Any]
 ) -> float | None:
     """
-    Return the depth the transport model made its ``foot`` with when the footprint uses that ``foot``, else ``None``.
+    Return the depth the transport model made its ``flux_sensitivity`` with when the footprint uses it, else ``None``.
 
     The depth is HYSPLIT's ``veght``. A model that records none, or that is
     not asked for ``foot`` (HYSPLIT's ``varsiwant``), or ``pbl_height``
-    set, gives ``None``: then PYSTILT computes ``foot`` with
+    set, gives ``None``: then PYSTILT computes ``flux_sensitivity`` with
     ``footprint_depth``.
     """
     depth = model_settings.get("veght")

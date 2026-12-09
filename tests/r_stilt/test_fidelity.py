@@ -31,7 +31,8 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
-from runtraj.models.hysplit.driver import find_hycs_std, setup_seed
+from runtraj.models.hysplit.build import find_hycs_std
+from runtraj.models.hysplit.driver import setup_seed
 
 from ..fixtures.r_stilt_reference import (
     ALL_SCENARIOS,
@@ -195,7 +196,7 @@ def _trajectory_compare_columns(scenario: ReferenceScenario) -> tuple[str, ...]:
         # raw HYSPLIT trajectory and uncorrected foot still match exactly, but
         # HNF-corrected foot intentionally differs because PYSTILT maps
         # particles to their actual multipoint release altitudes.
-        return tuple(c for c in scenario.compare_columns if c != "foot")
+        return tuple(c for c in scenario.compare_columns if c != "flux_sensitivity")
     if scenario.altitude_ref == "msl" and scenario.hnf_plume:
         # STILT-R starts the near-field plume at the release's height as
         # given, here above sea level, so over WBB's 1330 m of terrain its
@@ -203,14 +204,14 @@ def _trajectory_compare_columns(scenario: ReferenceScenario) -> tuple[str, ...]:
         # so its corrected foot intentionally differs; the uncorrected
         # foot_no_hnf_dilution still matches.
         # test_msl_hnf_foot_intentionally_differs_from_r pins the gap.
-        return tuple(c for c in scenario.compare_columns if c != "foot")
+        return tuple(c for c in scenario.compare_columns if c != "flux_sensitivity")
     if scenario.release_type == "column" and scenario.hnf_plume:
         # runtraj gives a column's particle k slab k of the slabs
         # HYSPLIT releases in a step; STILT-R's xhgt cuts numpar slabs. The
         # near-field plume grows from those heights, so the corrected foot
         # differs by about 1e-3 (the parity page lists it);
         # foot_no_hnf_dilution still matches.
-        return tuple(c for c in scenario.compare_columns if c != "foot")
+        return tuple(c for c in scenario.compare_columns if c != "flux_sensitivity")
     return scenario.compare_columns
 
 
@@ -348,7 +349,7 @@ def test_msl_hnf_foot_intentionally_differs_from_r(
     s: ReferenceScenario = scenario_outputs["scenario"]
     _assert_hysplit_binary_matches_r(r_stilt_dir)
 
-    cols = ("particle", "age", "foot", "foot_no_hnf_dilution")
+    cols = ("particle", "age", "flux_sensitivity", "foot_no_hnf_dilution")
     py = _sorted_trajectory(pd.read_parquet(scenario_outputs["traj_hnf"]), cols)
     r = _sorted_trajectory(scenario_outputs["r_traj"], cols)
 
@@ -360,7 +361,10 @@ def test_msl_hnf_foot_intentionally_differs_from_r(
         err_msg=f"[{s.name}] uncorrected foot should still match STILT-R.",
     )
     first_hour = (py["age"].abs() <= 3600).to_numpy()
-    assert py["foot"][first_hour].sum() > r["foot"][first_hour].sum(), (
+    assert (
+        py["flux_sensitivity"][first_hour].sum()
+        > r["flux_sensitivity"][first_hour].sum()
+    ), (
         f"[{s.name}] PYSTILT's near-field correction of an MSL release no "
         "longer raises the first hour's foot above STILT-R's."
     )

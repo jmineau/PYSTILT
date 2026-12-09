@@ -4,11 +4,11 @@ import pandas as pd
 import pytest
 import xarray as xr
 from arlmet.vertical import G
-from runtraj.config import Variant
 from runtraj.models.hysplit import HysplitMetConfig
 from runtraj.output import Output
 from runtraj.particles import particles_metadata
 from runtraj.transforms import FirstOrderLifetime, transform_kind, weigh
+from runtraj.variant import Variant
 
 from stilt import Simulation
 from stilt.footprint.config import FootprintConfig
@@ -58,7 +58,7 @@ def _trajectories(release, params, foot: float = 1e-5) -> pd.DataFrame:
             "lon": [-111.9],
             "lat": [40.7],
             "zagl": [10.0],
-            "foot": [foot],
+            "flux_sensitivity": [foot],
         }
     )
     return finished(particles, release)
@@ -67,7 +67,7 @@ def _trajectories(release, params, foot: float = 1e-5) -> pd.DataFrame:
 def _write_particles(sim: Simulation) -> pd.DataFrame:
     """Put particles for *sim* in the output directory and return them."""
     particles = _trajectories(sim.release, sim.variant.transport)
-    sim.output.write_particles(sim.variant, sim.release, particles, [])
+    sim.output.write_result(sim.variant, sim.release, particles, [])
     return particles
 
 
@@ -371,7 +371,7 @@ def test_calc_footprint_uses_the_release_kernel_from_a_project_table(
     with_height["release_height"] = (
         10.0  # the kernel weights particles by release height
     )
-    sim.output.write_particles(sim.variant, point_release, with_height, [])
+    sim.output.write_result(sim.variant, point_release, with_height, [])
     plain = _sim(tmp_path, point_release, footprint=FOOT, variant="plain")
 
     weighted = sim.calc_footprint()  # the table is found in sim.directory
@@ -437,7 +437,7 @@ def test_enhancement_uses_the_foot_the_footprint_uses(
     import stilt.footprint.foot as foot_module
 
     def sample_met(particles, met, columns, *, z_top):  # air of 1 kg m-3
-        return particles.assign(pres=1000.0 - G / 100 * particles["zagl"])
+        return particles.assign(pressure=1000.0 - G / 100 * particles["zagl"])
 
     monkeypatch.setattr(foot_module, "sample_met", sample_met)
     config = FOOT.model_copy(
@@ -451,13 +451,13 @@ def test_enhancement_uses_the_foot_the_footprint_uses(
             "lon": -111.9,
             "lat": 40.7,
             "zagl": 50.0,
-            "mlht": 1000.0,
-            "foot": 0.02897 * 60 / 500,
+            "mixed_layer_height": 1000.0,
+            "flux_sensitivity": 0.02897 * 60 / 500,
         }
     )
     met_file = tmp_path / "met.arl"
     met_file.touch()
-    sim.output.write_particles(
+    sim.output.write_result(
         sim.variant, sim.release, finished(particles, sim.release), [met_file]
     )
     lons, lats = GRID.axes
@@ -479,6 +479,6 @@ def test_enhancement_uses_the_foot_the_footprint_uses(
     # sim._footprint_particles is the table the footprint grids: its foot and
     # its mlht (pbl_height's 200 m, which the near-field correction reads).
     used = sim._footprint_particles
-    assert (used["mlht"] == 200.0).all()
-    assert (sim.particles["mlht"] == 1000.0).all()
+    assert (used["mixed_layer_height"] == 200.0).all()
+    assert (sim.particles["mixed_layer_height"] == 1000.0).all()
     np.testing.assert_allclose(used.stilt.enhancement(flux).mean(), got.mean())

@@ -35,12 +35,12 @@ from ..fixtures.particles import finished, particles_basic
 
 def _in_seconds(particles: pd.DataFrame) -> pd.DataFrame:
     """
-    Return a table of this file as a particle table, ``age`` and ``samt`` in seconds.
+    Return a table of this file as a particle table, ``age`` and ``surface_layer_time`` in seconds.
 
     The tables here are in minutes, STILT-R's unit and the one the private
     helpers tested here work in.
     """
-    times = [c for c in ("age", "samt") if c in particles.columns]
+    times = [c for c in ("age", "surface_layer_time") if c in particles.columns]
     return particles.assign(**{c: particles[c] * 60 for c in times})
 
 
@@ -61,7 +61,7 @@ def _particles_in_domain(n: int = 30, seed: int = 42) -> pd.DataFrame:
             "lon": rng.uniform(-113.9, -113.1, n * 2),
             "lat": rng.uniform(39.1, 39.9, n * 2),
             "zagl": rng.uniform(5, 100, n * 2),
-            "foot": rng.uniform(1e-6, 1e-4, n * 2),
+            "flux_sensitivity": rng.uniform(1e-6, 1e-4, n * 2),
         }
     )
 
@@ -88,7 +88,7 @@ def _interior_particles(n: int = 40, seed: int = 55) -> pd.DataFrame:
             "lon": rng.uniform(-113.8, -113.2, n),
             "lat": rng.uniform(39.2, 39.8, n),
             "zagl": [5.0] * n,
-            "foot": rng.uniform(1e-5, 1e-4, n),
+            "flux_sensitivity": rng.uniform(1e-5, 1e-4, n),
         }
     )
 
@@ -107,7 +107,7 @@ def _first_hour_particles(n: int = 20, seed: int = 0) -> pd.DataFrame:
             "lon": rng.uniform(-112.2, -111.7, 3 * n),
             "lat": rng.uniform(40.6, 40.9, 3 * n),
             "zagl": rng.uniform(5, 100, 3 * n),
-            "foot": rng.uniform(0.0, 1e-3, 3 * n),
+            "flux_sensitivity": rng.uniform(0.0, 1e-3, 3 * n),
         }
     )
 
@@ -151,7 +151,7 @@ def _particles_every_ten_minutes(n: int = 20, seed: int = 3) -> pd.DataFrame:
             "lon": rng.uniform(-113.9, -113.1, len(ages) * n),
             "lat": rng.uniform(39.1, 39.9, len(ages) * n),
             "zagl": rng.uniform(5, 100, len(ages) * n),
-            "foot": rng.uniform(1e-6, 1e-4, len(ages) * n),
+            "flux_sensitivity": rng.uniform(1e-6, 1e-4, len(ages) * n),
         }
     )
 
@@ -352,8 +352,8 @@ def test_calc_footprint_interpolates_a_full_particle_table():
             "lon": -112.5 + 0.05 * np.abs(age),
             "lat": 40.505,
             "zagl": 5.0,
-            "mlht": 500.0,
-            "foot": 1e-3,
+            "mixed_layer_height": 500.0,
+            "flux_sensitivity": 1e-3,
         }
     )
     release = PointRelease(
@@ -368,7 +368,9 @@ def test_calc_footprint_interpolates_a_full_particle_table():
     # not only the cells of its whole-minute steps.
     crossed = row.sel(lon=slice(-112.45, -112.0)).to_numpy()
     assert (crossed > 0).all()
-    assert float(foot.sum()) == pytest.approx(float(particles["foot"].sum()))
+    assert float(foot.sum()) == pytest.approx(
+        float(particles["flux_sensitivity"].sum())
+    )
 
 
 def test_interpolate_early_timesteps_preserves_window_foot_sums():
@@ -378,14 +380,18 @@ def test_interpolate_early_timesteps_preserves_window_foot_sums():
             "particle": [1, 1, 1, 2, 2, 2],
             "lon": [-113.0, -114.0, -115.0, -112.0, -113.5, -115.0],
             "lat": [39.0, 40.0, 41.0, 39.5, 40.5, 41.5],
-            "foot": [1.0, 2.0, 4.0, 3.0, 5.0, 7.0],
+            "flux_sensitivity": [1.0, 2.0, 4.0, 3.0, 5.0, 7.0],
         }
     )
     original_atime = np.abs(particles["age"])
     original_sums = [
-        particles.loc[original_atime <= 10, "foot"].sum(),
-        particles.loc[(original_atime > 10) & (original_atime <= 20), "foot"].sum(),
-        particles.loc[(original_atime > 20) & (original_atime <= 100), "foot"].sum(),
+        particles.loc[original_atime <= 10, "flux_sensitivity"].sum(),
+        particles.loc[
+            (original_atime > 10) & (original_atime <= 20), "flux_sensitivity"
+        ].sum(),
+        particles.loc[
+            (original_atime > 20) & (original_atime <= 100), "flux_sensitivity"
+        ].sum(),
     ]
 
     interpolated = _interpolate_early_timesteps(
@@ -395,12 +401,12 @@ def test_interpolate_early_timesteps_preserves_window_foot_sums():
     assert len(interpolated) > len(particles)
     atime = np.abs(interpolated["age"])
     interpolated_sums = [
-        interpolated.loc[atime <= 10, "foot"].sum(),
-        interpolated.loc[(atime > 10) & (atime <= 20), "foot"].sum(),
-        interpolated.loc[(atime > 20) & (atime <= 100), "foot"].sum(),
+        interpolated.loc[atime <= 10, "flux_sensitivity"].sum(),
+        interpolated.loc[(atime > 10) & (atime <= 20), "flux_sensitivity"].sum(),
+        interpolated.loc[(atime > 20) & (atime <= 100), "flux_sensitivity"].sum(),
     ]
     assert interpolated_sums == pytest.approx(original_sums)
-    assert interpolated[["lon", "lat", "foot"]].isna().sum().sum() == 0
+    assert interpolated[["lon", "lat", "flux_sensitivity"]].isna().sum().sum() == 0
 
 
 def test_interpolate_early_timesteps_matches_r_na_omit_with_extra_columns():
@@ -411,7 +417,7 @@ def test_interpolate_early_timesteps_matches_r_na_omit_with_extra_columns():
             "lon": [-113.0, -114.0, -115.0, -112.0, -113.5, -115.0],
             "lat": [39.0, 40.0, 41.0, 39.5, 40.5, 41.5],
             "zagl": [5.0, 6.0, 7.0, 5.0, 6.0, 7.0],
-            "foot": [1.0, 2.0, 4.0, 3.0, 5.0, 7.0],
+            "flux_sensitivity": [1.0, 2.0, 4.0, 3.0, 5.0, 7.0],
         }
     )
 
@@ -444,7 +450,7 @@ def _northward_particles(n: int = 100, seed: int = 1) -> pd.DataFrame:
                     "age": ages,
                     "lon": -112.0 + 0.0005 * rng.normal(),
                     "lat": 40.5 + speed * np.abs(ages),
-                    "foot": 1e-3,
+                    "flux_sensitivity": 1e-3,
                 }
             )
         )
@@ -575,7 +581,7 @@ def test_calc_footprint_linearity_in_foot_values(point_release):
     foot_1x = _interior_footprint(particles, point_release, smooth_factor=1.0)
 
     particles_2x = particles.copy()
-    particles_2x["foot"] = particles_2x["foot"] * 2.0
+    particles_2x["flux_sensitivity"] = particles_2x["flux_sensitivity"] * 2.0
     foot_2x = _interior_footprint(particles_2x, point_release, smooth_factor=1.0)
 
     np.testing.assert_allclose(
@@ -601,7 +607,7 @@ def test_calc_footprint_total_equals_normalized_input_sum_at_zero_smooth(
     n = particles["particle"].nunique()
     foot = _interior_footprint(particles, point_release, smooth_factor=0.0)
 
-    expected = float(particles["foot"].sum()) / n
+    expected = float(particles["flux_sensitivity"].sum()) / n
     assert float(foot.values.sum()) == pytest.approx(expected, rel=1e-10)
 
 
@@ -666,7 +672,7 @@ def test_calc_footprint_smooth_zero_assigns_exact_cells(point_release):
             "lon": [-113.85] * n,
             "lat": [39.05] * n,
             "zagl": [5.0] * n,
-            "foot": [foot_val] * n,
+            "flux_sensitivity": [foot_val] * n,
         }
     )
 
@@ -721,7 +727,7 @@ def test_concentration_reconstruction_from_known_footprint(point_release):
             "lon": [-113.85] * n_a + [-113.35] * n_b,
             "lat": [39.05] * n_a + [39.55] * n_b,
             "zagl": [5.0] * n_total,
-            "foot": [foot_a] * n_a + [foot_b] * n_b,
+            "flux_sensitivity": [foot_a] * n_a + [foot_b] * n_b,
         }
     )
 
@@ -817,7 +823,7 @@ def test_compute_kernel_bandwidths_single_particle_returns_zero_sigma():
             "age": [-1.0, -2.0],
             "lon": [-112.0, -112.0],
             "lat": [40.5, 40.5],
-            "foot": [1e-3, 1e-3],
+            "flux_sensitivity": [1e-3, 1e-3],
         }
     )
     kernel_df, w = _compute_kernel_bandwidths(p, smooth_factor=1.0)
@@ -834,7 +840,7 @@ def test_compute_kernel_bandwidths_two_coincident_particles_returns_zero_sigma()
             "age": [-1.0, -2.0, -1.0, -2.0],
             "lon": [-112.0] * 4,
             "lat": [40.5] * 4,
-            "foot": [1e-3] * 4,
+            "flux_sensitivity": [1e-3] * 4,
         }
     )
     kernel_df, w = _compute_kernel_bandwidths(p, smooth_factor=1.0)
@@ -858,7 +864,7 @@ def _spread_particles(n: int = 300, seed: int = 7) -> pd.DataFrame:
             "lon": np.concatenate([np.full(n, -112.0), rng.normal(-112.0, 0.03, n)]),
             "lat": np.concatenate([np.full(n, 40.5), rng.normal(40.5, 0.03, n)]),
             "zagl": np.full(2 * n, 5.0),
-            "foot": np.repeat([0.0, 1e-3], n),
+            "flux_sensitivity": np.repeat([0.0, 1e-3], n),
         }
     )
 
@@ -1008,7 +1014,7 @@ def _drifting_cloud(n_steps: int, deg_per_hour: float) -> pd.DataFrame:
                     "lon": ((lon + 180.0) % 360.0) - 180.0,
                     "lat": _UTAH[1] + spread * dlat,
                     "zagl": 5.0,
-                    "foot": 1e-3,
+                    "flux_sensitivity": 1e-3,
                 }
             )
         )
@@ -1107,7 +1113,7 @@ def _tropical_run(far_lon: float = 20.0) -> pd.DataFrame:
                 "lon": rng.normal(lon, sd, n),
                 "lat": rng.normal(lat, sd, n),
                 "zagl": 10.0,
-                "foot": foot,
+                "flux_sensitivity": foot,
             }
         )
 
@@ -1227,7 +1233,7 @@ def _cloud_from(
             "lon": ((lon + 180.0) % 360.0) - 180.0,
             "lat": np.r_[np.full(n, 40.77), lat0 + dlat],
             "zagl": 5.0,
-            "foot": np.repeat([0.0, 1e-3], n),
+            "flux_sensitivity": np.repeat([0.0, 1e-3], n),
         }
     )
     return p
@@ -1463,7 +1469,7 @@ def _edge_cloud(lon0: float, sd_lon: float = 0.03) -> pd.DataFrame:
             "lon": ((lon + 180.0) % 360.0) - 180.0,
             "lat": np.concatenate([np.full(n, 50.0), rng.normal(50.0, 0.3, n)]),
             "zagl": np.full(2 * n, 5.0),
-            "foot": np.repeat([0.0, 1e-3], n),
+            "flux_sensitivity": np.repeat([0.0, 1e-3], n),
         }
     )
 
@@ -1646,7 +1652,7 @@ def _crossing_cloud(lon0: float, n: int = 40) -> pd.DataFrame:
                     "lon": ((lon + 180.0) % 360.0) - 180.0,
                     "lat": 50.0 + 0.001 * np.arange(100),
                     "zagl": 5.0,
-                    "foot": 1e-5,
+                    "flux_sensitivity": 1e-5,
                 }
             )
         )
@@ -1732,7 +1738,7 @@ def test_early_step_across_180_is_measured_the_short_way_round():
             "age": [-1.0, -2.0, -3.0] * 2,
             "lon": [179.998, -179.999, -179.996, 179.997, -180.0, -179.997],
             "lat": [50.0] * 6,
-            "foot": [1e-5] * 6,
+            "flux_sensitivity": [1e-5] * 6,
         }
     )
     assert not _interpolates(p, xres=0.01, yres=0.01)
@@ -1897,12 +1903,12 @@ def _near_field_particles() -> pd.DataFrame:
             "lon": [-111.85, -111.86, -111.85, -111.84],
             "lat": [40.77, 40.77, 40.77, 40.78],
             "zagl": [5.0, 20.0, 5.0, 30.0],
-            "foot": [1e-3, 1e-3, 1e-3, 1e-3],
-            "dens": 1.2,
-            "samt": 1.0,
-            "sigw": 0.1,
-            "tlgr": 10.0,
-            "mlht": 500.0,
+            "flux_sensitivity": [1e-3, 1e-3, 1e-3, 1e-3],
+            "density": 1.2,
+            "surface_layer_time": 1.0,
+            "vertical_wind_std": 0.1,
+            "lagrangian_timescale": 10.0,
+            "mixed_layer_height": 500.0,
         }
     )
 
@@ -1977,10 +1983,10 @@ def test_calc_footprint_skips_the_near_field_correction_without_its_columns(capl
         particles, release, _NEAR_GRID, smooth_factor=0, hnf_plume=False
     )
     corrected = calc_footprint(
-        particles.assign(zsfc=1300.0), release, _NEAR_GRID, smooth_factor=0
+        particles.assign(terrain_height=1300.0), release, _NEAR_GRID, smooth_factor=0
     )
 
-    assert "near-field correction skipped: no zsfc" in caplog.text
+    assert "near-field correction skipped: no terrain_height" in caplog.text
     np.testing.assert_array_equal(skipped.to_numpy(), plain.to_numpy())
     assert float(corrected.sum()) != pytest.approx(float(plain.sum()))
 
@@ -2004,7 +2010,7 @@ def _walk(release, n: int = 10, steps: int = 36, seed: int = 0) -> pd.DataFrame:
                 "lon": release.longitude + np.cumsum(rng.normal(-0.004, 0.01, steps)),
                 "lat": release.latitude + np.cumsum(rng.normal(0.002, 0.01, steps)),
                 "zagl": 10.0,
-                "foot": rng.uniform(0.0, 0.01, steps),
+                "flux_sensitivity": rng.uniform(0.0, 0.01, steps),
             }
         )
         for k in range(1, n + 1)
@@ -2075,12 +2081,12 @@ def test_calc_footprint_takes_particles_far_out_late_in_the_run(point_release):
 
 def test_calc_footprint_refuses_an_infinite_foot(point_release):
     walk = _walk(point_release)
-    walk.loc[5, "foot"] = np.inf
-    with pytest.raises(ValueError, match="foot is infinite on 1 of 360"):
+    walk.loc[5, "flux_sensitivity"] = np.inf
+    with pytest.raises(ValueError, match="flux_sensitivity is infinite on 1 of 360"):
         calc_footprint(walk, point_release, _WALK_GRID)
 
 
-@pytest.mark.parametrize("column", ["foot", "lon"])
+@pytest.mark.parametrize("column", ["flux_sensitivity", "lon"])
 def test_calc_footprint_warns_of_rows_with_missing_values(point_release, column):
     """Rows with no foot or position are left out, and a warning counts them."""
     walk = _walk(point_release)
@@ -2094,8 +2100,11 @@ def test_calc_footprint_warns_of_rows_with_missing_values(point_release, column)
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"foot": -0.001}, "No particle row has a positive foot"),
-        ({"foot": 0.0}, "No particle row has a positive foot"),
+        (
+            {"flux_sensitivity": -0.001},
+            "No particle row has a positive flux_sensitivity",
+        ),
+        ({"flux_sensitivity": 0.0}, "No particle row has a positive flux_sensitivity"),
     ],
 )
 def test_an_empty_footprint_names_its_cause(point_release, change, message):
@@ -2121,10 +2130,14 @@ def test_calc_footprint_reads_times_with_a_time_zone_or_none(point_release):
 
 
 def test_an_empty_footprint_of_rows_with_no_foot_says_so(point_release):
-    walk = _walk(point_release).assign(foot=np.nan)
+    walk = _walk(point_release).assign(flux_sensitivity=np.nan)
     with (
-        pytest.warns(UserWarning, match="360 of 360 particle rows have no foot"),
-        pytest.raises(EmptyFootprint, match="No particle row has a positive foot"),
+        pytest.warns(
+            UserWarning, match="360 of 360 particle rows have no flux_sensitivity"
+        ),
+        pytest.raises(
+            EmptyFootprint, match="No particle row has a positive flux_sensitivity"
+        ),
     ):
         calc_footprint(walk, point_release, _WALK_GRID)
 
@@ -2143,7 +2156,7 @@ def test_a_forward_run_keeps_the_row_at_the_end_of_a_layer_in_it():
             "lon": -111.85 + rng.normal(0, 0.05, n * minutes.size),
             "lat": 40.77 + rng.normal(0, 0.05, n * minutes.size),
             "zagl": 10.0,
-            "foot": 0.01,
+            "flux_sensitivity": 0.01,
         }
     )
     grid = Grid(xmin=-113, xmax=-110.5, ymin=40, ymax=42, xres=0.05, yres=0.05)
@@ -2180,7 +2193,7 @@ def test_calc_footprint_regenerates_a_footprint_on_a_new_grid():
             "lon": rng.uniform(-113.9, -113.1, n * 2),
             "lat": rng.uniform(39.1, 39.9, n * 2),
             "zagl": rng.uniform(5, 100, n * 2),
-            "foot": rng.uniform(0.0, 1e-3, n * 2),
+            "flux_sensitivity": rng.uniform(0.0, 1e-3, n * 2),
         }
     )
     release = PointRelease(
@@ -2207,5 +2220,5 @@ def test_a_footprint_needs_the_particle_columns(point_release):
     particles = pd.DataFrame(
         {"particle": [1], "age": [-1], "lon": [-112.0], "lat": [40.5], "zagl": [5.0]}
     )
-    with pytest.raises(ValueError, match="no 'foot' column"):
+    with pytest.raises(ValueError, match="no 'flux_sensitivity' column"):
         _calc_footprint(particles, point_release, grid)

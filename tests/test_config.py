@@ -587,7 +587,7 @@ def test_model_config_yaml_roundtrip_with_user_transform(tmp_path, grid):
     cfg.to_yaml(path)
 
     text = path.read_text()
-    assert f"kind: {SCALE_FOOT_KIND}" in text
+    assert f"class: {SCALE_FOOT_KIND}" in text
     assert "factor: 2.5" in text
 
     loaded = ProjectConfig.from_yaml(path)
@@ -723,7 +723,7 @@ def test_model_config_loads_footprint_transforms_from_yaml(tmp_path):
               - kind: pressure_weighting
               - kind: first_order_lifetime
                 lifetime_hours: 3.0
-              - kind: {SCALE_FOOT_KIND}
+              - class: {SCALE_FOOT_KIND}
                 factor: 0.5
         variants:
           hrrr: {{}}
@@ -767,7 +767,7 @@ def test_model_config_rejects_unimportable_transform_from_yaml(tmp_path):
               xres: 0.05
               yres: 0.05
             transforms:
-              - kind: no_such_pkg_for_stilt_tests.transforms.MyKernel
+              - class: no_such_pkg_for_stilt_tests.transforms.MyKernel
                 levels: [0.0, 1000.0]
         variants:
           hrrr: {{}}
@@ -775,7 +775,7 @@ def test_model_config_rejects_unimportable_transform_from_yaml(tmp_path):
     path = tmp_path / "config.yaml"
     path.write_text(yaml_text)
 
-    with pytest.raises(ImportError, match="could not be imported"):
+    with pytest.raises(ImportError, match="is not installed here"):
         ProjectConfig.from_yaml(path)
 
 

@@ -2,10 +2,11 @@
 
 import pytest
 import yaml
-from runtraj.config import ProjectConfig, Variant
+from runtraj.config import ProjectConfig
 from runtraj.identity import read_run_settings, settings_hash
 from runtraj.models.hysplit import HysplitMetConfig
 from runtraj.output import Output
+from runtraj.variant import Variant
 
 from stilt.footprint.io import store_empty_footprint
 from tests.fixtures.factories import blocks
@@ -81,7 +82,7 @@ def test_a_stored_setting_this_version_does_not_have_keeps_the_run_apart(
     A run made when the depth was a run setting is not taken for HYSPLIT's ``veght``.
 
     Dropping the setting would read a run made with ``footprint_depth: 0.3``,
-    or with a ``foot`` computed under ``pbl_height``, as one made with the
+    or with a ``flux_sensitivity`` computed under ``pbl_height``, as one made with the
     default ``veght: 0.5``, and a variant would find particles made otherwise.
     """
     variant = _variant(tmp_path, numpar=100)

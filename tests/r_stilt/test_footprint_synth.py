@@ -55,7 +55,11 @@ from ..fixtures.factories import projected_grid
 from ..fixtures.footprint_reference.make_reference import GRID as REFERENCE_GRID
 from ..fixtures.footprint_reference.make_reference import HERE as REFERENCE_DIR
 from ..fixtures.particles import point_at
-from ..fixtures.r_stilt_reference import stilt_r_bounds
+from ..fixtures.r_stilt_reference import (
+    PYSTILT_NAMES,
+    STILT_R_NAMES,
+    stilt_r_bounds,
+)
 
 # The fast half of fidelity: hand-built particles, no met and no HYSPLIT, so
 # `-m r_only` runs it anywhere R is installed.
@@ -86,24 +90,22 @@ _VEGHT = 0.5  # default STILT veght
 # ---------------------------------------------------------------------------
 
 
-#: PYSTILT's particle columns, by STILT-R's names. The tables here are built
-#: with STILT-R's names and units (minutes), which its helpers read; PYSTILT
-#: gets them renamed, with ``age`` and ``samt`` in seconds.
-_PY_NAMES = {"indx": "particle", "time": "age", "long": "lon", "lati": "lat"}
-_R_NAMES = {py: r for r, py in _PY_NAMES.items()}
+#: The tables here are built with STILT-R's names and units (minutes), which
+#: its helpers read; PYSTILT gets them renamed (``PYSTILT_NAMES``), with
+#: ``age`` and ``surface_layer_time`` in seconds.
 
 
 def _as_py(particles: pd.DataFrame) -> pd.DataFrame:
     """Return a STILT-R particle table with PYSTILT's column names and units."""
     minutes = [c for c in ("time", "samt") if c in particles.columns]
     return particles.assign(**{c: particles[c] * 60 for c in minutes}).rename(
-        columns=_PY_NAMES
+        columns=PYSTILT_NAMES
     )
 
 
 def _as_r(particles: pd.DataFrame) -> pd.DataFrame:
     """Return a PYSTILT particle table with STILT-R's column names."""
-    return particles.rename(columns=_R_NAMES)
+    return particles.rename(columns=STILT_R_NAMES)
 
 
 def _r_footprint(
@@ -308,7 +310,7 @@ def _py_footprint_stages(
     is_longlat = "+proj=longlat" in projection
 
     # The footprint's own steps, in minutes as STILT-R's.
-    p = particles.rename(columns=_PY_NAMES)
+    p = particles.rename(columns=PYSTILT_NAMES)
     time_sign = int(np.sign(p["age"].median()))
     if is_longlat:
         xmax = _east_edge(xmin, xmax)
@@ -382,7 +384,9 @@ def _py_footprint_stages(
         "grid_x": pd.DataFrame({"axis": "x", "value": glong}),
         "grid_y": pd.DataFrame({"axis": "y", "value": glati}),
         "kernel": kernel_out[["rtime", "varsum", "lati", "w"]].reset_index(drop=True),
-        "raster": raster.rename(columns={"age": "time"}).reset_index(drop=True),
+        "raster": raster.rename(
+            columns={"age": "time", "flux_sensitivity": "foot"}
+        ).reset_index(drop=True),
     }
 
 
@@ -942,11 +946,11 @@ def test_hnf_dilution_active(rscript, r_stilt_dir, tmp_path):
     r_result = _r_plume_dilution(tmp_path, rscript, r_stilt_dir, p, r_zagl=r_zagl)
 
     # Correction should have changed foot
-    assert not np.isclose(py_result["foot"].iloc[0], p["foot"].iloc[0], rtol=1e-3), (
-        "HNF correction was expected to modify foot but it did not"
-    )
+    assert not np.isclose(
+        py_result["flux_sensitivity"].iloc[0], p["foot"].iloc[0], rtol=1e-3
+    ), "HNF correction was expected to modify foot but it did not"
     np.testing.assert_allclose(
-        py_result["foot"].values,
+        py_result["flux_sensitivity"].values,
         r_result["foot"].values,
         rtol=1e-7,
         err_msg="[hnf_active] corrected foot disagrees between PYSTILT and STILT-R",
@@ -983,13 +987,13 @@ def test_hnf_dilution_inactive(rscript, r_stilt_dir, tmp_path):
 
     # Correction should NOT have changed foot
     np.testing.assert_allclose(
-        py_result["foot"].values,
+        py_result["flux_sensitivity"].values,
         p["foot"].values,
         rtol=1e-12,
         err_msg="[hnf_inactive] foot should be unchanged when plume >> mixing depth",
     )
     np.testing.assert_allclose(
-        py_result["foot"].values,
+        py_result["flux_sensitivity"].values,
         r_result["foot"].values,
         rtol=1e-7,
         err_msg="[hnf_inactive] foot disagrees between PYSTILT and STILT-R",
@@ -1027,7 +1031,9 @@ def test_hnf_dilution_forward_run(rscript, r_stilt_dir, tmp_path):
     r_result = _r_plume_dilution(tmp_path, rscript, r_stilt_dir, p, r_zagl=r_zagl)
 
     # STILT-R returns the rows sorted by particle age, PYSTILT in the order given
-    py_foot = pd.Series(py_result["foot"].values, index=p["time"].values).sort_index()
+    py_foot = pd.Series(
+        py_result["flux_sensitivity"].values, index=p["time"].values
+    ).sort_index()
     r_foot = pd.Series(r_result["foot"].values, index=r_result["time"].values)
     np.testing.assert_allclose(
         py_foot.values,
@@ -1055,12 +1061,14 @@ def test_hnf_dilution_veght_in_meters(rscript, r_stilt_dir, tmp_path):
     )
 
     np.testing.assert_allclose(
-        py_result["foot"].values,
+        py_result["flux_sensitivity"].values,
         r_result["foot"].values,
         rtol=1e-7,
         err_msg="[veght_meters] corrected foot disagrees between PYSTILT and STILT-R",
     )
-    corrected = ~np.isclose(py_result["foot"].values, p["foot"].values, rtol=1e-3)
+    corrected = ~np.isclose(
+        py_result["flux_sensitivity"].values, p["foot"].values, rtol=1e-3
+    )
     assert corrected.tolist() == [True, True, False]
 
 

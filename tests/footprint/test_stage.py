@@ -8,6 +8,7 @@ import json
 import pandas as pd
 import pytest
 from runtraj.identity import stage_hash
+from runtraj.particles import PARTICLE_SCHEMA
 from runtraj.stages import check_stage, get_stage
 
 from stilt.footprint import FootprintConfig, FootprintStage
@@ -242,7 +243,7 @@ def _rows(**columns) -> pd.DataFrame:
 
 def test_check_lists_the_releases_outside_the_grid():
     config = _resolve(FootprintConfig(grid=GRID), varsiwant=ALL_COLUMNS)
-    found = FootprintStage().check(config, _rows(), None)
+    found = FootprintStage().check(config, _rows(), None, tuple(PARTICLE_SCHEMA.names))
     assert found == [
         (
             "grid",
@@ -260,24 +261,38 @@ def test_check_lists_the_releases_outside_a_projected_grid():
         crs="EPSG:32612",
     )  # fmt: skip
     config = _resolve(FootprintConfig(grid=utm), varsiwant=ALL_COLUMNS)
-    found = FootprintStage().check(config, _rows(), None)
+    found = FootprintStage().check(config, _rows(), None, tuple(PARTICLE_SCHEMA.names))
     assert [(kind, release) for kind, release, _ in found] == [
         ("grid", "202407010000_-100_40.77_5")
     ]
     assert "(x 329000 to 543000, y 4427000 to 4652000 in EPSG:32612)" in found[0][2]
 
 
-def test_the_settings_say_what_needs_zsfc_above_sea_level():
-    assert FootprintConfig(grid=GRID).zsfc_reasons == [
-        "the near-field correction (hnf_plume) is skipped for them"
-    ]
-    assert FootprintConfig(grid=GRID, hnf_plume=False).zsfc_reasons == []
+def _terrain_height_messages(config: FootprintConfig, columns) -> list[str]:
+    """Return what the check says about ``terrain_height`` for one release above sea level."""
+    rows = _rows(altitude_ref=["msl", "agl"])
+    found = FootprintStage().check(config, rows, None, tuple(columns))
+    return [message for check, _, message in found if check == "terrain_height"]
+
+
+def test_the_check_says_what_needs_terrain_height_above_sea_level():
+    without = PARTICLE_SCHEMA.names
+    (message,) = _terrain_height_messages(FootprintConfig(grid=GRID), without)
+    assert "1 release is above sea level" in message
+    assert "the near-field correction (hnf_plume) is skipped for them" in message
+    assert (
+        _terrain_height_messages(FootprintConfig(grid=GRID, hnf_plume=False), without)
+        == []
+    )
     weighted = FootprintConfig(
         grid=GRID, hnf_plume=False, transforms=[{"kind": "pressure_weighting"}]
     )
-    assert weighted.zsfc_reasons == [
-        "the pressure_weighting transform fails their footprints"
-    ]
+    (message,) = _terrain_height_messages(weighted, without)
+    assert "the pressure_weighting transform fails their footprints" in message
+    with_it = [*without, "terrain_height"]
+    assert _terrain_height_messages(FootprintConfig(grid=GRID), with_it) == []
+    # No columns: the variant makes no particles, so the stage never runs.
+    assert _terrain_height_messages(FootprintConfig(grid=GRID), ()) == []
 
 
 class CoarseFootprint(FootprintStage):
@@ -376,9 +391,9 @@ def test_a_footprint_depth_unlike_veght_on_hysplits_foot_is_refused():
     with pytest.raises(
         ValueError,
         match=r"footprint_depth is 0.3, and the footprint is made from the hysplit "
-        r"model's own foot, which it made with veght 0.5. Set veght: 0.3 in the "
+        r"model's own flux_sensitivity, which it made with veght 0.5. Set veght: 0.3 in the "
         r"model's settings for that depth, or set pbl_height so that PYSTILT "
-        r"computes foot with footprint_depth.",
+        r"computes flux_sensitivity with footprint_depth.",
     ):
         _resolve(FootprintConfig(grid=GRID, footprint_depth=0.3), veght=0.5)
 

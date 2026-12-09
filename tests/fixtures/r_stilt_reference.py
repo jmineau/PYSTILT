@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 import pandas as pd
+from runtraj.models.hysplit.config import PARTICLE_COLUMNS
 
 # ---------------------------------------------------------------------------
 # Shared reference constants
@@ -52,10 +53,11 @@ REFERENCE_VARSIWANT = [
     "tlgr",
 ]
 
-#: STILT-R's names for the particle columns PYSTILT names otherwise.
-STILT_R_NAMES = {"particle": "indx", "age": "time", "lon": "long", "lat": "lati"}
-#: PYSTILT's names for STILT-R's particle columns.
-PYSTILT_NAMES = {r: py for py, r in STILT_R_NAMES.items()}
+#: PYSTILT's names for STILT-R's particle columns, which are HYSPLIT's codes:
+#: runtraj's names for them, the one map from STILT-R's tables to PYSTILT's.
+PYSTILT_NAMES = {r: py for r, py in PARTICLE_COLUMNS.items() if r != py}
+#: STILT-R's names for PYSTILT's particle columns.
+STILT_R_NAMES = {py: r for r, py in PYSTILT_NAMES.items()}
 #: Particle columns STILT-R writes in minutes and PYSTILT in seconds.
 _MINUTE_COLUMNS = ("time", "samt")
 
@@ -82,12 +84,12 @@ _TRAJ_COLS_WITH_HNF: tuple[str, ...] = (
     "lon",
     "lat",
     "zagl",
-    "foot",
-    "mlht",
-    "dens",
-    "samt",
-    "sigw",
-    "tlgr",
+    "flux_sensitivity",
+    "mixed_layer_height",
+    "density",
+    "surface_layer_time",
+    "vertical_wind_std",
+    "lagrangian_timescale",
     "foot_no_hnf_dilution",
 )
 
@@ -98,12 +100,12 @@ _TRAJ_COLS_NO_HNF: tuple[str, ...] = (
     "lon",
     "lat",
     "zagl",
-    "foot",
-    "mlht",
-    "dens",
-    "samt",
-    "sigw",
-    "tlgr",
+    "flux_sensitivity",
+    "mixed_layer_height",
+    "density",
+    "surface_layer_time",
+    "vertical_wind_std",
+    "lagrangian_timescale",
 )
 
 

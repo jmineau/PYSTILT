@@ -1,16 +1,16 @@
 """
-``foot`` computed by PYSTILT (:func:`stilt.footprint.add_foot`) against the ``foot`` HYSPLIT wrote.
+``flux_sensitivity`` computed by PYSTILT (:func:`stilt.footprint.add_foot`) against the ``flux_sensitivity`` HYSPLIT wrote.
 
 Both compute STILT's footprint: the minutes a particle spends below ``veght``
 (``footprint_depth`` for PYSTILT's) of the mixed layer, over the air below that height. HYSPLIT adds up the dry
 air over its levels in each turbulence step, with 28.84 g/mol; ``add_foot``
 takes the air from the drop in pressure between the ground and the depth in
-the met files, with 28.97 g/mol. With HYSPLIT's own ``samt`` and ``mlht``
+the met files, with 28.97 g/mol. With HYSPLIT's own ``surface_layer_time`` and ``mixed_layer_height``
 the two agree closely.
 
-A transport model that writes only positions has neither ``samt`` nor
-``mlht``: a particle counts for the whole step when it ends the step below
-the layer, and ``mlht`` is the met's ``PBLH``, where HYSPLIT's default finds
+A transport model that writes only positions has neither ``surface_layer_time`` nor
+``mixed_layer_height``: a particle counts for the whole step when it ends the step below
+the layer, and ``mixed_layer_height`` is the met's ``PBLH``, where HYSPLIT's default finds
 the mixed layer from the profile (``kmixd: 3``), so the footprint moves
 more. ``pbl_height: richardson`` finds the mixed layer as HYSPLIT's
 default does (:func:`runtraj.sampling.calc_pbl_height`). Run with ``-s`` to
@@ -118,18 +118,20 @@ def test_add_foot_with_hysplits_samt_and_mlht_reproduces_its_foot(hysplit_run):
     run, release = hysplit_run
     hysplit = run.result
     ours = add_foot(
-        _timed(hysplit.drop(columns="foot"), release), run.met_files, VEGHT
-    )["foot"]
+        _timed(hysplit.drop(columns="flux_sensitivity"), release), run.met_files, VEGHT
+    )["flux_sensitivity"]
 
-    positive = hysplit["foot"] > 0
-    ratio = ours[positive] / hysplit["foot"][positive]
+    positive = hysplit["flux_sensitivity"] > 0
+    ratio = ours[positive] / hysplit["flux_sensitivity"][positive]
     print(
         f"\nadd_foot / HYSPLIT's foot with samt and mlht: total "
-        f"{ours.sum() / hysplit['foot'].sum():.4f}, median {ratio.median():.4f}, "
+        f"{ours.sum() / hysplit['flux_sensitivity'].sum():.4f}, median {ratio.median():.4f}, "
         f"5-95 % {ratio.quantile(0.05):.4f} to {ratio.quantile(0.95):.4f}"
     )
     assert ((ours > 0) == positive).all()
-    assert ours.sum() / hysplit["foot"].sum() == pytest.approx(1.0, abs=TOTAL_TOL)
+    assert ours.sum() / hysplit["flux_sensitivity"].sum() == pytest.approx(
+        1.0, abs=TOTAL_TOL
+    )
     assert ratio.median() == pytest.approx(1.0, abs=TOTAL_TOL)
     assert ratio.quantile(0.05) > 1 - ROW_TOL
     assert ratio.quantile(0.95) < 1 + ROW_TOL
@@ -149,10 +151,14 @@ def test_a_positions_only_run_gets_a_foot_that_makes_a_footprint_near_hysplits(
         FootprintConfig(footprint_depth=VEGHT),
         run.met_files,
     )
-    assert computed["foot"].notna().all()
+    assert computed["flux_sensitivity"].notna().all()
 
     whole_step = add_foot(
-        _timed(hysplit.drop(columns=["foot", "samt"]), release), run.met_files, VEGHT
+        _timed(
+            hysplit.drop(columns=["flux_sensitivity", "surface_layer_time"]), release
+        ),
+        run.met_files,
+        VEGHT,
     )
     reference = _total(hysplit, release)
     print()
@@ -186,8 +192,10 @@ def test_against_hysplit_on_the_mets_mixed_layer_the_footprint_moves_less(
     run, release = _run(met_dir, tmp_path / "run", time, kmixd=0)
     hysplit = run.result
     timed = _timed(hysplit[PARTICLE_SCHEMA.names], release)
-    sampled = sample_met(timed, run.met_files, ["mlht"], z_top=None)
-    floored = sampled.assign(mlht=np.maximum(sampled["mlht"], KMIX0))
+    sampled = sample_met(timed, run.met_files, ["mixed_layer_height"], z_top=None)
+    floored = sampled.assign(
+        mixed_layer_height=np.maximum(sampled["mixed_layer_height"], KMIX0)
+    )
     reference = _total(hysplit, release)
     print()
     moved = {}
@@ -257,5 +265,5 @@ def test_pbl_height_set_replaces_hysplits_own_foot(hysplit_run, caplog):
         f"\nHYSPLIT's particles, foot from pbl_height richardson: footprint total / "
         f"HYSPLIT's {total:.4f}, summed cell differences / HYSPLIT's total {cells:.4f}"
     )
-    assert "in place of the model's foot" in caplog.text
+    assert "in place of the model's flux_sensitivity" in caplog.text
     assert total == pytest.approx(1.0, abs=0.03)

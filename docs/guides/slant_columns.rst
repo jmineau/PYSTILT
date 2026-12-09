@@ -96,8 +96,8 @@ work out which point each particle started from (see `How the release
 heights come back`_), and to start the near-field correction at the ground:
 without it the footprint is made without the correction, and a warning
 says so.
-``stilt check`` lists a missing ``zsfc`` before the run, with this line
-to add (:doc:`checking`).
+``stilt check`` lists a missing ``terrain_height`` before the run
+(:doc:`checking`).
 
 Before running, check the geometry. Plot ``release.longitudes`` and
 ``release.latitudes`` against ``release.altitudes`` for a morning window
@@ -152,12 +152,12 @@ up each release's kernel:
    transforms:
      - kind: averaging_kernel
        table: kernels
-       coordinate: pres
+       coordinate: pressure
      - kind: pressure_weighting
 
 By default the kernel's ``levels`` are release heights in the release's
 vertical reference, which is meters above sea level for a slant. The GGG
-kernel is given on pressures, so set ``coordinate: pres``. If one kernel is
+kernel is given on pressures, so set ``coordinate: pressure``. If one kernel is
 close enough for a whole campaign, give it inline as ``levels`` and
 ``values`` instead of a table.
 
@@ -224,7 +224,7 @@ the first row HYSPLIT writes for the particle to the nearest point, which
 works because the points of a slant are at different altitudes
 (:ref:`the order of the three ways <release-heights>`).
 
-For an MSL release the match uses ``zagl + zsfc``, so ``zsfc`` must be in
+For an MSL release the match uses ``zagl + terrain_height``, so ``zsfc`` must be in
 ``varsiwant``. It is not there by default. Without it, PYSTILT falls back to
 matching on horizontal position, which is unreliable for points closer than
 1 km. :doc:`releases` shows how to run a HYSPLIT build that writes rows at

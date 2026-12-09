@@ -35,8 +35,8 @@ reasons are in :doc:`runtraj's architecture page <runtraj:development/architectu
 Met sampled at particle positions
 ---------------------------------
 
-:func:`runtraj.sampling.sample_met` reads ``mlht``, ``dens``, ``pres`` and
-``zsfc`` from the met files at each particle's position. On two 6-hour HRRR
+:func:`runtraj.sampling.sample_met` reads ``mixed_layer_height``, ``density``, ``pressure`` and
+``terrain_height`` from the met files at each particle's position. On two 6-hour HRRR
 runs from Salt Lake City (``tests/integration/test_sample_met.py`` in
 runtraj), against HYSPLIT's own columns:
 
@@ -46,26 +46,26 @@ runtraj), against HYSPLIT's own columns:
 
    * - Column
      - Difference from HYSPLIT
-   * - ``zsfc``
+   * - ``terrain_height``
      - A few meters.
-   * - ``mlht``
+   * - ``mixed_layer_height``
      - A median of 16 to 30 m against a HYSPLIT run with ``kmixd: 0``
        (floored at ``kmix0``). With the default ``kmixd: 3`` HYSPLIT finds
        its own mixed layer from the profile, so the two are not comparable.
-   * - ``pres``
+   * - ``pressure``
      - A median of 0.02 hPa, 0.23 to 0.30 hPa at the 95th percentile, and
        1.4 to 4.6 hPa at worst.
-   * - ``dens``
+   * - ``density``
      - 0.17 to 0.57 % higher.
 
 On one of those runs with a 10 km top, ``z_top=10000`` gives a median
-``pres`` difference of 0.024 hPa against 0.032 for the default 25 km, and
+``pressure`` difference of 0.024 hPa against 0.032 for the default 25 km, and
 about 0.29 hPa at the 95th percentile with either.
 
-``foot`` for a model that writes only positions
-------------------------------------------------
+``flux_sensitivity`` for a model that writes only positions
+-----------------------------------------------------------
 
-The footprint stage computes ``foot`` for particles that have none
+The footprint stage computes ``flux_sensitivity`` for particles that have none
 (:func:`stilt.footprint.add_foot`): the time below ``footprint_depth`` of the mixed
 layer over the air below that depth, which it takes from the drop in
 pressure between the ground and the depth in the met files. HYSPLIT
@@ -81,33 +81,33 @@ the reference's total.
    :header-rows: 1
    :widths: 40 30 30
 
-   * - ``foot`` from
+   * - ``flux_sensitivity`` from
      - Footprint total
      - Cells
-   * - HYSPLIT's ``samt`` and ``mlht``
+   * - HYSPLIT's ``surface_layer_time`` and ``mixed_layer_height``
      - within 0.4 %
      - 0.2 to 0.4 %
-   * - The whole step below the layer, in place of ``samt``
+   * - The whole step below the layer, in place of ``surface_layer_time``
      - within 0.6 %
      - 0.6 to 1.3 %
-   * - Then the met's ``mlht``, against HYSPLIT's default ``kmixd: 3``
+   * - Then the met's ``mixed_layer_height``, against HYSPLIT's default ``kmixd: 3``
      - 0.3 to 25 % higher
      - 9 to 61 %
    * - The same, against a HYSPLIT run with ``kmixd: 0`` (the met's ``PBLH``)
      - 0.3 % lower to 10 % higher
      - 1.5 to 20 %
-   * - The same, with the met's ``mlht`` kept at least ``kmix0``, as HYSPLIT keeps its own
+   * - The same, with the met's ``mixed_layer_height`` kept at least ``kmix0``, as HYSPLIT keeps its own
      - within 1.5 %
      - 1.5 to 6.0 %
 
-Row by row, with HYSPLIT's ``samt`` and ``mlht``, ``foot`` agrees to a
+Row by row, with HYSPLIT's ``surface_layer_time`` and ``mixed_layer_height``, ``flux_sensitivity`` agrees to a
 median of 0.4 % and within 0.8 % on nine rows in ten. Counting the whole
-step changes little because HYSPLIT's ``samt`` is almost always 0 or the
+step changes little because HYSPLIT's ``surface_layer_time`` is almost always 0 or the
 whole minute.
 
 What is left comes from the mixed-layer height. HYSPLIT's default finds
 the mixed layer from the met's profile, by a bulk Richardson number, and
-keeps it at least ``kmix0`` (150 m), while the met's ``mlht`` is the met
+keeps it at least ``kmix0`` (150 m), while the met's ``mixed_layer_height`` is the met
 model's ``PBLH``: at night it was 1.5 to 1.8 times HYSPLIT's, and in the
 afternoon 0.84 times. Against a HYSPLIT run that reads the met's ``PBLH``
 (``kmixd: 0``) the two heights match to a few percent, and what still moves
@@ -121,7 +121,7 @@ Choosing the mixed layer
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 The ``pbl_height`` setting chooses the mixed-layer height PYSTILT computes
-``foot`` with (:doc:`/reference/particles`). On the same three runs, the
+``flux_sensitivity`` with (:doc:`/reference/particles`). On the same three runs, the
 footprint of the particles' positions alone moves this far from HYSPLIT's
 with its default mixed layer (``kmixd: 3``, ``kmix0: 150``), for 200
 particles (``tests/integration/test_foot.py``):
@@ -148,12 +148,12 @@ particles (``tests/integration/test_foot.py``):
 
 ``richardson`` is HYSPLIT's own method ported
 (:func:`runtraj.sampling.calc_pbl_height`): the height it finds, kept at
-least 150 m, has a median ratio of 0.999 to 1.000 to the ``mlht`` HYSPLIT
+least 150 m, has a median ratio of 0.999 to 1.000 to the ``mixed_layer_height`` HYSPLIT
 wrote, and 73 to 94 % of rows are within 2 %; the lowest 5 % of ratios
 are 0.77 to 0.94, for reasons not yet looked into. With it, what is left of the
 difference is the whole-step counting above. The same setting applied to
-HYSPLIT's own particles replaces HYSPLIT's ``foot`` and gives the same
-footprint, since PYSTILT then ignores ``samt``.
+HYSPLIT's own particles replaces HYSPLIT's ``flux_sensitivity`` and gives the same
+footprint, since PYSTILT then ignores ``surface_layer_time``.
 
 Pressure weighting
 ------------------

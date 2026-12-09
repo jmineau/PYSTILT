@@ -158,7 +158,7 @@ def _minutes(tres: str | timedelta) -> int:
 
 class FootprintConfig(BaseModel):
     """
-    Footprint settings: the grid, smoothing, the near-field correction, ``foot``, and particle transforms.
+    Footprint settings: the grid, smoothing, the near-field correction, ``flux_sensitivity``, and particle transforms.
 
     The config and each variant hold these as their defaults and overrides,
     and every footprint keeps the settings it was calculated with.
@@ -212,13 +212,13 @@ class FootprintConfig(BaseModel):
     hnf_plume: bool = Field(
         True,
         description=(
-            "Correct ``foot`` near the release with a vertical Gaussian plume "
+            "Correct ``flux_sensitivity`` near the release with a vertical Gaussian plume "
             "model before the footprint is computed "
             "(:func:`stilt.footprint.correct_near_field`). Close to the "
             "release the plume is thinner than the layer surface fluxes are "
             "mixed through, so this raises the influence of nearby fluxes. "
-            "Needs the particle columns ``dens``, ``tlgr``, ``sigw``, ``foot``, "
-            "``mlht``, and ``samt``, and ``zsfc`` for a release above sea "
+            "Needs the particle columns ``density``, ``lagrangian_timescale``, ``vertical_wind_std``, ``flux_sensitivity``, "
+            "``mixed_layer_height``, and ``surface_layer_time``, and ``terrain_height`` for a release above sea "
             "level; particles without them get no correction."
         ),
     )
@@ -226,12 +226,12 @@ class FootprintConfig(BaseModel):
         0.5,
         gt=0,
         description=(
-            "Height below which a particle's time counts toward the ``foot`` "
+            "Height below which a particle's time counts toward the ``flux_sensitivity`` "
             "PYSTILT computes: the depth surface fluxes are mixed through. A "
             "value of 1 or less is a fraction of the mixed-layer height; a "
             "larger value is meters above ground. It is used when PYSTILT "
-            "computes ``foot`` (``pbl_height`` set, or particles without "
-            "``foot``). A footprint from HYSPLIT's own ``foot`` takes HYSPLIT's "
+            "computes ``flux_sensitivity`` (``pbl_height`` set, or particles without "
+            "``flux_sensitivity``). A footprint from HYSPLIT's own ``flux_sensitivity`` takes HYSPLIT's "
             "``veght`` instead, and records it here; a different value written "
             "for such a footprint is refused."
         ),
@@ -239,14 +239,14 @@ class FootprintConfig(BaseModel):
     pbl_height: Literal["met", "richardson"] | float | None = Field(
         None,
         description=(
-            "How PYSTILT finds the mixed-layer height (``mlht``) when it "
-            "computes ``foot``: ``met`` reads the met's ``PBLH``, ``richardson`` "
+            "How PYSTILT finds the mixed-layer height (``mixed_layer_height``) when it "
+            "computes ``flux_sensitivity``: ``met`` reads the met's ``PBLH``, ``richardson`` "
             "finds it from the met's profile as HYSPLIT's ``kmixd: 3`` does, "
             "and a number is a fixed height in meters above ground. Set, the "
-            "footprint is made from a ``foot`` PYSTILT computes from the met "
+            "footprint is made from a ``flux_sensitivity`` PYSTILT computes from the met "
             "files the run read, in place of the transport model's own. Unset, "
-            "it uses the model's ``foot``; for particles without one it "
-            "computes ``foot`` from the model's ``mlht``, or else the met's "
+            "it uses the model's ``flux_sensitivity``; for particles without one it "
+            "computes ``flux_sensitivity`` from the model's ``mixed_layer_height``, or else the met's "
             "``PBLH``."
         ),
     )
@@ -287,30 +287,6 @@ class FootprintConfig(BaseModel):
     # project's config is read that way, and runtraj then checks the keys itself,
     # saying where a misplaced one belongs. Only FootprintConfig(...) is checked here.
     __init__.__pydantic_base_init__ = True  # type: ignore[attr-defined]
-
-    @property
-    def zsfc_reasons(self) -> list[str]:
-        """
-        What goes wrong for releases above sea level whose particles lack ``zsfc``, a clause each.
-
-        ``stilt check`` lists them when the transport model is not asked for
-        ``zsfc`` (HYSPLIT's ``varsiwant``): the near-field correction is
-        skipped for such a release, and a transform that reads the terrain
-        height fails.
-        """
-        reasons = []
-        if self.hnf_plume:
-            reasons.append("the near-field correction (hnf_plume) is skipped for them")
-        kinds = [
-            transform_kind(t)
-            for t in self.transforms
-            if getattr(t, "reads_zsfc", False)
-        ]
-        if kinds:
-            named = " and ".join(dict.fromkeys(kinds))
-            noun = "transform fails" if len(set(kinds)) == 1 else "transforms fail"
-            reasons.append(f"the {named} {noun} their footprints")
-        return reasons
 
     @classmethod
     def override(cls, block: dict[str, Any], own: dict[str, Any]) -> dict[str, Any]:
@@ -408,11 +384,11 @@ class FootprintConfig(BaseModel):
 
 
 def _record_transform(transform: Any) -> dict[str, Any]:
-    """Return a transform as recorded, its ``kind`` alone if it has no settings to write."""
+    """Return a transform as recorded, its import path (``class``) alone if it has no settings to write."""
     try:
         return dump_transform(transform)
-    except TypeError:
-        return {"kind": transform_kind(transform)}
+    except TypeError:  # not a pydantic model, so not a built-in
+        return {"class": transform_kind(transform)}
 
 
 def _read_transform(spec: dict[str, Any], source: str) -> Any:
@@ -421,7 +397,7 @@ def _read_transform(spec: dict[str, Any], source: str) -> Any:
         return load_transform(spec)
     except (ImportError, TypeError, ValueError) as exc:
         warnings.warn(
-            f"{source}: transform {spec.get('kind')!r} could not be rebuilt "
+            f"{source}: transform {spec.get('kind') or spec.get('class')!r} could not be rebuilt "
             f"({exc}). It is kept as its settings and cannot be applied.",
             stacklevel=3,
         )
@@ -435,8 +411,8 @@ def footprint_settings(footprint: FootprintConfig) -> dict[str, Any]:
     The same record goes in a footprint folder's ``_settings.yaml`` and in
     each footprint file and array: the config, with the grid the footprint
     is computed on and the hash of the geometry the grid was derived for. A
-    transform that is not a pydantic model is recorded by its ``kind``
-    alone.
+    transform that is not a pydantic model is recorded by its import
+    path (``class``) alone.
     """
     data = footprint.model_dump(mode="json", exclude={"transforms"})
     data["transforms"] = [_record_transform(t) for t in footprint.transforms]

@@ -28,7 +28,7 @@ def particles():
                     "lon": lon,
                     "lat": lat,
                     "zagl": 10.0,
-                    "foot": 0.01,
+                    "flux_sensitivity": 0.01,
                 }
             )
         )

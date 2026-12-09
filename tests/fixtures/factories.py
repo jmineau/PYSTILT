@@ -3,7 +3,7 @@ Small objects many tests need, built in one place.
 
 A test that needs a met config, a project config, a resolved variant, or a
 release calls these, so a change to :class:`runtraj.models.hysplit.HysplitMetConfig`,
-:class:`runtraj.config.Variant`, or the release types is one edit here, not
+:class:`runtraj.variant.Variant`, or the release types is one edit here, not
 one in every test module.
 """
 
@@ -15,10 +15,11 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from runtraj.config import ProjectConfig, Variant
+from runtraj.config import ProjectConfig
 from runtraj.models import TransportConfig
 from runtraj.models.hysplit import HysplitConfig, HysplitMetConfig
 from runtraj.releases import PointRelease
+from runtraj.variant import Variant
 
 from stilt.footprint import FOOTPRINT_STAGE
 from stilt.footprint.config import FootprintConfig
@@ -122,7 +123,7 @@ def make_met_files(directory: Path, time: Any, n_hours: int) -> list[Path]:
     model cannot run on them.
     """
     import pandas as pd
-    from runtraj.meteorology import run_window
+    from runtraj.models import run_window
 
     start, end = run_window(time, n_hours)
     hours = pd.date_range(

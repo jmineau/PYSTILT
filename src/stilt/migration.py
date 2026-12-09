@@ -36,13 +36,14 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from pydantic import ConfigDict, Field, field_validator, model_validator
-from runtraj.config import VARIANT_NAME_RE, Variant
+from runtraj.config import VARIANT_NAME_RE
 from runtraj.exceptions import SimulationError
 from runtraj.models import MetConfig, ModelRun, TransportModel
 from runtraj.models.hysplit import read_namelist
 from runtraj.models.hysplit.config import (
     CONCENTRATION_ONLY_SETTINGS,
     FIXED_SETUP,
+    PARTICLE_COLUMNS,
     TRAJECTORY_ONLY_SETTINGS,
     WIND_ERROR_SETTINGS,
     ZI_ERROR_SETTINGS,
@@ -51,6 +52,7 @@ from runtraj.models.hysplit.config import (
 from runtraj.output import Output
 from runtraj.particles import check_particles
 from runtraj.releases import Release
+from runtraj.variant import Variant
 
 from stilt._optional import import_optional
 from stilt.footprint import FOOTPRINT_STAGE
@@ -61,16 +63,10 @@ from stilt.footprint.io import _footprint_array, store_empty_footprint, store_fo
 if TYPE_CHECKING:
     from runtraj.models.hysplit import ControlFile
 
-#: PYSTILT's names for STILT-R's particle columns. HYSPLIT's driver renames
-#: the first four the same way; ``xhgt`` is the release height STILT-R adds
-#: for a column release.
-_COLUMNS = {
-    "indx": "particle",
-    "time": "age",
-    "long": "lon",
-    "lati": "lat",
-    "xhgt": "release_height",
-}
+#: PYSTILT's names for STILT-R's particle columns: HYSPLIT's codes, renamed
+#: as runtraj renames them, and ``xhgt``, the release height STILT-R adds for
+#: a column release.
+_COLUMNS = {**PARTICLE_COLUMNS, "xhgt": "release_height"}
 
 _TRAJ = "_traj.rds"
 _FOOT = "_foot.nc"
@@ -210,6 +206,10 @@ class StiltRModel(TransportModel[StiltRConfig]):
         """Return the STILT-R version of *config*, which its settings record too."""
         return config.version
 
+    def columns(self, config: StiltRConfig) -> tuple[str, ...]:
+        """Return the particle columns of the imported runs: their ``varsiwant``, by the particle table's names."""
+        return tuple(_COLUMNS.get(code, code) for code in config.varsiwant)
+
     def run(
         self,
         release: Release,
@@ -260,12 +260,14 @@ def read_stilt_r(
     :class:`~stilt.ColumnRelease`, and release points at different places,
     such as X-STILT's slant columns, are a :class:`~stilt.MultiPointRelease`.
 
-    The particle columns get PYSTILT's names: ``indx``, ``time``, ``long``,
+    The particle columns get runtraj's names: ``indx``, ``time``, ``long``,
     ``lati``, and ``xhgt`` become ``particle``, ``age`` (seconds since
-    release, from STILT-R's minutes), ``lon``, ``lat``, and ``release_height``. ``time`` is then the
-    UTC time of each row, the release time plus ``age``. Every other column
-    keeps its STILT-R name, ``foot_no_hnf_dilution`` included: the
-    near-field correction STILT-R applied stays as it is.
+    release, from STILT-R's minutes), ``lon``, ``lat``, and ``release_height``,
+    and HYSPLIT's other codes the names runtraj gives them (``foot`` is
+    ``flux_sensitivity``, ``samt`` is ``surface_layer_time``, in seconds).
+    ``time`` is then the UTC time of each row, the release time plus ``age``.
+    ``foot_no_hnf_dilution`` keeps its STILT-R name: the near-field
+    correction STILT-R applied stays as it is.
 
     The footprint is ``<id>_foot.nc``, on the grid its file gives, with
     layers stamped at the release time plus whole hours, as STILT-R stamps
@@ -564,8 +566,8 @@ def _particles(stored: pd.DataFrame, release: Release, path: Path) -> pd.DataFra
     for name in ("particle", "age"):
         particles[name] = particles[name].astype("float64")
     # STILT-R's time and samt are in minutes, as HYSPLIT writes them;
-    # PYSTILT's age and samt are in seconds.
-    for name in ("age", "samt"):
+    # PYSTILT's age and surface_layer_time are in seconds.
+    for name in ("age", "surface_layer_time"):
         if name in particles.columns:
             particles[name] = particles[name] * 60
     particles["time"] = pd.Timestamp(release.time) + pd.to_timedelta(
@@ -733,7 +735,7 @@ def import_stilt_r(
       STILT-R wrote one (``ZICONTROLTF``), else 1 (no scaling).
     - The footprint's ``hnf_plume`` from the particles: STILT-R's near-field
       correction adds the ``foot_no_hnf_dilution`` column. The particles are
-      stored with that column as ``foot``, uncorrected, as PYSTILT stores
+      stored with that column as ``flux_sensitivity``, uncorrected, as PYSTILT stores
       its own runs; the footprint applies the correction.
     - The met: the directory the ``CONTROL`` files name, as they name it.
       Each run's met files are recorded in its particle file, and need not
@@ -936,10 +938,10 @@ def import_stilt_r(
 
 
 def _uncorrected(particles: pd.DataFrame) -> pd.DataFrame:
-    """Return STILT-R's particles with ``foot`` before its near-field correction, as PYSTILT stores particles."""
+    """Return STILT-R's particles with ``flux_sensitivity`` before its near-field correction, as PYSTILT stores particles."""
     if "foot_no_hnf_dilution" not in particles.columns:
         return particles
-    return particles.assign(foot=particles["foot_no_hnf_dilution"]).drop(
+    return particles.assign(flux_sensitivity=particles["foot_no_hnf_dilution"]).drop(
         columns="foot_no_hnf_dilution"
     )
 
@@ -1130,7 +1132,7 @@ def _write_particles(
     """Write a run's particles, with the met files its ``CONTROL`` names and its ``stilt.log``, unless they are there."""
     if not _missing(output, "particles", variant, release.id):
         return
-    output.write_particles(variant, release, particles, control.met_files)
+    output.write_result(variant, release, particles, control.met_files)
     if log.is_file():
         output.write_log(variant, release.id, log.read_text(errors="replace"))
 

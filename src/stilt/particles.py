@@ -16,22 +16,22 @@ from runtraj.sampling import sample_field
 
 def _need_foot(particles: pd.DataFrame) -> None:
     """
-    Raise unless *particles* have a ``foot`` column, saying how to get one.
+    Raise unless *particles* have a ``flux_sensitivity`` column, saying how to get one.
 
     A particle file holds what the transport model wrote, and a model that
-    writes only positions writes no ``foot``: the footprint stage computes
+    writes only positions writes no ``flux_sensitivity``: the footprint stage computes
     one when it needs it and stores it nowhere.
 
     Raises
     ------
     ValueError
-        If there is no ``foot`` column.
+        If there is no ``flux_sensitivity`` column.
     """
-    if "foot" in particles.columns:
+    if "flux_sensitivity" in particles.columns:
         return
     raise ValueError(
-        "The particle table has no 'foot' column: the transport model wrote "
-        "none, and the footprint stage stores the foot it computes nowhere. "
+        "The particle table has no 'flux_sensitivity' column: the transport model wrote "
+        "none, and the footprint stage stores the flux_sensitivity it computes nowhere. "
         "stilt.footprint.footprint_particles adds the one the footprint uses, "
         "and sim.enhancement(flux) gives the enhancement from it."
     )
@@ -57,7 +57,7 @@ class ParticlesAccessor(accessor.ParticlesAccessor):
 
     def enhancement(self, flux: xr.DataArray) -> pd.Series:
         """
-        Return each particle's enhancement, ``foot`` times flux summed along its trajectory.
+        Return each particle's enhancement, ``flux_sensitivity`` times flux summed along its trajectory.
 
         The mean over particles, after any weighting, is the modeled
         enhancement at the release. Unlike ``foot.stilt.enhancement``, the
@@ -84,16 +84,16 @@ class ParticlesAccessor(accessor.ParticlesAccessor):
         ------
         ValueError
             If the flux varies in time and the particles have no
-            ``time`` column, or the particles have no ``foot``.
+            ``time`` column, or the particles have no ``flux_sensitivity``.
 
         Notes
         -----
-        ``foot`` is the table's own. ``sim.particles`` holds the transport
-        model's ``foot`` (HYSPLIT's, made with ``veght``), or none from a
+        ``flux_sensitivity`` is the table's own. ``sim.particles`` holds the transport
+        model's ``flux_sensitivity`` (HYSPLIT's, made with ``veght``), or none from a
         model that writes only positions. With ``pbl_height`` set the footprint
-        stage computes its own ``foot``, so this enhancement differs from
+        stage computes its own ``flux_sensitivity``, so this enhancement differs from
         ``sim.footprint``'s. :meth:`stilt.Simulation.enhancement` gives the
-        footprint's: it uses the ``foot``, near-field correction and
+        footprint's: it uses the ``flux_sensitivity``, near-field correction and
         transforms the footprint does.
         """
         p = self._particles
@@ -111,7 +111,7 @@ class ParticlesAccessor(accessor.ParticlesAccessor):
             fill_value=0.0,
             step_starts=True,
         )
-        contribution = p["foot"].to_numpy(dtype=float) * sampled
+        contribution = p["flux_sensitivity"].to_numpy(dtype=float) * sampled
         ids = p["particle"].to_numpy()
         unique, inverse = np.unique(ids, return_inverse=True)
         sums = np.bincount(inverse, weights=contribution, minlength=unique.size)

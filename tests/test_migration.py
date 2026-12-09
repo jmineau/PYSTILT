@@ -24,8 +24,7 @@ import rdata
 import xarray as xr
 import yaml
 from runtraj.exceptions import SimulationError
-from runtraj.meteorology import run_window
-from runtraj.models import MODELS, get_model
+from runtraj.models import MODELS, get_model, run_window
 from runtraj.models.hysplit import HysplitConfig
 from runtraj.particles import particles_metadata
 
@@ -188,7 +187,9 @@ def test_particle_columns_get_pystilt_names():
     _, particles, _ = _read()[POINT]
     for stilt_r in ("indx", "long", "lati", "xhgt"):
         assert stilt_r not in particles.columns
-    assert {"particle", "age", "lon", "lat", "zagl", "foot"} <= set(particles.columns)
+    assert {"particle", "age", "lon", "lat", "zagl", "flux_sensitivity"} <= set(
+        particles.columns
+    )
     assert "foot_no_hnf_dilution" in particles.columns
     assert sorted(particles["particle"].unique()) == list(range(1, 11))
     # STILT-R's time is minutes since release, negative backward; age is seconds.
@@ -484,7 +485,8 @@ def test_imported_runs_are_the_results_of_the_returned_variants(tmp_path):
         )
     # Stored before STILT-R's near-field correction, as PYSTILT stores its own.
     np.testing.assert_array_equal(
-        sim.particles["foot"].to_numpy(), particles["foot_no_hnf_dilution"].to_numpy()
+        sim.particles["flux_sensitivity"].to_numpy(),
+        particles["foot_no_hnf_dilution"].to_numpy(),
     )
     assert "foot_no_hnf_dilution" not in sim.particles.columns
     assert (
@@ -807,6 +809,22 @@ def test_stilt_r_settings_have_no_defaults():
     assert get_model(STILT_R_MODEL).sha256(config) is None
     with pytest.raises(ValueError, match="missing: version"):
         StiltRConfig.model_validate(settings)
+
+
+def test_stilt_r_runs_have_the_columns_their_varsiwant_names():
+    """``stilt check`` reads them, so an import that asked for zsfc has a terrain height."""
+    settings = {**HysplitConfig(n_hours=-24).settings(), "version": "1d936c1"}
+    settings["varsiwant"] = ["time", "indx", "long", "lati", "zagl", "foot", "zsfc"]
+    config = StiltRConfig.model_validate(settings)
+    assert get_model(STILT_R_MODEL).columns(config) == (
+        "age",
+        "particle",
+        "lon",
+        "lat",
+        "zagl",
+        "flux_sensitivity",
+        "terrain_height",
+    )
 
 
 def test_stilt_r_settings_are_particle_mode_only():

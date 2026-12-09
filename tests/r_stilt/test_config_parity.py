@@ -22,6 +22,7 @@ import yaml
 from runtraj.models.hysplit import HysplitConfig
 from runtraj.models.hysplit.driver import setup_entries, winderrtf
 from runtraj.models.hysplit.namelist import NameList, read_namelist
+from runtraj.models.hysplit.releases import maxpar_for
 
 from stilt.project import STARTER_CONFIG
 
@@ -87,7 +88,7 @@ def test_a_new_projects_setup_cfg_is_the_one_stilt_r_writes(
         "varsiwant"
     )
     # One release location gets maxpar = numpar, as in STILT-R.
-    assert config.maxpar_for(1) == r_entries["maxpar"]
+    assert maxpar_for(config, 1) == r_entries["maxpar"]
     assert winderrtf(config) == r_entries["winderrtf"]
     differ = {
         name: (py_entries.get(name, "absent"), r_entries.get(name, "absent"))

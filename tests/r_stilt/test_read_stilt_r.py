@@ -23,6 +23,8 @@ import xarray as xr
 
 from stilt.migration import read_stilt_r
 
+from ..fixtures.r_stilt_reference import PYSTILT_NAMES
+
 pytestmark = [pytest.mark.r_only]
 
 _R_HELPERS = Path(__file__).parents[1] / "fixtures" / "r_helpers"
@@ -46,18 +48,15 @@ for (dir in list.dirs(args[1], recursive = FALSE)) {
 }
 """
 
-_PYSTILT_NAMES = {
-    "indx": "particle",
-    "time": "age",
-    "long": "lon",
-    "lati": "lat",
-    "xhgt": "release_height",
-}
+_PYSTILT_NAMES = {**PYSTILT_NAMES, "xhgt": "release_height"}
 
 
 def _in_seconds(particles: pd.DataFrame) -> pd.DataFrame:
-    """STILT-R's particles with ``age`` and ``samt`` in seconds, as PYSTILT reads them."""
-    return particles.assign(age=particles["age"] * 60, samt=particles["samt"] * 60)
+    """STILT-R's particles with ``age`` and ``surface_layer_time`` in seconds, as PYSTILT reads them."""
+    return particles.assign(
+        age=particles["age"] * 60,
+        surface_layer_time=particles["surface_layer_time"] * 60,
+    )
 
 
 def _read_dump(path: Path) -> pd.DataFrame:

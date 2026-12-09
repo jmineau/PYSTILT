@@ -34,7 +34,10 @@ guarantees before v1.0**, so prefer the clean design over a compatibility shim.
   adds to the particles: footprints, the near-field correction, transport
   error, background, observations, the STILT-R reader. The particle
   transforms are runtraj's; each multiplies a `weight` column, and the
-  footprint is gridded from `foot` times it. runtraj
+  footprint is gridded from `flux_sensitivity` (HYSPLIT's `foot`) times
+  it. Particle columns have runtraj's readable names, never HYSPLIT's codes,
+  which stay in `varsiwant`; STILT-R's tables are renamed with
+  `runtraj.models.hysplit.config.PARTICLE_COLUMNS`. runtraj
   never imports `stilt`; its `AGENTS.md` has its architecture and gotchas.
   A change that crosses the line is two pull requests, runtraj's first.
 - **Names.** Say `pystilt` (the PyPI name) only for installing, the
@@ -108,7 +111,7 @@ The import contract in `pyproject.toml` (`just imports`) is an exhaustive
 `layers` contract: a new top-level module fails until placed.
 
 **runtraj comes from PyPI**, one alpha at a time while it is in pre-release
-(`runtraj>=0.1.0a8,<0.1.0a9`), which may break a stage; a change needing an unreleased runtraj takes it from
+(`runtraj>=0.1.0a9,<0.1.0a10`), which may break a stage; a change needing an unreleased runtraj takes it from
 its commit (`[tool.uv.sources]`) until the release. STILT-R parity runs on
 every pull request and on each change of the runtraj requirement.
 
@@ -275,11 +278,11 @@ runtraj's `AGENTS.md` has the ones about runs, met files, HYSPLIT and the worker
   (`stilt:footprint`, `stilt:layers`, `stilt:empty`, `stilt:pystilt`).
 - **A stage's `config_class` reads back what its `settings` wrote**: a stored
   folder is found that way (`runtraj.stages.check_stage` in the stage's tests).
-- **Two depths**: HYSPLIT's `foot` uses `veght`; the footprint stage computes
+- **Two depths**: HYSPLIT's `flux_sensitivity` uses `veght`; the footprint stage computes
   its own (`footprint_depth`, `pbl_height`) when it needs one and stores it
-  nowhere. On HYSPLIT's `foot`, `resolve` takes `veght` as `footprint_depth`.
+  nowhere. On HYSPLIT's `flux_sensitivity`, `resolve` takes `veght` as `footprint_depth`.
 - **Pressure weighting fits `ln p = b + a·z`** (`particle_pwf`); never use raw
-  `pres` (runtraj's pressure-weighting integration tests guard it).
+  `pressure` (runtraj's pressure-weighting integration tests guard it).
 - **Release heights come from the `age = 0` row** (runtraj's
   `add_release_heights`), with a fallback for models that write none, as
   HYSPLIT 5.1.0 does.

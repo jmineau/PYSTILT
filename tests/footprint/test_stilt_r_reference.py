@@ -27,6 +27,7 @@ from ..fixtures.footprint_reference.make_reference import (
     LATITUDE,
     LONGITUDE,
 )
+from ..fixtures.r_stilt_reference import PYSTILT_NAMES
 
 #: The run time the STILT-R helper gives ``calc_footprint``.
 RELEASE_TIME = dt.datetime(2015, 12, 10)
@@ -34,9 +35,7 @@ RELEASE_TIME = dt.datetime(2015, 12, 10)
 
 def _pystilt_footprint() -> xr.DataArray:
     """Grid the reference particles with PYSTILT as STILT-R's helper did."""
-    particles = pd.read_csv(HERE / "particles.csv").rename(
-        columns={"indx": "particle", "time": "age", "long": "lon", "lati": "lat"}
-    )
+    particles = pd.read_csv(HERE / "particles.csv").rename(columns=PYSTILT_NAMES)
     particles["age"] *= 60  # STILT-R's minutes; PYSTILT's age is in seconds
     release = PointRelease(
         time=RELEASE_TIME, longitude=LONGITUDE, latitude=LATITUDE, altitude=5.0

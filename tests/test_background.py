@@ -16,9 +16,9 @@ def _field_3d():
     base = np.arange(6, dtype=float).reshape(2, 3)
     return xr.DataArray(
         np.stack([base, base + 100.0, base + 200.0]),
-        dims=["pres", "lat", "lon"],
+        dims=["pressure", "lat", "lon"],
         coords={
-            "pres": [1000.0, 800.0, 600.0],
+            "pressure": [1000.0, 800.0, 600.0],
             "lat": [40.0, 41.0],
             "lon": [-112.0, -111.0, -110.0],
         },
@@ -33,8 +33,8 @@ def _particles():
             "age": [0.0, -3600.0, 0.0, -3600.0, -1800.0, -7200.0],
             "lon": [-111.0, -112.0, -111.0, -110.0, -111.0, -111.0],
             "lat": [40.0, 40.0, 40.0, 41.0, 40.0, 41.0],
-            "pres": [900.0, 1000.0, 900.0, 650.0, 900.0, 820.0],
-            "foot": [1.0, 0.5, 1.0, 0.5, 1.0, 0.5],
+            "pressure": [900.0, 1000.0, 900.0, 650.0, 900.0, 820.0],
+            "flux_sensitivity": [1.0, 0.5, 1.0, 0.5, 1.0, 0.5],
             "time": pd.to_datetime(["2023-01-01 12:00", "2023-01-01 11:00"] * 3),
         }
     )
@@ -93,7 +93,7 @@ def test_background_time_varying_uses_the_endpoint_time():
 
 def test_background_vertical_dimension_must_name_a_particle_column():
     with pytest.raises(ValueError, match="'level' is not a particle column"):
-        background(_particles(), _field_3d().rename(pres="level"))
+        background(_particles(), _field_3d().rename(pressure="level"))
 
 
 # -- background ----------------------------------------------------------------------
@@ -138,7 +138,7 @@ def test_background_lifetime_decays_at_the_endpoint_age():
 
 
 def test_background_oxidation_scales_the_inflow_by_the_survival_over_the_whole_path():
-    p = _particles().assign(temz=280.0)
+    p = _particles().assign(temperature=280.0)
     oxidation = Oxidation(a=1e-4, oxidant=1.0)  # 1e-4 s⁻¹ everywhere
     result = background(p, _field_3d(), transforms=[oxidation])
     w = np.exp(-1e-4 * np.array([3600.0, 3600.0, 7200.0])) / 3.0
@@ -170,8 +170,8 @@ def _column(n=60, p_sfc=1000.0):
             "lat": np.full(n, 40.0),
             "zagl": z,
             "release_height": z,
-            "pres": p_sfc * np.exp(-z / 8000.0),
-            "foot": np.ones(n),
+            "pressure": p_sfc * np.exp(-z / 8000.0),
+            "flux_sensitivity": np.ones(n),
         }
     )
 
@@ -194,6 +194,6 @@ def test_background_pressure_weighting_covers_the_column_mass_fraction():
 
     result = background(p, field, transforms=[PressureWeighting()])
 
-    covered = 1.0 - p["pres"].min() / p["pres"].max()
+    covered = 1.0 - p["pressure"].min() / p["pressure"].max()
     assert result.weights.sum() == pytest.approx(covered, abs=0.02)
     assert result.value == pytest.approx(1900.0 * result.weights.sum())
