@@ -27,7 +27,6 @@ Attributes
 
    ~FootprintConfig.layer_unit
    ~FootprintConfig.tres_minutes
-   ~FootprintConfig.zsfc_reasons
 
 
 

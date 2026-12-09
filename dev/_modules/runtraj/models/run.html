@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -457,6 +457,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
@@ -466,8 +467,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj._process</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_log</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FailureReason</span><span class="p">,</span> <span class="n">SimulationError</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_window</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">add_release_heights</span><span class="p">,</span>
     <span class="n">check_particles</span><span class="p">,</span>
@@ -477,7 +478,7 @@
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">Release</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">TransportConfig</span><span class="p">,</span> <span class="n">TransportModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">TransportConfig</span><span class="p">,</span> <span class="n">TransportModel</span><span class="p">,</span> <span class="n">run_window</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model</span>
 
 
@@ -497,13 +498,13 @@
 <span class="sd">    (:func:`runtraj.particles.check_particles`), get their release heights</span>
 <span class="sd">    (:func:`runtraj.particles.add_release_heights`), and record the model's</span>
 <span class="sd">    name in ``attrs["transport_model"]``. These steps are</span>
-<span class="sd">    runtraj's, the same for any model. Nothing else is added: ``foot`` is</span>
+<span class="sd">    runtraj's, the same for any model. Nothing else is added: ``flux_sensitivity`` is</span>
 <span class="sd">    the model's own, or missing for a model that writes none.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    name : str</span>
-<span class="sd">        The transport model (:data:`MODELS`).</span>
+<span class="sd">        The transport model (:data:`~runtraj.models.MODELS`).</span>
 <span class="sd">    release : Release</span>
 <span class="sd">        Where and when particles are released.</span>
 <span class="sd">    config : TransportConfig</span>
@@ -511,8 +512,8 @@
 <span class="sd">    met : BaseModel</span>
 <span class="sd">        The meteorology, of the model's ``met_config_class``.</span>
 <span class="sd">    workdir : Path, optional</span>
-<span class="sd">        An empty directory for the run's files. ``None`` lets the model make</span>
-<span class="sd">        its own.</span>
+<span class="sd">        An empty directory for the run's files. ``None`` runs a model that</span>
+<span class="sd">        needs one in a temporary directory, removed after.</span>
 <span class="sd">    timeout : int, optional</span>
 <span class="sd">        Time limit in seconds.</span>
 
@@ -536,12 +537,31 @@
     <span class="n">workdir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelRun</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Run *model* for *release* as :func:`run_model` does: refuse, run, finish."""</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run *model* for *release* as :func:`run_model` does: refuse, run, finish.</span>
+
+<span class="sd">    A model that needs a workdir and is given none runs in a temporary</span>
+<span class="sd">    directory, removed after. Its ``log_file``, if it names one, is read in</span>
+<span class="sd">    as the log of the run, or of the :class:`SimulationError` it raised.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">workdir</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">needs_workdir</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"runtraj-"</span><span class="p">)</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_run_one</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">),</span> <span class="n">timeout</span><span class="p">)</span>
     <span class="n">refused</span> <span class="o">=</span> <span class="n">_refused</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="p">[</span><span class="n">release</span><span class="p">],</span> <span class="n">config</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">refused</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">refused</span>
     <span class="n">window</span> <span class="o">=</span> <span class="n">run_window</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">n_hours</span><span class="p">)</span>
-    <span class="n">run</span> <span class="o">=</span> <span class="n">_returned</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="n">window</span><span class="p">,</span> <span class="n">workdir</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">))</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="n">workdir</span> <span class="o">/</span> <span class="n">model</span><span class="o">.</span><span class="n">log_file</span> <span class="k">if</span> <span class="n">workdir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">model</span><span class="o">.</span><span class="n">log_file</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">run</span> <span class="o">=</span> <span class="n">_returned</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="n">window</span><span class="p">,</span> <span class="n">workdir</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">SimulationError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">error</span><span class="o">.</span><span class="n">log</span> <span class="o">=</span> <span class="n">read_log</span><span class="p">(</span><span class="n">log</span><span class="p">)</span>
+        <span class="k">raise</span>
+    <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">run</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="n">read_log</span><span class="p">(</span><span class="n">log</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">_finish</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
 
 
@@ -605,7 +625,7 @@
 <span class="sd">    Particles that stop before the end of the run are kept: the transport</span>
 <span class="sd">    model fails a run cut short by its meteorology itself, and particles</span>
 <span class="sd">    that all left the met's domain are a complete run. The particles keep</span>
-<span class="sd">    the columns the model wrote: ``foot`` is the model's own, or missing.</span>
+<span class="sd">    the columns the model wrote: ``flux_sensitivity`` is the model's own, or missing.</span>
 <span class="sd">    Another type of result is checked by its type (:mod:`runtraj.results`).</span>
 
 <span class="sd">    Raises</span>
@@ -677,7 +697,7 @@
 <span class="sd">        the folder of its files, and a relative folder starts from the</span>
 <span class="sd">        working directory.</span>
 <span class="sd">    model : str</span>
-<span class="sd">        The transport model: one runtraj supports (:data:`MODELS`, such as</span>
+<span class="sd">        The transport model: one runtraj supports (:data:`~runtraj.models.MODELS`, such as</span>
 <span class="sd">        ``"hysplit"``) or the import path of a model class. There is no</span>
 <span class="sd">        default.</span>
 <span class="sd">    workdir : str or Path, optional</span>
@@ -697,8 +717,8 @@
 <span class="sd">    pandas.DataFrame or xarray.DataTree</span>
 <span class="sd">        The particle table, one row per particle per output step, with</span>
 <span class="sd">        ``time`` (UTC), the release time plus ``age``, as a table read from</span>
-<span class="sd">        a particle file has. ``foot`` is the model's own (HYSPLIT's, made</span>
-<span class="sd">        with ``veght``). A model that writes no ``foot`` returns none.</span>
+<span class="sd">        a particle file has. ``flux_sensitivity`` is the model's own (HYSPLIT's, made</span>
+<span class="sd">        with ``veght``). A model that writes no ``flux_sensitivity`` returns none.</span>
 <span class="sd">        With settings that make another type, that type's result: the</span>
 <span class="sd">        trajectory table (:mod:`runtraj.trajectories`), or a tree of</span>
 <span class="sd">        concentration grids (:mod:`runtraj.concentration`).</span>

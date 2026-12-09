@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -728,7 +728,7 @@
 <p>Each particle’s release row says where it started: its row at
 <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>, or, for a transport model that writes none, the row
 <em>release_rows</em> gives (the model’s <code class="docutils literal notranslate"><span class="pre">release_rows</span></code>,
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.TransportModel.html#runtraj.models.TransportModel" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.TransportModel</span></code></a>). For a multipoint release
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.TransportModel.html#runtraj.models.TransportModel" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.TransportModel</span></code></a>). For a multipoint release
 <code class="docutils literal notranslate"><span class="pre">release_height</span></code> is the altitude of the point the particle started
 at. For a column release it is the center of the particle’s slab: the
 column is split into slabs of equal depth, one per release row, and the
@@ -747,21 +747,21 @@ domain before its first row.</p>
 <li><p><strong>particles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – The particle table of one release.</p></li>
 <li><p><strong>release</strong> (<span class="sphinx_autodoc_typehints-type">runtraj.releases.Release</span>) – The release the particles started from.</p></li>
 <li><p><strong>release_rows</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a>[[<a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a>, runtraj.releases.Release], <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – <code class="docutils literal notranslate"><span class="pre">release_rows(particles,</span> <span class="pre">release)</span></code>, which returns a table with
-<code class="xref py py-data docutils literal notranslate"><span class="pre">RELEASE_ROW_COLUMNS</span></code>, one row per particle released: where it
+<code class="docutils literal notranslate"><span class="pre">RELEASE_ROW_COLUMNS</span></code>, one row per particle released: where it
 started, its <code class="docutils literal notranslate"><span class="pre">height</span></code> in the release’s vertical reference. It
 holds each particle of <em>particles</em> once, and may hold particles
 released but not in <em>particles</em>. Used for a column always, and for
 a multipoint release when the particles have no row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>,
-or their heights above sea level cannot be known without <code class="docutils literal notranslate"><span class="pre">zsfc</span></code>.
+or their heights above sea level cannot be known without <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code>.
 It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when it does not know, as
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.TransportModel.release_rows.html#runtraj.models.TransportModel.release_rows" title="(in runtraj v0.1.0a8)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.TransportModel.release_rows()</span></code></a> does by default.</p></li>
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.TransportModel.release_rows.html#runtraj.models.TransportModel.release_rows" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.TransportModel.release_rows()</span></code></a> does by default.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the particles have no release rows and <em>release_rows</em> is not
     given or returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, <em>release_rows</em> returns a table without its columns or
     without each particle once, or a release row’s height is needed and
-    cannot be known (<code class="docutils literal notranslate"><span class="pre">zsfc</span></code> missing for a release above sea level).</p>
+    cannot be known (<code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> missing for a release above sea level).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>

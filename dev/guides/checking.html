@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -616,7 +616,7 @@ downwind, is still listed.</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> table is missing, lacks a column, has no
 kernel for a release, or has one for an id that is no release.</p></td>
 <td><p>Make the table with <code class="docutils literal notranslate"><span class="pre">project.add_table(&quot;kernels&quot;,</span> <span class="pre">table)</span></code>
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>). Ids that differ
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>). Ids that differ
 from the releases’ in a digit were made from other coordinates.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oxidant_file</span></code></p></td>
@@ -624,11 +624,13 @@ from the releases’ in a digit were made from other coordinates.</p></td>
 be read, or lacks the variable it names.</p></td>
 <td><p>Correct the path (relative to the project folder) or <code class="docutils literal notranslate"><span class="pre">variable</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zsfc</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> lacks <code class="docutils literal notranslate"><span class="pre">zsfc</span></code>, the terrain height, and a release
-given above sea level (<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>) needs it for the
-near-field correction, the release heights of a multipoint
-release, or pressure weighting. The message says which.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">terrain_height</span></code></p></td>
+<td><p>The transport model is not asked for <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> (HYSPLIT’s
+<code class="docutils literal notranslate"><span class="pre">zsfc</span></code>), and a release given above sea level
+(<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>) needs it for the near-field correction or
+pressure weighting (one row, from the footprint), or for the release
+heights of a multipoint release (one row, from runtraj). Each row
+says why.</p></td>
 <td><p>Add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> before the runs. It is a run setting,
 so adding it later makes the particles again in a new folder.</p></td>
 </tr>
@@ -762,7 +764,7 @@ look for a slow node or a met file read over a slow filesystem.</p>
 </dd>
 </dl>
 <p>Every reason, with what to do, is in runtraj’s
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a8)"><span class="xref std std-doc">HYSPLIT reference</span></a> (“Failure reasons”). An error that is not a known reason is recorded by its class,
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a9)"><span class="xref std std-doc">HYSPLIT reference</span></a> (“Failure reasons”). An error that is not a known reason is recorded by its class,
 such as <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, with its traceback. That is usually a bug, and worth
 reporting.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sim.log</span></code> is the transport model’s log. A failed run’s workdir, the folder

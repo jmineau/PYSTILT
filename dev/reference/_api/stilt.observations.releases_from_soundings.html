@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -750,7 +750,7 @@ prior grid that starts at sea level, are dropped.</p></li>
 <li><p><strong>releases</strong> (<em>list of Release</em>) – One per sounding, in table order, each with the <code class="docutils literal notranslate"><span class="pre">sounding_id</span></code> as
 an attribute (a column of <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>).</p></li>
 <li><p><strong>kernels</strong> (<em>pandas.DataFrame or None</em>) – The averaging kernels by release
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>), for
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.transforms.averaging_kernel_table.html#runtraj.transforms.averaging_kernel_table" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>), for
 <code class="docutils literal notranslate"><span class="pre">project.add_table(&quot;kernels&quot;,</span> <span class="pre">kernels)</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> when the
 soundings have no kernel (GGG <code class="docutils literal notranslate"><span class="pre">.oof</span></code> files).</p></li>
 </ul>

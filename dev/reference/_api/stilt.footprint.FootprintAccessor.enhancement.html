@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -729,7 +729,7 @@
 <span class="sig-prename descclassname"><span class="pre">FootprintAccessor.</span></span><span class="sig-name descname"><span class="pre">enhancement</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flux</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/stilt/footprint/accessor.html#FootprintAccessor.enhancement"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.footprint.FootprintAccessor.enhancement" title="Link to this definition">#</a></dt>
 <dd><p>Return the modeled enhancement at the release, footprint times flux summed over the grid.</p>
 <p>The flux is taken at each footprint cell center from the nearest
-flux cell (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_field()</span></code></a>). That is right for
+flux cell (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_field()</span></code></a>). That is right for
 flux cells as large as the footprint’s or larger. A finer flux is
 an error, since each footprint cell would take one small flux cell
 in place of the mean over its area: put the flux on the footprint
@@ -744,7 +744,7 @@ cell then straddles two flux cells.</p>
 <dd class="field-odd"><p><strong>flux</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataArray</span></code></a></span>) – Surface flux on a <code class="docutils literal notranslate"><span class="pre">lat</span></code>/<code class="docutils literal notranslate"><span class="pre">lon</span></code> grid (<code class="docutils literal notranslate"><span class="pre">y</span></code>/<code class="docutils literal notranslate"><span class="pre">x</span></code> for a
 projected footprint), in µmol m⁻² s⁻¹ for an enhancement in
 ppm. When the flux’s <code class="docutils literal notranslate"><span class="pre">time</span></code> coordinate carries CF time bounds
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_field()</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">step_starts</span></code>: its
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_field()</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">step_starts</span></code>: its
 <code class="docutils literal notranslate"><span class="pre">time</span></code> is a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.IntervalIndex.html#pandas.IntervalIndex" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.IntervalIndex</span></code></a>), each footprint
 layer takes the step whose bounds hold its start; a layer before
 the first bound, after the last, or in a gap between bounds gets

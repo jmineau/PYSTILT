@@ -81,10 +81,11 @@ project whose ``stages`` block names the footprint.
                         geometries, with time binning and target weights
        io.py            footprint files and CF-1.8 NetCDF; open_footprints;
                         store_footprint (one made elsewhere, as an import)
-       foot.py          add_foot (foot for a model that writes none, or
+       foot.py          add_foot (flux_sensitivity for a model that writes none, or
                         with pbl_height) and the near-field plume correction,
                         which the stage applies before gridding;
-                        footprint_particles, which foot a footprint uses
+                        footprint_particles, which flux_sensitivity a
+                        footprint uses
        targets.py       the geometries footprints are summed onto (Mesh,
                         Zones), the overlap weights, and to_grid
        accessor.py      the .stilt xarray accessor
@@ -179,16 +180,16 @@ PYSTILT adds:
   fields say what is done with it afterwards: ``hnf_plume`` (the near-field
   correction, applied when a footprint is made), and ``footprint_depth``,
   ``pbl_height`` and ``pbl_height_min``, with which the footprint stage
-  computes ``foot`` when it needs one (``pbl_height`` set, or particles
-  without ``foot``) and stores it nowhere. On the model's own ``foot`` the
+  computes ``flux_sensitivity`` when it needs one (``pbl_height`` set, or particles
+  without ``flux_sensitivity``) and stores it nowhere. On the model's own ``flux_sensitivity`` the
   stage's ``resolve`` takes the run's ``veght`` as ``footprint_depth``, for
   the near-field correction and the record, and refuses a different one
-  written in the config. So variants that differ only in how ``foot`` is
+  written in the config. So variants that differ only in how ``flux_sensitivity`` is
   computed share one run, and no stage sets a model setting.
 - ``FootprintConfig`` is in ``stilt.footprint.config``. Particle transforms
   are runtraj's (``runtraj.transforms``), declared as a footprint setting,
   a default or per variant. Each multiplies the particles' ``weight``, and
-  the footprint, background and transport error multiply ``foot`` by it
+  the footprint, background and transport error multiply ``flux_sensitivity`` by it
   (``stilt.footprint.foot._weighted``).
 
 Implementation notes

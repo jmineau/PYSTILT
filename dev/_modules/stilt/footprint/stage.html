@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -474,7 +474,9 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeAdapter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">PARTICLE_COLUMNS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.stages</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">transform_kind</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt._paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">absolute</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyFootprint</span>
@@ -568,9 +570,9 @@
 <span class="sd">        only by a geometry is derived from it (:meth:`stilt.Mesh.to_grid`).</span>
 <span class="sd">        A relative geometry file starts from *directory*.</span>
 
-<span class="sd">        When the footprint is made from the transport model's own ``foot``</span>
+<span class="sd">        When the footprint is made from the transport model's own ``flux_sensitivity``</span>
 <span class="sd">        (``pbl_height`` unset, and a model that records the depth it made</span>
-<span class="sd">        ``foot`` with, HYSPLIT's ``veght``), ``footprint_depth`` becomes</span>
+<span class="sd">        ``flux_sensitivity`` with, HYSPLIT's ``veght``), ``footprint_depth`` becomes</span>
 <span class="sd">        that depth: the near-field correction reads it, and the footprint</span>
 <span class="sd">        records it.</span>
 
@@ -581,7 +583,7 @@
 <span class="sd">            near-field correction is on and the transport model is not asked</span>
 <span class="sd">            for a particle column it reads (HYSPLIT's ``varsiwant``), or a</span>
 <span class="sd">            ``footprint_depth`` is written for a footprint made from the</span>
-<span class="sd">            model's ``foot`` and differs from the model's depth.</span>
+<span class="sd">            model's ``flux_sensitivity`` and differs from the model's depth.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">geometry</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -589,9 +591,14 @@
                 <span class="s2">"set the stage to null under the variant's stages: to make "</span>
                 <span class="s2">"particles only."</span>
             <span class="p">)</span>
-        <span class="n">columns</span> <span class="o">=</span> <span class="n">model_settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"varsiwant"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">hnf_plume</span> <span class="ow">and</span> <span class="n">columns</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">HNF_PLUME_COLUMNS</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">columns</span><span class="p">))</span>
+        <span class="n">codes</span> <span class="o">=</span> <span class="n">model_settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"varsiwant"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">hnf_plume</span> <span class="ow">and</span> <span class="n">codes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">columns</span> <span class="o">=</span> <span class="p">{</span><span class="n">PARTICLE_COLUMNS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span> <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">codes</span><span class="p">}</span>
+            <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+                <span class="n">code</span>
+                <span class="k">for</span> <span class="n">code</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PARTICLE_COLUMNS</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">HNF_PLUME_COLUMNS</span><span class="p">)</span> <span class="o">-</span> <span class="n">columns</span>
+            <span class="p">)</span>
             <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="s2">"the near-field correction (hnf_plume) reads the particle "</span>
@@ -605,11 +612,11 @@
             <span class="k">if</span> <span class="n">written</span> <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span> <span class="o">!=</span> <span class="n">depth</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"footprint_depth is </span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, and the "</span>
-                    <span class="sa">f</span><span class="s2">"footprint is made from the </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2"> model's own foot, "</span>
+                    <span class="sa">f</span><span class="s2">"footprint is made from the </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2"> model's own flux_sensitivity, "</span>
                     <span class="sa">f</span><span class="s2">"which it made with veght </span><span class="si">{</span><span class="n">depth</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">. Set veght: "</span>
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> in the model's settings for "</span>
                     <span class="s2">"that depth, or set pbl_height so that PYSTILT computes "</span>
-                    <span class="s2">"foot with footprint_depth."</span>
+                    <span class="s2">"flux_sensitivity with footprint_depth."</span>
                 <span class="p">)</span>
             <span class="n">update</span><span class="p">[</span><span class="s2">"footprint_depth"</span><span class="p">]</span> <span class="o">=</span> <span class="n">depth</span>
         <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">geometry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -630,16 +637,20 @@
 <div class="viewcode-block" id="FootprintStage.check">
 <a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintStage.check.html#stilt.footprint.FootprintStage.check">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span> <span class="n">releases</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span>
+        <span class="n">releases</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+        <span class="n">directory</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">columns</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Finding</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return what would stop the footprints of *releases*, found without a run.</span>
 
 <span class="sd">        The releases with a release point outside the footprint grid</span>
-<span class="sd">        (``grid``), and what each transform finds wrong with its own inputs,</span>
-<span class="sd">        such as an averaging kernel's table. A missing ``zsfc`` is the</span>
-<span class="sd">        project check's to find (:attr:`FootprintConfig.zsfc_reasons` says</span>
-<span class="sd">        what needs it).</span>
+<span class="sd">        (``grid``), what each transform finds wrong with its own inputs,</span>
+<span class="sd">        such as an averaging kernel's table, and what goes wrong for</span>
+<span class="sd">        releases above sea level when the transport model writes no</span>
+<span class="sd">        ``terrain_height`` (one of *columns*, the particle columns it writes).</span>
 <span class="sd">        """</span>
         <span class="n">found</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Finding</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="p">(</span><span class="n">grid</span> <span class="o">:=</span> <span class="n">config</span><span class="o">.</span><span class="n">grid</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -649,6 +660,7 @@
             <span class="k">if</span> <span class="n">check</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="n">found</span> <span class="o">+=</span> <span class="n">_transform_findings</span><span class="p">(</span><span class="n">check</span><span class="p">,</span> <span class="n">releases</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
+        <span class="n">found</span> <span class="o">+=</span> <span class="n">_terrain_height</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">releases</span><span class="p">,</span> <span class="n">columns</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">found</span></div>
 
 
@@ -658,7 +670,7 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Calculate a simulation's footprint from its particles and write it at *path*.</span>
 
-<span class="sd">        The particles get the ``foot`` the settings ask for</span>
+<span class="sd">        The particles get the ``flux_sensitivity`` the settings ask for</span>
 <span class="sd">        (:func:`footprint_particles`): the transport model's own, or one</span>
 <span class="sd">        computed from the met files the run read, which is used and not</span>
 <span class="sd">        stored. The near-field correction reads ``footprint_depth``. A</span>
@@ -694,6 +706,47 @@
         <span class="n">_write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">sim</span><span class="o">.</span><span class="n">variant</span><span class="p">,</span> <span class="n">sim</span><span class="o">.</span><span class="n">release</span><span class="p">,</span> <span class="n">foot</span><span class="p">,</span> <span class="n">sim</span><span class="o">.</span><span class="n">realization</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">)</span></div>
 </div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_terrain_height</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span> <span class="n">releases</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Finding</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Say what goes wrong for the releases above sea level when the particles will have no ``terrain_height``.</span>
+
+<span class="sd">    The near-field correction is skipped for such a release, and a</span>
+<span class="sd">    transform that reads the terrain height (``reads_zsfc``) fails. No</span>
+<span class="sd">    *columns* means the variant makes no particles, and so no footprint.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">columns</span> <span class="ow">or</span> <span class="s2">"terrain_height"</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">n_msl</span> <span class="o">=</span> <span class="n">releases</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">releases</span><span class="p">[</span><span class="s2">"altitude_ref"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"msl"</span><span class="p">,</span> <span class="s2">"release"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+    <span class="n">reasons</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">hnf_plume</span><span class="p">:</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"the near-field correction (hnf_plume) is skipped for them"</span><span class="p">)</span>
+    <span class="n">kinds</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+        <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
+            <span class="n">transform_kind</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">transforms</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s2">"reads_zsfc"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">kinds</span><span class="p">:</span>
+        <span class="n">noun</span> <span class="o">=</span> <span class="s2">"transform fails"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinds</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"transforms fail"</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="s1">' and '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">kinds</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">noun</span><span class="si">}</span><span class="s2"> their footprints"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">n_msl</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">reasons</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">are</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_msl</span><span class="si">}</span><span class="s2"> release is"</span> <span class="k">if</span> <span class="n">n_msl</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_msl</span><span class="si">}</span><span class="s2"> releases are"</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="p">(</span>
+            <span class="s2">"terrain_height"</span><span class="p">,</span>
+            <span class="kc">None</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"The transport model is not asked for terrain_height, and </span><span class="si">{</span><span class="n">are</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="sa">f</span><span class="s2">"above sea level: </span><span class="si">{</span><span class="s1">'; '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">reasons</span><span class="p">)</span><span class="si">}</span><span class="s2">. Ask the transport model "</span>
+            <span class="s2">"for it in config.yaml (HYSPLIT: add zsfc to varsiwant). That "</span>
+            <span class="s2">"changes the settings folder, so the particles are made again"</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_transform_findings</span><span class="p">(</span>

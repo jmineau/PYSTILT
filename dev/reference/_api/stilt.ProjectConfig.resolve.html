@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -727,16 +727,17 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="stilt.ProjectConfig.resolve">
 <span class="sig-prename descclassname"><span class="pre">ProjectConfig.</span></span><span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/config.html#ProjectConfig.resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.ProjectConfig.resolve" title="Link to this definition">#</a></dt>
-<dd><p>Return one <code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code> per declared variant, in declared order.</p>
+<dd><p>Return one <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code></a> per declared variant, in declared order.</p>
 <p>Each variant’s transport settings are validated by its model’s config
 class, as are its realizations (<code class="docutils literal notranslate"><span class="pre">realizations:</span> <span class="pre">N</span></code> runs it N
 times, realization <code class="docutils literal notranslate"><span class="pre">k</span></code> with <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">+</span> <span class="pre">k</span></code>). Each met’s directories
 are made absolute; what a run records of the met is read on first
-use (<code class="xref py py-attr docutils literal notranslate"><span class="pre">Variant.met_settings</span></code>). Each stage resolves the settings
-a variant gives it (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.stages.Stage.resolve.html#runtraj.stages.Stage.resolve" title="(in runtraj v0.1.0a8)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.stages.Stage.resolve()</span></code></a>): it reads the
-files they name and checks that they fit the variant’s model. The
-transport model’s build is read
-on first use too (<code class="xref py py-attr docutils literal notranslate"><span class="pre">Variant.build</span></code>).
+use (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.met_settings.html#runtraj.variant.Variant.met_settings" title="(in runtraj v0.1.0a9)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Variant.met_settings</span></code></a>).
+Each stage resolves the settings a variant gives it
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.stages.Stage.resolve.html#runtraj.stages.Stage.resolve" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.stages.Stage.resolve()</span></code></a>): it reads the files they name
+and checks that they fit the variant’s model. The transport model’s
+build is read on first use too
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.build.html#runtraj.variant.Variant.build" title="(in runtraj v0.1.0a9)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Variant.build</span></code></a>).
 <code class="docutils literal notranslate"><span class="pre">project.variants</span></code> holds the result.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -750,7 +751,7 @@ project directory. Without it, the working directory.</p>
     model makes a type of result the stage does not read.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.config.Variant.html#runtraj.config.Variant" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code></a>]</span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>

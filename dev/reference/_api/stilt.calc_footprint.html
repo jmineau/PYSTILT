@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -729,7 +729,7 @@
 particle <em>transforms</em>, in order, so the footprint records exactly what
 it was made with. Near the release,
 particle tracks are interpolated to finer times when particles cross
-more than a grid cell per step. Each particle’s <code class="docutils literal notranslate"><span class="pre">foot</span></code> is added to the
+more than a grid cell per step. Each particle’s <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is added to the
 cell it is in, and each time step is smoothed with a Gaussian kernel
 that widens with the particles’ spread and age. The sum is divided by
 the number of particles and binned into time layers <em>tres</em> long
@@ -765,19 +765,19 @@ in meters.</p>
 <p>The particle table is checked first for mistakes that would otherwise
 give a plausible footprint. A particle with two rows at one <code class="docutils literal notranslate"><span class="pre">age</span></code> (a
 table concatenated with itself, or several releases’ particles) is
-refused, as is an infinite <code class="docutils literal notranslate"><span class="pre">foot</span></code>. When the table has a <code class="docutils literal notranslate"><span class="pre">time</span></code>
+refused, as is an infinite <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>. When the table has a <code class="docutils literal notranslate"><span class="pre">time</span></code>
 column, <code class="docutils literal notranslate"><span class="pre">time</span></code> minus <code class="docutils literal notranslate"><span class="pre">age</span></code> must be the release time, which catches
 another release’s particles and an <code class="docutils literal notranslate"><span class="pre">age</span></code> in minutes or hours; without
 one, the time is not checked. Each particle’s first row must be within
 10 km of a release point, plus 6 km (100 m/s) for each minute since
 release. Rows with no <code class="docutils literal notranslate"><span class="pre">particle</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code>, <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code> or
-<code class="docutils literal notranslate"><span class="pre">foot</span></code> are left out of the footprint, with a warning that counts them.</p>
+<code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> are left out of the footprint, with a warning that counts them.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>particles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – Particle table, such as <a class="reference internal" href="stilt.run_trajectories.html#stilt.run_trajectories" title="stilt.run_trajectories"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.run_trajectories()</span></code></a> returns or
 <code class="docutils literal notranslate"><span class="pre">sim.particles</span></code>, with columns <code class="docutils literal notranslate"><span class="pre">particle</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code> (seconds since
-release), <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code>, and <code class="docutils literal notranslate"><span class="pre">foot</span></code>.</p></li>
+release), <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code>, and <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>.</p></li>
 <li><p><strong>release</strong> (<span class="sphinx_autodoc_typehints-type">runtraj.releases.Release</span>) – Release the particles were released from.</p></li>
 <li><p><strong>grid</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Grid</span></code></span>) – Domain and resolution of the footprint. Its longitudes count modulo
 360, so <code class="docutils literal notranslate"><span class="pre">xmin=-10,</span> <span class="pre">xmax=190</span></code> is a grid across 180 degrees. For a
@@ -790,14 +790,14 @@ whole minutes such as <code class="docutils literal notranslate"><span class="pr
 row <code class="docutils literal notranslate"><span class="pre">age</span></code> from release falls in layer <code class="docutils literal notranslate"><span class="pre">floor(age</span> <span class="pre">/</span> <span class="pre">tres)</span></code> on a
 backward run and <code class="docutils literal notranslate"><span class="pre">ceil(age</span> <span class="pre">/</span> <span class="pre">tres)</span> <span class="pre">-</span> <span class="pre">1</span></code> on a forward one, so a
 row on the far edge of a layer is in it.</p></li>
-<li><p><strong>hnf_plume</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Correct <code class="docutils literal notranslate"><span class="pre">foot</span></code> for the thin plume near the release first
+<li><p><strong>hnf_plume</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Correct <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> for the thin plume near the release first
 (<a class="reference internal" href="stilt.footprint.correct_near_field.html#stilt.footprint.correct_near_field" title="stilt.footprint.correct_near_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.footprint.correct_near_field()</span></code></a>), as STILT-R does by
 default. Particles without the columns it reads get no correction,
 and a warning is logged.</p></li>
 <li><p><strong>footprint_depth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – The depth surface fluxes are mixed through, which the near-field
-correction reads: the depth <code class="docutils literal notranslate"><span class="pre">foot</span></code> was made with. For HYSPLIT’s
-own <code class="docutils literal notranslate"><span class="pre">foot</span></code> that is the run’s <code class="docutils literal notranslate"><span class="pre">veght</span></code>
-(<code class="docutils literal notranslate"><span class="pre">sim.variant.transport.veght</span></code>); for a <code class="docutils literal notranslate"><span class="pre">foot</span></code> the footprint
+correction reads: the depth <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> was made with. For HYSPLIT’s
+own <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> that is the run’s <code class="docutils literal notranslate"><span class="pre">veght</span></code>
+(<code class="docutils literal notranslate"><span class="pre">sim.variant.transport.veght</span></code>); for a <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> the footprint
 stage computes (<code class="docutils literal notranslate"><span class="pre">pbl_height</span></code>), the footprint’s <code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code>.
 <code class="docutils literal notranslate"><span class="pre">sim.variant.stages[&quot;footprint&quot;].footprint_depth</span></code> is the right one
 either way.</p></li>
@@ -827,10 +827,10 @@ accessor has the methods that use it.</p>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If a transform is a mapping whose <code class="docutils literal notranslate"><span class="pre">kind</span></code> cannot be imported.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <em>tres</em> is not a positive whole number of minutes, or the
-    particles fail a check above: rows repeated, an infinite <code class="docutils literal notranslate"><span class="pre">foot</span></code>,
+    particles fail a check above: rows repeated, an infinite <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>,
     a <code class="docutils literal notranslate"><span class="pre">time</span></code> that is not the release time plus <code class="docutils literal notranslate"><span class="pre">age</span></code>, or first
     positions too far from the release.</p></li>
-<li><p><a class="reference internal" href="stilt.exceptions.EmptyFootprint.html#stilt.exceptions.EmptyFootprint" title="stilt.exceptions.EmptyFootprint"><strong>EmptyFootprint</strong></a> – If no particle is over the grid, no row has a positive <code class="docutils literal notranslate"><span class="pre">foot</span></code>,
+<li><p><a class="reference internal" href="stilt.exceptions.EmptyFootprint.html#stilt.exceptions.EmptyFootprint" title="stilt.exceptions.EmptyFootprint"><strong>EmptyFootprint</strong></a> – If no particle is over the grid, no row has a positive <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>,
     or the table has no rows. Its message says which.</p></li>
 </ul>
 </dd>

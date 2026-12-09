@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -537,14 +537,14 @@ take the background from the soundings that a city’s plume did not reach
 <p>The field is an <a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code></a> with <code class="docutils literal notranslate"><span class="pre">lat</span></code> and <code class="docutils literal notranslate"><span class="pre">lon</span></code>
 dimensions, and optionally <code class="docutils literal notranslate"><span class="pre">time</span></code> and one vertical dimension. Name the
 vertical dimension after the particle column it should be matched against.
-Use <code class="docutils literal notranslate"><span class="pre">pres</span></code> for pressure levels in hPa or <code class="docutils literal notranslate"><span class="pre">zagl</span></code> for height above ground
+Use <code class="docutils literal notranslate"><span class="pre">pressure</span></code> for pressure levels in hPa or <code class="docutils literal notranslate"><span class="pre">zagl</span></code> for height above ground
 in meters. Both are in the particle table by default. You can also add a
-column of your own, such as height above sea level from <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">zsfc</span></code>
+column of your own, such as height above sea level from <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">terrain_height</span></code>
 (add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> to get it).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="n">cams</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"cams_ch4_2023-07.nc"</span><span class="p">)[</span><span class="s2">"ch4"</span><span class="p">]</span>     <span class="c1"># (time, level, lat, lon), ppb</span>
-<span class="n">field</span> <span class="o">=</span> <span class="n">cams</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"pres"</span><span class="p">)</span>                        <span class="c1"># levels are in hPa</span>
+<span class="n">field</span> <span class="o">=</span> <span class="n">cams</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"pressure"</span><span class="p">)</span>                        <span class="c1"># levels are in hPa</span>
 </pre></div>
 </div>
 <p>For each endpoint PYSTILT uses the nearest level, the nearest time, and the
@@ -652,7 +652,7 @@ there too when the table has it.</p>
 <ul class="simple">
 <li><p>The exit is the first time the particle crossed the edge. A particle that
 came back in, or ended long after at the edge of the meteorology, has the
-same exit; <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.particles.ParticlesAccessor.endpoints.html#runtraj.particles.ParticlesAccessor.endpoints" title="(in runtraj v0.1.0a8)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">endpoints()</span></code></a> gives
+same exit; <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.particles.ParticlesAccessor.endpoints.html#runtraj.particles.ParticlesAccessor.endpoints" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">endpoints()</span></code></a> gives
 where it ended.</p></li>
 <li><p>The edge is the outer edge of the grid’s cells. A projected grid is a
 rectangle in its projection, and a grid across the dateline is read

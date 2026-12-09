@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -469,7 +469,7 @@
 <span class="sd">:class:`ProjectConfig` reads the file and checks it without reading any</span>
 <span class="sd">other file, so a ``config.yaml`` loads offline.</span>
 <span class="sd">:meth:`ProjectConfig.resolve` turns each declared variant into a</span>
-<span class="sd">:class:`Variant`, what its simulations run with; that has each stage read</span>
+<span class="sd">:class:`~runtraj.variant.Variant`, what its simulations run with; that has each stage read</span>
 <span class="sd">the files its settings name and check that it fits</span>
 <span class="sd">the variant's model, and asks the transport model for its build. Which</span>
 <span class="sd">weather each met is, read from its files, is read when a variant's hash is</span>
@@ -481,8 +481,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">difflib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span><span class="p">,</span> <span class="n">PurePath</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">NamedTuple</span><span class="p">,</span> <span class="n">Self</span>
 
@@ -499,17 +497,11 @@
 <span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj._paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">absolute</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeteorologyError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.execution.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionConfig</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.identity</span><span class="w"> </span><span class="kn">import</span> <span class="n">canonical</span><span class="p">,</span> <span class="n">run_settings</span><span class="p">,</span> <span class="n">settings_hash</span><span class="p">,</span> <span class="n">stage_hash</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">MODELS</span><span class="p">,</span>
-    <span class="n">ModelInfo</span><span class="p">,</span>
-    <span class="n">TransportConfig</span><span class="p">,</span>
-    <span class="n">get_model</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">MODELS</span><span class="p">,</span> <span class="n">get_model</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">model_result</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.stages</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stage</span><span class="p">,</span> <span class="n">get_stage</span><span class="p">,</span> <span class="n">ordered</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.variant</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variant</span>
 
 <span class="c1">#: Pattern for variant and met names, which become directory names.</span>
 <span class="n">VARIANT_NAME_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^[a-z0-9][a-z0-9-]*$"</span><span class="p">)</span>
@@ -565,264 +557,6 @@
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span>  <span class="c1"># the import path of the stage's class, as written</span>
     <span class="n">stage</span><span class="p">:</span> <span class="n">Stage</span>
     <span class="n">config</span><span class="p">:</span> <span class="n">BaseModel</span>
-
-
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Variant</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    One variant, resolved: its configs, its met, its transport model, and its hashes.</span>
-
-<span class="sd">    Get one from ``project.variants`` or ``sim.variant``. A variant with</span>
-<span class="sd">    ``realizations: N`` is an ensemble: its simulations run N times,</span>
-<span class="sd">    realization ``k`` with ``seed + k`` (:meth:`transport_for`), and its</span>
-<span class="sd">    results share one folder, a ``realization=k`` partition each.</span>
-
-<span class="sd">    Variants with equal :attr:`result_hash` share one run of the</span>
-<span class="sd">    transport model per release (and realization) and differ only in what</span>
-<span class="sd">    their stages make of it. The hashes are</span>
-<span class="sd">    computed once. Change a variant with :func:`dataclasses.replace`, which</span>
-<span class="sd">    computes them again.</span>
-
-<span class="sd">    Attributes</span>
-<span class="sd">    ----------</span>
-<span class="sd">    name : str</span>
-<span class="sd">        Name as declared in ``config.yaml``.</span>
-<span class="sd">    met : str</span>
-<span class="sd">        Name of the met it runs with.</span>
-<span class="sd">    met_config : BaseModel</span>
-<span class="sd">        That met's config, of the transport model's ``met_config_class``,</span>
-<span class="sd">        with absolute directories when resolved for a project.</span>
-<span class="sd">    transport : TransportConfig</span>
-<span class="sd">        The transport model's config, such as a</span>
-<span class="sd">        :class:`~runtraj.models.hysplit.HysplitConfig`, with the base seed.</span>
-<span class="sd">    model : str</span>
-<span class="sd">        The transport model that runs it, as ``config.yaml`` names it: a</span>
-<span class="sd">        supported model's name such as ``hysplit``, or a model class's import path.</span>
-<span class="sd">        Its build is :attr:`build`.</span>
-<span class="sd">    realizations : int or None</span>
-<span class="sd">        Number of realizations of an ensemble, or ``None`` for a single run.</span>
-<span class="sd">    stages : dict</span>
-<span class="sd">        The settings of each stage the variant uses, by the stage's name, as</span>
-<span class="sd">        the stage resolved them. Empty for a</span>
-<span class="sd">        variant that makes particles only.</span>
-<span class="sd">    stage_classes : dict of str to str</span>
-<span class="sd">        The import path of each stage's class, by the stage's name.</span>
-<span class="sd">    """</span>
-
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">met</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">met_config</span><span class="p">:</span> <span class="n">Any</span>
-    <span class="n">transport</span><span class="p">:</span> <span class="n">TransportConfig</span>
-    <span class="n">model</span><span class="p">:</span> <span class="nb">str</span>
-    <span class="n">realizations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">stages</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
-    <span class="n">stage_classes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">realization_numbers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The realizations its simulations run as, from ``0`` to ``N - 1``, or ``[None]`` for a single run."""</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">realizations</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span>
-        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">realizations</span><span class="p">))</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">check_realization</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">realization</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Raise unless *realization* is one the variant runs as.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If *realization* is not one of :attr:`realization_numbers`.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">realization</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">realization_numbers</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Variant </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> runs as realizations "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">realization_numbers</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">realization</span><span class="si">!r}</span><span class="s2">."</span>
-            <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">transport_for</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">realization</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TransportConfig</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the transport config realization *realization* runs with.</span>
-
-<span class="sd">        Realization ``k`` of an ensemble has ``seed + k``; a single run</span>
-<span class="sd">        (``None``) has the variant's own.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If *realization* is not one of :attr:`realization_numbers`.</span>
-<span class="sd">        """</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">check_realization</span><span class="p">(</span><span class="n">realization</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">realization</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">transport</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">realizations</span><span class="p">(</span><span class="n">realization</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)[</span><span class="n">realization</span><span class="p">]</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">met_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        What a run records of the met: its config's ``settings()``, and its ``label`` when it has one.</span>
-
-<span class="sd">        For HYSPLIT, the weather product and the crop. Read on first use,</span>
-<span class="sd">        once for all the variants of a met: the product comes from the</span>
-<span class="sd">        header of the met's first file. A met without a label records no</span>
-<span class="sd">        ``label`` key, so its settings folders are the ones it had before</span>
-<span class="sd">        labels existed.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        runtraj.exceptions.MeteorologyError</span>
-<span class="sd">            If the met's directory does not exist or holds no file to read</span>
-<span class="sd">            its product from.</span>
-<span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">settings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">met_config</span><span class="o">.</span><span class="n">settings</span><span class="p">()</span>
-        <span class="k">except</span> <span class="ne">FileNotFoundError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">MeteorologyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Met </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">met</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-        <span class="n">label</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">met_config</span><span class="o">.</span><span class="n">label</span>
-        <span class="k">return</span> <span class="n">settings</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{</span><span class="o">**</span><span class="n">settings</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="n">label</span><span class="p">}</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelInfo</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The transport model build that runs it.</span>
-
-<span class="sd">        For HYSPLIT, the SHA-256 of the ``hycs_std`` it runs and the version</span>
-<span class="sd">        that ``hycs_std`` prints. Read on first use, as :attr:`met_settings`</span>
-<span class="sd">        is, so a project opens on a machine without the model's executable.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        FileNotFoundError</span>
-<span class="sd">            If the model's executable cannot be found here, such as a</span>
-<span class="sd">            machine without ``hycs_std`` that only reports status.</span>
-<span class="sd">        """</span>
-        <span class="n">model</span> <span class="o">=</span> <span class="n">get_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">ModelInfo</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
-            <span class="n">sha256</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">),</span>
-            <span class="n">data_files</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">data_files</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">),</span>
-            <span class="n">version</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">version</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">),</span>
-        <span class="p">)</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The settings that identify this variant's particles, as ``_settings.yaml`` records them."""</span>
-        <span class="k">return</span> <span class="n">run_settings</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">met_settings</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">build</span><span class="p">,</span>
-            <span class="n">ensemble</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">realizations</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="p">)</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">readable_run_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The settings that identify this variant's particles, without what cannot be read here.</span>
-
-<span class="sd">        ``met`` is left out when the met's files cannot be read, and</span>
-<span class="sd">        ``model`` keeps only its ``name`` when the model's executable cannot</span>
-<span class="sd">        be found. What can be compared with a stored folder when</span>
-<span class="sd">        :attr:`run_settings` cannot be made; equal to it when it can.</span>
-<span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">met</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">met_settings</span>
-        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
-            <span class="n">met</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">build</span><span class="p">:</span> <span class="n">ModelInfo</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">build</span>
-        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
-            <span class="n">build</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">settings</span> <span class="o">=</span> <span class="n">run_settings</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">,</span>
-            <span class="n">met</span> <span class="ow">or</span> <span class="p">{},</span>
-            <span class="n">build</span> <span class="ow">or</span> <span class="n">ModelInfo</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">),</span>
-            <span class="n">ensemble</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">realizations</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">met</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">del</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"met"</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">build</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">settings</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">}</span>
-        <span class="k">return</span> <span class="n">settings</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">result_hash</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Hash of :attr:`run_settings`, which finds the folder of the transport model's result.</span>
-
-<span class="sd">        The particles folder, or the folder of the variant's other type of</span>
-<span class="sd">        result (:attr:`result`).</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">settings_hash</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_settings</span><span class="p">)</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">result</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The type of result the variant's transport model makes, such as ``particles`` or ``concentration``.</span>
-
-<span class="sd">        The model's ``result`` with the variant's config</span>
-<span class="sd">        (:mod:`runtraj.results`), and the name of the tree of the output</span>
-<span class="sd">        directory that holds its files.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">model_result</span><span class="p">(</span><span class="n">get_model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">transport</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">stage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the stage called *name*, one of :attr:`stages`.</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        KeyError</span>
-<span class="sd">            If the variant does not use a stage of that name.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">get_stage</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stage_classes</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">stage_order</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The names of the variant's stages in the order they run, each after the stages it reads."""</span>
-        <span class="k">return</span> <span class="n">ordered</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">stages</span><span class="p">})</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">stage_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">"""The settings that identify each stage's results, by the stage's name, as its ``_settings.yaml`` records them."""</span>
-        <span class="k">return</span> <span class="p">{</span>
-            <span class="n">name</span><span class="p">:</span> <span class="n">canonical</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stage</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">settings</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stages</span><span class="p">[</span><span class="n">name</span><span class="p">]))</span>
-            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_order</span>
-        <span class="p">}</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">stage_hashes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The hash that finds each stage's settings folder, by the stage's name.</span>
-
-<span class="sd">        A stage's hash is of the particles' hash, the hash of each stage it</span>
-<span class="sd">        reads, and its own settings (:func:`runtraj.identity.stage_hash`).</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">stages</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">{}</span>  <span class="c1"># without the particles' hash, which reads the met and the build</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_hashes_on</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">result_hash</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">stage_hashes_on</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">result_hash</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return the hash of each stage's settings folder for a result hashed *result_hash*.</span>
-
-<span class="sd">        :attr:`stage_hashes` for the variant's own particles. Given the hash</span>
-<span class="sd">        of a stored particles folder, it finds the stage folders made from</span>
-<span class="sd">        it where :attr:`result_hash` cannot be computed, as on a machine</span>
-<span class="sd">        without the model's executable.</span>
-<span class="sd">        """</span>
-        <span class="n">hashes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage_order</span><span class="p">:</span>
-            <span class="n">stage</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">stage</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-            <span class="n">read</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">:</span> <span class="n">hashes</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">stage</span><span class="o">.</span><span class="n">reads</span><span class="p">}</span>
-            <span class="n">hashes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">stage_hash</span><span class="p">(</span>
-                <span class="n">name</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">stage_settings</span><span class="p">[</span><span class="n">name</span><span class="p">],</span>
-                <span class="n">result_hash</span><span class="p">,</span>
-                <span class="n">read</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="p">,</span>
-                <span class="n">version</span><span class="o">=</span><span class="n">stage</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">hashes</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">_UniqueKeyLoader</span><span class="p">(</span><span class="n">yaml</span><span class="o">.</span><span class="n">SafeLoader</span><span class="p">):</span>
@@ -1212,17 +946,18 @@
 <a class="viewcode-back" href="../../reference/_api/stilt.ProjectConfig.resolve.html#stilt.ProjectConfig.resolve">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Variant</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return one :class:`Variant` per declared variant, in declared order.</span>
+<span class="sd">        Return one :class:`~runtraj.variant.Variant` per declared variant, in declared order.</span>
 
 <span class="sd">        Each variant's transport settings are validated by its model's config</span>
 <span class="sd">        class, as are its realizations (``realizations: N`` runs it N</span>
 <span class="sd">        times, realization ``k`` with ``seed + k``). Each met's directories</span>
 <span class="sd">        are made absolute; what a run records of the met is read on first</span>
-<span class="sd">        use (:attr:`Variant.met_settings`). Each stage resolves the settings</span>
-<span class="sd">        a variant gives it (:meth:`runtraj.stages.Stage.resolve`): it reads the</span>
-<span class="sd">        files they name and checks that they fit the variant's model. The</span>
-<span class="sd">        transport model's build is read</span>
-<span class="sd">        on first use too (:attr:`Variant.build`).</span>
+<span class="sd">        use (:attr:`Variant.met_settings &lt;runtraj.variant.Variant.met_settings&gt;`).</span>
+<span class="sd">        Each stage resolves the settings a variant gives it</span>
+<span class="sd">        (:meth:`runtraj.stages.Stage.resolve`): it reads the files they name</span>
+<span class="sd">        and checks that they fit the variant's model. The transport model's</span>
+<span class="sd">        build is read on first use too</span>
+<span class="sd">        (:attr:`Variant.build &lt;runtraj.variant.Variant.build&gt;`).</span>
 <span class="sd">        ``project.variants`` holds the result.</span>
 
 <span class="sd">        Parameters</span>
@@ -1674,9 +1409,7 @@
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"VARIANT_NAME_RE"</span><span class="p">,</span>
     <span class="s2">"ProjectConfig"</span><span class="p">,</span>
-    <span class="s2">"Variant"</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>
 

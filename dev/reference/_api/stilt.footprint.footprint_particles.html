@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -724,13 +724,13 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="stilt.footprint.footprint_particles">
 <span class="sig-prename descclassname"><span class="pre">stilt.footprint.</span></span><span class="sig-name descname"><span class="pre">footprint_particles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">particles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">met_files</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_top</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variant</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/stilt/footprint/foot.html#footprint_particles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.footprint.footprint_particles" title="Link to this definition">#</a></dt>
-<dd><p>Return the particles a footprint under <em>config</em> is made from, with the <code class="docutils literal notranslate"><span class="pre">foot</span></code> it uses.</p>
-<p>The particles are returned as they are when they have <code class="docutils literal notranslate"><span class="pre">foot</span></code> and
-<code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> is unset: the transport model’s own <code class="docutils literal notranslate"><span class="pre">foot</span></code>, such as
-HYSPLIT’s. Otherwise PYSTILT computes <code class="docutils literal notranslate"><span class="pre">foot</span></code> with <code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code>,
+<dd><p>Return the particles a footprint under <em>config</em> is made from, with the <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> it uses.</p>
+<p>The particles are returned as they are when they have <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> is unset: the transport model’s own <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, such as
+HYSPLIT’s. Otherwise PYSTILT computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> with <code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code>,
 <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> and <code class="docutils literal notranslate"><span class="pre">pbl_height_min</span></code> (<a class="reference internal" href="stilt.footprint.add_foot.html#stilt.footprint.add_foot" title="stilt.footprint.add_foot"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.footprint.add_foot()</span></code></a>),
 in place of the model’s, and returns a copy with it. The particles
-passed in are not changed, and the computed <code class="docutils literal notranslate"><span class="pre">foot</span></code> is stored
+passed in are not changed, and the computed <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is stored
 nowhere: each footprint computes it again.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -738,25 +738,25 @@ nowhere: each footprint computes it again.</p>
 <li><p><strong>particles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – A particle table, such as <code class="docutils literal notranslate"><span class="pre">sim.particles</span></code>.</p></li>
 <li><p><strong>config</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">FootprintConfig</span></code></span>) – The footprint settings.</p></li>
 <li><p><strong>met_files</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PathLike</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – The met files the run read, which a particle file records
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.particles.particles_metadata.html#runtraj.particles.particles_metadata" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.particles.particles_metadata()</span></code></a>). They are read only
-when <code class="docutils literal notranslate"><span class="pre">foot</span></code> is computed, and must still be at those paths then.</p></li>
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.particles.particles_metadata.html#runtraj.particles.particles_metadata" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.particles.particles_metadata()</span></code></a>). They are read only
+when <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is computed, and must still be at those paths then.</p></li>
 <li><p><strong>z_top</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The top of the run’s domain, HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">z_top</span></code>, which
 <code class="docutils literal notranslate"><span class="pre">pbl_height:</span> <span class="pre">richardson</span></code> reads.</p></li>
-<li><p><strong>variant</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.config.Variant.html#runtraj.config.Variant" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The variant that made the particles, such as <code class="docutils literal notranslate"><span class="pre">sim.variant</span></code>. Its
+<li><p><strong>variant</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The variant that made the particles, such as <code class="docutils literal notranslate"><span class="pre">sim.variant</span></code>. Its
 met opens its files in the format its transport model reads
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a8)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a>), around the particles. Without it
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a>), around the particles. Without it
 the files are read as ARL files, as HYSPLIT’s are, so pass it for a
 transport model whose met is in another format.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The particles, with <code class="docutils literal notranslate"><span class="pre">foot</span></code>.</p>
+<dd class="field-even"><p>The particles, with <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">foot</span></code> is computed and the run named no met files, or one of
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is computed and the run named no met files, or one of
     them is no longer there.</p>
 </dd>
 </dl>

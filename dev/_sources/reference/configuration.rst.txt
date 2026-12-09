@@ -226,7 +226,7 @@ Config objects
 --------------
 
 A config is what you write. ``project.variants`` turns each declared
-variant into a :class:`runtraj.config.Variant`: its transport settings
+variant into a :class:`runtraj.variant.Variant`: its transport settings
 checked by the model's config class, and what the file alone does not
 say, such as the grid of a footprint given by a geometry and the transport
 model build. A variant with ``realizations: N`` stays one variant.
@@ -265,12 +265,12 @@ What is done with the particles afterwards is the footprint stage's, under
 ``stages: footprint:``, and does not change the particles or their settings
 folder: ``hnf_plume``, the near-field correction, applied when the
 footprint is made, and ``footprint_depth``, ``pbl_height`` and
-``pbl_height_min``, which say how PYSTILT computes ``foot`` when the
-footprint needs one (:doc:`particles`). HYSPLIT computes its own ``foot``
-with ``veght``, a HYSPLIT setting. A footprint made from that ``foot`` reads
+``pbl_height_min``, which say how PYSTILT computes ``flux_sensitivity`` when the
+footprint needs one (:doc:`particles`). HYSPLIT computes its own ``flux_sensitivity``
+with ``veght``, a HYSPLIT setting. A footprint made from that ``flux_sensitivity`` reads
 ``veght`` for the near-field correction, so a ``footprint_depth`` written
 for it must equal ``veght``; a different one is refused, saying to set
-``veght``, or ``pbl_height`` so that PYSTILT computes ``foot``.
+``veght``, or ``pbl_height`` so that PYSTILT computes ``flux_sensitivity``.
 
 
 Geometry specifications

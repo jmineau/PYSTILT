@@ -55,7 +55,7 @@ within these tolerances:
      - identical
    * - Intermediate tables (interpolation, rtime, gridding)
      - ``rtol=1e-12``
-   * - Trajectory positions and ``foot`` after the HNF correction
+   * - Trajectory positions and ``flux_sensitivity`` after the HNF correction
      - ``rtol=1e-7``
    * - Grid coordinates, longitude/latitude
      - ``atol=1e-12`` degrees
@@ -224,7 +224,7 @@ What does not match
 - **The early-time interpolation across 180°.** HYSPLIT writes longitudes
   from -180° to 180°, and STILT-R interpolates them as written, so a step
   from 179.99° to -179.97° is interpolated through 0°, and the positions
-  added put part of that step's ``foot`` on the far side of the earth. On a
+  added put part of that step's ``flux_sensitivity`` on the far side of the earth. On a
   global grid that is a misplaced footprint (0.5 % of it for 40 particles
   crossing 180° at 0.03° a minute on 0.01° cells); on a regional grid at
   180° the part is lost. On a grid STILT-R shifts to 0° to 360° the same
@@ -250,7 +250,7 @@ What does not match
   cuts the column into ``numpar`` slabs, so for the 0–1000 m ``column``
   scenario its heights are higher by ``(k - 0.5) / 1001`` m, up to 1 m at
   the top. The near-field correction grows the plume from these heights,
-  so the corrected ``foot`` differs by up to 9e-4 (relative) in the 227
+  so the corrected ``flux_sensitivity`` differs by up to 9e-4 (relative) in the 227
   rows it changes, all from the lowest 64 particles. The ``column``
   scenario compares the uncorrected ``foot_no_hnf_dilution``, which
   matches.

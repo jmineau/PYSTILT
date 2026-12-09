@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -578,12 +578,12 @@ The particles are a <a class="reference external" href="https://pandas.pydata.or
 time step:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [4]: </span><span class="n">particles</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 <span class="gh">Out[4]: </span>
-<span class="go">    age  particle       lon  ...     mlht    pres                time</span>
-<span class="go">0 -60.0       1.0 -111.8497  ...  1029.05  853.30 2021-01-14 18:59:00</span>
-<span class="go">1 -60.0       2.0 -111.8501  ...  1029.05  856.30 2021-01-14 18:59:00</span>
-<span class="go">2 -60.0       3.0 -111.8496  ...  1029.05  855.58 2021-01-14 18:59:00</span>
-<span class="go">3 -60.0       4.0 -111.8494  ...  1029.05  856.30 2021-01-14 18:59:00</span>
-<span class="go">4 -60.0       5.0 -111.8489  ...  1029.05  856.17 2021-01-14 18:59:00</span>
+<span class="go">    age  particle  ...  pressure                time</span>
+<span class="go">0 -60.0       1.0  ...    853.30 2021-01-14 18:59:00</span>
+<span class="go">1 -60.0       2.0  ...    856.30 2021-01-14 18:59:00</span>
+<span class="go">2 -60.0       3.0  ...    855.58 2021-01-14 18:59:00</span>
+<span class="go">3 -60.0       4.0  ...    856.30 2021-01-14 18:59:00</span>
+<span class="go">4 -60.0       5.0  ...    856.17 2021-01-14 18:59:00</span>
 
 <span class="go">[5 rows x 20 columns]</span>
 
@@ -694,12 +694,12 @@ the variant name:</p>
 
 <span class="gp">In [16]: </span><span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 <span class="gh">Out[16]: </span>
-<span class="go">    age  particle       lon  ...   sigw    tlgr                time</span>
-<span class="go">0 -60.0       1.0 -111.8497  ...  0.912  1.9972 2021-01-14 18:59:00</span>
-<span class="go">1 -60.0       2.0 -111.8501  ...  0.912  1.9972 2021-01-14 18:59:00</span>
-<span class="go">2 -60.0       3.0 -111.8496  ...  0.912  1.9972 2021-01-14 18:59:00</span>
-<span class="go">3 -60.0       4.0 -111.8494  ...  0.912  1.9972 2021-01-14 18:59:00</span>
-<span class="go">4 -60.0       5.0 -111.8489  ...  0.912  1.9972 2021-01-14 18:59:00</span>
+<span class="go">   age  particle  ...  lagrangian_timescale                time</span>
+<span class="go">0  -60         1  ...                1.9972 2021-01-14 18:59:00</span>
+<span class="go">1  -60         2  ...                1.9972 2021-01-14 18:59:00</span>
+<span class="go">2  -60         3  ...                1.9972 2021-01-14 18:59:00</span>
+<span class="go">3  -60         4  ...                1.9972 2021-01-14 18:59:00</span>
+<span class="go">4  -60         5  ...                1.9972 2021-01-14 18:59:00</span>
 
 <span class="go">[5 rows x 13 columns]</span>
 

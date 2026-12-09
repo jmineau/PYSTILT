@@ -69,8 +69,9 @@ hour and are followed 6 hours forward:
 ``n_hours`` is ``CONTROL``'s total run time: positive runs forward, negative
 backward. ``emisshrs`` is the hours of emission, and ``zagl`` the height
 above ground in meters. The other columns are the met at each particle that
-``varsiwant`` asks for, by HYSPLIT's names (``mlht``, ``pres``, ``dens``,
-...), and ``foot`` is HYSPLIT's own: PYSTILT changes it only when it
+``varsiwant`` asks for, under readable names (``mlht`` is
+``mixed_layer_height``, ``pres`` is ``pressure``, ...), and
+``flux_sensitivity`` is HYSPLIT's ``foot``: PYSTILT changes it only when it
 makes a footprint. ``krand=2`` with a ``seed`` makes the run repeatable.
 
 The met is the folder of your ARL files. PYSTILT reads which times each

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -459,7 +459,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">difflib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Self</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Self</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">BaseModel</span><span class="p">,</span>
@@ -508,7 +508,7 @@
 <span class="sd">    The Slurm resources of the job that gets the met files before a job array.</span>
 
 <span class="sd">    Each setting left unset is the array's (``partition``, ``account``,</span>
-<span class="sd">    ``qos``, ``time``, ``mem`` of :class:`SlurmConfig`). Set them to send</span>
+<span class="sd">    ``qos``, ``time``, ``mem`` of :class:`~runtraj.execution.SlurmConfig`). Set them to send</span>
 <span class="sd">    the fetch to a data-transfer partition, where a cluster has one, and</span>
 <span class="sd">    give ``time`` room for the downloads: a fetch job that runs out of time</span>
 <span class="sd">    keeps the files it got, and the array then downloads the rest.</span>
@@ -554,12 +554,13 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A backend's block under ``execution``: the settings of one place a project runs.</span>
 
-<span class="sd">    :class:`LocalConfig`, :class:`SlurmConfig` and :class:`KubernetesConfig`</span>
+<span class="sd">    :class:`~runtraj.execution.LocalConfig`, :class:`~runtraj.execution.SlurmConfig` and</span>
+<span class="sd">    :class:`~runtraj.execution.KubernetesConfig`</span>
 <span class="sd">    subclass it, and so does the block of a backend in another package</span>
 <span class="sd">    (:class:`runtraj.execution.Backend`). Every block has ``cpus``, the</span>
 <span class="sd">    releases a task runs at once, and ``fetch``, whether the met files are</span>
 <span class="sd">    got once before the releases run. ``tasks`` is how many tasks share the</span>
-<span class="sd">    releases, and :meth:`check` refuses a block its backend cannot run with.</span>
+<span class="sd">    releases, and :meth:`~runtraj.execution.BackendConfig.check` refuses a block its backend cannot run with.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -584,7 +585,7 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Raise ``ValueError`` when the block lacks a setting its backend needs.</span>
 
-<span class="sd">        :class:`ExecutionConfig` calls it on the block ``backend`` names</span>
+<span class="sd">        :class:`~runtraj.ExecutionConfig` calls it on the block ``backend`` names</span>
 <span class="sd">        only, so a block that is not used may leave such a setting out.</span>
 <span class="sd">        """</span>
 
@@ -628,7 +629,8 @@
 <span class="sd">    so that it keeps its place among the block's settings.</span>
 <span class="sd">    """</span>
 
-    <span class="n">n_workers</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">_block</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">n_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">n_tasks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"setup"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">,</span> <span class="n">check_fields</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -639,12 +641,26 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The most array tasks (subjobs on PBS): ``n_tasks``, or ten per worker when it is unset. An array has fewer when there are fewer releases (:func:`runtraj.execution.runner.array_size`)."""</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="k">else</span> <span class="n">TASKS_PER_WORKER</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_workers</span>
-        <span class="p">)</span>
+<span class="w">        </span><span class="sd">"""The most array tasks (subjobs on PBS), ``n_tasks`` or ten per worker when it is unset. An array has fewer when there are fewer releases (:func:`runtraj.execution.arrays.array_size`)."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_tasks</span>
+        <span class="k">return</span> <span class="n">TASKS_PER_WORKER</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">workers</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">workers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""``n_workers``, which :meth:`~runtraj.execution.BackendConfig.check` requires for the backend that runs."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_workers</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"execution.</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_block</span><span class="si">}</span><span class="s2">.n_workers is required with backend: "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_block</span><span class="si">}</span><span class="s2">: how many array tasks run at once, such as "</span>
+                <span class="s2">"n_workers: 20. Your cluster's docs say how many jobs one "</span>
+                <span class="s2">"user may run."</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_workers</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Raise when ``n_workers`` is unset."""</span>
+        <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">workers</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">SlurmConfig</span><span class="p">(</span><span class="n">_ArrayConfig</span><span class="p">):</span>
@@ -653,7 +669,7 @@
 
 <span class="sd">    The releases are split among ``n_tasks`` array tasks, at most</span>
 <span class="sd">    ``n_workers`` of them running at once, and each task runs ``cpus`` of</span>
-<span class="sd">    them at once. Unset, ``n_tasks`` is :data:`TASKS_PER_WORKER` per worker,</span>
+<span class="sd">    them at once. Unset, ``n_tasks`` is :data:`~runtraj.execution.config.TASKS_PER_WORKER` per worker,</span>
 <span class="sd">    so that a worker whose tasks run fast takes on more of them and one slow</span>
 <span class="sd">    task does not hold up the run. Any key that is not a setting below is an</span>
 <span class="sd">    ``sbatch`` option by its name, such as ``exclude: node1`` or</span>
@@ -671,13 +687,14 @@
 <span class="sd">    """</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">"allow"</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">_block</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"slurm"</span>
 
-    <span class="n">n_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="mi">1</span><span class="p">,</span>
+    <span class="n">n_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span>
         <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"Most array tasks running at once (``--array=0-999%100`` for 100). "</span>
-            <span class="s2">"Each task asks for ``cpus`` CPUs."</span>
+            <span class="s2">"Most array tasks running at once (``--array=0-999%100`` for 100), "</span>
+            <span class="s2">"required. Each task asks for ``cpus`` CPUs."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">n_tasks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
@@ -720,7 +737,7 @@
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
             <span class="s2">"Get the met files a met with ``download`` lacks once, in a job of "</span>
             <span class="s2">"its own that the array waits for, with these resources "</span>
-            <span class="s2">"(:class:`FetchConfig`). ``false`` leaves each run to download "</span>
+            <span class="s2">"(:class:`~runtraj.execution.FetchConfig`). ``false`` leaves each run to download "</span>
             <span class="s2">"what it needs, as when something else fills the met directory."</span>
         <span class="p">),</span>
     <span class="p">)</span>
@@ -755,7 +772,8 @@
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_extra</span> <span class="ow">or</span> <span class="p">{})</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Raise when the array has no time limit."""</span>
+<span class="w">        </span><span class="sd">"""Raise when ``n_workers`` is unset, or when the array has no time limit."""</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"execution.slurm.time is required with backend: slurm, such as "</span>
@@ -799,11 +817,12 @@
 <span class="sd">    """</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">"allow"</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">_block</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"pbs"</span>
 
-    <span class="n">n_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="mi">1</span><span class="p">,</span>
+    <span class="n">n_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span>
         <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"Most subjobs running at once (``-J 0-199%20`` for 20)."</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Most subjobs running at once (``-J 0-199%20`` for 20), required."</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">n_tasks</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">None</span><span class="p">,</span>
@@ -864,11 +883,12 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">resources</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""The other PBS resources, by name: every key of the block that is not one of its settings."""</span>
+<span class="w">        </span><span class="sd">"""The other PBS resources by name, every key of the block that is not one of its settings."""</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_extra</span> <span class="ow">or</span> <span class="p">{})</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Raise when the subjobs have no walltime."""</span>
+<span class="w">        </span><span class="sd">"""Raise when ``n_workers`` is unset, or when the subjobs have no walltime."""</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">walltime</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"execution.pbs.walltime is required with backend: pbs, such as "</span>
@@ -881,7 +901,7 @@
 <span class="n">_K8S_MEMORY</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"\d+(\.\d+)?(Ki|Mi|Gi|Ti|Pi|Ei)"</span>
 
 
-<span class="c1">#: Where each pod keeps its copy of the inputs and its runs' workdirs: an ``emptyDir``.</span>
+<span class="c1">#: Where each pod keeps its copy of the inputs and its runs' workdirs, an ``emptyDir``.</span>
 <span class="n">SCRATCH</span> <span class="o">=</span> <span class="s2">"/scratch"</span>
 <span class="n">_DNS_LABEL</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"[a-z0-9]([-a-z0-9]*[a-z0-9])?"</span>
 <span class="n">_DNS_SUBDOMAIN</span> <span class="o">=</span> <span class="sa">rf</span><span class="s2">"</span><span class="si">{</span><span class="n">_DNS_LABEL</span><span class="si">}</span><span class="s2">(\.</span><span class="si">{</span><span class="n">_DNS_LABEL</span><span class="si">}</span><span class="s2">)*"</span>
@@ -1037,7 +1057,7 @@
     <span class="n">volumes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Volume</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"PersistentVolumeClaims mounted in every pod (:class:`Volume`), "</span>
+            <span class="s2">"PersistentVolumeClaims mounted in every pod (:class:`~runtraj.execution.Volume`), "</span>
             <span class="s2">"such as the met archive."</span>
         <span class="p">),</span>
     <span class="p">)</span>
@@ -1210,11 +1230,11 @@
 
 <span class="sd">    ``backend`` names the place, and every setting of that place is in the</span>
 <span class="sd">    block of its name. With ``backend: local`` the releases run on this</span>
-<span class="sd">    machine as one task (:class:`LocalConfig`). With ``backend: slurm``</span>
+<span class="sd">    machine as one task (:class:`~runtraj.execution.LocalConfig`). With ``backend: slurm``</span>
 <span class="sd">    they are split among the tasks of one Slurm job array</span>
-<span class="sd">    (:class:`SlurmConfig`), with ``backend: pbs`` among the subjobs of one</span>
-<span class="sd">    PBS job array (:class:`PbsConfig`), and with ``backend: kubernetes``</span>
-<span class="sd">    among the pods of one indexed Job (:class:`KubernetesConfig`). A backend in another</span>
+<span class="sd">    (:class:`~runtraj.execution.SlurmConfig`), with ``backend: pbs`` among the subjobs of one</span>
+<span class="sd">    PBS job array (:class:`~runtraj.execution.PbsConfig`), and with ``backend: kubernetes``</span>
+<span class="sd">    among the pods of one indexed Job (:class:`~runtraj.execution.KubernetesConfig`). A backend in another</span>
 <span class="sd">    package is named by the import path of its class</span>
 <span class="sd">    (:class:`runtraj.execution.Backend`), and its block is under the</span>
 <span class="sd">    class's ``name``. Only the block ``backend`` names is read, so a config</span>
@@ -1249,26 +1269,26 @@
     <span class="p">)</span>
     <span class="n">local</span><span class="p">:</span> <span class="n">LocalConfig</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="n">LocalConfig</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"How a local run goes (:class:`LocalConfig`). Read with ``backend: local``."</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"How a local run goes (:class:`~runtraj.execution.LocalConfig`). Read with ``backend: local``."</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">slurm</span><span class="p">:</span> <span class="n">SlurmConfig</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="n">SlurmConfig</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"The job array of a Slurm run (:class:`SlurmConfig`), and any "</span>
+            <span class="s2">"The job array of a Slurm run (:class:`~runtraj.execution.SlurmConfig`), and any "</span>
             <span class="s2">"other ``sbatch`` option by name. Read with ``backend: slurm``."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">pbs</span><span class="p">:</span> <span class="n">PbsConfig</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="n">PbsConfig</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"The job array of a PBS run (:class:`PbsConfig`), and any other "</span>
+            <span class="s2">"The job array of a PBS run (:class:`~runtraj.execution.PbsConfig`), and any other "</span>
             <span class="s2">"PBS resource by name. Read with ``backend: pbs``."</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">kubernetes</span><span class="p">:</span> <span class="n">KubernetesConfig</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default_factory</span><span class="o">=</span><span class="n">KubernetesConfig</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"The indexed Job of a Kubernetes run (:class:`KubernetesConfig`). "</span>
+            <span class="s2">"The indexed Job of a Kubernetes run (:class:`~runtraj.execution.KubernetesConfig`). "</span>
             <span class="s2">"Read with ``backend: kubernetes``."</span>
         <span class="p">),</span>
     <span class="p">)</span>
@@ -1358,16 +1378,16 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cpus</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Releases a task runs at once: ``cpus`` of the block ``backend`` names."""</span>
+<span class="w">        </span><span class="sd">"""Releases a task runs at once, ``cpus`` of the block ``backend`` names."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="o">.</span><span class="n">cpus</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">FetchConfig</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Whether the met files are got first: ``fetch`` of the block ``backend`` names.</span>
+<span class="sd">        Whether the met files are got first, ``fetch`` of the block ``backend`` names.</span>
 
 <span class="sd">        On Kubernetes each pod gets them before its share runs, one pod at a</span>
-<span class="sd">        time (:ref:`fetch-once`).</span>
+<span class="sd">        time (:ref:`kubernetes-fetch`).</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">block</span><span class="o">.</span><span class="n">fetch</span></div>
 

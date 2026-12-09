@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -491,13 +491,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">Field</span><span class="p">,</span> <span class="n">field_validator</span><span class="p">,</span> <span class="n">model_validator</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">VARIANT_NAME_RE</span><span class="p">,</span> <span class="n">Variant</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">VARIANT_NAME_RE</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetConfig</span><span class="p">,</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">TransportModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_namelist</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit.config</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">CONCENTRATION_ONLY_SETTINGS</span><span class="p">,</span>
     <span class="n">FIXED_SETUP</span><span class="p">,</span>
+    <span class="n">PARTICLE_COLUMNS</span><span class="p">,</span>
     <span class="n">TRAJECTORY_ONLY_SETTINGS</span><span class="p">,</span>
     <span class="n">WIND_ERROR_SETTINGS</span><span class="p">,</span>
     <span class="n">ZI_ERROR_SETTINGS</span><span class="p">,</span>
@@ -506,6 +507,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.output</span><span class="w"> </span><span class="kn">import</span> <span class="n">Output</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_particles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">Release</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.variant</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variant</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt._optional</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_optional</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">FOOTPRINT_STAGE</span>
@@ -516,16 +518,10 @@
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit</span><span class="w"> </span><span class="kn">import</span> <span class="n">ControlFile</span>
 
-<span class="c1">#: PYSTILT's names for STILT-R's particle columns. HYSPLIT's driver renames</span>
-<span class="c1">#: the first four the same way; ``xhgt`` is the release height STILT-R adds</span>
-<span class="c1">#: for a column release.</span>
-<span class="n">_COLUMNS</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"indx"</span><span class="p">:</span> <span class="s2">"particle"</span><span class="p">,</span>
-    <span class="s2">"time"</span><span class="p">:</span> <span class="s2">"age"</span><span class="p">,</span>
-    <span class="s2">"long"</span><span class="p">:</span> <span class="s2">"lon"</span><span class="p">,</span>
-    <span class="s2">"lati"</span><span class="p">:</span> <span class="s2">"lat"</span><span class="p">,</span>
-    <span class="s2">"xhgt"</span><span class="p">:</span> <span class="s2">"release_height"</span><span class="p">,</span>
-<span class="p">}</span>
+<span class="c1">#: PYSTILT's names for STILT-R's particle columns: HYSPLIT's codes, renamed</span>
+<span class="c1">#: as runtraj renames them, and ``xhgt``, the release height STILT-R adds for</span>
+<span class="c1">#: a column release.</span>
+<span class="n">_COLUMNS</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">PARTICLE_COLUMNS</span><span class="p">,</span> <span class="s2">"xhgt"</span><span class="p">:</span> <span class="s2">"release_height"</span><span class="p">}</span>
 
 <span class="n">_TRAJ</span> <span class="o">=</span> <span class="s2">"_traj.rds"</span>
 <span class="n">_FOOT</span> <span class="o">=</span> <span class="s2">"_foot.nc"</span>
@@ -679,6 +675,13 @@
         <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">version</span></div>
 
 
+<div class="viewcode-block" id="StiltRModel.columns">
+<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRModel.columns.html#stilt.migration.StiltRModel.columns">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">StiltRConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the particle columns of the imported runs: their ``varsiwant``, by the particle table's names."""</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_COLUMNS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span> <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">varsiwant</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="StiltRModel.run">
 <a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRModel.run.html#stilt.migration.StiltRModel.run">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
@@ -735,12 +738,14 @@
 <span class="sd">    :class:`~stilt.ColumnRelease`, and release points at different places,</span>
 <span class="sd">    such as X-STILT's slant columns, are a :class:`~stilt.MultiPointRelease`.</span>
 
-<span class="sd">    The particle columns get PYSTILT's names: ``indx``, ``time``, ``long``,</span>
+<span class="sd">    The particle columns get runtraj's names: ``indx``, ``time``, ``long``,</span>
 <span class="sd">    ``lati``, and ``xhgt`` become ``particle``, ``age`` (seconds since</span>
-<span class="sd">    release, from STILT-R's minutes), ``lon``, ``lat``, and ``release_height``. ``time`` is then the</span>
-<span class="sd">    UTC time of each row, the release time plus ``age``. Every other column</span>
-<span class="sd">    keeps its STILT-R name, ``foot_no_hnf_dilution`` included: the</span>
-<span class="sd">    near-field correction STILT-R applied stays as it is.</span>
+<span class="sd">    release, from STILT-R's minutes), ``lon``, ``lat``, and ``release_height``,</span>
+<span class="sd">    and HYSPLIT's other codes the names runtraj gives them (``foot`` is</span>
+<span class="sd">    ``flux_sensitivity``, ``samt`` is ``surface_layer_time``, in seconds).</span>
+<span class="sd">    ``time`` is then the UTC time of each row, the release time plus ``age``.</span>
+<span class="sd">    ``foot_no_hnf_dilution`` keeps its STILT-R name: the near-field</span>
+<span class="sd">    correction STILT-R applied stays as it is.</span>
 
 <span class="sd">    The footprint is ``&lt;id&gt;_foot.nc``, on the grid its file gives, with</span>
 <span class="sd">    layers stamped at the release time plus whole hours, as STILT-R stamps</span>
@@ -1040,8 +1045,8 @@
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"particle"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">):</span>
         <span class="n">particles</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span>
     <span class="c1"># STILT-R's time and samt are in minutes, as HYSPLIT writes them;</span>
-    <span class="c1"># PYSTILT's age and samt are in seconds.</span>
-    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"age"</span><span class="p">,</span> <span class="s2">"samt"</span><span class="p">):</span>
+    <span class="c1"># PYSTILT's age and surface_layer_time are in seconds.</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"age"</span><span class="p">,</span> <span class="s2">"surface_layer_time"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="n">particles</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">particles</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">*</span> <span class="mi">60</span>
     <span class="n">particles</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">time</span><span class="p">)</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span>
@@ -1211,7 +1216,7 @@
 <span class="sd">      STILT-R wrote one (``ZICONTROLTF``), else 1 (no scaling).</span>
 <span class="sd">    - The footprint's ``hnf_plume`` from the particles: STILT-R's near-field</span>
 <span class="sd">      correction adds the ``foot_no_hnf_dilution`` column. The particles are</span>
-<span class="sd">      stored with that column as ``foot``, uncorrected, as PYSTILT stores</span>
+<span class="sd">      stored with that column as ``flux_sensitivity``, uncorrected, as PYSTILT stores</span>
 <span class="sd">      its own runs; the footprint applies the correction.</span>
 <span class="sd">    - The met: the directory the ``CONTROL`` files name, as they name it.</span>
 <span class="sd">      Each run's met files are recorded in its particle file, and need not</span>
@@ -1415,10 +1420,10 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_uncorrected</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return STILT-R's particles with ``foot`` before its near-field correction, as PYSTILT stores particles."""</span>
+<span class="w">    </span><span class="sd">"""Return STILT-R's particles with ``flux_sensitivity`` before its near-field correction, as PYSTILT stores particles."""</span>
     <span class="k">if</span> <span class="s2">"foot_no_hnf_dilution"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">particles</span>
-    <span class="k">return</span> <span class="n">particles</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">foot</span><span class="o">=</span><span class="n">particles</span><span class="p">[</span><span class="s2">"foot_no_hnf_dilution"</span><span class="p">])</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span>
+    <span class="k">return</span> <span class="n">particles</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">flux_sensitivity</span><span class="o">=</span><span class="n">particles</span><span class="p">[</span><span class="s2">"foot_no_hnf_dilution"</span><span class="p">])</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span>
         <span class="n">columns</span><span class="o">=</span><span class="s2">"foot_no_hnf_dilution"</span>
     <span class="p">)</span>
 
@@ -1609,7 +1614,7 @@
 <span class="w">    </span><span class="sd">"""Write a run's particles, with the met files its ``CONTROL`` names and its ``stilt.log``, unless they are there."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_missing</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="s2">"particles"</span><span class="p">,</span> <span class="n">variant</span><span class="p">,</span> <span class="n">release</span><span class="o">.</span><span class="n">id</span><span class="p">):</span>
         <span class="k">return</span>
-    <span class="n">output</span><span class="o">.</span><span class="n">write_particles</span><span class="p">(</span><span class="n">variant</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">particles</span><span class="p">,</span> <span class="n">control</span><span class="o">.</span><span class="n">met_files</span><span class="p">)</span>
+    <span class="n">output</span><span class="o">.</span><span class="n">write_result</span><span class="p">(</span><span class="n">variant</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">particles</span><span class="p">,</span> <span class="n">control</span><span class="o">.</span><span class="n">met_files</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">log</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
         <span class="n">output</span><span class="o">.</span><span class="n">write_log</span><span class="p">(</span><span class="n">variant</span><span class="p">,</span> <span class="n">release</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">log</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">))</span>
 

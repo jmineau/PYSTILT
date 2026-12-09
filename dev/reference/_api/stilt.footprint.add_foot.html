@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -724,57 +724,57 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="stilt.footprint.add_foot">
 <span class="sig-prename descclassname"><span class="pre">stilt.footprint.</span></span><span class="sig-name descname"><span class="pre">add_foot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">particles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">met</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">footprint_depth</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pbl_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pbl_height_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_top</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/stilt/footprint/foot.html#add_foot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.footprint.add_foot" title="Link to this definition">#</a></dt>
-<dd><p>Add <code class="docutils literal notranslate"><span class="pre">foot</span></code>, each particle’s sensitivity to surface fluxes, for a transport model that writes only positions.</p>
+<dd><p>Add <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, each particle’s sensitivity to surface fluxes, for a transport model that writes only positions.</p>
 <p>A particle below the depth surface fluxes are mixed through,
-<em>footprint_depth</em> times <code class="docutils literal notranslate"><span class="pre">mlht</span></code> (or <em>footprint_depth</em> meters when it is
+<em>footprint_depth</em> times <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> (or <em>footprint_depth</em> meters when it is
 above 1), takes up the
-flux for the time it spends there. Its <code class="docutils literal notranslate"><span class="pre">foot</span></code> for one output step is
+flux for the time it spends there. Its <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> for one output step is
 that time divided by the air in the layer, STILT’s footprint (Lin et
 al., 2003):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>foot = M · t / (ρ̄ · depth)
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>flux_sensitivity = M · t / (ρ̄ · depth)
 </pre></div>
 </div>
 <p>in ppm per (µmol m⁻² s⁻¹), with M = 0.02897 kg mol⁻¹, the molar mass of
 dry air, t the time in seconds, and ρ̄ the mean air density below the
 depth. ρ̄ · depth, the mass of air in the layer, is the drop in pressure
 from the ground to the depth over g, from the met files under the
-particle. The time is <code class="docutils literal notranslate"><span class="pre">samt</span></code> when the table has it. Otherwise the
+particle. The time is <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code> when the table has it. Otherwise the
 particle counts for the whole step when it is below the depth at the
 end of the step, and not at all when it is above. A step is the time
 since the particle’s previous row, or since its release for its first
 row, so a release row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code> gets zero.</p>
-<p>The mixed-layer height comes from <em>pbl_height</em>. Unset, a <code class="docutils literal notranslate"><span class="pre">mlht</span></code>
-column is used as it is, with <code class="docutils literal notranslate"><span class="pre">samt</span></code>; without one, the met’s
-boundary-layer height is sampled. Set, <code class="docutils literal notranslate"><span class="pre">mlht</span></code> is replaced with the
-height it names, and <code class="docutils literal notranslate"><span class="pre">samt</span></code>, which counts the seconds below the
+<p>The mixed-layer height comes from <em>pbl_height</em>. Unset, a <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>
+column is used as it is, with <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code>; without one, the met’s
+boundary-layer height is sampled. Set, <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> is replaced with the
+height it names, and <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code>, which counts the seconds below the
 model’s own layer, is not used. Every model moved its particles with
 its own mixed layer, so a height found here can differ from the one the
 particles were moved with.</p>
-<p>HYSPLIT computes <code class="docutils literal notranslate"><span class="pre">foot</span></code> itself in STILT mode, the same way in its
+<p>HYSPLIT computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> itself in STILT mode, the same way in its
 turbulence steps. <a class="reference internal" href="../../development/validation.html"><span class="doc">Validation</span></a> says how far a
-footprint made from this <code class="docutils literal notranslate"><span class="pre">foot</span></code> is from one made from HYSPLIT’s. The
-footprint stage calls it when it needs a <code class="docutils literal notranslate"><span class="pre">foot</span></code> the particles do not
+footprint made from this <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is from one made from HYSPLIT’s. The
+footprint stage calls it when it needs a <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> the particles do not
 have (<a class="reference internal" href="stilt.footprint.footprint_particles.html#stilt.footprint.footprint_particles" title="stilt.footprint.footprint_particles"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.footprint.footprint_particles()</span></code></a>), and stores it
 nowhere.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>particles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – Particle table with <code class="docutils literal notranslate"><span class="pre">time</span></code>, the release time plus <code class="docutils literal notranslate"><span class="pre">age</span></code>
-seconds. A <code class="docutils literal notranslate"><span class="pre">mlht</span></code> column (m above ground) is used as it is
+seconds. A <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> column (m above ground) is used as it is
 unless <em>pbl_height</em> is set.</p></li>
 <li><p><strong>met</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PathLike</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]] | <a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dataset</span></code></a></span>) – ARL met files that cover the particles’ times, such as the files
 the run read, or met in another format as one Dataset in
-<a class="reference external" href="https://jmineau.github.io/arl-met/stable/_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="(in arl-met v0.1.0b16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a>’s layout (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a8)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a>
+<a class="reference external" href="https://jmineau.github.io/arl-met/stable/_autosummary/arlmet.open_dataset.html#arlmet.open_dataset" title="(in arl-met v0.1.0b16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.open_dataset()</span></code></a>’s layout (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a>
 returns the met of a run either way). It is read on its own levels,
 which start at the ground.</p></li>
 <li><p><strong>footprint_depth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Height that surface fluxes are mixed through (<code class="docutils literal notranslate"><span class="pre">VEGHT</span></code> in HYSPLIT
 and STILT-R): a fraction of the mixed-layer height when 1 or less,
 else meters above ground.</p></li>
 <li><p><strong>pbl_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – The mixed-layer height: <code class="docutils literal notranslate"><span class="pre">&quot;met&quot;</span></code> samples the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a>), <code class="docutils literal notranslate"><span class="pre">&quot;richardson&quot;</span></code> finds it from
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a>), <code class="docutils literal notranslate"><span class="pre">&quot;richardson&quot;</span></code> finds it from
 the met’s profile as HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code> does
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a>), and a number is a fixed
-height in meters. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the particles’ <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, or the
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a>), and a number is a fixed
+height in meters. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the particles’ <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, or the
 met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code> when they have none.</p></li>
 <li><p><strong>pbl_height_min</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Lowest mixed-layer height in meters, for a height found here rather
 than the particles’ own, as <code class="docutils literal notranslate"><span class="pre">kmix0</span></code> is for HYSPLIT.</p></li>
@@ -784,7 +784,7 @@ HYSPLIT’s default, 25000 m. Only <code class="docutils literal notranslate"><s
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A copy of <em>particles</em> with <code class="docutils literal notranslate"><span class="pre">foot</span></code>, and <code class="docutils literal notranslate"><span class="pre">mlht</span></code> when it was
+<dd class="field-even"><p>A copy of <em>particles</em> with <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, and <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> when it was
 found here. A row off the met’s grid gets NaN, which no footprint
 counts.</p>
 </dd>
@@ -792,12 +792,12 @@ counts.</p>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <em>particles</em> has a <code class="docutils literal notranslate"><span class="pre">foot</span></code> column already, has no <code class="docutils literal notranslate"><span class="pre">time</span></code>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <em>particles</em> has a <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> column already, has no <code class="docutils literal notranslate"><span class="pre">time</span></code>
     column, or has a row outside the met’s times.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">particles</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"foot"</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">particles</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"flux_sensitivity"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">meta</span> <span class="o">=</span> <span class="n">runtraj</span><span class="o">.</span><span class="n">particles</span><span class="o">.</span><span class="n">particles_metadata</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span>
 <span class="gp">... </span><span class="p">)</span>

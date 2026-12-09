@@ -163,7 +163,7 @@ All readers except :func:`~stilt.observations.read_ggg_oof` also return:
        row. For a layer product (TROPOMI) the pressures are the layer
        midpoints. Pass both to
        :func:`~runtraj.transforms.averaging_kernel_table` and set
-       ``coordinate: pres`` on the ``averaging_kernel`` transform.
+       ``coordinate: pressure`` on the ``averaging_kernel`` transform.
    * - ``pressure_levels``
      - The retrieval's own pressure grid, for
        :func:`~stilt.observations.pressure_altitudes`.

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -607,11 +607,11 @@ release uses the same setting:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">transforms</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">averaging_kernel</span>
 <span class="w">    </span><span class="nt">table</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kernels</span>
-<span class="w">    </span><span class="nt">coordinate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pres</span>
+<span class="w">    </span><span class="nt">coordinate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pressure</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pressure_weighting</span>
 </pre></div>
 </div>
-<p>TROPOMI gives its kernel on pressures, so <code class="docutils literal notranslate"><span class="pre">coordinate:</span> <span class="pre">pres</span></code> matches it
+<p>TROPOMI gives its kernel on pressures, so <code class="docutils literal notranslate"><span class="pre">coordinate:</span> <span class="pre">pressure</span></code> matches it
 to each particle’s pressure at its first output step, with nothing to
 convert to height. TROPOMI’s kernels are layer averages, and the reader’s
 <code class="docutils literal notranslate"><span class="pre">ak_pressure</span></code> holds the layer midpoints. OCO-2 kernels are values at
@@ -670,7 +670,7 @@ field, add the prior the retrieval carries where it is not sensitive.
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">modeled_column</span>
 
-<span class="n">cams</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataarray</span><span class="p">(</span><span class="s2">"cams_ch4.nc"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"pres"</span><span class="p">)</span>   <span class="c1"># (time, pres, lat, lon), ppb</span>
+<span class="n">cams</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataarray</span><span class="p">(</span><span class="s2">"cams_ch4.nc"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">"pressure"</span><span class="p">)</span>   <span class="c1"># (time, pressure, lat, lon), ppb</span>
 
 <span class="n">sounding_id</span> <span class="o">=</span> <span class="n">compare</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>              <span class="c1"># any sounding with a footprint</span>
 <span class="n">rec</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">releases</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"sounding_id"</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">sounding_id</span><span class="p">]</span>
@@ -681,7 +681,7 @@ field, add the prior the retrieval carries where it is not sensitive.
 <span class="n">w</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">p</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>            <span class="c1"># each layer's share of the column</span>
 <span class="n">up</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">altitude_levels</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">row</span><span class="o">.</span><span class="n">surface_altitude</span> <span class="o">+</span> <span class="mi">3000</span>   <span class="c1"># layers above the release's top</span>
 <span class="n">profile</span> <span class="o">=</span> <span class="n">cams</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">lat</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">latitude</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">longitude</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
-<span class="n">above</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">w</span> <span class="o">*</span> <span class="n">row</span><span class="o">.</span><span class="n">ak</span> <span class="o">*</span> <span class="n">profile</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">pres</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">ak_pressure</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)[</span><span class="n">up</span><span class="p">]))</span>
+<span class="n">above</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">w</span> <span class="o">*</span> <span class="n">row</span><span class="o">.</span><span class="n">ak</span> <span class="o">*</span> <span class="n">profile</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">pressure</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">ak_pressure</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)[</span><span class="n">up</span><span class="p">]))</span>
 
 <span class="n">column</span> <span class="o">=</span> <span class="n">modeled_column</span><span class="p">(</span>
     <span class="mi">1000</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">footprint</span><span class="o">.</span><span class="n">stilt</span><span class="o">.</span><span class="n">enhancement</span><span class="p">(</span><span class="n">flux</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>

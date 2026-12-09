@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -522,7 +522,7 @@
         <span class="k">if</span> <span class="n">zdim</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ends</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"The field's vertical dimension </span><span class="si">{</span><span class="n">zdim</span><span class="si">!r}</span><span class="s2"> is not a particle column. "</span>
-                <span class="s2">"Name it after the column to match it against ('pres' or 'zagl'), "</span>
+                <span class="s2">"Name it after the column to match it against ('pressure' or 'zagl'), "</span>
                 <span class="s2">"or add that column to the particles."</span>
             <span class="p">)</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">ends</span><span class="p">[</span><span class="n">zdim</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -620,10 +620,10 @@
 <span class="sd">        reader. A field is sampled at each particle's endpoint, the row farthest in</span>
 <span class="sd">        time from release (``particles.stilt.endpoints()``). Its vertical</span>
 <span class="sd">        dimension must be named after the particle column it is matched</span>
-<span class="sd">        against: ``pres`` for pressure in hPa, ``zagl`` for height above</span>
+<span class="sd">        against: ``pressure`` for pressure in hPa, ``zagl`` for height above</span>
 <span class="sd">        ground in meters, or a column you add, such as height above sea</span>
-<span class="sd">        level from ``zagl + zsfc``. Rename it with, for example,</span>
-<span class="sd">        ``field.rename(level="pres")``. A field with a ``time`` dimension is</span>
+<span class="sd">        level from ``zagl + terrain_height``. Rename it with, for example,</span>
+<span class="sd">        ``field.rename(level="pressure")``. A field with a ``time`` dimension is</span>
 <span class="sd">        sampled at the endpoint's ``time``.</span>
 <span class="sd">    transforms : sequence, optional</span>
 <span class="sd">        The footprint's particle transforms (``sim.variant.stages["footprint"].transforms``), so</span>

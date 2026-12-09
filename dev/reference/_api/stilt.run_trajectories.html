@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -727,7 +727,7 @@
 <dd><p>Run the transport model for one release and return what it made, particles unless the settings say another type.</p>
 <p>This is what a project runs for each release, without a project: the
 result is returned, not stored. Its type follows the settings, as a
-variant’s does (<code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.results</span></code>): particles, or with HYSPLIT’s
+variant’s does (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/concentration.html#module-runtraj.results" title="(in runtraj v0.1.0a9)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.results</span></code></a>): particles, or with HYSPLIT’s
 <code class="docutils literal notranslate"><span class="pre">mode=&quot;trajectory&quot;</span></code> the trajectory table, or with
 <code class="docutils literal notranslate"><span class="pre">mode=&quot;concentration&quot;</span></code> the grids.</p>
 <dl class="field-list simple">
@@ -736,10 +736,10 @@ variant’s does (<code class="xref py py-mod docutils literal notranslate"><spa
 <li><p><strong>release</strong> (<span class="sphinx_autodoc_typehints-type">runtraj.releases.Release</span>) – Where and when particles are released.</p></li>
 <li><p><strong>met</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pydantic.dev/docs/validation/latest/api/pydantic/base_model/#pydantic.BaseModel" title="(in Pydantic v0.0.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span>) – The meteorology, as one entry under <code class="docutils literal notranslate"><span class="pre">mets:</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>,
 checked by the model’s met config
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitMetConfig</span></code></a> for HYSPLIT). A string is
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitMetConfig</span></code></a> for HYSPLIT). A string is
 the folder of its files, and a relative folder starts from the
 working directory.</p></li>
-<li><p><strong>model</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The transport model: one runtraj supports (<code class="xref py py-data docutils literal notranslate"><span class="pre">MODELS</span></code>, such as
+<li><p><strong>model</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The transport model: one runtraj supports (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MODELS.html#runtraj.models.MODELS" title="(in runtraj v0.1.0a9)"><code class="xref py py-data docutils literal notranslate"><span class="pre">MODELS</span></code></a>, such as
 <code class="docutils literal notranslate"><span class="pre">&quot;hysplit&quot;</span></code>) or the import path of a model class. There is no
 default.</p></li>
 <li><p><strong>workdir</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Directory the model runs in, kept afterwards for a look at its
@@ -747,7 +747,7 @@ files. It must be empty or not exist yet. Without it the model runs
 in a temporary directory that is removed.</p></li>
 <li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Time limit in seconds. <code class="docutils literal notranslate"><span class="pre">None</span></code> waits indefinitely.</p></li>
 <li><p><strong>**params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – The transport model’s parameters, such as <code class="docutils literal notranslate"><span class="pre">n_hours</span></code> and
-HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">numpar</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitConfig</span></code></a>).
+HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">numpar</span></code> (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitConfig</span></code></a>).
 <code class="docutils literal notranslate"><span class="pre">n_hours</span></code> is required; the others default to the model’s own
 values.</p></li>
 </ul>
@@ -755,11 +755,11 @@ values.</p></li>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The particle table, one row per particle per output step, with
 <code class="docutils literal notranslate"><span class="pre">time</span></code> (UTC), the release time plus <code class="docutils literal notranslate"><span class="pre">age</span></code>, as a table read from
-a particle file has. <code class="docutils literal notranslate"><span class="pre">foot</span></code> is the model’s own (HYSPLIT’s, made
-with <code class="docutils literal notranslate"><span class="pre">veght</span></code>). A model that writes no <code class="docutils literal notranslate"><span class="pre">foot</span></code> returns none.
+a particle file has. <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is the model’s own (HYSPLIT’s, made
+with <code class="docutils literal notranslate"><span class="pre">veght</span></code>). A model that writes no <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> returns none.
 With settings that make another type, that type’s result: the
-trajectory table (<code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.trajectories</span></code>), or a tree of
-concentration grids (<code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.concentration</span></code>).</p>
+trajectory table (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/trajectories.html#module-runtraj.trajectories" title="(in runtraj v0.1.0a9)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.trajectories</span></code></a>), or a tree of
+concentration grids (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/concentration.html#module-runtraj.concentration" title="(in runtraj v0.1.0a9)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.concentration</span></code></a>).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>

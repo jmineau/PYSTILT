@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -493,11 +493,11 @@ change between releases until v1.0.</p>
 <ul class="simple">
 <li><p>Footprints from HYSPLIT’s particles that match <a class="reference external" href="https://github.com/uataq/stilt">uataq/stilt</a> (STILT-R) at <code class="docutils literal notranslate"><span class="pre">rtol=1e-7</span></code> per cell
 (<a class="reference internal" href="stilt_r_parity.html"><span class="doc">STILT-R Parity</span></a>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">foot</span></code> computed from the met files for a model that writes only
+<li><p><code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> computed from the met files for a model that writes only
 positions, so its particles make footprints
 (<a class="reference internal" href="../reference/_api/stilt.footprint.add_foot.html#stilt.footprint.add_foot" title="stilt.footprint.add_foot"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.footprint.add_foot()</span></code></a>). Such a footprint has no near-field
 correction, and <a class="reference internal" href="validation.html"><span class="doc">Validation</span></a> says how far it moves.</p></li>
-<li><p>The mixed-layer height of a computed <code class="docutils literal notranslate"><span class="pre">foot</span></code>: the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>,
+<li><p>The mixed-layer height of a computed <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>: the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>,
 HYSPLIT’s Richardson-number method (<code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code>), or a fixed depth, with
 a minimum (<code class="docutils literal notranslate"><span class="pre">pbl_height</span></code>, <code class="docutils literal notranslate"><span class="pre">pbl_height_min</span></code>). HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">1</span></code> and
 <code class="docutils literal notranslate"><span class="pre">2</span></code> are not ported.</p></li>
@@ -572,7 +572,7 @@ feature.</p>
 <tr class="row-even"><td><p>Slant altitudes from a retrieval’s pressure levels (<code class="docutils literal notranslate"><span class="pre">pressure_altitudes</span></code>)</p></td>
 <td><p>Implemented</p></td>
 </tr>
-<tr class="row-odd"><td><p>User-defined transforms via <code class="docutils literal notranslate"><span class="pre">kind:</span> <span class="pre">my.module.Class</span></code></p></td>
+<tr class="row-odd"><td><p>User-defined transforms via <code class="docutils literal notranslate"><span class="pre">class:</span> <span class="pre">my.module.Class</span></code></p></td>
 <td><p>Implemented</p></td>
 </tr>
 <tr class="row-even"><td><p>Per-sounding averaging kernels in batch runs (<code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> with <code class="docutils literal notranslate"><span class="pre">table:</span></code>)</p></td>

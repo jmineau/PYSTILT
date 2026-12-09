@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -507,13 +507,13 @@ cells across, 3 to 9 % of the met stops tested passed as domain exits. None
 of them was in the first 6 hours of a run, at most one particle in six was
 still in the air, and under 3 % of the footprint was lost. So on a small
 crop, a run cut short late by the met can look complete. The rule and its
-reasons are in <a class="reference external" href="https://jmineau.github.io/runtraj/stable/development/architecture.html" title="(in runtraj v0.1.0a8)"><span class="xref std std-doc">runtraj’s architecture page</span></a>
+reasons are in <a class="reference external" href="https://jmineau.github.io/runtraj/stable/development/architecture.html" title="(in runtraj v0.1.0a9)"><span class="xref std std-doc">runtraj’s architecture page</span></a>
 (“Met that ran out”).</p>
 </section>
 <section id="met-sampled-at-particle-positions">
 <h2>Met sampled at particle positions<a class="headerlink" href="#met-sampled-at-particle-positions" title="Link to this heading">#</a></h2>
-<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a> reads <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, <code class="docutils literal notranslate"><span class="pre">dens</span></code>, <code class="docutils literal notranslate"><span class="pre">pres</span></code> and
-<code class="docutils literal notranslate"><span class="pre">zsfc</span></code> from the met files at each particle’s position. On two 6-hour HRRR
+<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a> reads <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, <code class="docutils literal notranslate"><span class="pre">density</span></code>, <code class="docutils literal notranslate"><span class="pre">pressure</span></code> and
+<code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> from the met files at each particle’s position. On two 6-hour HRRR
 runs from Salt Lake City (<code class="docutils literal notranslate"><span class="pre">tests/integration/test_sample_met.py</span></code> in
 runtraj), against HYSPLIT’s own columns:</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -527,31 +527,31 @@ runtraj), against HYSPLIT’s own columns:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zsfc</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">terrain_height</span></code></p></td>
 <td><p>A few meters.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mlht</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code></p></td>
 <td><p>A median of 16 to 30 m against a HYSPLIT run with <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">0</span></code>
 (floored at <code class="docutils literal notranslate"><span class="pre">kmix0</span></code>). With the default <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code> HYSPLIT finds
 its own mixed layer from the profile, so the two are not comparable.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pres</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pressure</span></code></p></td>
 <td><p>A median of 0.02 hPa, 0.23 to 0.30 hPa at the 95th percentile, and
 1.4 to 4.6 hPa at worst.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dens</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">density</span></code></p></td>
 <td><p>0.17 to 0.57 % higher.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>On one of those runs with a 10 km top, <code class="docutils literal notranslate"><span class="pre">z_top=10000</span></code> gives a median
-<code class="docutils literal notranslate"><span class="pre">pres</span></code> difference of 0.024 hPa against 0.032 for the default 25 km, and
+<code class="docutils literal notranslate"><span class="pre">pressure</span></code> difference of 0.024 hPa against 0.032 for the default 25 km, and
 about 0.29 hPa at the 95th percentile with either.</p>
 </section>
-<section id="foot-for-a-model-that-writes-only-positions">
-<h2><code class="docutils literal notranslate"><span class="pre">foot</span></code> for a model that writes only positions<a class="headerlink" href="#foot-for-a-model-that-writes-only-positions" title="Link to this heading">#</a></h2>
-<p>The footprint stage computes <code class="docutils literal notranslate"><span class="pre">foot</span></code> for particles that have none
+<section id="flux-sensitivity-for-a-model-that-writes-only-positions">
+<h2><code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> for a model that writes only positions<a class="headerlink" href="#flux-sensitivity-for-a-model-that-writes-only-positions" title="Link to this heading">#</a></h2>
+<p>The footprint stage computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> for particles that have none
 (<a class="reference internal" href="../reference/_api/stilt.footprint.add_foot.html#stilt.footprint.add_foot" title="stilt.footprint.add_foot"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.footprint.add_foot()</span></code></a>): the time below <code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code> of the mixed
 layer over the air below that depth, which it takes from the drop in
 pressure between the ground and the depth in the met files. HYSPLIT
@@ -569,21 +569,21 @@ the reference’s total.</p>
 <col style="width: 30.0%" />
 </colgroup>
 <thead>
-<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">foot</span></code> from</p></th>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> from</p></th>
 <th class="head"><p>Footprint total</p></th>
 <th class="head"><p>Cells</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">samt</span></code> and <code class="docutils literal notranslate"><span class="pre">mlht</span></code></p></td>
+<tr class="row-even"><td><p>HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code> and <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code></p></td>
 <td><p>within 0.4 %</p></td>
 <td><p>0.2 to 0.4 %</p></td>
 </tr>
-<tr class="row-odd"><td><p>The whole step below the layer, in place of <code class="docutils literal notranslate"><span class="pre">samt</span></code></p></td>
+<tr class="row-odd"><td><p>The whole step below the layer, in place of <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code></p></td>
 <td><p>within 0.6 %</p></td>
 <td><p>0.6 to 1.3 %</p></td>
 </tr>
-<tr class="row-even"><td><p>Then the met’s <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, against HYSPLIT’s default <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code></p></td>
+<tr class="row-even"><td><p>Then the met’s <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, against HYSPLIT’s default <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code></p></td>
 <td><p>0.3 to 25 % higher</p></td>
 <td><p>9 to 61 %</p></td>
 </tr>
@@ -591,20 +591,20 @@ the reference’s total.</p>
 <td><p>0.3 % lower to 10 % higher</p></td>
 <td><p>1.5 to 20 %</p></td>
 </tr>
-<tr class="row-even"><td><p>The same, with the met’s <code class="docutils literal notranslate"><span class="pre">mlht</span></code> kept at least <code class="docutils literal notranslate"><span class="pre">kmix0</span></code>, as HYSPLIT keeps its own</p></td>
+<tr class="row-even"><td><p>The same, with the met’s <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> kept at least <code class="docutils literal notranslate"><span class="pre">kmix0</span></code>, as HYSPLIT keeps its own</p></td>
 <td><p>within 1.5 %</p></td>
 <td><p>1.5 to 6.0 %</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Row by row, with HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">samt</span></code> and <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, <code class="docutils literal notranslate"><span class="pre">foot</span></code> agrees to a
+<p>Row by row, with HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code> and <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> agrees to a
 median of 0.4 % and within 0.8 % on nine rows in ten. Counting the whole
-step changes little because HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">samt</span></code> is almost always 0 or the
+step changes little because HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code> is almost always 0 or the
 whole minute.</p>
 <p>What is left comes from the mixed-layer height. HYSPLIT’s default finds
 the mixed layer from the met’s profile, by a bulk Richardson number, and
-keeps it at least <code class="docutils literal notranslate"><span class="pre">kmix0</span></code> (150 m), while the met’s <code class="docutils literal notranslate"><span class="pre">mlht</span></code> is the met
+keeps it at least <code class="docutils literal notranslate"><span class="pre">kmix0</span></code> (150 m), while the met’s <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> is the met
 model’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>: at night it was 1.5 to 1.8 times HYSPLIT’s, and in the
 afternoon 0.84 times. Against a HYSPLIT run that reads the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>
 (<code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">0</span></code>) the two heights match to a few percent, and what still moves
@@ -616,7 +616,7 @@ own boundary layer.</p>
 <section id="choosing-the-mixed-layer">
 <h3>Choosing the mixed layer<a class="headerlink" href="#choosing-the-mixed-layer" title="Link to this heading">#</a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> setting chooses the mixed-layer height PYSTILT computes
-<code class="docutils literal notranslate"><span class="pre">foot</span></code> with (<a class="reference internal" href="../reference/particles.html"><span class="doc">The Particle Table</span></a>). On the same three runs, the
+<code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> with (<a class="reference internal" href="../reference/particles.html"><span class="doc">The Particle Table</span></a>). On the same three runs, the
 footprint of the particles’ positions alone moves this far from HYSPLIT’s
 with its default mixed layer (<code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">kmix0:</span> <span class="pre">150</span></code>), for 200
 particles (<code class="docutils literal notranslate"><span class="pre">tests/integration/test_foot.py</span></code>):</p>
@@ -653,13 +653,13 @@ particles (<code class="docutils literal notranslate"><span class="pre">tests/in
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">richardson</span></code> is HYSPLIT’s own method ported
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a>): the height it finds, kept at
-least 150 m, has a median ratio of 0.999 to 1.000 to the <code class="docutils literal notranslate"><span class="pre">mlht</span></code> HYSPLIT
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a>): the height it finds, kept at
+least 150 m, has a median ratio of 0.999 to 1.000 to the <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> HYSPLIT
 wrote, and 73 to 94 % of rows are within 2 %; the lowest 5 % of ratios
 are 0.77 to 0.94, for reasons not yet looked into. With it, what is left of the
 difference is the whole-step counting above. The same setting applied to
-HYSPLIT’s own particles replaces HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">foot</span></code> and gives the same
-footprint, since PYSTILT then ignores <code class="docutils literal notranslate"><span class="pre">samt</span></code>.</p>
+HYSPLIT’s own particles replaces HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> and gives the same
+footprint, since PYSTILT then ignores <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code>.</p>
 </section>
 </section>
 <section id="pressure-weighting">
@@ -781,7 +781,7 @@ was within 4 %.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#footprints-against-stilt-r">Footprints against STILT-R</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#met-stops-that-pass-as-domain-exits">Met stops that pass as domain exits</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#met-sampled-at-particle-positions">Met sampled at particle positions</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foot-for-a-model-that-writes-only-positions"><code class="docutils literal notranslate"><span class="pre">foot</span></code> for a model that writes only positions</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#flux-sensitivity-for-a-model-that-writes-only-positions"><code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> for a model that writes only positions</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-the-mixed-layer">Choosing the mixed layer</a></li>
 </ul>
 </li>

@@ -157,7 +157,7 @@ The columns you are most likely to use:
        ``time``)
    * - ``time``
      - Time of the row, UTC, built from ``age`` when the table is read
-   * - ``foot``
+   * - ``flux_sensitivity``
      - The particle's influence from the surface at this step, in
        ppm per (µmol m⁻² s⁻¹)
    * - ``particle``
@@ -165,7 +165,7 @@ The columns you are most likely to use:
    * - ``release_height``
      - Release height, for column and multipoint releases (STILT-R's
        ``xhgt``)
-   * - ``mlht``, ``sigw``, ``tlgr``, ``pres``
+   * - ``mixed_layer_height``, ``vertical_wind_std``, ``lagrangian_timescale``, ``pressure``
      - Mixed-layer height, vertical velocity spread, Lagrangian time scale,
        and pressure
 
@@ -277,7 +277,7 @@ The particles come back as one table, so pandas can group them:
 
 .. ipython:: python
 
-   particles.groupby("release")["foot"].sum()
+   particles.groupby("release")["flux_sensitivity"].sum()
 
 A simulation whose result does not exist yet is left out. Loading
 particles takes 10 to 20 MB per simulation. For thousands of simulations,
@@ -402,7 +402,7 @@ Each particle is one trajectory. The coordinates are:
    Height above ground in meters (``standard_name: height``).
 
 ``age``, the seconds since release, is a data variable, and so is every other
-numeric column of the table (``foot``, ``mlht``, ...). The columns PYSTILT
+numeric column of the table (``flux_sensitivity``, ``mixed_layer_height``, ...). The columns PYSTILT
 and HYSPLIT write have units and long names; another column is kept without
 units. A table with several realizations is refused: select one first,
 ``particles[particles.realization == k]``.

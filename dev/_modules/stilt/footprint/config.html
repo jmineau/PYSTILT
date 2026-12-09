@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -624,7 +624,7 @@
 <a class="viewcode-back" href="../../../reference/_api/stilt.FootprintConfig.html#stilt.FootprintConfig">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FootprintConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Footprint settings: the grid, smoothing, the near-field correction, ``foot``, and particle transforms.</span>
+<span class="sd">    Footprint settings: the grid, smoothing, the near-field correction, ``flux_sensitivity``, and particle transforms.</span>
 
 <span class="sd">    The config and each variant hold these as their defaults and overrides,</span>
 <span class="sd">    and every footprint keeps the settings it was calculated with.</span>
@@ -678,13 +678,13 @@
     <span class="n">hnf_plume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">True</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"Correct ``foot`` near the release with a vertical Gaussian plume "</span>
+            <span class="s2">"Correct ``flux_sensitivity`` near the release with a vertical Gaussian plume "</span>
             <span class="s2">"model before the footprint is computed "</span>
             <span class="s2">"(:func:`stilt.footprint.correct_near_field`). Close to the "</span>
             <span class="s2">"release the plume is thinner than the layer surface fluxes are "</span>
             <span class="s2">"mixed through, so this raises the influence of nearby fluxes. "</span>
-            <span class="s2">"Needs the particle columns ``dens``, ``tlgr``, ``sigw``, ``foot``, "</span>
-            <span class="s2">"``mlht``, and ``samt``, and ``zsfc`` for a release above sea "</span>
+            <span class="s2">"Needs the particle columns ``density``, ``lagrangian_timescale``, ``vertical_wind_std``, ``flux_sensitivity``, "</span>
+            <span class="s2">"``mixed_layer_height``, and ``surface_layer_time``, and ``terrain_height`` for a release above sea "</span>
             <span class="s2">"level; particles without them get no correction."</span>
         <span class="p">),</span>
     <span class="p">)</span>
@@ -692,12 +692,12 @@
         <span class="mf">0.5</span><span class="p">,</span>
         <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"Height below which a particle's time counts toward the ``foot`` "</span>
+            <span class="s2">"Height below which a particle's time counts toward the ``flux_sensitivity`` "</span>
             <span class="s2">"PYSTILT computes: the depth surface fluxes are mixed through. A "</span>
             <span class="s2">"value of 1 or less is a fraction of the mixed-layer height; a "</span>
             <span class="s2">"larger value is meters above ground. It is used when PYSTILT "</span>
-            <span class="s2">"computes ``foot`` (``pbl_height`` set, or particles without "</span>
-            <span class="s2">"``foot``). A footprint from HYSPLIT's own ``foot`` takes HYSPLIT's "</span>
+            <span class="s2">"computes ``flux_sensitivity`` (``pbl_height`` set, or particles without "</span>
+            <span class="s2">"``flux_sensitivity``). A footprint from HYSPLIT's own ``flux_sensitivity`` takes HYSPLIT's "</span>
             <span class="s2">"``veght`` instead, and records it here; a different value written "</span>
             <span class="s2">"for such a footprint is refused."</span>
         <span class="p">),</span>
@@ -705,14 +705,14 @@
     <span class="n">pbl_height</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"met"</span><span class="p">,</span> <span class="s2">"richardson"</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">None</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"How PYSTILT finds the mixed-layer height (``mlht``) when it "</span>
-            <span class="s2">"computes ``foot``: ``met`` reads the met's ``PBLH``, ``richardson`` "</span>
+            <span class="s2">"How PYSTILT finds the mixed-layer height (``mixed_layer_height``) when it "</span>
+            <span class="s2">"computes ``flux_sensitivity``: ``met`` reads the met's ``PBLH``, ``richardson`` "</span>
             <span class="s2">"finds it from the met's profile as HYSPLIT's ``kmixd: 3`` does, "</span>
             <span class="s2">"and a number is a fixed height in meters above ground. Set, the "</span>
-            <span class="s2">"footprint is made from a ``foot`` PYSTILT computes from the met "</span>
+            <span class="s2">"footprint is made from a ``flux_sensitivity`` PYSTILT computes from the met "</span>
             <span class="s2">"files the run read, in place of the transport model's own. Unset, "</span>
-            <span class="s2">"it uses the model's ``foot``; for particles without one it "</span>
-            <span class="s2">"computes ``foot`` from the model's ``mlht``, or else the met's "</span>
+            <span class="s2">"it uses the model's ``flux_sensitivity``; for particles without one it "</span>
+            <span class="s2">"computes ``flux_sensitivity`` from the model's ``mixed_layer_height``, or else the met's "</span>
             <span class="s2">"``PBLH``."</span>
         <span class="p">),</span>
     <span class="p">)</span>
@@ -753,30 +753,6 @@
     <span class="c1"># project's config is read that way, and runtraj then checks the keys itself,</span>
     <span class="c1"># saying where a misplaced one belongs. Only FootprintConfig(...) is checked here.</span>
     <span class="fm">__init__</span><span class="o">.</span><span class="n">__pydantic_base_init__</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># type: ignore[attr-defined]</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">zsfc_reasons</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        What goes wrong for releases above sea level whose particles lack ``zsfc``, a clause each.</span>
-
-<span class="sd">        ``stilt check`` lists them when the transport model is not asked for</span>
-<span class="sd">        ``zsfc`` (HYSPLIT's ``varsiwant``): the near-field correction is</span>
-<span class="sd">        skipped for such a release, and a transform that reads the terrain</span>
-<span class="sd">        height fails.</span>
-<span class="sd">        """</span>
-        <span class="n">reasons</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">hnf_plume</span><span class="p">:</span>
-            <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"the near-field correction (hnf_plume) is skipped for them"</span><span class="p">)</span>
-        <span class="n">kinds</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">transform_kind</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">transforms</span>
-            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s2">"reads_zsfc"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
-        <span class="p">]</span>
-        <span class="k">if</span> <span class="n">kinds</span><span class="p">:</span>
-            <span class="n">named</span> <span class="o">=</span> <span class="s2">" and "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">kinds</span><span class="p">))</span>
-            <span class="n">noun</span> <span class="o">=</span> <span class="s2">"transform fails"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">kinds</span><span class="p">))</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"transforms fail"</span>
-            <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the </span><span class="si">{</span><span class="n">named</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">noun</span><span class="si">}</span><span class="s2"> their footprints"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">reasons</span>
 
 <div class="viewcode-block" id="FootprintConfig.override">
 <a class="viewcode-back" href="../../../reference/_api/stilt.FootprintConfig.override.html#stilt.FootprintConfig.override">[docs]</a>
@@ -878,11 +854,11 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_record_transform</span><span class="p">(</span><span class="n">transform</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return a transform as recorded, its ``kind`` alone if it has no settings to write."""</span>
+<span class="w">    </span><span class="sd">"""Return a transform as recorded, its import path (``class``) alone if it has no settings to write."""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">dump_transform</span><span class="p">(</span><span class="n">transform</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="n">transform_kind</span><span class="p">(</span><span class="n">transform</span><span class="p">)}</span>
+    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>  <span class="c1"># not a pydantic model, so not a built-in</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="n">transform_kind</span><span class="p">(</span><span class="n">transform</span><span class="p">)}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_read_transform</span><span class="p">(</span><span class="n">spec</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
@@ -891,7 +867,7 @@
         <span class="k">return</span> <span class="n">load_transform</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">: transform </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'kind'</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> could not be rebuilt "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">: transform </span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'kind'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'class'</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> could not be rebuilt "</span>
             <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">). It is kept as its settings and cannot be applied."</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="p">)</span>
@@ -907,8 +883,8 @@
 <span class="sd">    The same record goes in a footprint folder's ``_settings.yaml`` and in</span>
 <span class="sd">    each footprint file and array: the config, with the grid the footprint</span>
 <span class="sd">    is computed on and the hash of the geometry the grid was derived for. A</span>
-<span class="sd">    transform that is not a pydantic model is recorded by its ``kind``</span>
-<span class="sd">    alone.</span>
+<span class="sd">    transform that is not a pydantic model is recorded by its import</span>
+<span class="sd">    path (``class``) alone.</span>
 <span class="sd">    """</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">footprint</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span> <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"transforms"</span><span class="p">})</span>
     <span class="n">data</span><span class="p">[</span><span class="s2">"transforms"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">_record_transform</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">footprint</span><span class="o">.</span><span class="n">transforms</span><span class="p">]</span>

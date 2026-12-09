@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -471,22 +471,22 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_need_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Raise unless *particles* have a ``foot`` column, saying how to get one.</span>
+<span class="sd">    Raise unless *particles* have a ``flux_sensitivity`` column, saying how to get one.</span>
 
 <span class="sd">    A particle file holds what the transport model wrote, and a model that</span>
-<span class="sd">    writes only positions writes no ``foot``: the footprint stage computes</span>
+<span class="sd">    writes only positions writes no ``flux_sensitivity``: the footprint stage computes</span>
 <span class="sd">    one when it needs it and stores it nowhere.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If there is no ``foot`` column.</span>
+<span class="sd">        If there is no ``flux_sensitivity`` column.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="s2">"foot"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="k">if</span> <span class="s2">"flux_sensitivity"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-        <span class="s2">"The particle table has no 'foot' column: the transport model wrote "</span>
-        <span class="s2">"none, and the footprint stage stores the foot it computes nowhere. "</span>
+        <span class="s2">"The particle table has no 'flux_sensitivity' column: the transport model wrote "</span>
+        <span class="s2">"none, and the footprint stage stores the flux_sensitivity it computes nowhere. "</span>
         <span class="s2">"stilt.footprint.footprint_particles adds the one the footprint uses, "</span>
         <span class="s2">"and sim.enhancement(flux) gives the enhancement from it."</span>
     <span class="p">)</span>
@@ -516,7 +516,7 @@
 <a class="viewcode-back" href="../../reference/_api/stilt.particles.ParticlesAccessor.enhancement.html#stilt.particles.ParticlesAccessor.enhancement">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">enhancement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flux</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Return each particle's enhancement, ``foot`` times flux summed along its trajectory.</span>
+<span class="sd">        Return each particle's enhancement, ``flux_sensitivity`` times flux summed along its trajectory.</span>
 
 <span class="sd">        The mean over particles, after any weighting, is the modeled</span>
 <span class="sd">        enhancement at the release. Unlike ``foot.stilt.enhancement``, the</span>
@@ -543,16 +543,16 @@
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If the flux varies in time and the particles have no</span>
-<span class="sd">            ``time`` column, or the particles have no ``foot``.</span>
+<span class="sd">            ``time`` column, or the particles have no ``flux_sensitivity``.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        ``foot`` is the table's own. ``sim.particles`` holds the transport</span>
-<span class="sd">        model's ``foot`` (HYSPLIT's, made with ``veght``), or none from a</span>
+<span class="sd">        ``flux_sensitivity`` is the table's own. ``sim.particles`` holds the transport</span>
+<span class="sd">        model's ``flux_sensitivity`` (HYSPLIT's, made with ``veght``), or none from a</span>
 <span class="sd">        model that writes only positions. With ``pbl_height`` set the footprint</span>
-<span class="sd">        stage computes its own ``foot``, so this enhancement differs from</span>
+<span class="sd">        stage computes its own ``flux_sensitivity``, so this enhancement differs from</span>
 <span class="sd">        ``sim.footprint``'s. :meth:`stilt.Simulation.enhancement` gives the</span>
-<span class="sd">        footprint's: it uses the ``foot``, near-field correction and</span>
+<span class="sd">        footprint's: it uses the ``flux_sensitivity``, near-field correction and</span>
 <span class="sd">        transforms the footprint does.</span>
 <span class="sd">        """</span>
         <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_particles</span>
@@ -570,7 +570,7 @@
             <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
             <span class="n">step_starts</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">contribution</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">sampled</span>
+        <span class="n">contribution</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">sampled</span>
         <span class="n">ids</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
         <span class="n">unique</span><span class="p">,</span> <span class="n">inverse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">sums</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">inverse</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">contribution</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="n">unique</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>

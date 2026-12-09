@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -726,13 +726,14 @@
 <span class="sig-prename descclassname"><span class="pre">stilt.</span></span><span class="sig-name descname"><span class="pre">read_particles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/runtraj/particles/table.html#read_particles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.read_particles" title="Link to this definition">#</a></dt>
 <dd><p>Read a particle file.</p>
 <p>It needs nothing but the file: the release time in its metadata gives
-the <code class="docutils literal notranslate"><span class="pre">time</span></code> column (UTC) back, from <code class="docutils literal notranslate"><span class="pre">age</span></code>. <code class="docutils literal notranslate"><span class="pre">age</span></code>, <code class="docutils literal notranslate"><span class="pre">particle</span></code>, and any
-float32 column come back as float64, whatever the model stored.
-<code class="xref py py-func docutils literal notranslate"><span class="pre">particles_metadata()</span></code> reads the release and settings. The name of
+the <code class="docutils literal notranslate"><span class="pre">time</span></code> column (UTC) back, from <code class="docutils literal notranslate"><span class="pre">age</span></code>. <code class="docutils literal notranslate"><span class="pre">age</span></code> and <code class="docutils literal notranslate"><span class="pre">particle</span></code> come
+back as int32, as stored, and any float32 column as float64, whatever
+the model stored.
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.particles.particles_metadata.html#runtraj.particles.particles_metadata" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">particles_metadata()</span></code></a> reads the release and settings. The name of
 the transport model that made them comes back in
 <code class="docutils literal notranslate"><span class="pre">attrs[&quot;transport_model&quot;]</span></code>, and a HYSPLIT run’s internal grid, which
 the file records, in <code class="docutils literal notranslate"><span class="pre">attrs[&quot;internal_grid&quot;]</span></code> (<code class="docutils literal notranslate"><span class="pre">(nlvl,</span> <span class="pre">aa,</span> <span class="pre">bb,</span>
-<span class="pre">cc)</span></code>): <code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.sampling</span></code> reads both.</p>
+<span class="pre">cc)</span></code>): <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/particles.html#module-runtraj.sampling" title="(in runtraj v0.1.0a9)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.sampling</span></code></a> reads both.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

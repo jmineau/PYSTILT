@@ -120,7 +120,7 @@ never enters the region did not come from it.
 Draw the region as a shapely polygon in longitude and latitude, around a
 fire, a city, or a basin. ``top`` limits it to the air below a height
 above ground. Leave it ``None`` for smoke that may have been lofted, or
-use each row's ``mlht`` (read it too) for air in the mixed layer over a
+use each row's ``mixed_layer_height`` (read it too) for air in the mixed layer over a
 surface source:
 
 .. code-block:: python
@@ -212,12 +212,12 @@ Some variations:
   hotspots: make ``inside`` from a 0/1 field with a ``time`` dimension,
   ``sample_field(mask, particles["lon"], particles["lat"], times=particles["time"], fill_value=0) > 0``
   (:func:`~runtraj.sampling.sample_field`).
-- **Weighting by emissions.** With an emission field, ``foot`` times the
+- **Weighting by emissions.** With an emission field, ``flux_sensitivity`` times the
   emission at each row is what that row picked up, and the mean of
   ``hours`` weighted by it is the age of what was emitted into the air.
-  ``foot`` counts only the lower half of the mixed layer, though, so
+  ``flux_sensitivity`` counts only the lower half of the mixed layer, though, so
   smoke injected above the boundary layer drops out. The region version
-  above does not depend on ``foot``.
+  above does not depend on ``flux_sensitivity``.
 - **Forward runs from the source.** When the release is the source, a
   row's ``age`` is already its transit time (:ref:`plume-background`).
 

@@ -22,9 +22,9 @@ The field
 The field is an :class:`xarray.DataArray` with ``lat`` and ``lon``
 dimensions, and optionally ``time`` and one vertical dimension. Name the
 vertical dimension after the particle column it should be matched against.
-Use ``pres`` for pressure levels in hPa or ``zagl`` for height above ground
+Use ``pressure`` for pressure levels in hPa or ``zagl`` for height above ground
 in meters. Both are in the particle table by default. You can also add a
-column of your own, such as height above sea level from ``zagl + zsfc``
+column of your own, such as height above sea level from ``zagl + terrain_height``
 (add ``zsfc`` to ``varsiwant`` to get it).
 
 .. code-block:: python
@@ -32,7 +32,7 @@ column of your own, such as height above sea level from ``zagl + zsfc``
    import xarray as xr
 
    cams = xr.open_dataset("cams_ch4_2023-07.nc")["ch4"]     # (time, level, lat, lon), ppb
-   field = cams.rename(level="pres")                        # levels are in hPa
+   field = cams.rename(level="pressure")                        # levels are in hPa
 
 For each endpoint PYSTILT uses the nearest level, the nearest time, and the
 nearest grid cell. An endpoint above the top level takes the top level. An

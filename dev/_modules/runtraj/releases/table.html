@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -456,7 +456,7 @@
 <span></span><span class="sd">"""</span>
 <span class="sd">The release table: one row per release point, as ``releases.csv`` holds it.</span>
 
-<span class="sd">:func:`release_rows` checks a table quickly, without building releases,</span>
+<span class="sd">``release_rows`` checks a table quickly, without building releases,</span>
 <span class="sd">and the functions here convert between tables, CSV files, and releases.</span>
 <span class="sd">"""</span>
 
@@ -473,10 +473,12 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">_TIME_FORMS</span><span class="p">,</span>
+    <span class="n">ID_TIME</span><span class="p">,</span>
     <span class="n">ColumnRelease</span><span class="p">,</span>
     <span class="n">MultiPointRelease</span><span class="p">,</span>
     <span class="n">PointRelease</span><span class="p">,</span>
     <span class="n">Release</span><span class="p">,</span>
+    <span class="n">VerticalReference</span><span class="p">,</span>
     <span class="n">_column_location</span><span class="p">,</span>
     <span class="n">_multipoint_locations</span><span class="p">,</span>
     <span class="n">_parse_time_text</span><span class="p">,</span>
@@ -595,7 +597,7 @@
             <span class="p">)</span>
 
 
-<span class="c1">#: Columns :func:`release_rows` adds; a releases file may not use these names.</span>
+<span class="c1">#: Columns ``release_rows`` adds; a releases file may not use these names.</span>
 <span class="n">ROW_COLUMNS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"release"</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">,</span> <span class="s2">"location"</span><span class="p">)</span>
 
 
@@ -605,7 +607,7 @@
 
 <span class="sd">    The table has a row per release point, as ``releases.csv`` does, with</span>
 <span class="sd">    ``time``, ``longitude``, ``latitude``, and ``altitude`` columns (see</span>
-<span class="sd">    :func:`releases_from_frame`). The result has ``altitude_ref`` and three</span>
+<span class="sd">    :func:`~runtraj.releases.releases_from_frame`). The result has ``altitude_ref`` and three</span>
 <span class="sd">    more columns:</span>
 <span class="sd">    ``release`` (the id), ``kind`` (``point``, ``column``, or</span>
 <span class="sd">    ``multipoint``), and ``location`` (the location id). A release listed</span>
@@ -621,7 +623,7 @@
 <span class="sd">        differ in time or altitude reference, a column whose two heights are</span>
 <span class="sd">        equal, or two different releases with one id. Also for a release</span>
 <span class="sd">        column under another name, such as ``lat``, and a misnamed</span>
-<span class="sd">        ``altitude_ref`` column (:func:`releases_from_frame`).</span>
+<span class="sd">        ``altitude_ref`` column (:func:`~runtraj.releases.releases_from_frame`).</span>
 <span class="sd">    """</span>
     <span class="n">_check_column_names</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
     <span class="n">required</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">)</span>
@@ -736,7 +738,10 @@
         <span class="p">)</span>
         <span class="k">for</span> <span class="n">code</span><span class="p">,</span> <span class="n">location</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">group_location</span><span class="p">[</span><span class="n">code</span><span class="p">]</span> <span class="o">=</span> <span class="n">location</span>
-    <span class="n">stamps</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">first_rows</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y%m</span><span class="si">%d</span><span class="s2">%H%M"</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">first_rows</span><span class="p">]</span>
+    <span class="n">stamps</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">ID_TIME</span><span class="p">[</span><span class="mi">12</span><span class="p">])</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+    <span class="n">timed</span> <span class="o">=</span> <span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">second</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">stamps</span><span class="p">[</span><span class="n">timed</span><span class="p">]</span> <span class="o">=</span> <span class="n">first</span><span class="p">[</span><span class="n">timed</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">ID_TIME</span><span class="p">[</span><span class="mi">14</span><span class="p">])</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
     <span class="n">group_ids</span> <span class="o">=</span> <span class="n">stamps</span> <span class="o">+</span> <span class="s2">"_"</span> <span class="o">+</span> <span class="n">group_location</span>
     <span class="n">location</span> <span class="o">=</span> <span class="n">group_location</span><span class="p">[</span><span class="n">codes</span><span class="p">]</span>
     <span class="n">ids</span> <span class="o">=</span> <span class="n">group_ids</span><span class="p">[</span><span class="n">codes</span><span class="p">]</span>
@@ -767,9 +772,10 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return a release table's times as naive UTC times, calling *fail* on a row that has none.</span>
 
-<span class="sd">    Text must be ISO 8601 or ``YYYYMMDDHHMM`` (:func:`_parse_time_text`);</span>
-<span class="sd">    datetimes are taken as they are, an aware one converted to UTC. Seconds</span>
-<span class="sd">    are dropped, as :func:`~runtraj.releases.models.parse_time` drops them.</span>
+<span class="sd">    Text must be ISO 8601 or ``YYYYMMDDHHMM[SS]`` (:func:`_parse_time_text`);</span>
+<span class="sd">    datetimes are taken as they are, an aware one converted to UTC. Anything</span>
+<span class="sd">    finer than a second is dropped, as</span>
+<span class="sd">    :func:`~runtraj.releases.models.parse_time` drops it.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_numeric_dtype</span><span class="p">(</span><span class="n">column</span><span class="p">):</span>
         <span class="n">fail</span><span class="p">(</span>
@@ -788,13 +794,13 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">fail</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="s2">"time is empty."</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"min"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_localize</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_build</span><span class="p">(</span>
     <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">time</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">,</span>
-    <span class="n">altitude_ref</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">altitude_ref</span><span class="p">:</span> <span class="n">VerticalReference</span><span class="p">,</span>
     <span class="n">attrs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">lon</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">lat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -803,16 +809,17 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return the release of one group of checked rows, given as plain values.</span>
 
-<span class="sd">    The rows passed :func:`release_rows`, which runs every check a release</span>
+<span class="sd">    The rows passed ``release_rows``, which runs every check a release</span>
 <span class="sd">    runs, so the release is built without running them again.</span>
 <span class="sd">    """</span>
-    <span class="n">common</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">time</span><span class="p">,</span> <span class="s2">"altitude_ref"</span><span class="p">:</span> <span class="n">altitude_ref</span><span class="p">,</span> <span class="s2">"attrs"</span><span class="p">:</span> <span class="n">attrs</span><span class="p">}</span>
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"point"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">PointRelease</span><span class="o">.</span><span class="n">model_construct</span><span class="p">(</span>
             <span class="n">longitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">lon</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
             <span class="n">latitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">lat</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
             <span class="n">altitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">alt</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
-            <span class="o">**</span><span class="n">common</span><span class="p">,</span>
+            <span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span>
+            <span class="n">altitude_ref</span><span class="o">=</span><span class="n">altitude_ref</span><span class="p">,</span>
+            <span class="n">attrs</span><span class="o">=</span><span class="n">attrs</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"column"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">ColumnRelease</span><span class="o">.</span><span class="n">model_construct</span><span class="p">(</span>
@@ -820,19 +827,23 @@
             <span class="n">latitude</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">lat</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
             <span class="n">bottom</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span>
             <span class="n">top</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span>
-            <span class="o">**</span><span class="n">common</span><span class="p">,</span>
+            <span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span>
+            <span class="n">altitude_ref</span><span class="o">=</span><span class="n">altitude_ref</span><span class="p">,</span>
+            <span class="n">attrs</span><span class="o">=</span><span class="n">attrs</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">MultiPointRelease</span><span class="o">.</span><span class="n">model_construct</span><span class="p">(</span>
         <span class="n">longitudes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">lon</span><span class="o">.</span><span class="n">tolist</span><span class="p">()),</span>
         <span class="n">latitudes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">lat</span><span class="o">.</span><span class="n">tolist</span><span class="p">()),</span>
         <span class="n">altitudes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">tolist</span><span class="p">()),</span>
-        <span class="o">**</span><span class="n">common</span><span class="p">,</span>
+        <span class="n">time</span><span class="o">=</span><span class="n">time</span><span class="p">,</span>
+        <span class="n">altitude_ref</span><span class="o">=</span><span class="n">altitude_ref</span><span class="p">,</span>
+        <span class="n">attrs</span><span class="o">=</span><span class="n">attrs</span><span class="p">,</span>
     <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">releases_from_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Release</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Build the releases of a table that :func:`release_rows` checked.</span>
+<span class="sd">    Build the releases of a table that ``release_rows`` checked.</span>
 
 <span class="sd">    The rows are not checked again. Each release's labels (``attrs``) are</span>
 <span class="sd">    the other columns of its first row.</span>
@@ -861,7 +872,7 @@
             <span class="n">_build</span><span class="p">(</span>
                 <span class="nb">str</span><span class="p">(</span><span class="n">kind</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span>
                 <span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
-                <span class="nb">str</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span>
+                <span class="s2">"msl"</span> <span class="k">if</span> <span class="n">ref</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="k">else</span> <span class="s2">"agl"</span><span class="p">,</span>  <span class="c1"># the rows are checked: agl or msl</span>
                 <span class="n">attrs</span><span class="p">,</span>
                 <span class="n">lon</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span>
                 <span class="n">lat</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span>
@@ -876,10 +887,10 @@
 <span class="sd">    Check a table with a row per release point and build its releases.</span>
 
 <span class="sd">    The table needs ``time``, ``longitude``, ``latitude``, and ``altitude``</span>
-<span class="sd">    columns. Each row is one :class:`PointRelease`, unless a ``group``</span>
+<span class="sd">    columns. Each row is one :class:`~runtraj.PointRelease`, unless a ``group``</span>
 <span class="sd">    column groups rows into one release: a group of two rows at one</span>
-<span class="sd">    location is a :class:`ColumnRelease`, any other group a</span>
-<span class="sd">    :class:`MultiPointRelease`.</span>
+<span class="sd">    location is a :class:`~runtraj.ColumnRelease`, any other group a</span>
+<span class="sd">    :class:`~runtraj.MultiPointRelease`.</span>
 
 <span class="sd">    The columns are ``time``, ``longitude``, ``latitude``, ``altitude`` (m),</span>
 <span class="sd">    ``group``, and ``altitude_ref`` (``agl`` or ``msl``), each by that name</span>
@@ -899,7 +910,7 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        As :func:`release_rows` raises.</span>
+<span class="sd">        As ``release_rows`` raises.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">releases_from_rows</span><span class="p">(</span><span class="n">release_rows</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
 
@@ -967,7 +978,7 @@
 
 <span class="sd">    The file needs columns for time, longitude, latitude, and altitude, and</span>
 <span class="sd">    may group rows into one release with ``group``. See</span>
-<span class="sd">    :func:`releases_from_frame` for the rules and the column names.</span>
+<span class="sd">    :func:`~runtraj.releases.releases_from_frame` for the rules and the column names.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -992,12 +1003,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">releases_to_csv</span><span class="p">(</span><span class="n">releases</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Release</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return releases as CSV text that :func:`read_releases` reads back."""</span>
+<span class="w">    </span><span class="sd">"""Return releases as CSV text that :func:`~runtraj.read_releases` reads back."""</span>
     <span class="k">return</span> <span class="n">_csv_frame</span><span class="p">(</span><span class="n">releases</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">write_releases</span><span class="p">(</span><span class="n">releases</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Release</span><span class="p">],</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Write releases to a CSV file that :func:`read_releases` reads, and return its path."""</span>
+<span class="w">    </span><span class="sd">"""Write releases to a CSV file that :func:`~runtraj.read_releases` reads, and return its path."""</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">releases_to_csv</span><span class="p">(</span><span class="n">releases</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>

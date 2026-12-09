@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -512,7 +512,7 @@
 <span class="c1">#: The particle columns a footprint is made from. STILT-R's ``simulation_step``</span>
 <span class="c1">#: passes ``calc_footprint`` only these (``footprint_varsiwant``), so the rows the</span>
 <span class="c1">#: early-time interpolation inserts have no missing values and are kept.</span>
-<span class="n">_FOOTPRINT_INPUTS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"particle"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"foot"</span><span class="p">)</span>
+<span class="n">_FOOTPRINT_INPUTS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"particle"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"flux_sensitivity"</span><span class="p">)</span>
 
 
 <span class="c1">#: How far a particle's first row may be from its release point, in km, before</span>
@@ -526,21 +526,21 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Refuse a particle table that would give a wrong footprint, and warn about rows left out.</span>
 
-<span class="sd">    Refused: an infinite ``foot``; two rows of one particle at one ``age``</span>
+<span class="sd">    Refused: an infinite ``flux_sensitivity``; two rows of one particle at one ``age``</span>
 <span class="sd">    (a table concatenated twice, or several releases' particles); a</span>
 <span class="sd">    ``time`` column that does not equal the release time plus ``age``</span>
 <span class="sd">    (another release's time, or ``age`` in minutes or hours); and first</span>
 <span class="sd">    positions farther from every release point than the particles could</span>
 <span class="sd">    have gone by then (another release's place). Rows with no ``particle``,</span>
-<span class="sd">    ``age``, ``lon``, ``lat`` or ``foot`` are left out of the footprint, with a</span>
+<span class="sd">    ``age``, ``lon``, ``lat`` or ``flux_sensitivity`` are left out of the footprint, with a</span>
 <span class="sd">    warning that counts them.</span>
 <span class="sd">    """</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="nb">list</span><span class="p">(</span><span class="n">_FOOTPRINT_INPUTS</span><span class="p">)]</span>
-    <span class="n">n_inf</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">n_inf</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="k">if</span> <span class="n">n_inf</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"foot is infinite on </span><span class="si">{</span><span class="n">n_inf</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> particle rows; a "</span>
-            <span class="s2">"footprint needs a finite foot on every row."</span>
+            <span class="sa">f</span><span class="s2">"flux_sensitivity is infinite on </span><span class="si">{</span><span class="n">n_inf</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> particle rows; a "</span>
+            <span class="s2">"footprint needs a finite flux_sensitivity on every row."</span>
         <span class="p">)</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span>
     <span class="n">n_missing</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">missing</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
@@ -636,7 +636,7 @@
 <span class="sd">    They are built as R builds them, so they match STILT-R's to the last bit:</span>
 <span class="sd">    R's ``seq(0, 10, by = 0.1)`` holds ``2.9000000000000004``, not ``2.9``.</span>
 <span class="sd">    A position interpolated at a time one bit off can fall in the next grid</span>
-<span class="sd">    cell, which moves that step's ``foot`` with it.</span>
+<span class="sd">    cell, which moves that step's ``flux_sensitivity`` with it.</span>
 <span class="sd">    """</span>
     <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
         <span class="p">[</span><span class="n">_r_seq</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">),</span> <span class="n">_r_seq</span><span class="p">(</span><span class="mf">10.2</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">),</span> <span class="n">_r_seq</span><span class="p">(</span><span class="mf">20.5</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)]</span>
@@ -679,8 +679,8 @@
 
 <span class="sd">    Near the release, particles can move more than a grid cell per output</span>
 <span class="sd">    step. When the median step does, along either axis of the grid,</span>
-<span class="sd">    positions and ``foot`` are linearly interpolated onto finer times (every</span>
-<span class="sd">    0.1 min to 10 min, 0.2 min to 20 min, and 0.5 min to 100 min). ``foot``</span>
+<span class="sd">    positions and ``flux_sensitivity`` are linearly interpolated onto finer times (every</span>
+<span class="sd">    0.1 min to 10 min, 0.2 min to 20 min, and 0.5 min to 100 min). ``flux_sensitivity``</span>
 <span class="sd">    is then rescaled so each of those three windows keeps its total, as</span>
 <span class="sd">    STILT-R does.</span>
 
@@ -733,9 +733,9 @@
     <span class="c1"># Store pre-interpolation foot sums per window for rescaling later.</span>
     <span class="n">atime</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">])</span>
     <span class="n">foot_sums</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">atime</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">atime</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">atime</span> <span class="o">&lt;=</span> <span class="mi">20</span><span class="p">),</span> <span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">atime</span> <span class="o">&gt;</span> <span class="mi">20</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">atime</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">),</span> <span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">atime</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"flux_sensitivity"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">atime</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">atime</span> <span class="o">&lt;=</span> <span class="mi">20</span><span class="p">),</span> <span class="s2">"flux_sensitivity"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">atime</span> <span class="o">&gt;</span> <span class="mi">20</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">atime</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">),</span> <span class="s2">"flux_sensitivity"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
     <span class="p">]</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">_interpolate_particle_tracks</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">t_new</span><span class="o">=</span><span class="n">t_new</span><span class="p">)</span>
@@ -749,9 +749,9 @@
         <span class="p">(</span><span class="n">atime</span> <span class="o">&gt;</span> <span class="mi">20</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">atime</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">),</span>
     <span class="p">]</span>
     <span class="k">for</span> <span class="n">mask</span><span class="p">,</span> <span class="n">total</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">masks</span><span class="p">,</span> <span class="n">foot_sums</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-        <span class="n">s</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask</span><span class="p">,</span> <span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask</span><span class="p">,</span> <span class="s2">"flux_sensitivity"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">s</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask</span><span class="p">,</span> <span class="s2">"foot"</span><span class="p">]</span> <span class="o">*=</span> <span class="n">total</span> <span class="o">/</span> <span class="n">s</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask</span><span class="p">,</span> <span class="s2">"flux_sensitivity"</span><span class="p">]</span> <span class="o">*=</span> <span class="n">total</span> <span class="o">/</span> <span class="n">s</span>
 
     <span class="k">return</span> <span class="n">p</span>
 
@@ -786,7 +786,7 @@
         <span class="n">frame</span> <span class="o">=</span> <span class="n">expanded</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
             <span class="n">join_group</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">],</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span>
         <span class="p">)</span>
-        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"foot"</span><span class="p">]:</span>
+        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"flux_sensitivity"</span><span class="p">]:</span>
             <span class="n">values</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)[</span><span class="n">order</span><span class="p">][</span><span class="n">unique_idx</span><span class="p">]</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_time</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">col</span> <span class="o">==</span> <span class="s2">"lon"</span><span class="p">:</span>
                 <span class="n">frame</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">_interpolate_longitudes</span><span class="p">(</span><span class="n">target_time</span><span class="p">,</span> <span class="n">unique_time</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
@@ -1027,7 +1027,7 @@
     <span class="n">longlat</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Sum ``foot`` by padded grid cell and time step for particles on the padded grid.</span>
+<span class="sd">    Sum ``flux_sensitivity`` by padded grid cell and time step for particles on the padded grid.</span>
 
 <span class="sd">    Returns ``(p, layers)``. ``p`` has columns ``loi, lai, time, rtime,</span>
 <span class="sd">    foot, layer``, and ``layers`` holds the sorted layer indices, each</span>
@@ -1043,7 +1043,7 @@
             <span class="p">)</span>
         <span class="p">)</span>
     <span class="n">filtered</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
-        <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
         <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">xmin</span> <span class="o">-</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span><span class="p">)</span>
         <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">xmax</span> <span class="o">+</span> <span class="n">xbufh</span> <span class="o">*</span> <span class="n">xres</span><span class="p">)</span>
         <span class="o">&amp;</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">ymin</span> <span class="o">-</span> <span class="n">ybufh</span> <span class="o">*</span> <span class="n">yres</span><span class="p">)</span>
@@ -1070,7 +1070,11 @@
         <span class="o">-</span> <span class="mi">1</span>
     <span class="p">)</span>
     <span class="c1"># Sum foot for particles in the same cell at the same time step.</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">filtered</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"loi"</span><span class="p">,</span> <span class="s2">"lai"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"rtime"</span><span class="p">])[[</span><span class="s2">"foot"</span><span class="p">]]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">filtered</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"loi"</span><span class="p">,</span> <span class="s2">"lai"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">,</span> <span class="s2">"rtime"</span><span class="p">])[[</span><span class="s2">"flux_sensitivity"</span><span class="p">]]</span>
+        <span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span>
 
     <span class="c1"># Bin the time steps into layers of layer_minutes (tres).</span>
     <span class="c1"># A row holds the step that ends at its age, so a row on a layer's far edge</span>
@@ -1164,7 +1168,7 @@
     <span class="n">rs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Grid each time step's ``foot`` on the padded grid and smooth it with a Gaussian kernel.</span>
+<span class="sd">    Grid each time step's ``flux_sensitivity`` on the padded grid and smooth it with a Gaussian kernel.</span>
 
 <span class="sd">    Returns an array of shape ``(n_lon_buf, n_lat_buf, n_layers)``. Each</span>
 <span class="sd">    step's particles are summed by cell, then the step's kernel is added at</span>
@@ -1189,7 +1193,7 @@
 
         <span class="n">loi_arr</span> <span class="o">=</span> <span class="n">step</span><span class="p">[</span><span class="s2">"loi"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
         <span class="n">lai_arr</span> <span class="o">=</span> <span class="n">step</span><span class="p">[</span><span class="s2">"lai"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-        <span class="n">foot_vals</span> <span class="o">=</span> <span class="n">step</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">foot_vals</span> <span class="o">=</span> <span class="n">step</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
         <span class="n">valid</span> <span class="o">=</span> <span class="p">(</span>
             <span class="p">(</span><span class="n">loi_arr</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
             <span class="o">&amp;</span> <span class="p">(</span><span class="n">loi_arr</span> <span class="o">&lt;</span> <span class="n">n_lon_buf</span><span class="p">)</span>
@@ -1231,7 +1235,7 @@
 <span class="sd">    particle *transforms*, in order, so the footprint records exactly what</span>
 <span class="sd">    it was made with. Near the release,</span>
 <span class="sd">    particle tracks are interpolated to finer times when particles cross</span>
-<span class="sd">    more than a grid cell per step. Each particle's ``foot`` is added to the</span>
+<span class="sd">    more than a grid cell per step. Each particle's ``flux_sensitivity`` is added to the</span>
 <span class="sd">    cell it is in, and each time step is smoothed with a Gaussian kernel</span>
 <span class="sd">    that widens with the particles' spread and age. The sum is divided by</span>
 <span class="sd">    the number of particles and binned into time layers *tres* long</span>
@@ -1270,20 +1274,20 @@
 <span class="sd">    The particle table is checked first for mistakes that would otherwise</span>
 <span class="sd">    give a plausible footprint. A particle with two rows at one ``age`` (a</span>
 <span class="sd">    table concatenated with itself, or several releases' particles) is</span>
-<span class="sd">    refused, as is an infinite ``foot``. When the table has a ``time``</span>
+<span class="sd">    refused, as is an infinite ``flux_sensitivity``. When the table has a ``time``</span>
 <span class="sd">    column, ``time`` minus ``age`` must be the release time, which catches</span>
 <span class="sd">    another release's particles and an ``age`` in minutes or hours; without</span>
 <span class="sd">    one, the time is not checked. Each particle's first row must be within</span>
 <span class="sd">    10 km of a release point, plus 6 km (100 m/s) for each minute since</span>
 <span class="sd">    release. Rows with no ``particle``, ``age``, ``lon``, ``lat`` or</span>
-<span class="sd">    ``foot`` are left out of the footprint, with a warning that counts them.</span>
+<span class="sd">    ``flux_sensitivity`` are left out of the footprint, with a warning that counts them.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    particles : pandas.DataFrame</span>
 <span class="sd">        Particle table, such as :func:`stilt.run_trajectories` returns or</span>
 <span class="sd">        ``sim.particles``, with columns ``particle``, ``age`` (seconds since</span>
-<span class="sd">        release), ``lon``, ``lat``, and ``foot``.</span>
+<span class="sd">        release), ``lon``, ``lat``, and ``flux_sensitivity``.</span>
 <span class="sd">    release : Release</span>
 <span class="sd">        Release the particles were released from.</span>
 <span class="sd">    grid : Grid</span>
@@ -1301,15 +1305,15 @@
 <span class="sd">        backward run and ``ceil(age / tres) - 1`` on a forward one, so a</span>
 <span class="sd">        row on the far edge of a layer is in it.</span>
 <span class="sd">    hnf_plume : bool, default True</span>
-<span class="sd">        Correct ``foot`` for the thin plume near the release first</span>
+<span class="sd">        Correct ``flux_sensitivity`` for the thin plume near the release first</span>
 <span class="sd">        (:func:`stilt.footprint.correct_near_field`), as STILT-R does by</span>
 <span class="sd">        default. Particles without the columns it reads get no correction,</span>
 <span class="sd">        and a warning is logged.</span>
 <span class="sd">    footprint_depth : float, default 0.5</span>
 <span class="sd">        The depth surface fluxes are mixed through, which the near-field</span>
-<span class="sd">        correction reads: the depth ``foot`` was made with. For HYSPLIT's</span>
-<span class="sd">        own ``foot`` that is the run's ``veght``</span>
-<span class="sd">        (``sim.variant.transport.veght``); for a ``foot`` the footprint</span>
+<span class="sd">        correction reads: the depth ``flux_sensitivity`` was made with. For HYSPLIT's</span>
+<span class="sd">        own ``flux_sensitivity`` that is the run's ``veght``</span>
+<span class="sd">        (``sim.variant.transport.veght``); for a ``flux_sensitivity`` the footprint</span>
 <span class="sd">        stage computes (``pbl_height``), the footprint's ``footprint_depth``.</span>
 <span class="sd">        ``sim.variant.stages["footprint"].footprint_depth`` is the right one</span>
 <span class="sd">        either way.</span>
@@ -1343,11 +1347,11 @@
 <span class="sd">        If a transform is a mapping whose ``kind`` cannot be imported.</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If *tres* is not a positive whole number of minutes, or the</span>
-<span class="sd">        particles fail a check above: rows repeated, an infinite ``foot``,</span>
+<span class="sd">        particles fail a check above: rows repeated, an infinite ``flux_sensitivity``,</span>
 <span class="sd">        a ``time`` that is not the release time plus ``age``, or first</span>
 <span class="sd">        positions too far from the release.</span>
 <span class="sd">    EmptyFootprint</span>
-<span class="sd">        If no particle is over the grid, no row has a positive ``foot``,</span>
+<span class="sd">        If no particle is over the grid, no row has a positive ``flux_sensitivity``,</span>
 <span class="sd">        or the table has no rows. Its message says which.</span>
 
 <span class="sd">    Examples</span>
@@ -1398,7 +1402,7 @@
         <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">particles</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="n">_need_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">)</span>
-        <span class="n">check_particles</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">need</span><span class="o">=</span><span class="p">(</span><span class="s2">"foot"</span><span class="p">,))</span>
+        <span class="n">check_particles</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">need</span><span class="o">=</span><span class="p">(</span><span class="s2">"flux_sensitivity"</span><span class="p">,))</span>
         <span class="n">_check_particles_for_footprint</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">hnf_plume</span><span class="p">:</span>
             <span class="n">particles</span> <span class="o">=</span> <span class="n">_near_field</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="p">)</span>
@@ -1463,7 +1467,7 @@
         <span class="n">ybuf</span><span class="o">=</span><span class="n">ybuf</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">any_foot</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">((</span><span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">())</span>
+    <span class="n">any_foot</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">((</span><span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">())</span>
     <span class="n">p</span><span class="p">,</span> <span class="n">layers</span> <span class="o">=</span> <span class="n">_filter_and_rasterize_particles</span><span class="p">(</span>
         <span class="n">p</span><span class="p">,</span>
         <span class="n">glong_buf</span><span class="o">=</span><span class="n">glong_buf</span><span class="p">,</span>
@@ -1485,7 +1489,7 @@
         <span class="k">raise</span> <span class="n">EmptyFootprint</span><span class="p">(</span>
             <span class="s2">"No particle is over the footprint grid."</span>
             <span class="k">if</span> <span class="n">any_foot</span>
-            <span class="k">else</span> <span class="s2">"No particle row has a positive foot."</span>
+            <span class="k">else</span> <span class="s2">"No particle row has a positive flux_sensitivity."</span>
         <span class="p">)</span>
 
     <span class="n">foot_arr</span> <span class="o">=</span> <span class="n">_accumulate_smoothed_footprint</span><span class="p">(</span>

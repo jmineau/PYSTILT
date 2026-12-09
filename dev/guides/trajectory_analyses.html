@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -620,7 +620,7 @@ never enters the region did not come from it.</p>
 <p>Draw the region as a shapely polygon in longitude and latitude, around a
 fire, a city, or a basin. <code class="docutils literal notranslate"><span class="pre">top</span></code> limits it to the air below a height
 above ground. Leave it <code class="docutils literal notranslate"><span class="pre">None</span></code> for smoke that may have been lofted, or
-use each row’s <code class="docutils literal notranslate"><span class="pre">mlht</span></code> (read it too) for air in the mixed layer over a
+use each row’s <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code> (read it too) for air in the mixed layer over a
 surface source:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polygon</span>
@@ -703,13 +703,13 @@ traveled, not a chemical age from ratios of species.</p></li>
 <li><p><strong>A source that moves or switches on and off,</strong> such as a fire’s daily
 hotspots: make <code class="docutils literal notranslate"><span class="pre">inside</span></code> from a 0/1 field with a <code class="docutils literal notranslate"><span class="pre">time</span></code> dimension,
 <code class="docutils literal notranslate"><span class="pre">sample_field(mask,</span> <span class="pre">particles[&quot;lon&quot;],</span> <span class="pre">particles[&quot;lat&quot;],</span> <span class="pre">times=particles[&quot;time&quot;],</span> <span class="pre">fill_value=0)</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a8)"><code class="xref py py-func docutils literal notranslate"><span class="pre">sample_field()</span></code></a>).</p></li>
-<li><p><strong>Weighting by emissions.</strong> With an emission field, <code class="docutils literal notranslate"><span class="pre">foot</span></code> times the
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">sample_field()</span></code></a>).</p></li>
+<li><p><strong>Weighting by emissions.</strong> With an emission field, <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> times the
 emission at each row is what that row picked up, and the mean of
 <code class="docutils literal notranslate"><span class="pre">hours</span></code> weighted by it is the age of what was emitted into the air.
-<code class="docutils literal notranslate"><span class="pre">foot</span></code> counts only the lower half of the mixed layer, though, so
+<code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> counts only the lower half of the mixed layer, though, so
 smoke injected above the boundary layer drops out. The region version
-above does not depend on <code class="docutils literal notranslate"><span class="pre">foot</span></code>.</p></li>
+above does not depend on <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>.</p></li>
 <li><p><strong>Forward runs from the source.</strong> When the release is the source, a
 row’s <code class="docutils literal notranslate"><span class="pre">age</span></code> is already its transit time (<a class="reference internal" href="plume_background.html#plume-background"><span class="std std-ref">Plume Background</span></a>).</p></li>
 </ul>

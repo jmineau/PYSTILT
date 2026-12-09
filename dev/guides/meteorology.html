@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -589,7 +589,7 @@ subfolders, such as one folder per year. A variant named after a met
 <p>To see what PYSTILT will read for a run, ask the met which files cover the
 run’s hours. For a release at 19:00 UTC on 14 January 2021, followed 12
 hours back:</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.meteorology</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_window</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_window</span>
 
 <span class="gp">In [2]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit</span><span class="w"> </span><span class="kn">import</span> <span class="n">Met</span><span class="p">,</span> <span class="n">HysplitMetConfig</span>
 
@@ -632,10 +632,10 @@ the region, which is the kind of detail a coarser product would lose:</p>
 <span class="gp">In [12]: </span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
 
 <span class="gp">In [13]: </span><span class="n">pblh</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cbar_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"mixed-layer height (m)"</span><span class="p">})</span>
-<span class="gh">Out[13]: </span><span class="go">&lt;matplotlib.collections.QuadMesh at 0x7a2ac82a7750&gt;</span>
+<span class="gh">Out[13]: </span><span class="go">&lt;matplotlib.collections.QuadMesh at 0x7053302d7750&gt;</span>
 
 <span class="gp">In [14]: </span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">-</span><span class="mf">111.848</span><span class="p">,</span> <span class="mf">40.766</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"*"</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">markeredgecolor</span><span class="o">=</span><span class="s2">"black"</span><span class="p">)</span>
-<span class="gh">Out[14]: </span><span class="go">[&lt;matplotlib.lines.Line2D at 0x7a2ac8092f90&gt;]</span>
+<span class="gh">Out[14]: </span><span class="go">[&lt;matplotlib.lines.Line2D at 0x705330320d70&gt;]</span>
 
 <span class="gp">In [15]: </span><span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"HRRR, 14 January 2021, 19:00 UTC"</span><span class="p">);</span>
 </pre></div>
@@ -816,7 +816,7 @@ starts, as <code class="docutils literal notranslate"><span class="pre">MET_COVE
 A run whose particles all leave the met’s domain is a success, with a
 footprint of the hours they were inside it. <a class="reference internal" href="checking.html"><span class="doc">Checking A Run</span></a> explains each
 failure and what to do about it, and runtraj’s
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/meteorology.html" title="(in runtraj v0.1.0a8)"><span class="xref std std-doc">meteorology reference</span></a> gives the exact
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/meteorology.html" title="(in runtraj v0.1.0a9)"><span class="xref std std-doc">meteorology reference</span></a> gives the exact
 rules for which files a run reads.</p>
 </section>
 </section>

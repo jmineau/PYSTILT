@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -512,6 +512,7 @@
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.migration.read_stilt_r.html">stilt.migration.read_stilt_r</a></li>
 <li class="toctree-l2"><a class="reference internal" href="_api/stilt.migration.import_stilt_r.html">stilt.migration.import_stilt_r</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.migration.StiltRModel.html">stilt.migration.StiltRModel</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="_api/stilt.migration.StiltRModel.columns.html">stilt.migration.StiltRModel.columns</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.migration.StiltRModel.run.html">stilt.migration.StiltRModel.run</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.migration.StiltRModel.version.html">stilt.migration.StiltRModel.version</a></li>
 </ul>
@@ -585,7 +586,6 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="_api/stilt.FootprintConfig.html">stilt.FootprintConfig</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.FootprintConfig.layer_unit.html">stilt.FootprintConfig.layer_unit</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.FootprintConfig.tres_minutes.html">stilt.FootprintConfig.tres_minutes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="_api/stilt.FootprintConfig.zsfc_reasons.html">stilt.FootprintConfig.zsfc_reasons</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_api/stilt.FootprintConfig.override.html">stilt.FootprintConfig.override</a></li>
 </ul>
 </details></li>
@@ -738,9 +738,9 @@
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">mets</span></code> names the meteorology (for HYSPLIT,
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitMetConfig</span></code></a>). <code class="docutils literal notranslate"><span class="pre">models</span></code> names the transport
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitMetConfig</span></code></a>). <code class="docutils literal notranslate"><span class="pre">models</span></code> names the transport
 models, each block with that model’s settings
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitConfig</span></code></a> for <code class="docutils literal notranslate"><span class="pre">hysplit</span></code>).
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitConfig</span></code></a> for <code class="docutils literal notranslate"><span class="pre">hysplit</span></code>).
 <code class="docutils literal notranslate"><span class="pre">stages</span></code> names what is made from each simulation’s particles: the
 footprint, with the footprint settings (<a class="reference internal" href="_api/stilt.FootprintConfig.html#stilt.FootprintConfig" title="stilt.FootprintConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">FootprintConfig</span></code></a>). A stage’s
 block is named for its stage, so the footprint’s is <code class="docutils literal notranslate"><span class="pre">footprint</span></code>, the name
@@ -784,11 +784,11 @@ installed version.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mets</span></code></p></td>
-<td><p>Meteorology by name, such as <code class="docutils literal notranslate"><span class="pre">hrrr</span></code>: the folder of its files, or a mapping of its settings. At least one is required. Each is checked by the met config of the transport model that reads it (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitMetConfig</span></code></a> for HYSPLIT).</p></td>
+<td><p>Meteorology by name, such as <code class="docutils literal notranslate"><span class="pre">hrrr</span></code>: the folder of its files, or a mapping of its settings. At least one is required. Each is checked by the met config of the transport model that reads it (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitMetConfig</span></code></a> for HYSPLIT).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">models</span></code></p></td>
-<td><p>Transport models by name, each a block of its settings: the defaults of every variant that runs it. At least one is required: runtraj has no default model. A block named for a model runtraj supports (<code class="xref py py-data docutils literal notranslate"><span class="pre">runtraj.models.MODELS</span></code>: <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> or <code class="docutils literal notranslate"><span class="pre">flexpart</span></code>) is that model, and <code class="docutils literal notranslate"><span class="pre">hysplit:</span> <span class="pre">{}</span></code> runs HYSPLIT with its own defaults. Any other model class gets a block of any name that gives its import path as <code class="docutils literal notranslate"><span class="pre">class</span></code>, such as <code class="docutils literal notranslate"><span class="pre">class:</span> <span class="pre">mypkg.models.MyModel</span></code>. A model has one block.</p></td>
+<td><p>Transport models by name, each a block of its settings: the defaults of every variant that runs it. At least one is required: runtraj has no default model. A block named for a model runtraj supports (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MODELS.html#runtraj.models.MODELS" title="(in runtraj v0.1.0a9)"><code class="xref py py-data docutils literal notranslate"><span class="pre">runtraj.models.MODELS</span></code></a>: <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> or <code class="docutils literal notranslate"><span class="pre">flexpart</span></code>) is that model, and <code class="docutils literal notranslate"><span class="pre">hysplit:</span> <span class="pre">{}</span></code> runs HYSPLIT with its own defaults. Any other model class gets a block of any name that gives its import path as <code class="docutils literal notranslate"><span class="pre">class</span></code>, such as <code class="docutils literal notranslate"><span class="pre">class:</span> <span class="pre">mypkg.models.MyModel</span></code>. A model has one block.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stages</span></code></p></td>
@@ -814,7 +814,7 @@ installed version.</p>
 <section id="hysplit">
 <h3>HYSPLIT<a class="headerlink" href="#hysplit" title="Link to this heading">#</a></h3>
 <p>The keys of the <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block under <code class="docutils literal notranslate"><span class="pre">models:</span></code>, the transport model’s
-settings (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a8)"><span>HYSPLIT Integration</span></a>). They are the defaults of every variant that runs
+settings (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a9)"><span>HYSPLIT Integration</span></a>). They are the defaults of every variant that runs
 HYSPLIT, and a variant may override any of them by writing the key itself.
 Left out, the block is HYSPLIT with the defaults below, which are HYSPLIT’s
 own. <code class="docutils literal notranslate"><span class="pre">n_hours</span></code> has no default, and <code class="docutils literal notranslate"><span class="pre">capemin</span></code>, <code class="docutils literal notranslate"><span class="pre">kblt</span></code>, <code class="docutils literal notranslate"><span class="pre">kmixd</span></code>,
@@ -872,7 +872,7 @@ where they differ (<code class="xref py py-data docutils literal notranslate"><s
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">varsiwant</span></code></p></td>
-<td><p>Particle variables <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> writes to the trajectory output, by the lowercase four-letter names HYSPLIT reads. Each is a column of the particles under the same name, except <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, and <code class="docutils literal notranslate"><span class="pre">lati</span></code>. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">particle</span></code> it must hold <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code>, which the particle table needs; the other modes do not read it. <code class="docutils literal notranslate"><span class="pre">zcfx</span></code> is the vertical displacement by convective flux along the trajectory, in m. <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> gets <code class="docutils literal notranslate"><span class="pre">dswf</span></code> as <code class="docutils literal notranslate"><span class="pre">DSWF</span></code>, as HYSPLIT 5.2 and later fills it only then. Earlier versions do not fill <code class="docutils literal notranslate"><span class="pre">dswf</span></code> at all (it is 0 in every row), so a <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> you set that holds <code class="docutils literal notranslate"><span class="pre">dswf</span></code> is refused on them. The default is HYSPLIT’s own list of 20; on HYSPLIT before 5.2.0 a run leaves <code class="docutils literal notranslate"><span class="pre">dswf</span></code> out of it.</p></td>
+<td><p>Particle variables <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> writes to the trajectory output, by the lowercase four-letter names HYSPLIT reads. Each becomes a column of the particles under a readable name (<code class="docutils literal notranslate"><span class="pre">pres</span></code> is <code class="docutils literal notranslate"><span class="pre">pressure</span></code>, <code class="docutils literal notranslate"><span class="pre">foot</span></code> is <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>; the reference page on particles lists them all). In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">particle</span></code> it must hold <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code>, which the particle table needs; the other modes do not read it. <code class="docutils literal notranslate"><span class="pre">zcfx</span></code> is the vertical displacement by convective flux along the trajectory, in m. <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> gets <code class="docutils literal notranslate"><span class="pre">dswf</span></code> as <code class="docutils literal notranslate"><span class="pre">DSWF</span></code>, as HYSPLIT 5.2 and later fills it only then. Earlier versions do not fill <code class="docutils literal notranslate"><span class="pre">dswf</span></code> at all (it is 0 in every row), so a <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> you set that holds <code class="docutils literal notranslate"><span class="pre">dswf</span></code> is refused on them. The default is HYSPLIT’s own list of 20; on HYSPLIT before 5.2.0 a run leaves <code class="docutils literal notranslate"><span class="pre">dswf</span></code> out of it.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">['time',</span> <span class="pre">'indx',</span> <span class="pre">'long',</span> <span class="pre">'lati',</span> <span class="pre">'zagl',</span> <span class="pre">'sigw',</span> <span class="pre">'tlgr',</span> <span class="pre">'zsfc',</span> <span class="pre">'temp',</span> <span class="pre">'samt',</span> <span class="pre">'foo...</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">capemin</span></code></p></td>
@@ -1104,39 +1104,39 @@ where they differ (<code class="xref py py-data docutils literal notranslate"><s
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tm_tpot</span></code></p></td>
-<td><p>Write the potential temperature along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">tpot</span></code>, in K. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the potential temperature along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">potential_temperature</span></code>, in K. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tm_tamb</span></code></p></td>
-<td><p>Write the air temperature along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">temz</span></code>, in K. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the air temperature along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">temperature</span></code>, in K. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tm_rain</span></code></p></td>
-<td><p>Write the rainfall along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">rain</span></code>, in mm per hour. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the rainfall along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">rain_rate</span></code>, in m per minute, the particle table’s unit (HYSPLIT writes mm per hour). In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tm_mixd</span></code></p></td>
-<td><p>Write the mixed-layer depth along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, in m. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the mixed-layer depth along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, in m. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tm_relh</span></code></p></td>
-<td><p>Write the relative humidity along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">relh</span></code>, in percent. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the relative humidity along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">relative_humidity</span></code>, as a fraction from 0 to 1, the particle table’s unit (HYSPLIT writes percent). In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tm_sphu</span></code></p></td>
-<td><p>Write the specific humidity along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">sphu</span></code>, in g/kg. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the specific humidity along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">specific_humidity</span></code>, in kg/kg, the particle table’s unit (HYSPLIT writes g/kg). In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tm_mixr</span></code></p></td>
-<td><p>Write the water vapor mixing ratio along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">mixr</span></code>, in g/kg. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the water vapor mixing ratio along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">water_vapor_mixing_ratio</span></code>, in g/kg. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tm_terr</span></code></p></td>
-<td><p>Write the terrain height along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">zsfc</span></code>, in m above sea level. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the terrain height along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code>, in m above sea level. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tm_dswf</span></code></p></td>
-<td><p>Write the downward shortwave flux along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">dswf</span></code>, in W/m2. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
+<td><p>Write the downward shortwave flux along each trajectory (1), as <code class="docutils literal notranslate"><span class="pre">downward_shortwave</span></code>, in W/m2. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> only.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tratio</span></code></p></td>
@@ -1148,7 +1148,7 @@ where they differ (<code class="xref py py-data docutils literal notranslate"><s
 <td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">veght</span></code></p></td>
-<td><p>Height below which HYSPLIT counts a particle’s time toward its <code class="docutils literal notranslate"><span class="pre">foot</span></code>: the depth surface fluxes are mixed through. A value of 1 or less is a fraction of the mixed-layer height; a larger value is meters above ground.</p></td>
+<td><p>Height below which HYSPLIT counts a particle’s time toward its <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>: the depth surface fluxes are mixed through. A value of 1 or less is a fraction of the mixed-layer height; a larger value is meters above ground.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vscale</span></code></p></td>
@@ -1284,15 +1284,15 @@ block, a project makes particles only.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">'1h'</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hnf_plume</span></code></p></td>
-<td><p>Correct <code class="docutils literal notranslate"><span class="pre">foot</span></code> near the release with a vertical Gaussian plume model before the footprint is computed (<a class="reference internal" href="_api/stilt.footprint.correct_near_field.html#stilt.footprint.correct_near_field" title="stilt.footprint.correct_near_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.footprint.correct_near_field()</span></code></a>). Close to the release the plume is thinner than the layer surface fluxes are mixed through, so this raises the influence of nearby fluxes. Needs the particle columns <code class="docutils literal notranslate"><span class="pre">dens</span></code>, <code class="docutils literal notranslate"><span class="pre">tlgr</span></code>, <code class="docutils literal notranslate"><span class="pre">sigw</span></code>, <code class="docutils literal notranslate"><span class="pre">foot</span></code>, <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, and <code class="docutils literal notranslate"><span class="pre">samt</span></code>, and <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> for a release above sea level; particles without them get no correction.</p></td>
+<td><p>Correct <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> near the release with a vertical Gaussian plume model before the footprint is computed (<a class="reference internal" href="_api/stilt.footprint.correct_near_field.html#stilt.footprint.correct_near_field" title="stilt.footprint.correct_near_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.footprint.correct_near_field()</span></code></a>). Close to the release the plume is thinner than the layer surface fluxes are mixed through, so this raises the influence of nearby fluxes. Needs the particle columns <code class="docutils literal notranslate"><span class="pre">density</span></code>, <code class="docutils literal notranslate"><span class="pre">lagrangian_timescale</span></code>, <code class="docutils literal notranslate"><span class="pre">vertical_wind_std</span></code>, <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, and <code class="docutils literal notranslate"><span class="pre">surface_layer_time</span></code>, and <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> for a release above sea level; particles without them get no correction.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code></p></td>
-<td><p>Height below which a particle’s time counts toward the <code class="docutils literal notranslate"><span class="pre">foot</span></code> PYSTILT computes: the depth surface fluxes are mixed through. A value of 1 or less is a fraction of the mixed-layer height; a larger value is meters above ground. It is used when PYSTILT computes <code class="docutils literal notranslate"><span class="pre">foot</span></code> (<code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> set, or particles without <code class="docutils literal notranslate"><span class="pre">foot</span></code>). A footprint from HYSPLIT’s own <code class="docutils literal notranslate"><span class="pre">foot</span></code> takes HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">veght</span></code> instead, and records it here; a different value written for such a footprint is refused.</p></td>
+<td><p>Height below which a particle’s time counts toward the <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> PYSTILT computes: the depth surface fluxes are mixed through. A value of 1 or less is a fraction of the mixed-layer height; a larger value is meters above ground. It is used when PYSTILT computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> (<code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> set, or particles without <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>). A footprint from HYSPLIT’s own <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> takes HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">veght</span></code> instead, and records it here; a different value written for such a footprint is refused.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.5</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pbl_height</span></code></p></td>
-<td><p>How PYSTILT finds the mixed-layer height (<code class="docutils literal notranslate"><span class="pre">mlht</span></code>) when it computes <code class="docutils literal notranslate"><span class="pre">foot</span></code>: <code class="docutils literal notranslate"><span class="pre">met</span></code> reads the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>, <code class="docutils literal notranslate"><span class="pre">richardson</span></code> finds it from the met’s profile as HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code> does, and a number is a fixed height in meters above ground. Set, the footprint is made from a <code class="docutils literal notranslate"><span class="pre">foot</span></code> PYSTILT computes from the met files the run read, in place of the transport model’s own. Unset, it uses the model’s <code class="docutils literal notranslate"><span class="pre">foot</span></code>; for particles without one it computes <code class="docutils literal notranslate"><span class="pre">foot</span></code> from the model’s <code class="docutils literal notranslate"><span class="pre">mlht</span></code>, or else the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>.</p></td>
+<td><p>How PYSTILT finds the mixed-layer height (<code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>) when it computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>: <code class="docutils literal notranslate"><span class="pre">met</span></code> reads the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>, <code class="docutils literal notranslate"><span class="pre">richardson</span></code> finds it from the met’s profile as HYSPLIT’s <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code> does, and a number is a fixed height in meters above ground. Set, the footprint is made from a <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> PYSTILT computes from the met files the run read, in place of the transport model’s own. Unset, it uses the model’s <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>; for particles without one it computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> from the model’s <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, or else the met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pbl_height_min</span></code></p></td>
@@ -1470,19 +1470,19 @@ its name. Only that block is read, so a config can hold both.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">'local'</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
-<td><p>How a local run goes (<code class="xref py py-class docutils literal notranslate"><span class="pre">LocalConfig</span></code>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">local</span></code>.</p></td>
+<td><p>How a local run goes (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.LocalConfig.html#runtraj.execution.LocalConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">LocalConfig</span></code></a>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">local</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">LocalConfig(cpus=1,</span> <span class="pre">fetch=True)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">slurm</span></code></p></td>
-<td><p>The job array of a Slurm run (<code class="xref py py-class docutils literal notranslate"><span class="pre">SlurmConfig</span></code>), and any other <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> option by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">slurm</span></code>.</p></td>
+<td><p>The job array of a Slurm run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.SlurmConfig.html#runtraj.execution.SlurmConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SlurmConfig</span></code></a>), and any other <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> option by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">slurm</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SlurmConfig(cpus=1,</span> <span class="pre">fetch=FetchConfig(partition=None,</span> <span class="pre">account=None,</span> <span class="pre">qos=None,</span> <span class="pre">time=No...</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pbs</span></code></p></td>
-<td><p>The job array of a PBS run (<code class="xref py py-class docutils literal notranslate"><span class="pre">PbsConfig</span></code>), and any other PBS resource by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">pbs</span></code>.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">PbsConfig(cpus=1,</span> <span class="pre">fetch=False,</span> <span class="pre">n_workers=1,</span> <span class="pre">n_tasks=None,</span> <span class="pre">walltime=None,</span> <span class="pre">mem=None,</span> <span class="pre">qu...</span></code></p></td>
+<td><p>The job array of a PBS run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.PbsConfig.html#runtraj.execution.PbsConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PbsConfig</span></code></a>), and any other PBS resource by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">pbs</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PbsConfig(cpus=1,</span> <span class="pre">fetch=False,</span> <span class="pre">n_workers=None,</span> <span class="pre">n_tasks=None,</span> <span class="pre">walltime=None,</span> <span class="pre">mem=None,...</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kubernetes</span></code></p></td>
-<td><p>The indexed Job of a Kubernetes run (<code class="xref py py-class docutils literal notranslate"><span class="pre">KubernetesConfig</span></code>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">kubernetes</span></code>.</p></td>
+<td><p>The indexed Job of a Kubernetes run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.KubernetesConfig.html#runtraj.execution.KubernetesConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">KubernetesConfig</span></code></a>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">kubernetes</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">KubernetesConfig(cpus=1,</span> <span class="pre">fetch=False,</span> <span class="pre">image=None,</span> <span class="pre">completions=1,</span> <span class="pre">parallelism=None,</span> <span class="pre">me...</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
@@ -1541,12 +1541,12 @@ its name. Only that block is read, so a config can hold both.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fetch</span></code></p></td>
-<td><p>Get the met files a met with <code class="docutils literal notranslate"><span class="pre">download</span></code> lacks once, in a job of its own that the array waits for, with these resources (<code class="xref py py-class docutils literal notranslate"><span class="pre">FetchConfig</span></code>). <code class="docutils literal notranslate"><span class="pre">false</span></code> leaves each run to download what it needs, as when something else fills the met directory.</p></td>
+<td><p>Get the met files a met with <code class="docutils literal notranslate"><span class="pre">download</span></code> lacks once, in a job of its own that the array waits for, with these resources (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.FetchConfig.html#runtraj.execution.FetchConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FetchConfig</span></code></a>). <code class="docutils literal notranslate"><span class="pre">false</span></code> leaves each run to download what it needs, as when something else fills the met directory.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">FetchConfig(partition=None,</span> <span class="pre">account=None,</span> <span class="pre">qos=None,</span> <span class="pre">time=None,</span> <span class="pre">mem=None)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_workers</span></code></p></td>
-<td><p>Most array tasks running at once (<code class="docutils literal notranslate"><span class="pre">--array=0-999%100</span></code> for 100). Each task asks for <code class="docutils literal notranslate"><span class="pre">cpus</span></code> CPUs.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Most array tasks running at once (<code class="docutils literal notranslate"><span class="pre">--array=0-999%100</span></code> for 100), required. Each task asks for <code class="docutils literal notranslate"><span class="pre">cpus</span></code> CPUs.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_tasks</span></code></p></td>
 <td><p>Number of array tasks, which the releases are split evenly among. Unset, ten per worker. Never more than one per release, nor more than the cluster’s <code class="docutils literal notranslate"><span class="pre">MaxArraySize</span></code> (<code class="docutils literal notranslate"><span class="pre">scontrol</span> <span class="pre">show</span> <span class="pre">config</span></code>).</p></td>
@@ -1642,8 +1642,8 @@ written as <code class="docutils literal notranslate"><span class="pre">#PBS</sp
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_workers</span></code></p></td>
-<td><p>Most subjobs running at once (<code class="docutils literal notranslate"><span class="pre">-J</span> <span class="pre">0-199%20</span></code> for 20).</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Most subjobs running at once (<code class="docutils literal notranslate"><span class="pre">-J</span> <span class="pre">0-199%20</span></code> for 20), required.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_tasks</span></code></p></td>
 <td><p>Number of subjobs, which the releases are split evenly among. Unset, ten per worker. Never more than one per release, nor more than the server’s <code class="docutils literal notranslate"><span class="pre">max_array_size</span></code>.</p></td>
@@ -1720,7 +1720,7 @@ written as <code class="docutils literal notranslate"><span class="pre">#PBS</sp
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">volumes</span></code></p></td>
-<td><p>PersistentVolumeClaims mounted in every pod (<code class="xref py py-class docutils literal notranslate"><span class="pre">Volume</span></code>), such as the met archive.</p></td>
+<td><p>PersistentVolumeClaims mounted in every pod (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.Volume.html#runtraj.execution.Volume" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Volume</span></code></a>), such as the met archive.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">secrets</span></code></p></td>
@@ -1743,7 +1743,7 @@ written as <code class="docutils literal notranslate"><span class="pre">#PBS</sp
 <section id="config-objects">
 <h2>Config objects<a class="headerlink" href="#config-objects" title="Link to this heading">#</a></h2>
 <p>A config is what you write. <code class="docutils literal notranslate"><span class="pre">project.variants</span></code> turns each declared
-variant into a <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.config.Variant.html#runtraj.config.Variant" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.config.Variant</span></code></a>: its transport settings
+variant into a <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.variant.Variant</span></code></a>: its transport settings
 checked by the model’s config class, and what the file alone does not
 say, such as the grid of a footprint given by a geometry and the transport
 model build. A variant with <code class="docutils literal notranslate"><span class="pre">realizations:</span> <span class="pre">N</span></code> stays one variant.</p>
@@ -1756,7 +1756,7 @@ can share one.</p>
 <td><p>A project's configuration, as read from <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="_api/stilt.FootprintConfig.html#stilt.FootprintConfig" title="stilt.FootprintConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FootprintConfig</span></code></a></p></td>
-<td><p>Footprint settings: the grid, smoothing, the near-field correction, <code class="docutils literal notranslate"><span class="pre">foot</span></code>, and particle transforms.</p></td>
+<td><p>Footprint settings: the grid, smoothing, the near-field correction, <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, and particle transforms.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="_api/stilt.footprint.FootprintStage.html#stilt.footprint.FootprintStage" title="stilt.footprint.FootprintStage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">footprint.FootprintStage</span></code></a></p></td>
 <td><p>The stage that grids each simulation's particles into its footprint.</p></td>
@@ -1791,20 +1791,20 @@ can share one.</p>
 <p>The settings that shape a run’s particles belong to the transport model,
 and are written in its block under <code class="docutils literal notranslate"><span class="pre">models:</span></code> (<code class="docutils literal notranslate"><span class="pre">hysplit</span></code> when the config
 has no <code class="docutils literal notranslate"><span class="pre">models</span></code>). HYSPLIT’s are in
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a8)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitConfig</span></code></a>, under HYSPLIT’s names (see
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a8)"><span>HYSPLIT Integration</span></a>). Each model’s block holds all of its settings, the ones
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitConfig</span></code></a>, under HYSPLIT’s names (see
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a9)"><span>HYSPLIT Integration</span></a>). Each model’s block holds all of its settings, the ones
 PYSTILT reads itself among them (<code class="docutils literal notranslate"><span class="pre">n_hours</span></code> and <code class="docutils literal notranslate"><span class="pre">seed</span></code>): nothing passes
 from one model’s block to another’s.</p>
 <p>What is done with the particles afterwards is the footprint stage’s, under
 <code class="docutils literal notranslate"><span class="pre">stages:</span> <span class="pre">footprint:</span></code>, and does not change the particles or their settings
 folder: <code class="docutils literal notranslate"><span class="pre">hnf_plume</span></code>, the near-field correction, applied when the
 footprint is made, and <code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code>, <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> and
-<code class="docutils literal notranslate"><span class="pre">pbl_height_min</span></code>, which say how PYSTILT computes <code class="docutils literal notranslate"><span class="pre">foot</span></code> when the
-footprint needs one (<a class="reference internal" href="particles.html"><span class="doc">The Particle Table</span></a>). HYSPLIT computes its own <code class="docutils literal notranslate"><span class="pre">foot</span></code>
-with <code class="docutils literal notranslate"><span class="pre">veght</span></code>, a HYSPLIT setting. A footprint made from that <code class="docutils literal notranslate"><span class="pre">foot</span></code> reads
+<code class="docutils literal notranslate"><span class="pre">pbl_height_min</span></code>, which say how PYSTILT computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> when the
+footprint needs one (<a class="reference internal" href="particles.html"><span class="doc">The Particle Table</span></a>). HYSPLIT computes its own <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>
+with <code class="docutils literal notranslate"><span class="pre">veght</span></code>, a HYSPLIT setting. A footprint made from that <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> reads
 <code class="docutils literal notranslate"><span class="pre">veght</span></code> for the near-field correction, so a <code class="docutils literal notranslate"><span class="pre">footprint_depth</span></code> written
 for it must equal <code class="docutils literal notranslate"><span class="pre">veght</span></code>; a different one is refused, saying to set
-<code class="docutils literal notranslate"><span class="pre">veght</span></code>, or <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> so that PYSTILT computes <code class="docutils literal notranslate"><span class="pre">foot</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">veght</span></code>, or <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> so that PYSTILT computes <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>.</p>
 </section>
 <section id="geometry-specifications">
 <h2>Geometry specifications<a class="headerlink" href="#geometry-specifications" title="Link to this heading">#</a></h2>

@@ -23,6 +23,7 @@ Methods
 .. autosummary::
    :toctree:
 
+   ~StiltRModel.columns
    ~StiltRModel.run
    ~StiltRModel.version
 

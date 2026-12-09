@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=afa9f509"></script>
+    <script src="../../../_static/documentation_options.js?v=ca48ff2d"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev25+g341d2f2b0" />
+  <meta name="docsearch:version" content="0.1.0a33.dev26+g35bf11e38" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -454,14 +454,14 @@
                   
   <h1>Source code for stilt.footprint.foot</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
-<span class="sd">What STILT computes from a particle table before gridding it: ``foot`` and the near-field correction.</span>
+<span class="sd">What STILT computes from a particle table before gridding it: ``flux_sensitivity`` and the near-field correction.</span>
 
 <span class="sd">:func:`add_foot` gives each particle its sensitivity to surface fluxes</span>
-<span class="sd">(``foot``) for a transport model that writes only positions, or with</span>
+<span class="sd">(``flux_sensitivity``) for a transport model that writes only positions, or with</span>
 <span class="sd">another mixed-layer height (``pbl_height``). :func:`correct_near_field`</span>
-<span class="sd">corrects ``foot`` for the thin plume close to the release, as STILT-R's</span>
+<span class="sd">corrects ``flux_sensitivity`` for the thin plume close to the release, as STILT-R's</span>
 <span class="sd">``calc_plume_dilution`` does. The footprint stage applies both, and</span>
-<span class="sd">:func:`footprint_particles` chooses which ``foot`` it uses: the transport</span>
+<span class="sd">:func:`footprint_particles` chooses which ``flux_sensitivity`` it uses: the transport</span>
 <span class="sd">model's own, or one :func:`add_foot` computes. A particle file holds what</span>
 <span class="sd">the model wrote.</span>
 <span class="sd">"""</span>
@@ -489,14 +489,21 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variant</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulation</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.variant</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variant</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">upath</span><span class="w"> </span><span class="kn">import</span> <span class="n">UPath</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="c1">#: Particle columns the near-field plume correction reads (``varsiwant`` must include them).</span>
-<span class="n">HNF_PLUME_COLUMNS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"dens"</span><span class="p">,</span> <span class="s2">"samt"</span><span class="p">,</span> <span class="s2">"sigw"</span><span class="p">,</span> <span class="s2">"tlgr"</span><span class="p">,</span> <span class="s2">"foot"</span><span class="p">,</span> <span class="s2">"mlht"</span><span class="p">)</span>
+<span class="n">HNF_PLUME_COLUMNS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"density"</span><span class="p">,</span>
+    <span class="s2">"surface_layer_time"</span><span class="p">,</span>
+    <span class="s2">"vertical_wind_std"</span><span class="p">,</span>
+    <span class="s2">"lagrangian_timescale"</span><span class="p">,</span>
+    <span class="s2">"flux_sensitivity"</span><span class="p">,</span>
+    <span class="s2">"mixed_layer_height"</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="c1">#: Molar mass of dry air, kg/mol.</span>
 <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">=</span> <span class="mf">0.02897</span>
@@ -506,7 +513,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return release heights above sea level (*start*, one per row) as heights above ground.</span>
 
-<span class="sd">    The terrain under a release height is the median ``zsfc`` of the first</span>
+<span class="sd">    The terrain under a release height is the median ``terrain_height`` of the first</span>
 <span class="sd">    rows of the particles released there: a step after release they have</span>
 <span class="sd">    moved a little, so the median stands for the terrain at the release</span>
 <span class="sd">    point. A height below that terrain is the ground.</span>
@@ -516,7 +523,7 @@
         <span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"_age"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
         <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"particle"</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">terrain</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"_start"</span><span class="p">)[</span><span class="s2">"zsfc"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+    <span class="n">terrain</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"_start"</span><span class="p">)[</span><span class="s2">"terrain_height"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">start</span> <span class="o">-</span> <span class="n">start</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">terrain</span><span class="p">))</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
 
 
@@ -536,39 +543,39 @@
     <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Add ``foot``, each particle's sensitivity to surface fluxes, for a transport model that writes only positions.</span>
+<span class="sd">    Add ``flux_sensitivity``, each particle's sensitivity to surface fluxes, for a transport model that writes only positions.</span>
 
 <span class="sd">    A particle below the depth surface fluxes are mixed through,</span>
-<span class="sd">    *footprint_depth* times ``mlht`` (or *footprint_depth* meters when it is</span>
+<span class="sd">    *footprint_depth* times ``mixed_layer_height`` (or *footprint_depth* meters when it is</span>
 <span class="sd">    above 1), takes up the</span>
-<span class="sd">    flux for the time it spends there. Its ``foot`` for one output step is</span>
+<span class="sd">    flux for the time it spends there. Its ``flux_sensitivity`` for one output step is</span>
 <span class="sd">    that time divided by the air in the layer, STILT's footprint (Lin et</span>
 <span class="sd">    al., 2003)::</span>
 
-<span class="sd">        foot = M · t / (ρ̄ · depth)</span>
+<span class="sd">        flux_sensitivity = M · t / (ρ̄ · depth)</span>
 
 <span class="sd">    in ppm per (µmol m⁻² s⁻¹), with M = 0.02897 kg mol⁻¹, the molar mass of</span>
 <span class="sd">    dry air, t the time in seconds, and ρ̄ the mean air density below the</span>
 <span class="sd">    depth. ρ̄ · depth, the mass of air in the layer, is the drop in pressure</span>
 <span class="sd">    from the ground to the depth over g, from the met files under the</span>
-<span class="sd">    particle. The time is ``samt`` when the table has it. Otherwise the</span>
+<span class="sd">    particle. The time is ``surface_layer_time`` when the table has it. Otherwise the</span>
 <span class="sd">    particle counts for the whole step when it is below the depth at the</span>
 <span class="sd">    end of the step, and not at all when it is above. A step is the time</span>
 <span class="sd">    since the particle's previous row, or since its release for its first</span>
 <span class="sd">    row, so a release row at ``age = 0`` gets zero.</span>
 
-<span class="sd">    The mixed-layer height comes from *pbl_height*. Unset, a ``mlht``</span>
-<span class="sd">    column is used as it is, with ``samt``; without one, the met's</span>
-<span class="sd">    boundary-layer height is sampled. Set, ``mlht`` is replaced with the</span>
-<span class="sd">    height it names, and ``samt``, which counts the seconds below the</span>
+<span class="sd">    The mixed-layer height comes from *pbl_height*. Unset, a ``mixed_layer_height``</span>
+<span class="sd">    column is used as it is, with ``surface_layer_time``; without one, the met's</span>
+<span class="sd">    boundary-layer height is sampled. Set, ``mixed_layer_height`` is replaced with the</span>
+<span class="sd">    height it names, and ``surface_layer_time``, which counts the seconds below the</span>
 <span class="sd">    model's own layer, is not used. Every model moved its particles with</span>
 <span class="sd">    its own mixed layer, so a height found here can differ from the one the</span>
 <span class="sd">    particles were moved with.</span>
 
-<span class="sd">    HYSPLIT computes ``foot`` itself in STILT mode, the same way in its</span>
+<span class="sd">    HYSPLIT computes ``flux_sensitivity`` itself in STILT mode, the same way in its</span>
 <span class="sd">    turbulence steps. :doc:`/development/validation` says how far a</span>
-<span class="sd">    footprint made from this ``foot`` is from one made from HYSPLIT's. The</span>
-<span class="sd">    footprint stage calls it when it needs a ``foot`` the particles do not</span>
+<span class="sd">    footprint made from this ``flux_sensitivity`` is from one made from HYSPLIT's. The</span>
+<span class="sd">    footprint stage calls it when it needs a ``flux_sensitivity`` the particles do not</span>
 <span class="sd">    have (:func:`stilt.footprint.footprint_particles`), and stores it</span>
 <span class="sd">    nowhere.</span>
 
@@ -576,7 +583,7 @@
 <span class="sd">    ----------</span>
 <span class="sd">    particles : pandas.DataFrame</span>
 <span class="sd">        Particle table with ``time``, the release time plus ``age``</span>
-<span class="sd">        seconds. A ``mlht`` column (m above ground) is used as it is</span>
+<span class="sd">        seconds. A ``mixed_layer_height`` column (m above ground) is used as it is</span>
 <span class="sd">        unless *pbl_height* is set.</span>
 <span class="sd">    met : iterable of path-like, or xarray.Dataset</span>
 <span class="sd">        ARL met files that cover the particles' times, such as the files</span>
@@ -593,7 +600,7 @@
 <span class="sd">        (:func:`runtraj.sampling.sample_met`), ``"richardson"`` finds it from</span>
 <span class="sd">        the met's profile as HYSPLIT's ``kmixd: 3`` does</span>
 <span class="sd">        (:func:`runtraj.sampling.calc_pbl_height`), and a number is a fixed</span>
-<span class="sd">        height in meters. ``None`` uses the particles' ``mlht``, or the</span>
+<span class="sd">        height in meters. ``None`` uses the particles' ``mixed_layer_height``, or the</span>
 <span class="sd">        met's ``PBLH`` when they have none.</span>
 <span class="sd">    pbl_height_min : float, default 0</span>
 <span class="sd">        Lowest mixed-layer height in meters, for a height found here rather</span>
@@ -606,19 +613,19 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    pandas.DataFrame</span>
-<span class="sd">        A copy of *particles* with ``foot``, and ``mlht`` when it was</span>
+<span class="sd">        A copy of *particles* with ``flux_sensitivity``, and ``mixed_layer_height`` when it was</span>
 <span class="sd">        found here. A row off the met's grid gets NaN, which no footprint</span>
 <span class="sd">        counts.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If *particles* has a ``foot`` column already, has no ``time``</span>
+<span class="sd">        If *particles* has a ``flux_sensitivity`` column already, has no ``time``</span>
 <span class="sd">        column, or has a row outside the met's times.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; particles = sim.particles.drop(columns="foot")  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; particles = sim.particles.drop(columns="flux_sensitivity")  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; meta = runtraj.particles.particles_metadata(</span>
 <span class="sd">    ...     sim.particles_path</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
@@ -626,34 +633,40 @@
 <span class="sd">    ...     particles, meta.met_files, footprint_depth=0.5</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="s2">"foot"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="k">if</span> <span class="s2">"flux_sensitivity"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">"The particles have a foot column already. Drop it first to compute it."</span>
+            <span class="s2">"The particles have a flux_sensitivity column already. Drop it first to compute it."</span>
         <span class="p">)</span>
     <span class="n">met</span> <span class="o">=</span> <span class="n">met</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">met</span><span class="p">,</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">met</span><span class="p">)</span>
-    <span class="n">own_mlht</span> <span class="o">=</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"mlht"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
+    <span class="n">own_mlht</span> <span class="o">=</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"mixed_layer_height"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">own_mlht</span><span class="p">:</span>
         <span class="n">found</span> <span class="o">=</span> <span class="n">_pbl_height</span><span class="p">(</span>
-            <span class="n">out</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"mlht"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">),</span> <span class="n">met</span><span class="p">,</span> <span class="n">pbl_height</span><span class="p">,</span> <span class="n">z_top</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"mixed_layer_height"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">),</span>
+            <span class="n">met</span><span class="p">,</span>
+            <span class="n">pbl_height</span><span class="p">,</span>
+            <span class="n">z_top</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">out</span><span class="p">[</span><span class="s2">"mlht"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="n">pbl_height_min</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"mixed_layer_height"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="n">pbl_height_min</span><span class="p">)</span>
     <span class="n">depth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_mixing_depth</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"mlht"</span><span class="p">],</span> <span class="n">footprint_depth</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+            <span class="n">_mixing_depth</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"mixed_layer_height"</span><span class="p">],</span> <span class="n">footprint_depth</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span>
+        <span class="p">),</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">),</span>
     <span class="p">)</span>
     <span class="c1"># The pressure at the ground and at the depth, in one call.</span>
     <span class="n">where</span> <span class="o">=</span> <span class="n">out</span><span class="p">[[</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">]]</span>
     <span class="n">ends</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
         <span class="p">[</span><span class="n">where</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">zagl</span><span class="o">=</span><span class="mf">0.0</span><span class="p">),</span> <span class="n">where</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">zagl</span><span class="o">=</span><span class="n">depth</span><span class="p">)],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span>
     <span class="p">)</span>
-    <span class="n">pres</span> <span class="o">=</span> <span class="n">sample_met</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pres"</span><span class="p">],</span> <span class="n">z_top</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="s2">"pres"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">pres</span> <span class="o">=</span> <span class="n">sample_met</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pressure"</span><span class="p">],</span> <span class="n">z_top</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="s2">"pressure"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="n">air</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">pres</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)]</span> <span class="o">-</span> <span class="n">pres</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="p">:])</span> <span class="o">/</span> <span class="n">G</span>  <span class="c1"># kg m⁻²</span>
-    <span class="k">if</span> <span class="n">own_mlht</span> <span class="ow">and</span> <span class="s2">"samt"</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="n">seconds</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">own_mlht</span> <span class="ow">and</span> <span class="s2">"surface_layer_time"</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">seconds</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"surface_layer_time"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">below</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"zagl"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">depth</span>
         <span class="n">seconds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">below</span><span class="p">,</span> <span class="n">_step_seconds</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
-    <span class="n">out</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">*</span> <span class="n">seconds</span> <span class="o">/</span> <span class="n">air</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">*</span> <span class="n">seconds</span> <span class="o">/</span> <span class="n">air</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
 
@@ -666,7 +679,9 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the mixed-layer height at each row that *pbl_height* names, the met's ``PBLH`` for ``None``."""</span>
     <span class="k">if</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">pbl_height</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">sample_met</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="p">[</span><span class="s2">"mlht"</span><span class="p">],</span> <span class="n">z_top</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span><span class="s2">"mlht"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">sample_met</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="p">[</span><span class="s2">"mixed_layer_height"</span><span class="p">],</span> <span class="n">z_top</span><span class="o">=</span><span class="kc">None</span><span class="p">)[</span>
+            <span class="s2">"mixed_layer_height"</span>
+        <span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">pbl_height</span> <span class="o">==</span> <span class="s2">"richardson"</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">z_top</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">calc_pbl_height</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">met</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"hysplit"</span><span class="p">)</span>
@@ -699,25 +714,25 @@
     <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span> <span class="n">footprint_depth</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Correct ``foot`` for plume dilution in the hyper-near field, as STILT-R's ``calc_plume_dilution`` does.</span>
+<span class="sd">    Correct ``flux_sensitivity`` for plume dilution in the hyper-near field, as STILT-R's ``calc_plume_dilution`` does.</span>
 
-<span class="sd">    ``foot`` assumes surface fluxes are mixed through the air below</span>
+<span class="sd">    ``flux_sensitivity`` assumes surface fluxes are mixed through the air below</span>
 <span class="sd">    *footprint_depth*: a fraction of the mixed-layer height when it is 1 or</span>
 <span class="sd">    less, and a height in meters above ground when it is larger, as HYSPLIT</span>
 <span class="sd">    reads ``VEGHT``. Close to the release, the plume from the release point is</span>
 <span class="sd">    thinner than that. Following STILT-R, the plume depth grows from the</span>
 <span class="sd">    release height with the turbulence each particle meets. While it is</span>
-<span class="sd">    below that height, ``foot`` is recalculated with the plume</span>
+<span class="sd">    below that height, ``flux_sensitivity`` is recalculated with the plume</span>
 <span class="sd">    depth in its place. :func:`stilt.calc_footprint` applies it to any</span>
 <span class="sd">    model's particles when ``hnf_plume`` is set, so a stored particle file</span>
-<span class="sd">    holds the uncorrected ``foot``; call it yourself before gridding the</span>
+<span class="sd">    holds the uncorrected ``flux_sensitivity``; call it yourself before gridding the</span>
 <span class="sd">    particles another way, or before ``particles.stilt.enhancement``.</span>
 
 <span class="sd">    Needs the columns :data:`HNF_PLUME_COLUMNS`, and the release height:</span>
 <span class="sd">    ``release_height`` (:func:`runtraj.particles.add_release_heights`) or the altitude of a point</span>
 <span class="sd">    release. The plume grows from the ground, so for a release whose</span>
 <span class="sd">    heights are above sea level (``altitude_ref="msl"``) it starts at the</span>
-<span class="sd">    release height minus the terrain under it, the median ``zsfc`` of the</span>
+<span class="sd">    release height minus the terrain under it, the median ``terrain_height`` of the</span>
 <span class="sd">    first rows of the particles released there, which must be a column too.</span>
 
 <span class="sd">    Parameters</span>
@@ -734,7 +749,7 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    pandas.DataFrame</span>
-<span class="sd">        A copy of *particles* with ``foot`` corrected and the original</span>
+<span class="sd">        A copy of *particles* with ``flux_sensitivity`` corrected and the original</span>
 <span class="sd">        values in ``foot_no_hnf_dilution``.</span>
 
 <span class="sd">    Raises</span>
@@ -743,8 +758,8 @@
 <span class="sd">        If a required column is missing, or the release height is unknown.</span>
 <span class="sd">    """</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">HNF_PLUME_COLUMNS</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="ow">and</span> <span class="s2">"zsfc"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="n">missing</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"zsfc"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="ow">and</span> <span class="s2">"terrain_height"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="n">missing</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"terrain_height"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="s2">"The near-field correction needs the particle columns "</span>
@@ -753,22 +768,23 @@
     <span class="n">r_zagl</span> <span class="o">=</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">PointRelease</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">p</span><span class="p">[</span><span class="s2">"foot_no_hnf_dilution"</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span>
+    <span class="n">p</span><span class="p">[</span><span class="s2">"foot_no_hnf_dilution"</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span>
 
     <span class="n">abs_time_s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">])</span>
-    <span class="c1"># STILT-R's plume growth takes samt in minutes.</span>
+    <span class="c1"># STILT-R's plume growth takes surface_layer_time in minutes.</span>
     <span class="n">p</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">p</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">]</span>
+        <span class="n">p</span><span class="p">[</span><span class="s2">"surface_layer_time"</span><span class="p">]</span>
         <span class="o">/</span> <span class="mi">60</span>
         <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-        <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"sigw"</span><span class="p">]</span>
+        <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"vertical_wind_std"</span><span class="p">]</span>
         <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span>
-            <span class="n">p</span><span class="p">[</span><span class="s2">"tlgr"</span><span class="p">]</span> <span class="o">*</span> <span class="n">abs_time_s</span>
-            <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="s2">"tlgr"</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">abs_time_s</span> <span class="o">/</span> <span class="n">p</span><span class="p">[</span><span class="s2">"tlgr"</span><span class="p">])</span>
+            <span class="n">p</span><span class="p">[</span><span class="s2">"lagrangian_timescale"</span><span class="p">]</span> <span class="o">*</span> <span class="n">abs_time_s</span>
+            <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="s2">"lagrangian_timescale"</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span>
+            <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">abs_time_s</span> <span class="o">/</span> <span class="n">p</span><span class="p">[</span><span class="s2">"lagrangian_timescale"</span><span class="p">])</span>
             <span class="o">-</span> <span class="mi">1</span>
         <span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">p</span><span class="p">[</span><span class="s2">"pbl_mixing"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_mixing_depth</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"mlht"</span><span class="p">],</span> <span class="n">footprint_depth</span><span class="p">)</span>
+    <span class="n">p</span><span class="p">[</span><span class="s2">"pbl_mixing"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_mixing_depth</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"mixed_layer_height"</span><span class="p">],</span> <span class="n">footprint_depth</span><span class="p">)</span>
 
     <span class="n">start_h</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"release_height"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"release_height"</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">columns</span> <span class="k">else</span> <span class="n">r_zagl</span>
     <span class="k">if</span> <span class="n">start_h</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -777,7 +793,7 @@
             <span class="s2">"add release_height first (add_release_heights)."</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span><span class="p">:</span>
-        <span class="c1"># mlht and footprint_depth are heights above ground, so the plume is too.</span>
+        <span class="c1"># mixed_layer_height and footprint_depth are heights above ground, so the plume is too.</span>
         <span class="n">start_h</span> <span class="o">=</span> <span class="n">_above_ground</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">start_h</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
     <span class="c1"># The plume grows outward from the release point, so the cumsum must walk</span>
     <span class="c1"># each particle track in order of elapsed time since release. That is</span>
@@ -789,10 +805,10 @@
         <span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
         <span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+    <span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
         <span class="n">p</span><span class="p">[</span><span class="s2">"plume"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">[</span><span class="s2">"pbl_mixing"</span><span class="p">],</span>
-        <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"plume"</span><span class="p">]</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"dens"</span><span class="p">])</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"samt"</span><span class="p">],</span>
-        <span class="n">p</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">],</span>
+        <span class="n">_MOLAR_MASS_DRY_AIR</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"plume"</span><span class="p">]</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"density"</span><span class="p">])</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="s2">"surface_layer_time"</span><span class="p">],</span>
+        <span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">],</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"sigma"</span><span class="p">,</span> <span class="s2">"pbl_mixing"</span><span class="p">,</span> <span class="s2">"plume"</span><span class="p">,</span> <span class="s2">"elapsed"</span><span class="p">])</span></div>
 
@@ -804,12 +820,12 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return *particles* with the near-field correction, or as they are when they lack its columns.</span>
 
-<span class="sd">    A transport model that writes no ``dens``, ``samt``, ``sigw``,</span>
-<span class="sd">    ``tlgr``, or ``mlht`` (or no ``zsfc``, for a release above sea level)</span>
+<span class="sd">    A transport model that writes no ``density``, ``surface_layer_time``, ``vertical_wind_std``,</span>
+<span class="sd">    ``lagrangian_timescale``, or ``mixed_layer_height`` (or no ``terrain_height``, for a release above sea level)</span>
 <span class="sd">    gets no correction, and a warning says so.</span>
 <span class="sd">    """</span>
     <span class="n">needed</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">HNF_PLUME_COLUMNS</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span>
-        <span class="p">{</span><span class="s2">"zsfc"</span><span class="p">}</span> <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="p">{</span><span class="s2">"terrain_height"</span><span class="p">}</span> <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
     <span class="p">)</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">needed</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
@@ -829,10 +845,10 @@
     <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the particles with *transforms* applied and ``foot`` multiplied by their ``weight``.</span>
+<span class="sd">    Return the particles with *transforms* applied and ``flux_sensitivity`` multiplied by their ``weight``.</span>
 
 <span class="sd">    A transform multiplies the ``weight`` column (:mod:`runtraj.transforms`);</span>
-<span class="sd">    the footprint is gridded from ``foot``, so the two meet here. Returns</span>
+<span class="sd">    the footprint is gridded from ``flux_sensitivity``, so the two meet here. Returns</span>
 <span class="sd">    ``particles`` itself when there are no transforms.</span>
 <span class="sd">    """</span>
     <span class="n">transforms</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">transforms</span><span class="p">)</span>
@@ -840,7 +856,7 @@
         <span class="k">return</span> <span class="n">particles</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">apply_transforms</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">transforms</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">WEIGHT</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="n">out</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">foot</span><span class="o">=</span><span class="n">out</span><span class="p">[</span><span class="s2">"foot"</span><span class="p">]</span> <span class="o">*</span> <span class="n">out</span><span class="p">[</span><span class="n">WEIGHT</span><span class="p">])</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">flux_sensitivity</span><span class="o">=</span><span class="n">out</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span> <span class="o">*</span> <span class="n">out</span><span class="p">[</span><span class="n">WEIGHT</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">out</span>
 
 
@@ -855,14 +871,14 @@
     <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the particles a footprint under *config* is made from, with the ``foot`` it uses.</span>
+<span class="sd">    Return the particles a footprint under *config* is made from, with the ``flux_sensitivity`` it uses.</span>
 
-<span class="sd">    The particles are returned as they are when they have ``foot`` and</span>
-<span class="sd">    ``pbl_height`` is unset: the transport model's own ``foot``, such as</span>
-<span class="sd">    HYSPLIT's. Otherwise PYSTILT computes ``foot`` with ``footprint_depth``,</span>
+<span class="sd">    The particles are returned as they are when they have ``flux_sensitivity`` and</span>
+<span class="sd">    ``pbl_height`` is unset: the transport model's own ``flux_sensitivity``, such as</span>
+<span class="sd">    HYSPLIT's. Otherwise PYSTILT computes ``flux_sensitivity`` with ``footprint_depth``,</span>
 <span class="sd">    ``pbl_height`` and ``pbl_height_min`` (:func:`stilt.footprint.add_foot`),</span>
 <span class="sd">    in place of the model's, and returns a copy with it. The particles</span>
-<span class="sd">    passed in are not changed, and the computed ``foot`` is stored</span>
+<span class="sd">    passed in are not changed, and the computed ``flux_sensitivity`` is stored</span>
 <span class="sd">    nowhere: each footprint computes it again.</span>
 
 <span class="sd">    Parameters</span>
@@ -874,11 +890,11 @@
 <span class="sd">    met_files : iterable of path-like</span>
 <span class="sd">        The met files the run read, which a particle file records</span>
 <span class="sd">        (:func:`runtraj.particles.particles_metadata`). They are read only</span>
-<span class="sd">        when ``foot`` is computed, and must still be at those paths then.</span>
+<span class="sd">        when ``flux_sensitivity`` is computed, and must still be at those paths then.</span>
 <span class="sd">    z_top : float, optional</span>
 <span class="sd">        The top of the run's domain, HYSPLIT's ``z_top``, which</span>
 <span class="sd">        ``pbl_height: richardson`` reads.</span>
-<span class="sd">    variant : runtraj.config.Variant, optional</span>
+<span class="sd">    variant : runtraj.variant.Variant, optional</span>
 <span class="sd">        The variant that made the particles, such as ``sim.variant``. Its</span>
 <span class="sd">        met opens its files in the format its transport model reads</span>
 <span class="sd">        (:meth:`runtraj.models.MetConfig.open`), around the particles. Without it</span>
@@ -888,12 +904,12 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    pandas.DataFrame</span>
-<span class="sd">        The particles, with ``foot``.</span>
+<span class="sd">        The particles, with ``flux_sensitivity``.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    FileNotFoundError</span>
-<span class="sd">        If ``foot`` is computed and the run named no met files, or one of</span>
+<span class="sd">        If ``flux_sensitivity`` is computed and the run named no met files, or one of</span>
 <span class="sd">        them is no longer there.</span>
 
 <span class="sd">    Examples</span>
@@ -913,19 +929,19 @@
     <span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">met_files</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">files</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-            <span class="s2">"The footprint needs a foot computed by PYSTILT, from the met "</span>
+            <span class="s2">"The footprint needs a flux_sensitivity computed by PYSTILT, from the met "</span>
             <span class="s2">"files the run read, and the run named none."</span>
         <span class="p">)</span>
     <span class="n">gone</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">exists</span><span class="p">()]</span>
     <span class="k">if</span> <span class="n">gone</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"The footprint needs a foot computed by PYSTILT from the met files "</span>
+            <span class="sa">f</span><span class="s2">"The footprint needs a flux_sensitivity computed by PYSTILT from the met files "</span>
             <span class="sa">f</span><span class="s2">"the run read, and </span><span class="si">{</span><span class="n">gone</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> is not there any more"</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="sa">f</span><span class="s1">' (nor </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">gone</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s1"> more)'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">gone</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">. Put the "</span>
             <span class="s2">"met files back where the run read them."</span>
         <span class="p">)</span>
-    <span class="n">had_foot</span> <span class="o">=</span> <span class="s2">"foot"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"foot"</span><span class="p">)</span> <span class="k">if</span> <span class="n">had_foot</span> <span class="k">else</span> <span class="n">particles</span>
+    <span class="n">had_foot</span> <span class="o">=</span> <span class="s2">"flux_sensitivity"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"flux_sensitivity"</span><span class="p">)</span> <span class="k">if</span> <span class="n">had_foot</span> <span class="k">else</span> <span class="n">particles</span>
     <span class="n">met</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">files</span>
         <span class="k">if</span> <span class="n">variant</span> <span class="ow">is</span> <span class="kc">None</span>
@@ -940,10 +956,10 @@
         <span class="n">z_top</span><span class="o">=</span><span class="n">z_top</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="s2">"foot computed by PYSTILT from </span><span class="si">%s</span><span class="s2"> and the air below it in the met files "</span>
+        <span class="s2">"flux_sensitivity computed by PYSTILT from </span><span class="si">%s</span><span class="s2"> and the air below it in the met files "</span>
         <span class="s2">"(stilt.footprint.add_foot)</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
         <span class="n">_mixed_layer</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">),</span>
-        <span class="s2">" in place of the model's foot"</span> <span class="k">if</span> <span class="n">had_foot</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="s2">" in place of the model's flux_sensitivity"</span> <span class="k">if</span> <span class="n">had_foot</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
@@ -984,10 +1000,10 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_mixed_layer</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Say where the mixed-layer height of a ``foot`` PYSTILT computes comes from."""</span>
+<span class="w">    </span><span class="sd">"""Say where the mixed-layer height of a ``flux_sensitivity`` PYSTILT computes comes from."""</span>
     <span class="n">pbl_height</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span>
-    <span class="k">if</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"mlht"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">"the model's mlht"</span>
+    <span class="k">if</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"mixed_layer_height"</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"the model's mixed_layer_height"</span>
     <span class="k">if</span> <span class="n">pbl_height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">pbl_height</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
         <span class="n">found</span> <span class="o">=</span> <span class="s2">"the met's PBLH"</span>
     <span class="k">elif</span> <span class="n">pbl_height</span> <span class="o">==</span> <span class="s2">"richardson"</span><span class="p">:</span>
@@ -1009,10 +1025,10 @@
     <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return particles read from the file at *path* with the ``foot`` a footprint under *config* uses (:func:`footprint_particles`).</span>
+<span class="sd">    Return particles read from the file at *path* with the ``flux_sensitivity`` a footprint under *config* uses (:func:`footprint_particles`).</span>
 
 <span class="sd">    The met files are read from the particle file's metadata only when</span>
-<span class="sd">    ``foot`` is computed. For that, particles without ``time`` (the run's</span>
+<span class="sd">    ``flux_sensitivity`` is computed. For that, particles without ``time`` (the run's</span>
 <span class="sd">    own, in memory) get it from *start*, the release time, and lose it</span>
 <span class="sd">    again. *variant*, the variant that made the particles, says how its</span>
 <span class="sd">    transport model opens the met files (:func:`footprint_particles`).</span>
@@ -1020,7 +1036,7 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If ``foot`` is computed, *variant* is not given, and the particle</span>
+<span class="sd">        If ``flux_sensitivity`` is computed, *variant* is not given, and the particle</span>
 <span class="sd">        file's transport model reads met that is not in ARL files.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_computes_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
@@ -1059,7 +1075,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">simulation_particles</span><span class="p">(</span><span class="n">sim</span><span class="p">:</span> <span class="n">Simulation</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a simulation's particles with the ``foot`` a footprint under *config* uses (:func:`stored_particles`)."""</span>
+<span class="w">    </span><span class="sd">"""Return a simulation's particles with the ``flux_sensitivity`` a footprint under *config* uses (:func:`stored_particles`)."""</span>
     <span class="k">return</span> <span class="n">stored_particles</span><span class="p">(</span>
         <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="p">,</span>
         <span class="n">config</span><span class="p">,</span>
@@ -1074,7 +1090,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return *variant*'s footprint settings, or the defaults when it has no footprint.</span>
 
-<span class="sd">    The defaults get the depth of the transport model's own ``foot``, as</span>
+<span class="sd">    The defaults get the depth of the transport model's own ``flux_sensitivity``, as</span>
 <span class="sd">    :meth:`stilt.footprint.FootprintStage.resolve` gives it (:func:`model_foot_depth`), so a</span>
 <span class="sd">    footprint made from particles of a variant without one corrects the</span>
 <span class="sd">    near field as its run would.</span>
@@ -1088,19 +1104,19 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_computes_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Whether a footprint under *config* is made from a ``foot`` PYSTILT computes: ``pbl_height`` is set, or *particles* have none."""</span>
-    <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"foot"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
+<span class="w">    </span><span class="sd">"""Whether a footprint under *config* is made from a ``flux_sensitivity`` PYSTILT computes: ``pbl_height`` is set, or *particles* have none."""</span>
+    <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"flux_sensitivity"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">model_foot_depth</span><span class="p">(</span>
     <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span> <span class="n">model_settings</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the depth the transport model made its ``foot`` with when the footprint uses that ``foot``, else ``None``.</span>
+<span class="sd">    Return the depth the transport model made its ``flux_sensitivity`` with when the footprint uses it, else ``None``.</span>
 
 <span class="sd">    The depth is HYSPLIT's ``veght``. A model that records none, or that is</span>
 <span class="sd">    not asked for ``foot`` (HYSPLIT's ``varsiwant``), or ``pbl_height``</span>
-<span class="sd">    set, gives ``None``: then PYSTILT computes ``foot`` with</span>
+<span class="sd">    set, gives ``None``: then PYSTILT computes ``flux_sensitivity`` with</span>
 <span class="sd">    ``footprint_depth``.</span>
 <span class="sd">    """</span>
     <span class="n">depth</span> <span class="o">=</span> <span class="n">model_settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"veght"</span><span class="p">)</span>
