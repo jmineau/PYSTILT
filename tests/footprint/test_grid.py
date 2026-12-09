@@ -100,7 +100,7 @@ def test_grid_refuses_an_unknown_key_in_the_config(tmp_path):
         "xres": 1000,
         "yres": 1000,
     }
-    with pytest.raises(ValueError, match="'csr' is not a grid setting"):
+    with pytest.raises(ValueError, match=r"csr\s+Extra inputs are not permitted"):
         stilt.ProjectConfig(
             mets={"a": met},
             models={"hysplit": {}},
@@ -109,7 +109,9 @@ def test_grid_refuses_an_unknown_key_in_the_config(tmp_path):
             },
             variants={"a": {}},
         )
-    with pytest.raises(ValueError, match="'xresolution' is not a grid setting"):
+    with pytest.raises(
+        ValueError, match=r"xresolution\s+Extra inputs are not permitted"
+    ):
         stilt.ProjectConfig(
             mets={"a": met},
             models={"hysplit": {}},

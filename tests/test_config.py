@@ -459,14 +459,14 @@ def test_a_variant_turns_the_footprint_off_with_null(tmp_path, grid):
 def test_a_stored_record_with_the_removed_time_integrate_reads_like_any_unknown_key(
     grid,
 ):
-    """Reading a stored mapping tolerates unknown keys; so an old time-integrated record reads as hourly."""
-    old = FootprintConfig.model_validate({"grid": grid, "time_integrate": True})
+    """Reading a stored record leaves out keys that are no setting now; so an old time-integrated record reads as hourly."""
+    old = read_footprint_settings({"grid": grid, "time_integrate": True})
     assert old == FootprintConfig.model_validate({"grid": grid})
     assert old.tres == "1h"
 
 
 def test_a_misspelled_footprint_setting_is_refused():
-    """A misspelling is named with the nearest setting, not dropped."""
+    """A misspelling is refused and named, not dropped."""
     box = {
         "xmin": -113,
         "xmax": -110.5,
@@ -475,18 +475,18 @@ def test_a_misspelled_footprint_setting_is_refused():
         "xres": 0.01,
         "yres": 0.01,
     }
-    with pytest.raises(
-        ValueError, match="'smooth_facter'.*Did you mean 'smooth_factor'"
-    ):
-        FootprintConfig(grid=box, smooth_facter=5)
-    with pytest.raises(ValueError, match="'hnf_plum'.*Did you mean 'hnf_plume'"):
-        FootprintConfig(grid=box, hnf_plum=False)
-    with pytest.raises(ValueError, match="'time_integrate' is not a setting"):
-        FootprintConfig(grid=box, time_integrate=True)
+    for key in ("smooth_facter", "hnf_plum", "time_integrate"):
+        with pytest.raises(
+            ValueError, match=rf"{key}\s+Extra inputs are not permitted"
+        ):
+            FootprintConfig(grid=box, **{key: True})
+    # Validating a mapping refuses it too, as a project config does.
+    with pytest.raises(ValueError, match=r"hnf_plum\s+Extra inputs are not permitted"):
+        FootprintConfig.model_validate({"grid": box, "hnf_plum": False})
 
 
 @pytest.mark.parametrize(
-    ("geometry", "bad", "good"),
+    ("geometry", "bad"),
     [
         (
             {
@@ -496,7 +496,6 @@ def test_a_misspelled_footprint_setting_is_refused():
                 "idz": ["slc"],
             },
             "idz",
-            "ids",
         ),
         (
             {
@@ -506,9 +505,8 @@ def test_a_misspelled_footprint_setting_is_refused():
                 "crss": "EPSG:4326",
             },
             "crss",
-            "crs",
         ),
-        ({"kind": "file", "path": "a.gpkg", "idz": "name"}, "idz", "ids"),
+        ({"kind": "file", "path": "a.gpkg", "idz": "name"}, "idz"),
         (
             {
                 "kind": "h3",
@@ -517,13 +515,12 @@ def test_a_misspelled_footprint_setting_is_refused():
                 "resolutoin": 9,
             },
             "resolutoin",
-            "resolution",
         ),
     ],
 )
-def test_a_misspelled_geometry_setting_is_refused(geometry, bad, good):
+def test_a_misspelled_geometry_setting_is_refused(geometry, bad):
     """A misspelled ``ids`` or ``crs`` is not dropped, in Python or in a project's config."""
-    with pytest.raises(ValueError, match=f"'{bad}'.*Did you mean '{good}'"):
+    with pytest.raises(ValueError, match=rf"{bad}\s+Extra inputs are not permitted"):
         FootprintConfig(geometry=geometry)
 
 
@@ -534,7 +531,7 @@ def test_a_misspelled_geometry_setting_in_config_is_refused(tmp_path):
         "size": 0.2,
         "idz": ["slc"],
     }
-    with pytest.raises(ValueError, match="'idz'.*Did you mean 'ids'"):
+    with pytest.raises(ValueError, match=r"idz\s+Extra inputs are not permitted"):
         _variant_config(tmp_path, geometry=geometry)
 
 

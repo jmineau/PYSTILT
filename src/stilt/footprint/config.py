@@ -32,9 +32,8 @@ recorded with the footprints.
 
 from __future__ import annotations
 
-import difflib
 import warnings
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from datetime import timedelta
 from typing import Annotated, Any, Literal
 
@@ -45,7 +44,6 @@ from pydantic import (
     Field,
     field_serializer,
     field_validator,
-    model_validator,
 )
 from runtraj.identity import canonical
 from runtraj.spatial import Bounds
@@ -54,29 +52,10 @@ from runtraj.transforms import dump_transform, load_transform, transform_kind
 from stilt.footprint.grid import Grid
 
 
-def _refuse_unknown(keys: Iterable[Any], settings: Iterable[str], what: str) -> None:
-    """Raise for the first of *keys* that is no setting of *what*, naming the nearest one."""
-    settings = list(settings)
-    for key in keys:
-        if key not in settings:
-            close = difflib.get_close_matches(str(key), settings, n=1)
-            hint = f" Did you mean {close[0]!r}?" if close else ""
-            raise ValueError(f"{key!r} is not a setting of {what}.{hint}")
-
-
 class _GeometrySpec(BaseModel):
     """Base of the geometry specs: a frozen description of the polygons."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
-
-    @model_validator(mode="before")
-    @classmethod
-    def _no_unknown_keys(cls, data: Any) -> Any:
-        """Refuse a key that is no setting, naming the nearest one, so a misspelled ``ids`` is not dropped."""
-        if isinstance(data, dict):
-            kind = cls.model_fields["kind"].default
-            _refuse_unknown(data, cls.model_fields, f"a {kind} geometry")
-        return data
 
 
 class FileGeometrySpec(_GeometrySpec):
@@ -172,6 +151,8 @@ class FootprintConfig(BaseModel):
     both are given, ``grid`` is used as is and ``geometry`` is recorded with
     the footprints.
     """
+
+    model_config = ConfigDict(extra="forbid")
 
     grid: Grid | None = Field(
         None,
@@ -278,15 +259,6 @@ class FootprintConfig(BaseModel):
             "reads the geometry, and replaces one written in ``config.yaml``."
         ),
     )
-
-    def __init__(self, **data: Any) -> None:
-        super().__init__(**data)
-        _refuse_unknown(data, type(self).model_fields, "FootprintConfig")
-
-    # Keeps pydantic from calling __init__ when it validates a mapping. A
-    # project's config is read that way, and runtraj then checks the keys itself,
-    # saying where a misplaced one belongs. Only FootprintConfig(...) is checked here.
-    __init__.__pydantic_base_init__ = True  # type: ignore[attr-defined]
 
     @classmethod
     def override(cls, block: dict[str, Any], own: dict[str, Any]) -> dict[str, Any]:
@@ -426,9 +398,11 @@ def read_footprint_settings(
     Return the footprint config that :func:`footprint_settings` recorded.
 
     A transform whose class cannot be imported here is kept as its mapping,
-    with a warning naming *source*, so the record still reads.
+    with a warning naming *source*, so the record still reads. A key that
+    is no setting now, such as ``time_integrate`` from an older PYSTILT, is
+    left out.
     """
-    data = dict(stored)
+    data = {k: v for k, v in stored.items() if k in FootprintConfig.model_fields}
     specs = data.pop("transforms", [])
     config = FootprintConfig.model_validate(data)
     # model_copy skips validation, so a mapping stays a mapping.

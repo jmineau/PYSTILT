@@ -75,11 +75,13 @@ particles: the footprint, which ``class`` names, with its settings.
 the top of the file is refused with a message that names the block it
 belongs in.
 
-A key PYSTILT does not know is an error that names the nearest setting, so
-a typo such as ``smooth_factr`` is caught when the file loads, before
-anything runs. The one exception is inside a ``mets`` entry: extra keys
-there are passed on as download options (like ``domain`` for ``nams``), so
-check their spelling yourself.
+A key PYSTILT does not know is an error, so a typo such as
+``smooth_factr`` is caught when the file loads, before anything runs. A
+block's own keys name the nearest setting; a key inside a ``grid`` or
+``geometry`` is named with "Extra inputs are not permitted". The one
+exception is inside a ``mets`` entry: extra keys there are passed on as
+download options (like ``domain`` for ``nams``), so check their spelling
+yourself.
 
 The settings most people change
 -------------------------------

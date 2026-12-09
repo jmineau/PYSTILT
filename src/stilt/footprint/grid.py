@@ -7,7 +7,6 @@ sums particles onto. Its bounds are a :class:`runtraj.spatial.Bounds`.
 
 from __future__ import annotations
 
-import difflib
 import functools
 from typing import TYPE_CHECKING, Self
 
@@ -223,7 +222,7 @@ class Grid(Bounds):
     for ``EPSG:32612``.
     """
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     xmin: float = Field(
         ..., description="Western edge: degrees longitude, or x in ``crs`` units."
@@ -258,20 +257,10 @@ class Grid(Bounds):
 
     @model_validator(mode="before")
     @classmethod
-    def _no_unknown_keys(cls, data: object) -> object:
-        """Refuse a key that is no grid setting, naming the nearest one, so ``csr`` is not dropped."""
-        if isinstance(data, dict):
-            known = list(cls.model_fields)
-            for key in data:
-                if key not in known:
-                    # STILT-R's name for crs is no near spelling of it.
-                    close = (
-                        ["crs"]
-                        if key == "projection"
-                        else difflib.get_close_matches(str(key), known, n=1)
-                    )
-                    hint = f" Did you mean {close[0]!r}?" if close else ""
-                    raise ValueError(f"{key!r} is not a grid setting.{hint}")
+    def _crs_not_projection(cls, data: object) -> object:
+        """Point a STILT-R user to ``crs``: STILT-R's name for it, ``projection``, is no near spelling of it."""
+        if isinstance(data, dict) and "projection" in data:
+            raise ValueError("'projection' is not a grid setting. Did you mean 'crs'?")
         return data
 
     @model_validator(mode="after")
