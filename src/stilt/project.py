@@ -353,7 +353,7 @@ class Project(project.Project):
         ``stilt init`` does.
 
         Either way, a project that runs HYSPLIT gets STILT-R's values where
-        they differ from HYSPLIT's own defaults (:data:`STILT_R_HYSPLIT`)
+        they differ from HYSPLIT's own defaults (:data:`~stilt.project.STILT_R_HYSPLIT`)
         in its ``models: hysplit:`` block, unless the settings give them,
         so it runs as STILT-R does. Otherwise it is
         :meth:`runtraj.project.Project.init`.
@@ -368,7 +368,7 @@ class Project(project.Project):
             The settings. Or give them as keywords instead.
         starter : bool, default False
             Write the commented starter ``config.yaml``
-            (:data:`STARTER_CONFIG`) in place of a config. Without
+            (:data:`~stilt.project.STARTER_CONFIG`) in place of a config. Without
             releases, ``releases.csv`` gets only its header.
         **settings
             The blocks of :class:`~stilt.ProjectConfig`: ``mets``, ``models``,
