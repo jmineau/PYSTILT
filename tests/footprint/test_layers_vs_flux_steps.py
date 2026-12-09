@@ -17,7 +17,7 @@ TOO_SHORT = "layers are 1 days 00:00:00 long but a step of the flux is 0 days 01
 
 def _footprint(tres: str) -> xr.DataArray:
     """Return the footprint of 10 stationary particles over 24 hours, in layers of *tres*."""
-    ages = -60.0 * np.arange(1, 24 * 60 + 1, dtype=float)
+    ages = -3600.0 * (np.arange(24) + 0.5)  # a row in the middle of each hour
     particles = pd.concat(
         pd.DataFrame(
             {

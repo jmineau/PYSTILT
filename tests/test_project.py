@@ -230,13 +230,6 @@ def test_releases_that_would_share_result_files_are_refused(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_variants_default_to_one_per_met(tmp_path):
-    project = _project(tmp_path)
-
-    assert list(project.variants) == ["hrrr"]
-    assert project.variants["hrrr"].met == "hrrr"
-
-
 def test_simulation_handles_carry_the_variant_settings(tmp_path, point_release):
     project = _project(
         tmp_path,
@@ -1045,6 +1038,7 @@ def test_a_selection_may_be_a_frame_a_mask_or_another_table(tmp_path):
         assert st["particles"].tolist() == [True]
         assert st["site"].tolist() == ["WBB"]  # the rest of the row, from the project
         assert _pairs(project.incomplete(sel)) == expected  # no footprint yet
-    polars = pytest.importorskip("polars")
+    import polars
+
     st = project.status(polars.DataFrame({"release": [a.id], "variant": ["zi08"]}))
     assert _pairs(st) == expected

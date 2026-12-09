@@ -444,7 +444,6 @@ def test_aggregate_warns_when_target_cells_under_resolved():
 
 
 def test_aggregate_grid_in_other_crs_is_reprojected():
-    pytest.importorskip("pyproj")
     foot = make_footprint()
     t0 = pd.Timestamp("2023-01-01 12:00")
     foot.loc[t0, 39.05, -113.95] = 1.0

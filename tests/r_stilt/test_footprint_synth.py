@@ -727,8 +727,7 @@ _UTM_GRID = Grid(
 
 
 def _skip_without_utm(rscript: str) -> None:
-    """Skip unless pyproj and R's proj4 can both project to UTM."""
-    pytest.importorskip("pyproj", reason="pyproj is needed for a projected grid")
+    """Skip unless R's proj4 can project to UTM."""
     r_proj4 = subprocess.run(
         [
             rscript,

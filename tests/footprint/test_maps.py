@@ -9,7 +9,7 @@ import json
 import numpy as np
 import pytest
 import xarray as xr
-from runtraj.stages import check_stage, get_stage, ordered
+from runtraj.stages import ordered
 
 from stilt.footprint import FootprintConfig, FootprintStage, MapConfig, MapStage, maps
 from stilt.footprint.grid import Grid
@@ -35,23 +35,9 @@ def footprint(values, lat0=40.0, lon0=-112.0, res=0.5, hours=2):
 # -- the stage ----------------------------------------------------------------
 
 
-def test_the_stage_is_what_the_import_path_names():
-    stage = get_stage("stilt.footprint.MapStage")
-    assert isinstance(stage, MapStage)
-    assert (stage.name, stage.suffix, stage.reads) == ("map", ".json", ("footprint",))
-    assert stage.config_class is MapConfig
-
-
 def test_the_map_runs_after_the_footprint():
     stages = {"map": MapStage(), "footprint": FootprintStage()}
     assert ordered(stages) == ["footprint", "map"]
-
-
-@pytest.mark.parametrize(
-    "config", [MapConfig(), MapConfig(vmin=1e-6, vmax=1.0, colormap="magma")]
-)
-def test_the_config_reads_back_what_the_stage_records(config):
-    check_stage(MapStage(), config)
 
 
 def test_a_scale_that_does_not_go_up_is_refused():

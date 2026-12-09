@@ -1,6 +1,5 @@
 """Tests for stilt.footprint.gridding: calc_footprint, its kernels, and its invariants."""
 
-import builtins
 import datetime as dt
 
 import numpy as np
@@ -24,7 +23,6 @@ from stilt.footprint.gridding import (
     _interpolation_times,
     _make_gauss_kernel,
     _onto_padded_axis,
-    _project_particles_to_crs,
     _unwrap_around_cloud,
 )
 from stilt.footprint.io import read_footprint, write_footprint
@@ -469,7 +467,6 @@ def test_projected_grid_interpolates_steps_longer_than_a_cell():
     The step used to be measured in degrees and compared with ``xres`` in
     meters, so a grid in meters never interpolated.
     """
-    pytest.importorskip("pyproj")
     p = _northward_particles()
     longlat = _interpolate_early_timesteps(p, xres=0.001, yres=0.001, time_sign=-1)
     utm = _interpolate_early_timesteps(
@@ -482,7 +479,6 @@ def test_projected_grid_interpolates_steps_longer_than_a_cell():
 
 def test_projected_grid_does_not_interpolate_steps_shorter_than_a_cell():
     """On 1 km UTM cells the same 555 m steps are left as they are."""
-    pytest.importorskip("pyproj")
     p = _northward_particles()
     assert not _interpolates(p, xres=1000.0, yres=1000.0, crs=_UTM12)
     assert not _interpolates(p, xres=0.01, yres=0.01)
@@ -490,7 +486,6 @@ def test_projected_grid_does_not_interpolate_steps_shorter_than_a_cell():
 
 def test_projected_step_is_measured_in_the_grid_units():
     """A UTM grid in kilometers decides as the same grid in meters."""
-    pytest.importorskip("pyproj")
     p = _northward_particles()
     km = _UTM12.replace("+units=m", "+units=km")
     assert _interpolates(p, xres=0.1, yres=0.1, crs=km)
@@ -504,7 +499,6 @@ def test_projected_step_is_compared_with_the_cell_along_each_axis():
     The particles move 555 m north and a few meters east per step, so cells
     500 m tall interpolate and cells 500 m wide but 1 km tall do not.
     """
-    pytest.importorskip("pyproj")
     p = _northward_particles()
     assert _interpolates(p, xres=1000.0, yres=500.0, crs=_UTM12)
     assert not _interpolates(p, xres=500.0, yres=1000.0, crs=_UTM12)
@@ -517,7 +511,6 @@ def test_projected_step_follows_a_turned_grid():
     So 450 m cells interpolate on the unturned oblique Mercator grid and not
     on the turned one: the step is measured along the grid's own axes.
     """
-    pytest.importorskip("pyproj")
     p = _northward_particles()
     omerc = "+proj=omerc +lat_0=40.5 +lonc=-112 +gamma=0 +k_0=1 +datum=WGS84 +units=m"
     assert _interpolates(p, xres=450.0, yres=450.0, crs=f"{omerc} +alpha=0.0001")
@@ -536,7 +529,6 @@ def test_projected_footprint_fills_the_cells_between_steps_like_the_longlat_one(
     (#307). The 0.001 degree cells are 85 m by 111 m here, so the two grids
     do not have the same cells; both keep the same total.
     """
-    pytest.importorskip("pyproj")
     p = _northward_particles().assign(zagl=5.0)
     point_release = _moved(point_release, -112.0, 40.5)
     bounds = {"xmin": -112.05, "xmax": -111.95, "ymin": 40.45, "ymax": 41.05}
@@ -779,36 +771,6 @@ def test_concentration_reconstruction_from_known_footprint(point_release):
 # ---------------------------------------------------------------------------
 
 
-def test_project_particles_to_crs_raises_on_missing_pyproj(monkeypatch):
-    """Non-longlat path surfaces a clear ImportError when pyproj is absent."""
-    real_import = builtins.__import__
-
-    def fake_import(name, *args, **kwargs):
-        if name == "pyproj":
-            raise ImportError("pyproj missing")
-        return real_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, "__import__", fake_import)
-    p = pd.DataFrame({"lon": [-112.0], "lat": [40.0]})
-    with pytest.raises(ImportError, match="pyproj"):
-        _project_particles_to_crs(
-            p,
-            crs="+proj=utm +zone=12 +datum=WGS84 +units=m +no_defs",
-        )
-
-
-def test_project_particles_to_crs_rejects_invalid_proj_string():
-    """An unparseable proj4 string surfaces from pyproj as a parse error."""
-    from pyproj.exceptions import CRSError
-
-    p = pd.DataFrame({"lon": [-112.0], "lat": [40.0]})
-    with pytest.raises(CRSError):
-        _project_particles_to_crs(
-            p,
-            crs="+proj=nope-not-a-projection",
-        )
-
-
 def test_compute_kernel_bandwidths_single_particle_returns_zero_sigma():
     """
     A one-particle trajectory produces a valid (degenerate) footprint.
@@ -886,7 +848,8 @@ def test_projected_kernel_is_as_wide_east_to_west_as_the_longlat_kernel():
     factor, within 0.1 % in a zone. STILT-R's formula on the projected
     coordinates gives a kernel tens of meters wide here.
     """
-    pyproj = pytest.importorskip("pyproj")
+    import pyproj
+
     p = _with_rtime(_spread_particles())
     kernel_ll, w_ll = _compute_kernel_bandwidths(p, smooth_factor=1.0)
     _, w_utm = _compute_kernel_bandwidths(p, smooth_factor=1.0, crs=_UTM12)
@@ -902,7 +865,6 @@ def test_projected_kernel_is_as_wide_east_to_west_as_the_longlat_kernel():
 
 def test_projected_kernel_width_follows_the_grid_units():
     """The same particles get a kernel 1000 times smaller in kilometers than in meters."""
-    pytest.importorskip("pyproj")
     p = _with_rtime(_spread_particles())
     _, w_m = _compute_kernel_bandwidths(p, smooth_factor=1.0, crs=_UTM12)
     _, w_km = _compute_kernel_bandwidths(
@@ -913,7 +875,6 @@ def test_projected_kernel_width_follows_the_grid_units():
 
 def test_projected_kernel_width_does_not_depend_on_how_the_axes_are_turned():
     """An oblique Mercator grid turned by 45 degrees gets the kernel of the unturned one."""
-    pytest.importorskip("pyproj")
     p = _with_rtime(_spread_particles())
     omerc = "+proj=omerc +lat_0=40.5 +lonc=-112 +gamma=0 +k_0=1 +datum=WGS84 +units=m"
     _, w_north = _compute_kernel_bandwidths(
@@ -956,7 +917,6 @@ def test_projected_kernel_of_a_cloud_across_180_degrees_is_the_cloud_at_0_degree
     variance of thousands of square degrees and a kernel about 20 times too
     wide.
     """
-    pytest.importorskip("pyproj")
     across = _with_rtime(_cloud_at(179.9))
     assert across["lon"].min() < -179 and across["lon"].max() > 179
     at_zero = _with_rtime(_cloud_at(0.0))
@@ -974,7 +934,6 @@ def test_projected_footprint_of_a_cloud_across_180_degrees_keeps_its_total(
     point_release,
 ):
     """On a 3 km Lambert grid across 180 degrees the footprint is the one at 0 degrees."""
-    pytest.importorskip("pyproj")
     feet = []
     for lon0, west, east in ((179.9, 177.9, -178.1), (0.0, -2.0, 2.0)):
         grid = projected_grid(
@@ -1037,7 +996,6 @@ def test_projected_kernel_has_no_seam_at_the_release_antipode():
     degrees of the release split a cloud there in two, and its kernel came
     out over 20 times too wide.
     """
-    pytest.importorskip("pyproj")
     w = {}
     for lon0 in (60.0, 68.15, 68.3):
         _, widths = _compute_kernel_bandwidths(
@@ -1055,7 +1013,6 @@ def test_projected_kernel_of_a_cloud_circling_the_globe_is_the_standing_cloud():
     On its way it crosses 180 degrees, the release's antipode, and the
     Lambert grid's cut, and its kernel must not jump at any of them.
     """
-    pytest.importorskip("pyproj")
     _, circling = _compute_kernel_bandwidths(
         _with_rtime(_drifting_cloud(241, 1.5)), smooth_factor=1.0, crs=_LAMBERT_UTAH
     )
@@ -1067,7 +1024,6 @@ def test_projected_kernel_of_a_cloud_circling_the_globe_is_the_standing_cloud():
 
 def test_grid_units_per_degree_longitude_ignores_a_projection_cut():
     """At the Lambert grid's cut (lon_0 + 180) a degree is as long as one degree away."""
-    pytest.importorskip("pyproj")
     lon = np.array([67.15, 68.145, 68.15, 68.155, 69.15])
     lengths = _grid_units_per_degree_longitude(
         _LAMBERT_UTAH, lon=lon, lat=np.full(lon.size, 45.0)
@@ -1137,7 +1093,6 @@ def test_projected_footprint_is_made_when_a_far_step_is_where_the_projection_has
     Its particles cannot reach the grid, so the footprint is the one made
     without them. Before, that step's width was NaN and calc_footprint raised.
     """
-    pytest.importorskip("pyproj")
     p = _tropical_run()
     release = PointRelease(
         time=dt.datetime(2023, 1, 1, 12), longitude=103.85, latitude=1.35, altitude=5.0
@@ -1151,7 +1106,6 @@ def test_projected_footprint_is_made_when_a_far_step_is_where_the_projection_has
 
 def test_projected_kernel_leaves_out_only_the_steps_with_no_width():
     """Of three steps, the one at 20 E on UTM 48N is left out and the others keep their widths."""
-    pytest.importorskip("pyproj")
     p = _with_rtime(_tropical_run())
     kernel_df, w = _compute_kernel_bandwidths(p, smooth_factor=1.0, crs=_UTM48)
     near = _with_rtime(p[p["age"] > -14400])
@@ -1164,7 +1118,6 @@ def test_projected_kernel_leaves_out_only_the_steps_with_no_width():
 
 def test_projected_kernel_is_zero_when_no_step_has_a_width():
     """When every step is where the projection has no value, nothing is smoothed."""
-    pytest.importorskip("pyproj")
     p = _tropical_run()
     # Every step's cloud centered at 20 E, 85 degrees from the meridian.
     centered = p["lon"] - p.groupby("age")["lon"].transform("mean") + 20.0
@@ -1335,7 +1288,6 @@ def test_projected_footprint_does_not_depend_on_where_the_release_was(
     at -111.85) had a kernel about 20 times too wide and 40 times the
     nonzero cells.
     """
-    pytest.importorskip("pyproj")
     grid = projected_grid(
         cloud_lon - 8,
         cloud_lon + 8,
@@ -1699,8 +1651,6 @@ def test_early_interpolation_across_180_is_that_of_the_same_cloud_away_from_it(
     was interpolated through 0, which put 0.5 % of the footprint on a global
     grid on the far side of the earth, and lost it on the other grids.
     """
-    if crs != "+proj=longlat":
-        pytest.importorskip("pyproj")
     near = _crossing_footprint(point_release, 179.0037, bounds, crs)
     away = _crossing_footprint(point_release, -0.9963, turned_bounds, turned_crs)
     assert float(near.sum()) > 1e-4
@@ -1802,7 +1752,8 @@ def test_projected_footprint_is_smoothed_like_the_longlat_footprint(point_releas
     south; the UTM kernel is round. With STILT-R's width on the projected
     coordinates the UTM footprint was hardly smoothed at all.
     """
-    pyproj = pytest.importorskip("pyproj")
+    import pyproj
+
     p = _spread_particles()
     point_release = _moved(point_release, -112.0, 40.5)
     bounds = {"xmin": -112.5, "xmax": -111.5, "ymin": 40.0, "ymax": 41.0}
@@ -1834,7 +1785,6 @@ def test_projected_footprint_on_cells_that_are_not_square_keeps_its_total(
     point_release,
 ):
     """With 1000 m by 500 m cells, smoothing spreads the footprint and loses none of it."""
-    pytest.importorskip("pyproj")
     p = _spread_particles()
     point_release = _moved(point_release, -112.0, 40.5)
     grid = projected_grid(-112.5, -111.5, 40.0, 41.0, xres=1000, yres=500, crs=_UTM12)
@@ -2222,3 +2172,22 @@ def test_a_footprint_needs_the_particle_columns(point_release):
     )
     with pytest.raises(ValueError, match="no 'flux_sensitivity' column"):
         _calc_footprint(particles, point_release, grid)
+
+
+def test_a_forward_run_is_the_backward_run_with_its_layers_reversed():
+    """Smoothing and the early-time interpolation count time from the release both ways."""
+    from ..fixtures.particles import random_walk
+
+    release = make_release(dt.datetime(2024, 1, 15, 18))  # where the walk starts
+    back = random_walk(n_particles=10, n_steps=60)  # rows every 10 minutes
+    forward = back.assign(age=-back["age"])
+    forward["time"] = release.time + pd.to_timedelta(forward["age"], unit="s")
+    grid = Grid(xmin=-113.0, xmax=-110.5, ymin=40.0, ymax=42.0, xres=0.01, yres=0.01)
+
+    foot_back = _calc_footprint(back, release, grid, hnf_plume=False)
+    foot_forward = _calc_footprint(forward, release, grid, hnf_plume=False)
+
+    assert foot_forward.time.values[0] == np.datetime64("2024-01-15T18:00")
+    np.testing.assert_allclose(
+        foot_forward.values, foot_back.values[::-1], rtol=1e-12, atol=1e-18
+    )

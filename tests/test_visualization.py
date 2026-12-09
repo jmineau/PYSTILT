@@ -190,16 +190,28 @@ def test_footprint_map_met_bounds(minimal_footprint, grid):
     assert _legend_labels(ax) == ["Met domain", "Release"]
 
 
-def test_footprint_map_marks_the_release_once(minimal_footprint):
-    ax = minimal_footprint.stilt.plot.map()
-    assert len(_release_marks(ax)) == 1
-    assert _legend_labels(ax) == ["Release"]
-
-
-def test_footprint_map_show_release_false(minimal_footprint):
-    ax = minimal_footprint.stilt.plot.map(show_release=False)
-    assert _release_marks(ax) == []
-    assert _legend_labels(ax) == []
+@pytest.mark.parametrize(
+    ("plot", "show_release", "marks", "legend"),
+    [
+        ("footprint", True, 1, ["Release"]),
+        ("footprint", False, 0, []),
+        ("simulation", True, 1, ["Domain", "Release"]),
+        ("simulation", False, 0, ["Domain"]),
+        ("simulation without a footprint", True, 1, ["Release"]),
+    ],
+)
+def test_a_map_marks_the_release_once(
+    plot, show_release, marks, legend, release, minimal_footprint, minimal_trajectories
+):
+    """The footprint's map and the simulation's both mark the release; only one may."""
+    if plot == "footprint":
+        ax = minimal_footprint.stilt.plot.map(show_release=show_release)
+    else:
+        foot = minimal_footprint if plot == "simulation" else None
+        sim = _simulation(release, foot, minimal_trajectories)
+        ax = SimulationPlotAccessor(sim).map(show_release=show_release)
+    assert len(_release_marks(ax)) == marks
+    assert _legend_labels(ax) == legend
 
 
 def test_footprint_map_show_release_false_keeps_the_legend_of_the_outlines(
@@ -379,7 +391,6 @@ def test_simulation_map_with_footprint(release, minimal_footprint):
 
 
 def test_simulation_map_draws_the_tiler_under_a_new_map(release):
-    pytest.importorskip("cartopy")
 
     class Tiler:
         def image_for_domain(self, domain, zoom):
@@ -409,7 +420,6 @@ def test_simulation_map_colorbar_labels_do_not_overlap(
     release, minimal_footprint, minimal_trajectories
 ):
     """The particles' colorbar label was drawn over the footprint's colorbar."""
-    pytest.importorskip("cartopy")
     from cartopy.mpl.feature_artist import FeatureArtist
 
     sim = _simulation(release, minimal_footprint, minimal_trajectories)
@@ -431,34 +441,6 @@ def test_simulation_map_colorbar_labels_do_not_overlap(
 def test_simulation_map_show_release_false(release):
     ax = SimulationPlotAccessor(_simulation(release)).map(show_release=False)
     assert _release_marks(ax) == []
-
-
-def test_simulation_map_marks_the_release_once(
-    release, minimal_footprint, minimal_trajectories
-):
-    """The footprint's map and the simulation's both mark the release; only one may."""
-    sim = _simulation(release, minimal_footprint, minimal_trajectories)
-    ax = SimulationPlotAccessor(sim).map()
-    assert len(_release_marks(ax)) == 1
-    assert _legend_labels(ax) == ["Domain", "Release"]
-
-
-def test_simulation_map_show_release_false_leaves_the_release_off(
-    release, minimal_footprint, minimal_trajectories
-):
-    sim = _simulation(release, minimal_footprint, minimal_trajectories)
-    ax = SimulationPlotAccessor(sim).map(show_release=False)
-    assert _release_marks(ax) == []
-    assert _legend_labels(ax) == ["Domain"]
-
-
-def test_simulation_map_without_a_footprint_marks_the_release_once(
-    release, minimal_trajectories
-):
-    sim = _simulation(release, particles=minimal_trajectories)
-    ax = SimulationPlotAccessor(sim).map()
-    assert len(_release_marks(ax)) == 1
-    assert _legend_labels(ax) == ["Release"]
 
 
 def test_simulation_map_multipoint_release_has_one_height_colorbar(multi_release, grid):
@@ -504,7 +486,6 @@ def _width_of_map(ax):
 
 
 def test_footprint_map_across_180_shows_only_the_grid(dateline_footprint):
-    pytest.importorskip("cartopy")
     import cartopy.crs as ccrs
 
     ax = dateline_footprint.stilt.plot.map(show_grid=True)
@@ -526,7 +507,6 @@ def test_footprint_map_across_180_without_cartopy_shows_only_the_grid(
 
 
 def test_footprint_map_keeps_the_prime_meridian_center_elsewhere(minimal_footprint):
-    pytest.importorskip("cartopy")
 
     ax = minimal_footprint.stilt.plot.map()
 
@@ -535,7 +515,6 @@ def test_footprint_map_keeps_the_prime_meridian_center_elsewhere(minimal_footpri
 
 
 def test_release_map_across_180_fits_the_domain(dateline_footprint):
-    pytest.importorskip("cartopy")
     release = dateline_footprint.stilt.release
 
     ax = release.plot.map(domain=dateline_footprint.stilt.grid)
@@ -548,7 +527,6 @@ def test_release_map_across_180_fits_the_domain(dateline_footprint):
 
 
 def test_simulation_map_across_180_fits_the_footprint(dateline_footprint):
-    pytest.importorskip("cartopy")
     particles = pd.DataFrame(
         {
             "age": [-60.0, -30.0, 0.0],

@@ -54,7 +54,6 @@ def test_mesh_to_grid_warns_when_huge():
 
 
 def test_mesh_to_grid_in_another_crs():
-    pytest.importorskip("pyproj")
     mesh = Mesh.from_windows([(-111.9, 40.7)], 0.05)  # about 4 km across
     grid = mesh.to_grid(crs="EPSG:32612")
     assert grid.crs == "EPSG:32612"
@@ -107,7 +106,8 @@ def test_mesh_validation(kwargs, match):
 
 
 def test_mesh_from_geodataframe_uses_column_and_crs():
-    gpd = pytest.importorskip("geopandas")
+    import geopandas as gpd
+
     gdf = gpd.GeoDataFrame(
         {"name": ["a", "b"]},
         geometry=[shapely.box(0, 0, 1, 1), shapely.box(1, 0, 2, 1)],
@@ -153,14 +153,12 @@ def test_mesh_from_grid_labels_ordinary_grid_by_center():
     ids=["0.0002 degrees", "5 m in UTM"],
 )
 def test_mesh_from_grid_labels_a_fine_grid(grid):
-    pytest.importorskip("pyproj")
     mesh = Mesh.from_grid(grid)
     assert len(mesh) == len(grid.cells[0]) > 1
     assert len(set(mesh.ids)) == len(mesh)
 
 
 def test_mesh_to_crs_roundtrip():
-    pytest.importorskip("pyproj")
     mesh = Mesh.from_windows([(-111.9, 40.7)], 0.01)
     utm = mesh.to_crs("EPSG:32612")
     assert not utm.is_longlat
@@ -169,7 +167,8 @@ def test_mesh_to_crs_roundtrip():
 
 
 def test_mesh_from_h3_requires_h3():
-    h3 = pytest.importorskip("h3")
+    import h3
+
     mesh = Mesh.from_h3(7, (-112.1, 40.5, -111.8, 40.8))
     assert len(mesh) > 10
     assert all(h3.is_valid_cell(c) for c in mesh.ids)
@@ -227,7 +226,6 @@ def test_zones_to_grid_over_a_grid_is_that_grid():
 
 
 def test_zones_to_grid_over_a_grid_in_another_crs():
-    pytest.importorskip("pyproj")
     utm = Grid(
         xmin=410000.0,
         xmax=454000.0,
@@ -331,7 +329,6 @@ def test_overlap_weights_are_cached():
 
 
 def test_overlap_weights_reproject_mesh_to_raster_crs():
-    pytest.importorskip("pyproj")
     # 1 km UTM raster; a lon/lat window 0.01 deg wide (~840 m x 1110 m at 40.7N)
     from pyproj import Transformer
 
@@ -419,7 +416,6 @@ def _boxes(xs, ys):
 )
 def test_mesh_to_grid_covers_a_projected_mesh(crs, xs, ys):
     """A projected mesh's grid is its envelope, and every cell is on it (#503, #543)."""
-    pytest.importorskip("pyproj")
     cells = _boxes(xs, ys)
     mesh = Mesh(
         ids=tuple(str(i) for i in range(len(cells))), geometries=tuple(cells), crs=crs
@@ -440,7 +436,8 @@ def test_mesh_to_grid_covers_a_projected_mesh(crs, xs, ys):
 
 
 def test_mesh_from_file_reads_geojson(tmp_path):
-    gpd = pytest.importorskip("geopandas")
+    import geopandas as gpd
+
     gdf = gpd.GeoDataFrame(
         {"NAME": ["one", "two"]},
         geometry=[shapely.box(0, 0, 1, 1), shapely.box(1, 0, 2, 1)],
@@ -455,7 +452,6 @@ def test_mesh_from_file_reads_geojson(tmp_path):
 
 
 def test_exactextract_backend_matches_shapely_on_triangle():
-    pytest.importorskip("exactextract")
     x, y, xres, yres = _raster(2, 1.0)
     tri = Mesh(ids=("t",), geometries=(shapely.Polygon([(0, 0), (2, 0), (0, 2)]),))
     w = _mesh_weights_exactextract(tri, x, y, xres, yres)
@@ -463,7 +459,6 @@ def test_exactextract_backend_matches_shapely_on_triangle():
 
 
 def test_exactextract_backend_matches_shapely_on_random_polygons():
-    pytest.importorskip("exactextract")
     rng = np.random.default_rng(1)
     x = np.round((np.arange(30) + 0.5) * 0.1, 10)
     y = np.round((np.arange(20) + 0.5) * 0.1, 10)

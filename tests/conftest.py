@@ -234,7 +234,7 @@ def rscript(r_stilt_dir) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Object store (a local S3 server; skip when s3fs or moto is not installed)
+# Object store (a local S3 server)
 # ---------------------------------------------------------------------------
 
 S3_BUCKET = "pystilt-test"
@@ -243,9 +243,8 @@ S3_BUCKET = "pystilt-test"
 @pytest.fixture(scope="module")
 def s3_server():
     """A local S3 server for the module, with the credentials and endpoint boto reads."""
-    pytest.importorskip("s3fs")
-    moto_server = pytest.importorskip("moto.server")
     import boto3
+    import moto.server as moto_server
     import s3fs
 
     server = moto_server.ThreadedMotoServer(port=0, verbose=False)
