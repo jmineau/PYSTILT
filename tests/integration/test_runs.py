@@ -505,10 +505,13 @@ def test_error_variant(tmp_path, wbb_release, traj_only_config):
 
 @integration
 def test_error_realizations(tmp_path, wbb_release, traj_only_config):
-    """Two realizations run, differ from each other, and resume one at a time."""
+    """Two realizations run and resume one at a time."""
+    # HYSPLIT seeds each krand=4 run from the clock, with about 5000 possible
+    # seeds, so two realizations come out identical about once in 5000 runs:
+    # the seeded test below checks that realizations differ.
     config = _with(
         traj_only_config,
-        hysplit={"krand": 4},  # HYSPLIT seeds each run from the clock
+        hysplit={"krand": 4},
         variants={"hrrr": {}, "err": {**_XYERR, "realizations": 2}},
     )
     model = Project.init(
@@ -520,12 +523,6 @@ def test_error_realizations(tmp_path, wbb_release, traj_only_config):
     sims = sims[sims.variant == "err"]
     assert sims["realization"].tolist() == [0, 1]
     assert model.incomplete(sims).empty
-
-    particles = model.particles(sims)
-    e0, e1 = (particles[particles.realization == k] for k in (0, 1))
-    s0 = e0.groupby("particle")["flux_sensitivity"].sum()
-    s1 = e1.groupby("particle")["flux_sensitivity"].sum().reindex(s0.index)
-    assert not np.allclose(s0.to_numpy(), s1.to_numpy())
 
     # Resume: drop one realization; only it reruns.
     main = model.simulation(*_sim_id(wbb_release))
