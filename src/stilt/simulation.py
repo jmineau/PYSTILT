@@ -22,14 +22,9 @@ from runtraj import simulation
 from stilt.background import Background, background
 from stilt.exceptions import EmptyFootprint
 from stilt.footprint.config import FootprintConfig
-from stilt.footprint.foot import (
-    _near_field,
-    _weighted,
-    simulation_particles,
-    variant_footprint,
-)
+from stilt.footprint.foot import simulation_particles, variant_footprint
 from stilt.footprint.grid import Grid
-from stilt.footprint.gridding import _calc_footprint
+from stilt.footprint.gridding import _calc_footprint, _footprint_inputs
 from stilt.footprint.io import read_footprint
 from stilt.transport_error import (
     TransportError,
@@ -256,16 +251,20 @@ class Simulation(simulation.Simulation):
         FileNotFoundError
             If the particles have not been written yet, or the footprint
             computes its ``flux_sensitivity`` and a met file the run read is gone.
+        ValueError
+            If the particles fail the checks a footprint makes of them
+            (:func:`stilt.calc_footprint`).
 
         Examples
         --------
         >>> sim.enhancement(flux).mean()  # doctest: +SKIP
         """
-        config = self._footprint_config
-        particles = self._footprint_particles
-        if config.hnf_plume:
-            particles = _near_field(particles, self.release, config.footprint_depth)
-        weighted = _weighted(particles, config.transforms, self.release, self.directory)
+        weighted = _footprint_inputs(
+            self._footprint_particles,
+            self.release,
+            self._footprint_config,
+            self.directory,
+        )
         return weighted.stilt.enhancement(flux)
 
     def background(self, field: xr.DataArray | pd.Series) -> Background:

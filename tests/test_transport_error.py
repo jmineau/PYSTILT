@@ -37,6 +37,7 @@ def _particles(release_height, foot):
             "age": np.zeros(n),
             "lon": np.full(n, -111.0),
             "lat": np.full(n, 41.0),
+            "zagl": np.full(n, 5.0),
             "release_height": np.asarray(release_height, dtype=float),
             "flux_sensitivity": np.asarray(foot, dtype=float),
             "time": pd.to_datetime(["2023-01-01"] * n),
@@ -67,6 +68,7 @@ def _column(n_levels=4, per_level=200, spread=1.0, seed=0, level_spacing=500.0):
             "age": np.zeros(n),
             "lon": np.full(n, -111.0),
             "lat": np.full(n, 41.0),
+            "zagl": np.full(n, 5.0),
             "release_height": release_height,
             "flux_sensitivity": 10.0 + spread * rng.standard_normal(n),
             "time": pd.to_datetime(["2023-01-01"] * n),
@@ -285,7 +287,7 @@ def test_transforms_are_applied_to_both_tables():
     assert weighted.sd < plain.sd
 
 
-def test_the_release_reaches_the_transforms(point_release):
+def test_the_release_reaches_the_transforms():
     seen = []
 
     class Recorder:
@@ -299,10 +301,10 @@ def test_the_release_reaches_the_transforms(point_release):
         p.copy(),
         FLUX,
         transforms=[Recorder()],
-        release=point_release,
+        release=POINT,
     )
 
-    assert seen == [point_release, point_release]
+    assert seen == [POINT, POINT]
 
 
 def test_rejects_bad_arguments():
@@ -369,6 +371,9 @@ def test_background_field_adds_the_endpoint_spread_to_the_error():
     main = _column(spread=1.0, seed=7)  # every endpoint at lon -111: background 1
     err = _column(spread=1.0, seed=8)
     err["lon"] = np.where(np.arange(len(err)) % 2 == 0, -112.0, -110.0)  # 0 or 2
+    # an hour after release, so the endpoints 84 km away are within reach
+    err["age"] = -3600.0
+    err["time"] -= pd.Timedelta("1h")
 
     still = transport_error(main, main.copy(), FLUX, background=field)
     moved = transport_error(main, err, FLUX, background=field, length_scale=None)
