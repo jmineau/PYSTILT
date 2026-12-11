@@ -76,7 +76,7 @@ Every settings folder holds a ``_settings.yaml``. A particles folder's:
 
    name: hrrr
    hash: 7d36c80b3b5a1a33cc355998f5755de469f61c53151a9d1b953fa698c81cd51f
-   pystilt: 0.1.0a23
+   runtraj: 0.1.0a9
    model_version: hysplit.v5.1.0
    settings:
      capemin: -1
@@ -109,9 +109,11 @@ were made from:
        folder: hrrr-7d36c8
        hash: 7d36c80b3b5a1a33cc355998f5755de469f61c53151a9d1b953fa698c81cd51f
    versions:
-     pystilt: 0.1.0a30
+     runtraj: 0.1.0a9
+     pystilt: 0.1.0a32
    settings:
      cells_per_target: 4
+     footprint_depth: 0.5
      geometry: null
      geometry_hash: null
      grid:
@@ -122,6 +124,9 @@ were made from:
        ymin: 40.25
        ymax: 41.25
        yres: 0.01
+     hnf_plume: true
+     pbl_height: null
+     pbl_height_min: 0
      smooth_factor: 1
      transforms: []
      tres: 1h
@@ -131,8 +136,10 @@ were made from:
 ``hash``
    The folder's settings hash, a SHA-256 in hex. The folder name ends in
    its first six characters.
-``pystilt``
-   In a particles folder, the PYSTILT version that wrote the folder.
+``runtraj``
+   In a particles folder only: the runtraj version that wrote the folder.
+   The particle files are runtraj's, so the folder records no PYSTILT
+   version.
 ``model_version``
    In a particles folder only: the version the transport model's build
    reports, such as what ``hycs_std`` prints when it starts. It is not in
@@ -153,8 +160,9 @@ were made from:
    name and the hash of its settings folder. ``particles`` is always there;
    a stage that reads another stage's files lists that stage too.
 ``versions``
-   In a stage's folder only: the PYSTILT version that wrote the folder,
-   and the version of the stage's own package when it is another one.
+   In a stage's folder only: the runtraj version that wrote the folder and
+   the version of the package of the stage's class, ``pystilt`` for the
+   footprint.
 
 A particles folder's hash covers its ``settings`` block. A stage folder's
 hash covers its ``settings`` block together with the hash of each thing
@@ -210,8 +218,8 @@ The file's metadata (Parquet key-value metadata):
      - The met files the run read, a JSON list of paths.
    * - ``runtraj:hash``
      - The folder's settings hash.
-   * - ``stilt:pystilt``
-     - The PYSTILT version that wrote the file.
+   * - ``runtraj:version``
+     - The runtraj version that wrote the file.
    * - ``runtraj:realization``
      - The realization number, in an ensemble only.
 
@@ -275,6 +283,8 @@ The file's metadata:
      - The settings hash of the particles it was made from.
    * - ``stilt:pystilt``
      - The PYSTILT version that wrote the file.
+   * - ``runtraj:version``
+     - The runtraj version that ran the stage.
    * - ``runtraj:realization``
      - The realization number, in an ensemble only.
 
@@ -422,10 +432,12 @@ builds may still carry old ones, such as an empty ``stilt:empty_reason``.
 Which rules a file follows
 --------------------------
 
-A file follows the rules of the PYSTILT version that wrote it:
-``stilt:pystilt`` in a result file, and ``pystilt`` in a
-``_settings.yaml`` (under ``versions`` in a stage's folder). There is no separate format number. This page
-describes the files of the current version, and the
+A file follows the rules of the version that wrote it. A footprint file
+records ``stilt:pystilt``, and its folder's ``_settings.yaml`` records
+``pystilt`` under ``versions``. A particle file and its folder are runtraj's:
+they record the runtraj version (``runtraj:version`` in the file, ``runtraj``
+in the folder) and no PYSTILT version. There is no separate format number.
+This page describes the files of the current version, and the
 `changelog <https://github.com/jmineau/PYSTILT/blob/main/CHANGELOG.md>`_
 says when a rule changed.
 
