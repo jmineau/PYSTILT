@@ -317,7 +317,7 @@ Checking a table
 ----------------
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    PARTICLE_SCHEMA
@@ -342,7 +342,7 @@ writes, so particles that lack them, including those whose ``flux_sensitivity`` 
 from PYSTILT, are not corrected, and a warning says so.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    add_release_heights
@@ -354,7 +354,7 @@ What the footprint stage computes from the particles before gridding them,
 .. currentmodule:: stilt.footprint
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    add_foot

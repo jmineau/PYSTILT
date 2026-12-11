@@ -77,7 +77,7 @@ _MYPKG_TRANSFORMS = "# mypkg/transforms.py"
 def _pages() -> list[Path]:
     pages = [README]
     for path in sorted(DOCS.rglob("*.rst")):
-        if "_build" not in path.parts and "_api" not in path.parts:
+        if "_build" not in path.parts and "api" not in path.parts:
             pages.append(path)
     return pages
 

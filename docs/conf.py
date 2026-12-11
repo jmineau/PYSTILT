@@ -59,7 +59,7 @@ exclude_patterns = [
     "_build",
     "Thumbs.db",
     ".DS_Store",
-    "reference/_api/*.__init__.rst",
+    "reference/api/*.__init__.rst",
 ]
 
 # -- Options for HTML output -------------------------------------------------

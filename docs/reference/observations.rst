@@ -12,7 +12,7 @@ builds the per-release averaging-kernel table a satellite column's
 runtraj's :doc:`transforms reference <runtraj:reference/transforms>`.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    stilt.observations.releases_from_soundings
@@ -33,7 +33,7 @@ Each reader returns a table of soundings with the columns in
    :no-value:
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    stilt.observations.check_soundings
@@ -54,7 +54,7 @@ measurement to its release (:doc:`/guides/tracks`). A track has the columns
 in ``TRACK_SCHEMA``.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    stilt.observations.releases_from_track
@@ -70,7 +70,7 @@ The outline of a forward-run plume over a satellite swath, and the
 background from the soundings beside it (:ref:`plume-background`).
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    stilt.observations.plume_polygon
@@ -87,7 +87,7 @@ The column a retrieval would report for the modeled air: the enhancement,
 the background, and the retrieval's prior where it is not sensitive.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    stilt.observations.modeled_column
