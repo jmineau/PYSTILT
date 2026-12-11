@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=4059e0a2"></script>
+    <script src="../../../_static/documentation_options.js?v=35e364c7"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
+  <meta name="docsearch:version" content="0.1.0a33.dev68+gb81cdac2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -488,7 +488,14 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyFootprint</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">_near_field</span><span class="p">,</span> <span class="n">_weighted</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">_east_edge</span><span class="p">,</span> <span class="n">_grid_cell_starts</span><span class="p">,</span> <span class="n">_is_longlat</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Grid</span><span class="p">,</span>
+    <span class="n">_east_edge</span><span class="p">,</span>
+    <span class="n">_grid_cell_starts</span><span class="p">,</span>
+    <span class="n">_is_longlat</span><span class="p">,</span>
+    <span class="n">_to_180</span><span class="p">,</span>
+    <span class="n">_wrap_longitudes</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">_need_foot</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">_footprint_array</span>
@@ -642,11 +649,6 @@
         <span class="p">[</span><span class="n">_r_seq</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">),</span> <span class="n">_r_seq</span><span class="p">(</span><span class="mf">10.2</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">),</span> <span class="n">_r_seq</span><span class="p">(</span><span class="mf">20.5</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)]</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">times</span> <span class="o">*</span> <span class="n">time_sign</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_wrap_longitudes</span><span class="p">(</span><span class="n">lon</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">west</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return *lon* shifted by whole turns into ``[west, west + 360)``; both are numbers, arrays, or Series."""</span>
-    <span class="k">return</span> <span class="p">(((</span><span class="n">lon</span> <span class="o">-</span> <span class="n">west</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span><span class="p">)</span> <span class="o">+</span> <span class="mi">360</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span> <span class="o">+</span> <span class="n">west</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_onto_padded_axis</span><span class="p">(</span><span class="n">lon</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">west</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">east</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
@@ -832,8 +834,7 @@
     <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span>
         <span class="n">target_time</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">unwrap</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mf">360.0</span><span class="p">),</span> <span class="n">left</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span>
     <span class="p">)</span>
-    <span class="n">off</span> <span class="o">=</span> <span class="p">(</span><span class="n">out</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">180.0</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">out</span> <span class="o">&gt;</span> <span class="mf">180.0</span><span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">off</span><span class="p">,</span> <span class="n">_wrap_longitudes</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">west</span><span class="o">=-</span><span class="mf">180.0</span><span class="p">),</span> <span class="n">out</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">_to_180</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
     <span class="n">out</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">target_time</span><span class="p">,</span> <span class="n">time</span><span class="p">)]</span> <span class="o">=</span> <span class="n">lon</span>
     <span class="k">return</span> <span class="n">out</span>
 
@@ -907,9 +908,7 @@
     <span class="n">w</span> <span class="o">=</span> <span class="n">smooth_factor</span> <span class="o">*</span> <span class="mf">0.06</span> <span class="o">*</span> <span class="n">di</span> <span class="o">*</span> <span class="n">ti</span> <span class="o">/</span> <span class="n">grid_conv</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_longlat</span><span class="p">(</span><span class="n">crs</span><span class="p">):</span>
         <span class="c1"># The mean of unwrapped longitudes can pass 180; only those go back.</span>
-        <span class="n">lon_mean</span> <span class="o">=</span> <span class="n">kernel_df</span><span class="p">[</span><span class="s2">"lon_mean"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-        <span class="n">outside</span> <span class="o">=</span> <span class="p">(</span><span class="n">lon_mean</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">180.0</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">lon_mean</span> <span class="o">&gt;=</span> <span class="mf">180.0</span><span class="p">)</span>
-        <span class="n">lon_mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">outside</span><span class="p">,</span> <span class="n">_wrap_longitudes</span><span class="p">(</span><span class="n">lon_mean</span><span class="p">,</span> <span class="n">west</span><span class="o">=-</span><span class="mf">180.0</span><span class="p">),</span> <span class="n">lon_mean</span><span class="p">)</span>
+        <span class="n">lon_mean</span> <span class="o">=</span> <span class="n">_to_180</span><span class="p">(</span><span class="n">kernel_df</span><span class="p">[</span><span class="s2">"lon_mean"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
         <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">_grid_units_per_degree_longitude</span><span class="p">(</span>
             <span class="n">crs</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="n">lon_mean</span><span class="p">,</span> <span class="n">lat</span><span class="o">=</span><span class="n">kernel_df</span><span class="p">[</span><span class="s2">"lat_mean"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
         <span class="p">)</span>

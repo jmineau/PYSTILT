@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
+    <script src="../../_static/documentation_options.js?v=35e364c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
+  <meta name="docsearch:version" content="0.1.0a33.dev68+gb81cdac2b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -466,7 +466,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">timedelta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
@@ -477,7 +476,11 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.background</span><span class="w"> </span><span class="kn">import</span> <span class="n">Background</span><span class="p">,</span> <span class="n">background</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyFootprint</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">simulation_particles</span><span class="p">,</span> <span class="n">variant_footprint</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_check_foot_depth</span><span class="p">,</span>
+    <span class="n">_simulation_particles</span><span class="p">,</span>
+    <span class="n">_variant_footprint</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.gridding</span><span class="w"> </span><span class="kn">import</span> <span class="n">_calc_footprint</span><span class="p">,</span> <span class="n">_footprint_inputs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_footprint</span>
@@ -594,10 +597,7 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">grid</span><span class="p">:</span> <span class="n">Grid</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">smooth_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">tres</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">timedelta</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">hnf_plume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">transforms</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Calculate a footprint from the stored particles, without writing it.</span>
@@ -609,25 +609,23 @@
 <span class="sd">        Each setting given replaces the variant's own. Use it to try other settings; the</span>
 <span class="sd">        workers write the variant's own footprint. A relative file name in</span>
 <span class="sd">        a transform's settings starts from the project directory. The</span>
-<span class="sd">        footprint records the settings it was made with, the variant's</span>
-<span class="sd">        ``pbl_height`` and ``pbl_height_min`` included.</span>
+<span class="sd">        footprint records the settings it was made with. When</span>
+<span class="sd">        ``pbl_height``, ``pbl_height_min`` or ``footprint_depth`` differ from</span>
+<span class="sd">        the variant's, the particles' ``flux_sensitivity`` is computed again</span>
+<span class="sd">        for them (:func:`stilt.footprint.footprint_particles`). That holds only</span>
+<span class="sd">        where PYSTILT computes it (``pbl_height`` set). The transport model's own</span>
+<span class="sd">        ``flux_sensitivity`` is used as it is: its ``footprint_depth`` is the</span>
+<span class="sd">        model's ``veght``, and ``pbl_height_min`` has no effect on it.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        grid : Grid, optional</span>
 <span class="sd">            Domain and resolution of the footprint. Defaults to the variant's.</span>
-<span class="sd">        smooth_factor : float, optional</span>
-<span class="sd">            Factor on the width of the smoothing kernel, 0 for none.</span>
-<span class="sd">            Defaults to the variant's.</span>
-<span class="sd">        tres : str or timedelta, optional</span>
-<span class="sd">            Length of each time layer, such as ``"15min"``. Defaults to the</span>
-<span class="sd">            variant's.</span>
-<span class="sd">        hnf_plume : bool, optional</span>
-<span class="sd">            Whether to correct ``flux_sensitivity`` for the thin plume near the release.</span>
-<span class="sd">            Defaults to the variant's.</span>
-<span class="sd">        transforms : sequence, optional</span>
-<span class="sd">            Particle transforms applied before the footprint is calculated,</span>
-<span class="sd">            in place of the variant's. ``[]`` applies none.</span>
+<span class="sd">        **settings</span>
+<span class="sd">            Any other :class:`~stilt.FootprintConfig` field, such as</span>
+<span class="sd">            ``smooth_factor``, ``tres``, ``hnf_plume``, ``transforms`` (``[]``</span>
+<span class="sd">            applies none), ``pbl_height``, ``pbl_height_min`` or</span>
+<span class="sd">            ``footprint_depth``. The default of each is the variant's.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -638,6 +636,13 @@
 <span class="sd">        ------</span>
 <span class="sd">        TypeError</span>
 <span class="sd">            If the variant has no grid and none is given.</span>
+<span class="sd">        pydantic.ValidationError</span>
+<span class="sd">            If a setting is not a :class:`~stilt.FootprintConfig` field or</span>
+<span class="sd">            its value is not valid.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If ``footprint_depth`` differs from the ``veght`` the transport</span>
+<span class="sd">            model's own ``flux_sensitivity`` was made with. Set ``pbl_height``</span>
+<span class="sd">            to have PYSTILT compute it with that depth.</span>
 <span class="sd">        FileNotFoundError</span>
 <span class="sd">            If the particles have not been written yet.</span>
 
@@ -649,29 +654,24 @@
 <span class="sd">        ...     grid=hexes.to_grid(cells_per_target=4)</span>
 <span class="sd">        ... )  # doctest: +SKIP</span>
 <span class="sd">        """</span>
-        <span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_footprint_config</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span>
-            <span class="n">key</span><span class="p">:</span> <span class="n">value</span>
-            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">{</span>
-                <span class="s2">"smooth_factor"</span><span class="p">:</span> <span class="n">smooth_factor</span><span class="p">,</span>
-                <span class="s2">"tres"</span><span class="p">:</span> <span class="n">tres</span><span class="p">,</span>
-                <span class="s2">"hnf_plume"</span><span class="p">:</span> <span class="n">hnf_plume</span><span class="p">,</span>
-                <span class="s2">"transforms"</span><span class="p">:</span> <span class="n">transforms</span><span class="p">,</span>
-            <span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="p">}</span>
+        <span class="n">own</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_footprint_config</span>
+        <span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">own</span><span class="p">)</span> <span class="o">|</span> <span class="n">settings</span>
         <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># The variant's geometry names its own grid, not another one.</span>
             <span class="n">settings</span> <span class="o">|=</span> <span class="p">{</span><span class="s2">"grid"</span><span class="p">:</span> <span class="n">grid</span><span class="p">,</span> <span class="s2">"geometry"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"geometry_hash"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
         <span class="k">if</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"grid"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2"> has no footprint settings; give a grid."</span><span class="p">)</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">FootprintConfig</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
+        <span class="n">_check_foot_depth</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">settings</span><span class="p">())</span>
+        <span class="n">foot</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"pbl_height"</span><span class="p">,</span> <span class="s2">"pbl_height_min"</span><span class="p">,</span> <span class="s2">"footprint_depth"</span><span class="p">)</span>
+        <span class="n">particles</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_footprint_particles</span>
+            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="o">==</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">own</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">foot</span><span class="p">)</span>
+            <span class="k">else</span> <span class="n">_simulation_particles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">_calc_footprint</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_footprint_particles</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">,</span>
-                <span class="n">config</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">directory</span><span class="p">,</span>
+                <span class="n">particles</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">directory</span>
             <span class="p">)</span>
         <span class="k">except</span> <span class="n">EmptyFootprint</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span></div>
@@ -680,12 +680,12 @@
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_footprint_particles</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The particles with the ``flux_sensitivity`` and ``mixed_layer_height`` the footprint uses (:func:`stilt.footprint.footprint_particles`), read once per simulation."""</span>
-        <span class="k">return</span> <span class="n">simulation_particles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_footprint_config</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_simulation_particles</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_footprint_config</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_footprint_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FootprintConfig</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The footprint settings of this simulation: the variant's, or the defaults with the model's depth (:func:`stilt.footprint.foot.variant_footprint`)."""</span>
-        <span class="k">return</span> <span class="n">variant_footprint</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="p">)</span>
+<span class="w">        </span><span class="sd">"""The footprint settings of this simulation: the variant's, or the defaults with the model's depth (``_variant_footprint``)."""</span>
+        <span class="k">return</span> <span class="n">_variant_footprint</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="p">)</span>
 
     <span class="c1"># -- what the particles give beyond the footprint ----------------------</span>
 
@@ -807,7 +807,7 @@
         <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_footprint_config</span>
         <span class="k">return</span> <span class="n">transport_error</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_footprint_particles</span><span class="p">,</span>
-            <span class="p">[</span><span class="n">simulation_particles</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">sims</span><span class="p">],</span>
+            <span class="p">[</span><span class="n">_simulation_particles</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">sims</span><span class="p">],</span>
             <span class="n">flux</span><span class="p">,</span>
             <span class="n">release</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">release</span><span class="p">,</span>
             <span class="n">directory</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">directory</span><span class="p">,</span>

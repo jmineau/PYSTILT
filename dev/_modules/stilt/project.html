@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
+    <script src="../../_static/documentation_options.js?v=35e364c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
+  <meta name="docsearch:version" content="0.1.0a33.dev68+gb81cdac2b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -478,13 +478,12 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj</span><span class="w"> </span><span class="kn">import</span> <span class="n">project</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProjectConfig</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_particles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">Release</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.variant</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variant</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">Geometry</span><span class="p">,</span> <span class="n">Jacobian</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.aggregation</span><span class="w"> </span><span class="kn">import</span> <span class="n">_jacobian</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">stored_particles</span><span class="p">,</span> <span class="n">variant_footprint</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.foot</span><span class="w"> </span><span class="kn">import</span> <span class="n">_simulation_particles</span><span class="p">,</span> <span class="n">_variant_footprint</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">_threads</span><span class="p">,</span> <span class="n">open_footprints</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.transport_error</span><span class="w"> </span><span class="kn">import</span> <span class="n">_transport_errors</span>
@@ -548,6 +547,7 @@
 <span class="s2"># variant that runs it. Negative n_hours means backward in time.</span>
 <span class="s2">models:</span>
 <span class="s2">  hysplit:</span>
+<span class="s2">    # directory: /path/to/hysplit   # the HYSPLIT folder, if hycs_std is not on PATH</span>
 <span class="s2">    n_hours: -24</span>
 <span class="s2">    # STILT-R's values where HYSPLIT's own defaults differ. A setting left</span>
 <span class="s2">    # out runs with HYSPLIT's default.</span>
@@ -986,7 +986,7 @@
 <span class="sd">        workers : int, optional</span>
 <span class="sd">            Threads that read and sum batches. Defaults to the CPUs this</span>
 <span class="sd">            process may use (in a Slurm job, the job's), at most 8: more</span>
-<span class="sd">            threads add memory and stop adding speed.</span>
+<span class="sd">            threads add memory and stop adding speed. ``-1`` is the same.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -1063,7 +1063,8 @@
 <span class="sd">            Surface flux field, in µmol m⁻² s⁻¹, the same for every release.</span>
 <span class="sd">        workers : int, optional</span>
 <span class="sd">            Threads that read and estimate releases. Defaults to the CPUs</span>
-<span class="sd">            this process may use (in a Slurm job, the job's), at most 8.</span>
+<span class="sd">            this process may use (in a Slurm job, the job's), at most 8;</span>
+<span class="sd">            ``-1`` is the same.</span>
 <span class="sd">        **options</span>
 <span class="sd">            Passed to :func:`stilt.transport_error`: ``levels``,</span>
 <span class="sd">            ``length_scale``, ``percentile``, and ``background``.</span>
@@ -1135,18 +1136,10 @@
             <span class="k">if</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">have</span> <span class="ow">and</span> <span class="p">(</span><span class="n">ks</span> <span class="o">:=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">found</span> <span class="ow">in</span> <span class="n">ran</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">found</span><span class="p">])</span>
         <span class="p">}</span>
 
-        <span class="n">footprint</span> <span class="o">=</span> <span class="n">variant_footprint</span><span class="p">(</span><span class="n">variant</span><span class="p">)</span>
+        <span class="n">footprint</span> <span class="o">=</span> <span class="n">_variant_footprint</span><span class="p">(</span><span class="n">variant</span><span class="p">)</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">particles</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">Variant</span><span class="p">,</span> <span class="n">rid</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-            <span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="s2">"particles"</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">rid</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
-            <span class="k">assert</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># the listing found the file</span>
-            <span class="k">return</span> <span class="n">stored_particles</span><span class="p">(</span>
-                <span class="n">read_particles</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
-                <span class="n">footprint</span><span class="p">,</span>
-                <span class="n">path</span><span class="p">,</span>
-                <span class="n">z_top</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">transport</span><span class="p">,</span> <span class="s2">"z_top"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-                <span class="n">variant</span><span class="o">=</span><span class="n">v</span><span class="p">,</span>
-            <span class="p">)</span>
+            <span class="k">return</span> <span class="n">_simulation_particles</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">simulation</span><span class="p">(</span><span class="n">rid</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="n">footprint</span><span class="p">)</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">rid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]]:</span>
             <span class="k">return</span> <span class="p">(</span>

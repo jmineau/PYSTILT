@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
+    <script src="../../_static/documentation_options.js?v=35e364c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
+  <meta name="docsearch:version" content="0.1.0a33.dev68+gb81cdac2b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -751,7 +751,8 @@ runs once (no <code class="docutils literal notranslate"><span class="pre">reali
 <li><p><strong>error</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The wind-error variant, such as <code class="docutils literal notranslate"><span class="pre">&quot;hrrr-err&quot;</span></code>.</p></li>
 <li><p><strong>flux</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataArray</span></code></a></span>) – Surface flux field, in µmol m⁻² s⁻¹, the same for every release.</p></li>
 <li><p><strong>workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Threads that read and estimate releases. Defaults to the CPUs
-this process may use (in a Slurm job, the job’s), at most 8.</p></li>
+this process may use (in a Slurm job, the job’s), at most 8;
+<code class="docutils literal notranslate"><span class="pre">-1</span></code> is the same.</p></li>
 <li><p><strong>**options</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – Passed to <a class="reference internal" href="stilt.transport_error.html#stilt.transport_error" title="stilt.transport_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.transport_error()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">levels</span></code>,
 <code class="docutils literal notranslate"><span class="pre">length_scale</span></code>, <code class="docutils literal notranslate"><span class="pre">percentile</span></code>, and <code class="docutils literal notranslate"><span class="pre">background</span></code>.</p></li>
 </ul>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=4059e0a2"></script>
+    <script src="../../../_static/documentation_options.js?v=35e364c7"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
+  <meta name="docsearch:version" content="0.1.0a33.dev68+gb81cdac2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -468,7 +468,6 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
@@ -480,18 +479,17 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">arlmet.vertical</span><span class="w"> </span><span class="kn">import</span> <span class="n">G</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bounds</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetConfig</span><span class="p">,</span> <span class="n">get_model</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles_metadata</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.releases</span><span class="w"> </span><span class="kn">import</span> <span class="n">PointRelease</span><span class="p">,</span> <span class="n">Release</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_pbl_height</span><span class="p">,</span> <span class="n">sample_met</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">WEIGHT</span><span class="p">,</span> <span class="n">apply_transforms</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">FootprintConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint.grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">_to_180</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.simulation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Simulation</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.variant</span><span class="w"> </span><span class="kn">import</span> <span class="n">Variant</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">upath</span><span class="w"> </span><span class="kn">import</span> <span class="n">UPath</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -993,12 +991,6 @@
     <span class="k">return</span> <span class="n">Bounds</span><span class="p">(</span><span class="n">xmin</span><span class="o">=</span><span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span><span class="o">=</span><span class="n">xmax</span><span class="p">,</span> <span class="n">ymin</span><span class="o">=</span><span class="n">ymin</span><span class="p">,</span> <span class="n">ymax</span><span class="o">=</span><span class="n">ymax</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_to_180</span><span class="p">(</span><span class="n">lon</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return longitudes in degrees from -180 up to 180, those already there as they are."""</span>
-    <span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">lon</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="mf">180.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lon</span> <span class="o">&lt;</span> <span class="mf">180.0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">inside</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="p">(</span><span class="n">lon</span> <span class="o">+</span> <span class="mf">180.0</span><span class="p">)</span> <span class="o">%</span> <span class="mf">360.0</span> <span class="o">-</span> <span class="mf">180.0</span><span class="p">)</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_mixed_layer</span><span class="p">(</span><span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Say where the mixed-layer height of a ``flux_sensitivity`` PYSTILT computes comes from."""</span>
     <span class="n">pbl_height</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span>
@@ -1015,83 +1007,41 @@
     <span class="k">return</span> <span class="n">found</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">stored_particles</span><span class="p">(</span>
-    <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span>
-    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">start</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">z_top</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_simulation_particles</span><span class="p">(</span><span class="n">sim</span><span class="p">:</span> <span class="n">Simulation</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return particles read from the file at *path* with the ``flux_sensitivity`` a footprint under *config* uses (:func:`footprint_particles`).</span>
+<span class="sd">    Return a simulation's particles with the ``flux_sensitivity`` a footprint under *config* uses (:func:`footprint_particles`).</span>
 
 <span class="sd">    The met files are read from the particle file's metadata only when</span>
-<span class="sd">    ``flux_sensitivity`` is computed. For that, particles without ``time`` (the run's</span>
-<span class="sd">    own, in memory) get it from *start*, the release time, and lose it</span>
-<span class="sd">    again. *variant*, the variant that made the particles, says how its</span>
-<span class="sd">    transport model opens the met files (:func:`footprint_particles`).</span>
-
-<span class="sd">    Raises</span>
-<span class="sd">    ------</span>
-<span class="sd">    ValueError</span>
-<span class="sd">        If ``flux_sensitivity`` is computed, *variant* is not given, and the particle</span>
-<span class="sd">        file's transport model reads met that is not in ARL files.</span>
+<span class="sd">    ``flux_sensitivity`` is computed. For that, particles without ``time``</span>
+<span class="sd">    get it from the release time, and lose it again.</span>
 <span class="sd">    """</span>
+    <span class="n">particles</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_computes_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">particles</span>
-    <span class="n">met_files</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">meta</span> <span class="o">=</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-        <span class="n">met_files</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">met_files</span>
-        <span class="n">model</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">variant</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">_refuse_own_met</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-    <span class="n">added_time</span> <span class="o">=</span> <span class="s2">"time"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span>
+    <span class="n">met_files</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">met_files</span>
+    <span class="n">added_time</span> <span class="o">=</span> <span class="s2">"time"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
     <span class="k">if</span> <span class="n">added_time</span><span class="p">:</span>
         <span class="n">particles</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-            <span class="n">time</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">release</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
             <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_timedelta</span><span class="p">(</span><span class="n">particles</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">)</span>
         <span class="p">)</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">footprint_particles</span><span class="p">(</span>
-        <span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">met_files</span><span class="p">,</span> <span class="n">z_top</span><span class="o">=</span><span class="n">z_top</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="n">variant</span>
+        <span class="n">particles</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">,</span>
+        <span class="n">met_files</span><span class="p">,</span>
+        <span class="n">z_top</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">transport</span><span class="p">,</span> <span class="s2">"z_top"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+        <span class="n">variant</span><span class="o">=</span><span class="n">sim</span><span class="o">.</span><span class="n">variant</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"time"</span><span class="p">)</span> <span class="k">if</span> <span class="n">added_time</span> <span class="k">else</span> <span class="n">out</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_refuse_own_met</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Refuse to read the met of *model* as ARL files when its met opens its own (:meth:`runtraj.models.MetConfig.open`)."""</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">found</span> <span class="o">=</span> <span class="n">get_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>  <span class="c1"># not installed here: nothing to ask it</span>
-        <span class="k">return</span>
-    <span class="k">if</span> <span class="n">found</span><span class="o">.</span><span class="n">met_config_class</span><span class="o">.</span><span class="n">open</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">MetConfig</span><span class="o">.</span><span class="n">open</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"The particles in </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> were made by the transport model "</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model</span><span class="si">!r}</span><span class="s2">, whose met files are not ARL files. Pass the variant "</span>
-            <span class="s2">"that made them (variant=sim.variant), so the model opens its met."</span>
-        <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">simulation_particles</span><span class="p">(</span><span class="n">sim</span><span class="p">:</span> <span class="n">Simulation</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a simulation's particles with the ``flux_sensitivity`` a footprint under *config* uses (:func:`stored_particles`)."""</span>
-    <span class="k">return</span> <span class="n">stored_particles</span><span class="p">(</span>
-        <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="p">,</span>
-        <span class="n">config</span><span class="p">,</span>
-        <span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span><span class="p">,</span>
-        <span class="n">start</span><span class="o">=</span><span class="n">sim</span><span class="o">.</span><span class="n">release</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
-        <span class="n">z_top</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">transport</span><span class="p">,</span> <span class="s2">"z_top"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-        <span class="n">variant</span><span class="o">=</span><span class="n">sim</span><span class="o">.</span><span class="n">variant</span><span class="p">,</span>
-    <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">variant_footprint</span><span class="p">(</span><span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FootprintConfig</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_variant_footprint</span><span class="p">(</span><span class="n">variant</span><span class="p">:</span> <span class="n">Variant</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FootprintConfig</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return *variant*'s footprint settings, or the defaults when it has no footprint.</span>
 
 <span class="sd">    The defaults get the depth of the transport model's own ``flux_sensitivity``, as</span>
-<span class="sd">    :meth:`stilt.footprint.FootprintStage.resolve` gives it (:func:`model_foot_depth`), so a</span>
+<span class="sd">    :meth:`stilt.footprint.FootprintStage.resolve` gives it (``_model_foot_depth``), so a</span>
 <span class="sd">    footprint made from particles of a variant without one corrects the</span>
 <span class="sd">    near field as its run would.</span>
 <span class="sd">    """</span>
@@ -1099,7 +1049,7 @@
     <span class="k">if</span> <span class="n">own</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">own</span>
     <span class="n">own</span> <span class="o">=</span> <span class="n">FootprintConfig</span><span class="o">.</span><span class="n">model_validate</span><span class="p">({})</span>
-    <span class="n">depth</span> <span class="o">=</span> <span class="n">model_foot_depth</span><span class="p">(</span><span class="n">own</span><span class="p">,</span> <span class="n">variant</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">settings</span><span class="p">())</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">_model_foot_depth</span><span class="p">(</span><span class="n">own</span><span class="p">,</span> <span class="n">variant</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">settings</span><span class="p">())</span>
     <span class="k">return</span> <span class="n">own</span> <span class="k">if</span> <span class="n">depth</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">own</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"footprint_depth"</span><span class="p">:</span> <span class="n">depth</span><span class="p">})</span>
 
 
@@ -1108,7 +1058,7 @@
     <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">pbl_height</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"flux_sensitivity"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">model_foot_depth</span><span class="p">(</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_model_foot_depth</span><span class="p">(</span>
     <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span> <span class="n">model_settings</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -1128,15 +1078,40 @@
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">depth</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_foot_depth</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model_settings</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the depth of the model's own ``flux_sensitivity`` when the footprint uses it (``_model_foot_depth``), else ``None``.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a ``footprint_depth`` is written for such a footprint and differs</span>
+<span class="sd">        from the model's depth: that ``flux_sensitivity`` is not computed again.</span>
+<span class="sd">    """</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">_model_foot_depth</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">model_settings</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">depth</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="s2">"footprint_depth"</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">model_fields_set</span>
+        <span class="ow">and</span> <span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span> <span class="o">!=</span> <span class="n">depth</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"footprint_depth is </span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, and the "</span>
+            <span class="sa">f</span><span class="s2">"footprint is made from the </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2"> model's own flux_sensitivity, "</span>
+            <span class="sa">f</span><span class="s2">"which it made with veght </span><span class="si">{</span><span class="n">depth</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">. Set veght: "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">footprint_depth</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> in the model's settings for "</span>
+            <span class="s2">"that depth, or set pbl_height so that PYSTILT computes "</span>
+            <span class="s2">"flux_sensitivity with footprint_depth."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">depth</span>
+
+
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"HNF_PLUME_COLUMNS"</span><span class="p">,</span>
     <span class="s2">"add_foot"</span><span class="p">,</span>
     <span class="s2">"correct_near_field"</span><span class="p">,</span>
     <span class="s2">"footprint_particles"</span><span class="p">,</span>
-    <span class="s2">"model_foot_depth"</span><span class="p">,</span>
-    <span class="s2">"simulation_particles"</span><span class="p">,</span>
-    <span class="s2">"stored_particles"</span><span class="p">,</span>
-    <span class="s2">"variant_footprint"</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>
 

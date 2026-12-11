@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
+    <script src="../../_static/documentation_options.js?v=35e364c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
+  <meta name="docsearch:version" content="0.1.0a33.dev68+gb81cdac2b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -768,7 +768,10 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    particles : pandas.DataFrame</span>
-<span class="sd">        Unperturbed particle table of a release (``sim.particles``).</span>
+<span class="sd">        Unperturbed particle table of a release: the particles the footprint</span>
+<span class="sd">        uses (:func:`stilt.footprint.footprint_particles`), with its</span>
+<span class="sd">        ``flux_sensitivity``. ``sim.particles`` is HYSPLIT's and differs when</span>
+<span class="sd">        ``pbl_height`` is set; ``sim.transport_error`` passes the right one.</span>
 <span class="sd">    error_particles : pandas.DataFrame or sequence of pandas.DataFrame</span>
 <span class="sd">        Particle table of a wind-error variant of the same release, or one</span>
 <span class="sd">        table per realization for a variant with ``realizations: N`` (see</span>

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=4059e0a2"></script>
+    <script src="../../../_static/documentation_options.js?v=35e364c7"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
+  <meta name="docsearch:version" content="0.1.0a33.dev68+gb81cdac2b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -722,12 +722,20 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_threads</span><span class="p">(</span><span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return *workers*, or by default the CPUs this process may use, at most :data:`MAX_THREADS`.</span>
+<span class="sd">    Return *workers*; ``None`` or ``-1`` give the CPUs this process may use, at most :data:`MAX_THREADS`.</span>
 
 <span class="sd">    In a Slurm job or a container that is what the job was given, not the</span>
-<span class="sd">    machine's CPUs (``os.cpu_count``).</span>
+<span class="sd">    machine's CPUs (``os.cpu_count``). ``-1`` is every CPU as in lair and</span>
+<span class="sd">    uataq, with the cap.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If *workers* is 0 or below -1.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">workers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">workers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">workers</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"workers must be &gt;= 1 or -1, got </span><span class="si">{</span><span class="n">workers</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">workers</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">cpus</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">sched_getaffinity</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>  <span class="c1"># Linux</span>
@@ -786,7 +794,7 @@
 <span class="sd">        settings (one variant's). URLs read from an object store.</span>
 <span class="sd">    workers : int, optional</span>
 <span class="sd">        Threads that read the files' metadata. Defaults to the CPUs this</span>
-<span class="sd">        process may use, at most 8.</span>
+<span class="sd">        process may use, at most 8; ``-1`` is the same.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -1128,6 +1136,16 @@
     <span class="k">if</span> <span class="n">foot</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">write_empty_footprint</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">variant</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">stamp</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">write_footprint</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">foot</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">stamp</span><span class="p">)</span>
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"FOOTPRINT_SCHEMA"</span><span class="p">,</span>
+    <span class="s2">"UNITS"</span><span class="p">,</span>
+    <span class="s2">"open_footprints"</span><span class="p">,</span>
+    <span class="s2">"read_footprint"</span><span class="p">,</span>
+    <span class="s2">"write_empty_footprint"</span><span class="p">,</span>
+    <span class="s2">"write_footprint"</span><span class="p">,</span>
+<span class="p">]</span>
 </pre></div>
 
                 </article>
