@@ -30,9 +30,8 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
 
 **Results**
 
-- :doc:`outputs`: load and plot footprints and particles, draw each
-  footprint for a web map, and write them for other tools (CF NetCDF, CF
-  trajectories, openghg)
+- :doc:`outputs`: load and plot footprints and particles, and read the
+  output files without PYSTILT
 - :doc:`enhancement`: multiply a footprint by a flux, and which flux step and
   grid cell each footprint hour takes
 - :doc:`aggregation`: sum footprints over counties, hexagons, or sources,
@@ -43,6 +42,8 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
   transport-error run needs, for your meteorology and region
 - :doc:`background`: the mole fraction at the trajectory endpoints, as a
   background for the release
+- :doc:`other_tools`: draw each footprint for a web map, and write results
+  for other tools (CF NetCDF, CF trajectories, openghg)
 - :doc:`trajectory_analyses`: residence time, PSCF, CWT, mean paths, and
   the transit time from a source, from particles and footprints
 
@@ -111,6 +112,7 @@ steps are in PYSTILT.
    transport_error
    wind_error_statistics
    background
+   other_tools
    trajectory_analyses
 
 .. toctree::
