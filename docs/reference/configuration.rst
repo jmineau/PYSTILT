@@ -286,3 +286,4 @@ The kinds of area you can name in the ``geometry`` footprint setting.
    footprint.config.FileGeometrySpec
    footprint.config.H3GeometrySpec
    footprint.config.WindowsGeometrySpec
+   footprint.config.GeometrySpec

@@ -178,6 +178,7 @@ STILT-R's files record.
    migration.StiltRModel
    migration.StiltRConfig
    migration.StiltRMetConfig
+   migration.STILT_R_MODEL
 
 What the particles give beyond the footprint
 --------------------------------------------
@@ -214,8 +215,6 @@ pandas, then pass the selection to the project's :meth:`~Project.status`,
    sims = project.simulations
    tower = sims[(sims.variant == "hrrr") & (sims.site == "tower_a")]
    feet = project.footprints(tower)
-
-.. currentmodule:: stilt
 
 Spatial geometries
 ------------------
