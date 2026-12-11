@@ -130,8 +130,7 @@ stop on it.
        pressure weighting (one row, from the footprint), or for the release
        heights of a multipoint release (one row, from runtraj). Each row
        says why.
-     - Add ``zsfc`` to ``varsiwant`` before the runs. It is a run setting,
-       so adding it later makes the particles again in a new folder.
+     - Add ``zsfc`` to ``varsiwant`` before the runs (:ref:`terrain-height`).
 
 A transform of your own can add rows of its own (:doc:`transforms`,
 "Writing your own transform"). ``stilt check`` reads the headers of the met

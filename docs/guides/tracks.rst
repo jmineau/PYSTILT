@@ -94,8 +94,7 @@ Altitudes
 The ``altitude`` of a vehicle or a ship is the inlet's height above the
 ground or the water, the default ``altitude_ref="agl"``. An aircraft
 usually records its GPS altitude above sea level, so pass
-``altitude_ref="msl"``, and add ``zsfc`` to ``varsiwant`` before the first
-run (:doc:`releases`).
+``altitude_ref="msl"`` and read :ref:`terrain-height`.
 
 In a project
 ------------
