@@ -245,6 +245,21 @@ def test_threads_default_to_the_cpus_this_process_may_use_at_most_eight(monkeypa
     assert io._threads(32) == 32  # an explicit count is kept
 
 
+def test_threads_read_minus_one_as_the_default_and_refuse_zero(monkeypatch):
+    """As lair and uataq read workers: -1 is every usable CPU, 0 is an error (#665)."""
+    import os
+
+    from stilt.footprint import io
+
+    monkeypatch.setattr(
+        os, "sched_getaffinity", lambda pid: set(range(4)), raising=False
+    )
+    assert io._threads(-1) == io._threads(None) == 4
+    for bad in (0, -2):
+        with pytest.raises(ValueError, match="workers must be >= 1 or -1"):
+            io._threads(bad)
+
+
 def test_threads_count_the_machine_where_affinity_is_unknown(monkeypatch):
     import os
 

@@ -517,7 +517,7 @@ class Project(project.Project):
         workers : int, optional
             Threads that read and sum batches. Defaults to the CPUs this
             process may use (in a Slurm job, the job's), at most 8: more
-            threads add memory and stop adding speed.
+            threads add memory and stop adding speed. ``-1`` is the same.
 
         Returns
         -------
@@ -591,7 +591,8 @@ class Project(project.Project):
             Surface flux field, in µmol m⁻² s⁻¹, the same for every release.
         workers : int, optional
             Threads that read and estimate releases. Defaults to the CPUs
-            this process may use (in a Slurm job, the job's), at most 8.
+            this process may use (in a Slurm job, the job's), at most 8;
+            ``-1`` is the same.
         **options
             Passed to :func:`stilt.transport_error`: ``levels``,
             ``length_scale``, ``percentile``, and ``background``.
