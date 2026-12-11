@@ -22,7 +22,7 @@ from runtraj import simulation
 from stilt.background import Background, background
 from stilt.exceptions import EmptyFootprint
 from stilt.footprint.config import FootprintConfig
-from stilt.footprint.foot import simulation_particles, variant_footprint
+from stilt.footprint.foot import _simulation_particles, _variant_footprint
 from stilt.footprint.grid import Grid
 from stilt.footprint.gridding import _calc_footprint, _footprint_inputs
 from stilt.footprint.io import read_footprint
@@ -214,12 +214,12 @@ class Simulation(simulation.Simulation):
     @cached_property
     def _footprint_particles(self) -> pd.DataFrame:
         """The particles with the ``flux_sensitivity`` and ``mixed_layer_height`` the footprint uses (:func:`stilt.footprint.footprint_particles`), read once per simulation."""
-        return simulation_particles(self, self._footprint_config)
+        return _simulation_particles(self, self._footprint_config)
 
     @property
     def _footprint_config(self) -> FootprintConfig:
-        """The footprint settings of this simulation: the variant's, or the defaults with the model's depth (:func:`stilt.footprint.foot.variant_footprint`)."""
-        return variant_footprint(self.variant)
+        """The footprint settings of this simulation: the variant's, or the defaults with the model's depth (``_variant_footprint``)."""
+        return _variant_footprint(self.variant)
 
     # -- what the particles give beyond the footprint ----------------------
 
@@ -333,7 +333,7 @@ class Simulation(simulation.Simulation):
         config = self._footprint_config
         return transport_error(
             self._footprint_particles,
-            [simulation_particles(e, config) for e in sims],
+            [_simulation_particles(e, config) for e in sims],
             flux,
             release=self.release,
             directory=self.directory,

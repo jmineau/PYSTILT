@@ -13,7 +13,6 @@ the model wrote.
 
 from __future__ import annotations
 
-import datetime as dt
 import logging
 import os
 from collections.abc import Iterable, Mapping
@@ -25,7 +24,6 @@ import pandas as pd
 import xarray as xr
 from arlmet.vertical import G
 from runtraj import Bounds
-from runtraj.models import MetConfig, get_model
 from runtraj.particles import particles_metadata
 from runtraj.releases import PointRelease, Release
 from runtraj.sampling import calc_pbl_height, sample_met
@@ -36,7 +34,6 @@ from stilt.footprint.config import FootprintConfig
 if TYPE_CHECKING:
     from runtraj.simulation import Simulation
     from runtraj.variant import Variant
-    from upath import UPath
 
 logger = logging.getLogger(__name__)
 
@@ -551,83 +548,41 @@ def _mixed_layer(particles: pd.DataFrame, config: FootprintConfig) -> str:
     return found
 
 
-def stored_particles(
-    particles: pd.DataFrame,
-    config: FootprintConfig,
-    path: Path | UPath | None,
-    *,
-    start: dt.datetime | pd.Timestamp | None = None,
-    z_top: float | None = None,
-    variant: Variant | None = None,
-) -> pd.DataFrame:
+def _simulation_particles(sim: Simulation, config: FootprintConfig) -> pd.DataFrame:
     """
-    Return particles read from the file at *path* with the ``flux_sensitivity`` a footprint under *config* uses (:func:`footprint_particles`).
+    Return a simulation's particles with the ``flux_sensitivity`` a footprint under *config* uses (:func:`footprint_particles`).
 
     The met files are read from the particle file's metadata only when
-    ``flux_sensitivity`` is computed. For that, particles without ``time`` (the run's
-    own, in memory) get it from *start*, the release time, and lose it
-    again. *variant*, the variant that made the particles, says how its
-    transport model opens the met files (:func:`footprint_particles`).
-
-    Raises
-    ------
-    ValueError
-        If ``flux_sensitivity`` is computed, *variant* is not given, and the particle
-        file's transport model reads met that is not in ARL files.
+    ``flux_sensitivity`` is computed. For that, particles without ``time``
+    get it from the release time, and lose it again.
     """
+    particles = sim.particles
     if not _computes_foot(particles, config):
         return particles
-    met_files = []
-    if path is not None:
-        meta = particles_metadata(path)
-        met_files = meta.met_files
-        model = meta.settings.get("model", {}).get("name")
-        if variant is None and model is not None:
-            _refuse_own_met(model, path)
-    added_time = "time" not in particles.columns and start is not None
+    path = sim.particles_path
+    met_files = [] if path is None else particles_metadata(path).met_files
+    added_time = "time" not in particles.columns
     if added_time:
         particles = particles.assign(
-            time=pd.Timestamp(start)
+            time=pd.Timestamp(sim.release.time)
             + pd.to_timedelta(particles["age"].to_numpy(), unit="s")
         )
     out = footprint_particles(
-        particles, config, met_files, z_top=z_top, variant=variant
+        particles,
+        config,
+        met_files,
+        z_top=getattr(sim.transport, "z_top", None),
+        variant=sim.variant,
     )
     return out.drop(columns="time") if added_time else out
 
 
-def _refuse_own_met(model: str, path: Path | UPath) -> None:
-    """Refuse to read the met of *model* as ARL files when its met opens its own (:meth:`runtraj.models.MetConfig.open`)."""
-    try:
-        found = get_model(model)
-    except (ImportError, ValueError):  # not installed here: nothing to ask it
-        return
-    if found.met_config_class.open is not MetConfig.open:
-        raise ValueError(
-            f"The particles in {path} were made by the transport model "
-            f"{model!r}, whose met files are not ARL files. Pass the variant "
-            "that made them (variant=sim.variant), so the model opens its met."
-        )
-
-
-def simulation_particles(sim: Simulation, config: FootprintConfig) -> pd.DataFrame:
-    """Return a simulation's particles with the ``flux_sensitivity`` a footprint under *config* uses (:func:`stored_particles`)."""
-    return stored_particles(
-        sim.particles,
-        config,
-        sim.particles_path,
-        start=sim.release.time,
-        z_top=getattr(sim.transport, "z_top", None),
-        variant=sim.variant,
-    )
-
-
-def variant_footprint(variant: Variant) -> FootprintConfig:
+def _variant_footprint(variant: Variant) -> FootprintConfig:
     """
     Return *variant*'s footprint settings, or the defaults when it has no footprint.
 
     The defaults get the depth of the transport model's own ``flux_sensitivity``, as
-    :meth:`stilt.footprint.FootprintStage.resolve` gives it (:func:`model_foot_depth`), so a
+    :meth:`stilt.footprint.FootprintStage.resolve` gives it (``_model_foot_depth``), so a
     footprint made from particles of a variant without one corrects the
     near field as its run would.
     """
@@ -635,7 +590,7 @@ def variant_footprint(variant: Variant) -> FootprintConfig:
     if own is not None:
         return own
     own = FootprintConfig.model_validate({})
-    depth = model_foot_depth(own, variant.transport.settings())
+    depth = _model_foot_depth(own, variant.transport.settings())
     return own if depth is None else own.model_copy(update={"footprint_depth": depth})
 
 
@@ -644,7 +599,7 @@ def _computes_foot(particles: pd.DataFrame, config: FootprintConfig) -> bool:
     return config.pbl_height is not None or "flux_sensitivity" not in particles.columns
 
 
-def model_foot_depth(
+def _model_foot_depth(
     config: FootprintConfig, model_settings: Mapping[str, Any]
 ) -> float | None:
     """
@@ -669,8 +624,4 @@ __all__ = [
     "add_foot",
     "correct_near_field",
     "footprint_particles",
-    "model_foot_depth",
-    "simulation_particles",
-    "stored_particles",
-    "variant_footprint",
 ]

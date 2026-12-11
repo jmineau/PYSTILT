@@ -7,7 +7,6 @@ import pandas as pd
 import pytest
 import xarray as xr
 from arlmet.vertical import G
-from runtraj.models import MetConfig
 from runtraj.releases import ColumnRelease, PointRelease
 
 from stilt.footprint import FootprintConfig
@@ -575,37 +574,6 @@ def test_particles_with_no_position_open_the_whole_met():
     assert _particle_bounds(nowhere) is None
 
 
-def test_stored_particles_of_a_model_with_its_own_met_need_the_variant(
-    fake_add_foot, tmp_path, monkeypatch
-):
-    from types import SimpleNamespace
-
-    from stilt.footprint import foot as foot_module
-
-    met = tmp_path / "met"
-    met.touch()
-    meta = SimpleNamespace(met_files=[met], settings={"model": {"name": "gribmodel"}})
-    monkeypatch.setattr(foot_module, "particles_metadata", lambda path: meta)
-
-    class GribMet(MetConfig):
-        def settings(self):
-            return {}
-
-        def open(self, files, bounds=None):
-            return None
-
-    monkeypatch.setattr(
-        foot_module, "get_model", lambda name: SimpleNamespace(met_config_class=GribMet)
-    )
-    particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
-
-    with pytest.raises(ValueError, match="gribmodel.*variant=sim.variant"):
-        foot_module.stored_particles(
-            particles, FootprintConfig(), tmp_path / "p.parquet"
-        )
-    assert "met_files" not in fake_add_foot
-
-
 def test_pbl_height_replaces_the_models_foot(fake_add_foot, tmp_path, caplog):
     from stilt.footprint import footprint_particles
 
@@ -651,6 +619,8 @@ def test_a_foot_to_compute_needs_the_met_files_where_the_run_read_them(
 def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
     fake_add_foot, tmp_path, monkeypatch
 ):
+    from types import SimpleNamespace
+
     from runtraj.particles import write_particles
     from runtraj.releases import PointRelease
 
@@ -664,19 +634,25 @@ def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
     path = write_particles(
         tmp_path / "p.parquet", _particles(flux_sensitivity=1e-3), release, {}, [met]
     )
-    particles = _particles(flux_sensitivity=1e-3)  # in memory, without time
+    # The simulation's particles are in memory, without time.
+    particles = _particles(flux_sensitivity=1e-3)
+    sim = SimpleNamespace(
+        particles=particles,
+        particles_path=path,
+        release=release,
+        transport=SimpleNamespace(),
+        variant=None,
+    )
 
     # HYSPLIT's foot: the file's metadata is not read.
     monkeypatch.setattr(
         foot_module, "particles_metadata", lambda p: pytest.fail("read the metadata")
     )
-    assert foot_module.stored_particles(particles, FootprintConfig(), path) is particles
+    assert foot_module._simulation_particles(sim, FootprintConfig()) is particles
     monkeypatch.undo()
     monkeypatch.setattr(foot_module, "add_foot", _record_time(fake_add_foot))
 
-    out = foot_module.stored_particles(
-        particles, FootprintConfig(pbl_height=500.0), path, start=release.time
-    )
+    out = foot_module._simulation_particles(sim, FootprintConfig(pbl_height=500.0))
     assert fake_add_foot["met_files"] == [met]
     assert fake_add_foot["time"] == [
         pd.Timestamp("2023-01-01 11:59"),
@@ -698,10 +674,10 @@ def _record_time(seen: dict):
 
 
 def test_a_variant_without_a_footprint_corrects_with_its_runs_veght():
-    from stilt.footprint.foot import variant_footprint
+    from stilt.footprint.foot import _variant_footprint
 
     plain = make_variant(veght=0.3)
-    assert variant_footprint(plain).footprint_depth == 0.3
+    assert _variant_footprint(plain).footprint_depth == 0.3
     own = make_variant(
         footprint=FootprintConfig(
             grid=Grid(
@@ -710,4 +686,4 @@ def test_a_variant_without_a_footprint_corrects_with_its_runs_veght():
             footprint_depth=0.7,
         )
     )
-    assert variant_footprint(own).footprint_depth == 0.7
+    assert _variant_footprint(own).footprint_depth == 0.7
