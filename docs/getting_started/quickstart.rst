@@ -99,10 +99,8 @@ follows them back in time through the meteorology:
    because its met files start 13 hours before the measurement.
 
 ``numpar``
-   How many particles to release. More particles give a smoother footprint
-   but take longer. 200 is enough to see the shape. For results you will
-   publish we use 1000, STILT-R's default, because a footprint from fewer
-   particles is noisy far from the release.
+   How many particles to release. 200 is enough to see the shape; for
+   results, :ref:`particle-noise` says how many.
 
 ``krand`` and ``seed``
    HYSPLIT draws random numbers for the turbulence that moves each particle.

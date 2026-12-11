@@ -319,8 +319,8 @@ The length of the run
    ``subgrid_bounds``.
 
 The number of particles
-   Few particles give a patchy footprint, so raise ``numpar``. We use 1000
-   for a tower.
+   Few particles give a patchy footprint, so raise ``numpar``
+   (:ref:`particle-noise`).
 
 The near-field correction
    ``hnf_plume`` (on by default) corrects the footprint close to the
