@@ -274,7 +274,7 @@ def test_calc_footprint_records_the_variants_foot_settings(
     _write_particles(sim)
     # The foot computed from the met files is the stage tests'; keep the written one.
     monkeypatch.setattr(
-        "stilt.simulation.simulation_particles", lambda sim, config: sim.particles
+        "stilt.simulation._simulation_particles", lambda sim, config: sim.particles
     )
     foot = sim.calc_footprint()
     assert foot is not None and foot.stilt.config == config

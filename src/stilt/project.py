@@ -23,13 +23,12 @@ import xarray as xr
 import yaml
 from runtraj import project
 from runtraj.config import ProjectConfig
-from runtraj.particles import read_particles
 from runtraj.releases import Release
 from runtraj.variant import Variant
 
 from stilt.footprint import Geometry, Jacobian
 from stilt.footprint.aggregation import _jacobian
-from stilt.footprint.foot import stored_particles, variant_footprint
+from stilt.footprint.foot import _simulation_particles, _variant_footprint
 from stilt.footprint.io import _threads, open_footprints
 from stilt.simulation import Simulation
 from stilt.transport_error import _transport_errors
@@ -664,18 +663,10 @@ class Project(project.Project):
             if r in have and (ks := [k for k, found in ran.items() if r in found])
         }
 
-        footprint = variant_footprint(variant)
+        footprint = _variant_footprint(variant)
 
         def particles(v: Variant, rid: str, k: int | None) -> pd.DataFrame:
-            path = self.output.path("particles", v, rid, k)
-            assert path is not None  # the listing found the file
-            return stored_particles(
-                read_particles(path),
-                footprint,
-                path,
-                z_top=getattr(v.transport, "z_top", None),
-                variant=v,
-            )
+            return _simulation_particles(self.simulation(rid, v.name, k), footprint)
 
         def read(rid: str) -> tuple[pd.DataFrame, list[pd.DataFrame]]:
             return (

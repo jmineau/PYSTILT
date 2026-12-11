@@ -661,3 +661,13 @@ def _write(
     if foot is None:
         return write_empty_footprint(path, release, config, variant.name, stamp)
     return write_footprint(path, foot, config, stamp)
+
+
+__all__ = [
+    "FOOTPRINT_SCHEMA",
+    "UNITS",
+    "open_footprints",
+    "read_footprint",
+    "write_empty_footprint",
+    "write_footprint",
+]
