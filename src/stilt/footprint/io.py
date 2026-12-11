@@ -264,12 +264,20 @@ MAX_THREADS = 8
 
 def _threads(workers: int | None) -> int:
     """
-    Return *workers*, or by default the CPUs this process may use, at most :data:`MAX_THREADS`.
+    Return *workers*; ``None`` or ``-1`` give the CPUs this process may use, at most :data:`MAX_THREADS`.
 
     In a Slurm job or a container that is what the job was given, not the
-    machine's CPUs (``os.cpu_count``).
+    machine's CPUs (``os.cpu_count``). ``-1`` is every CPU as in lair and
+    uataq, with the cap.
+
+    Raises
+    ------
+    ValueError
+        If *workers* is 0 or below -1.
     """
-    if workers is not None:
+    if workers is not None and workers != -1:
+        if workers < 1:
+            raise ValueError(f"workers must be >= 1 or -1, got {workers}.")
         return workers
     try:
         cpus = len(os.sched_getaffinity(0))  # Linux
@@ -326,7 +334,7 @@ def open_footprints(
         settings (one variant's). URLs read from an object store.
     workers : int, optional
         Threads that read the files' metadata. Defaults to the CPUs this
-        process may use, at most 8.
+        process may use, at most 8; ``-1`` is the same.
 
     Returns
     -------
