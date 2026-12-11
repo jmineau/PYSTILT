@@ -192,7 +192,9 @@ the particles, each :term:`stage` in a block that names its ``class``: here
 the footprint, with its grid. ``variants`` lists the runs: a
 :term:`variant` is a met plus any settings that differ from the blocks
 above, and every release runs once under each. The settings are the ones
-above, in these blocks:
+above, in these blocks. If ``hycs_std`` is not on your ``PATH``, name the
+HYSPLIT folder in the ``hysplit`` block too, as ``"directory":
+"/path/to/hysplit"``, the argument of Step 2 (:doc:`installation`):
 
 .. ipython:: python
 
@@ -297,7 +299,9 @@ Open ``my_first_project/config.yaml`` and set the meteorology folder and the
 footprint grid. The blocks are the same as in the Python example above, and
 the lines below are the ones to change. Keep the starter's other ``hysplit``
 lines: they are STILT-R's values (:ref:`the list <stilt-r-hysplit-values>`),
-which a file written without them replaces with HYSPLIT's own defaults.
+which a file written without them replaces with HYSPLIT's own defaults. The
+starter names no HYSPLIT folder: if ``hycs_std`` is not on your ``PATH``,
+add the ``directory`` line shown below to it, so that ``stilt check`` finds it.
 
 .. code-block:: yaml
 
@@ -306,6 +310,7 @@ which a file written without them replaces with HYSPLIT's own defaults.
 
    models:
      hysplit:
+       # directory: /path/to/hysplit   # the HYSPLIT folder, if hycs_std is not on PATH
        n_hours: -12
        numpar: 200
        krand: 2
