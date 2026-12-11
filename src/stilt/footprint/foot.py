@@ -614,6 +614,35 @@ def _model_foot_depth(
     return float(depth)
 
 
+def _check_foot_depth(
+    config: FootprintConfig, model: str, model_settings: Mapping[str, Any]
+) -> float | None:
+    """
+    Return the depth of the model's own ``flux_sensitivity`` when the footprint uses it (``_model_foot_depth``), else ``None``.
+
+    Raises
+    ------
+    ValueError
+        If a ``footprint_depth`` is written for such a footprint and differs
+        from the model's depth: that ``flux_sensitivity`` is not computed again.
+    """
+    depth = _model_foot_depth(config, model_settings)
+    if (
+        depth is not None
+        and "footprint_depth" in config.model_fields_set
+        and config.footprint_depth != depth
+    ):
+        raise ValueError(
+            f"footprint_depth is {config.footprint_depth:g}, and the "
+            f"footprint is made from the {model} model's own flux_sensitivity, "
+            f"which it made with veght {depth:g}. Set veght: "
+            f"{config.footprint_depth:g} in the model's settings for "
+            "that depth, or set pbl_height so that PYSTILT computes "
+            "flux_sensitivity with footprint_depth."
+        )
+    return depth
+
+
 __all__ = [
     "HNF_PLUME_COLUMNS",
     "add_foot",

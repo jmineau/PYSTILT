@@ -21,7 +21,11 @@ from runtraj import simulation
 from stilt.background import Background, background
 from stilt.exceptions import EmptyFootprint
 from stilt.footprint.config import FootprintConfig
-from stilt.footprint.foot import _simulation_particles, _variant_footprint
+from stilt.footprint.foot import (
+    _check_foot_depth,
+    _simulation_particles,
+    _variant_footprint,
+)
 from stilt.footprint.grid import Grid
 from stilt.footprint.gridding import _calc_footprint, _footprint_inputs
 from stilt.footprint.io import read_footprint
@@ -143,7 +147,10 @@ class Simulation(simulation.Simulation):
         footprint records the settings it was made with. When
         ``pbl_height``, ``pbl_height_min`` or ``footprint_depth`` differ from
         the variant's, the particles' ``flux_sensitivity`` is computed again
-        for them (:func:`stilt.footprint.footprint_particles`).
+        for them (:func:`stilt.footprint.footprint_particles`). That holds only
+        where PYSTILT computes it (``pbl_height`` set). The transport model's own
+        ``flux_sensitivity`` is used as it is: its ``footprint_depth`` is the
+        model's ``veght``, and ``pbl_height_min`` has no effect on it.
 
         Parameters
         ----------
@@ -167,6 +174,10 @@ class Simulation(simulation.Simulation):
         pydantic.ValidationError
             If a setting is not a :class:`~stilt.FootprintConfig` field or
             its value is not valid.
+        ValueError
+            If ``footprint_depth`` differs from the ``veght`` the transport
+            model's own ``flux_sensitivity`` was made with. Set ``pbl_height``
+            to have PYSTILT compute it with that depth.
         FileNotFoundError
             If the particles have not been written yet.
 
@@ -186,6 +197,7 @@ class Simulation(simulation.Simulation):
         if settings["grid"] is None:
             raise TypeError(f"{self} has no footprint settings; give a grid.")
         config = FootprintConfig.model_validate(settings)
+        _check_foot_depth(config, self.variant.model, self.variant.transport.settings())
         foot = ("pbl_height", "pbl_height_min", "footprint_depth")
         particles = (
             self._footprint_particles

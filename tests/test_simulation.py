@@ -304,11 +304,22 @@ def test_calc_footprint_computes_the_foot_again_for_other_mixed_layer_settings(
         150.0,
     )
     assert made[1:] == [("met", 150.0, FOOT.footprint_depth)]
-    sim.calc_footprint(footprint_depth=300.0)
-    assert made[2:] == [(None, 0.0, 300.0)]
+    sim.calc_footprint(pbl_height="met", footprint_depth=300.0)
+    assert made[2:] == [("met", 0.0, 300.0)]
 
     with pytest.raises(ValueError, match="smoothing"):
         sim.calc_footprint(smoothing=2.0)
+
+
+def test_calc_footprint_refuses_a_depth_the_models_flux_sensitivity_was_not_made_with(
+    point_release, tmp_path
+):
+    """HYSPLIT's own ``flux_sensitivity`` is not computed again, so another depth is refused, as the stage refuses it (#659)."""
+    sim = _sim(tmp_path, point_release, footprint=FOOT, veght=0.3)
+    _write_particles(sim)
+    assert sim.calc_footprint(footprint_depth=0.3) is not None
+    with pytest.raises(ValueError, match=r"footprint_depth is 300.*veght 0\.3"):
+        sim.calc_footprint(footprint_depth=300.0)
 
 
 def test_calc_footprint_records_the_variants_geometry_unless_given_a_grid(
