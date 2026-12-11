@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from stilt import Grid
-from stilt.footprint.grid import _is_longlat, _same_crs
+from stilt.footprint.grid import _is_longlat, _same_crs, _to_180
 
 _BOX = {"ymin": 40.0, "ymax": 42.0, "xres": 1.0, "yres": 1.0}
 
@@ -292,3 +292,10 @@ def test_same_crs_matches_geographic_spellings_and_refuses_others():
     assert _same_crs("EPSG:32612", "EPSG:32612")
     assert not _same_crs("EPSG:32612", "EPSG:32613")
     assert not _same_crs("EPSG:32612", "+proj=latlong +datum=WGS84")
+
+
+def test_to_180_moves_whole_turns_and_leaves_longitudes_in_range_as_they_are():
+    inside = np.array([-180.0, -179.99999999999997, 0.1 + 0.2, 179.99999999999997])
+    assert _to_180(inside).tobytes() == inside.tobytes()
+    out = _to_180(np.array([180.0, 190.0, -190.0, 540.0, np.nan]))
+    np.testing.assert_allclose(out, [-180.0, -170.0, 170.0, -180.0, np.nan])

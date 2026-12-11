@@ -30,6 +30,7 @@ from runtraj.sampling import calc_pbl_height, sample_met
 from runtraj.transforms import WEIGHT, apply_transforms
 
 from stilt.footprint.config import FootprintConfig
+from stilt.footprint.grid import _to_180
 
 if TYPE_CHECKING:
     from runtraj.simulation import Simulation
@@ -524,12 +525,6 @@ def _particle_bounds(particles: pd.DataFrame) -> Bounds | None:
     if xmin == xmax:
         xmin, xmax = xmin - 0.01, xmax + 0.01
     return Bounds(xmin=xmin, xmax=xmax, ymin=ymin, ymax=ymax)
-
-
-def _to_180(lon: np.ndarray) -> np.ndarray:
-    """Return longitudes in degrees from -180 up to 180, those already there as they are."""
-    inside = (lon >= -180.0) & (lon < 180.0)
-    return np.where(inside, lon, (lon + 180.0) % 360.0 - 180.0)
 
 
 def _mixed_layer(particles: pd.DataFrame, config: FootprintConfig) -> str:

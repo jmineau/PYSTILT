@@ -33,7 +33,14 @@ from runtraj.spatial import haversine_km
 from stilt.exceptions import EmptyFootprint
 from stilt.footprint.config import FootprintConfig
 from stilt.footprint.foot import _near_field, _weighted
-from stilt.footprint.grid import Grid, _east_edge, _grid_cell_starts, _is_longlat
+from stilt.footprint.grid import (
+    Grid,
+    _east_edge,
+    _grid_cell_starts,
+    _is_longlat,
+    _to_180,
+    _wrap_longitudes,
+)
 from stilt.particles import _need_foot
 
 from .io import _footprint_array
@@ -187,11 +194,6 @@ def _interpolation_times(time_sign: int) -> np.ndarray:
         [_r_seq(0, 10, 0.1), _r_seq(10.2, 20, 0.2), _r_seq(20.5, 100, 0.5)]
     )
     return times * time_sign
-
-
-def _wrap_longitudes(lon: Any, *, west: Any = 0.0) -> Any:
-    """Return *lon* shifted by whole turns into ``[west, west + 360)``; both are numbers, arrays, or Series."""
-    return (((lon - west) % 360) + 360) % 360 + west
 
 
 def _onto_padded_axis(lon: pd.Series, *, west: float, east: float) -> pd.Series:
@@ -377,8 +379,7 @@ def _interpolate_longitudes(
     out = np.interp(
         target_time, time, np.unwrap(lon, period=360.0), left=np.nan, right=np.nan
     )
-    off = (out < -180.0) | (out > 180.0)
-    out = np.where(off, _wrap_longitudes(out, west=-180.0), out)
+    out = _to_180(out)
     out[np.searchsorted(target_time, time)] = lon
     return out
 
@@ -452,9 +453,7 @@ def _compute_kernel_bandwidths(
     w = smooth_factor * 0.06 * di * ti / grid_conv
     if not _is_longlat(crs):
         # The mean of unwrapped longitudes can pass 180; only those go back.
-        lon_mean = kernel_df["lon_mean"].to_numpy()
-        outside = (lon_mean < -180.0) | (lon_mean >= 180.0)
-        lon_mean = np.where(outside, _wrap_longitudes(lon_mean, west=-180.0), lon_mean)
+        lon_mean = _to_180(kernel_df["lon_mean"].to_numpy())
         w = w * _grid_units_per_degree_longitude(
             crs, lon=lon_mean, lat=kernel_df["lat_mean"].to_numpy()
         )
