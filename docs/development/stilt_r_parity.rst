@@ -102,9 +102,8 @@ still what STILT-R makes.
 
 The same marker holds the settings test in
 `tests/r_stilt/test_config_parity.py <https://github.com/jmineau/PYSTILT/blob/main/tests/r_stilt/test_config_parity.py>`_.
-PYSTILT's HYSPLIT block has HYSPLIT's own defaults, and a new project's
-config carries STILT-R's values where they differ
-(:doc:`/guides/migration/stilt_r`). The test has STILT-R's ``write_setup()``
+A new project's config carries STILT-R's values where they differ from
+HYSPLIT's own defaults (:ref:`stilt-r-hysplit-values`). The test has STILT-R's ``write_setup()``
 write ``SETUP.CFG`` from the values in its ``run_stilt.r`` and compares it,
 entry by entry, with the one PYSTILT writes from the starter config. It runs
 no HYSPLIT. The fidelity scenarios give their configs the same values.

@@ -247,9 +247,8 @@ the variant name:
 
 This footprint can differ a little from the one in Step 3. The seed is the
 same, but ``Project.init`` wrote STILT-R's HYSPLIT values into the project's
-``config.yaml`` where they differ from HYSPLIT's own defaults, which
-``run_trajectories`` used in Step 2. Open the file to see them;
-:doc:`../guides/migration/stilt_r` lists them.
+``config.yaml`` (:ref:`stilt-r-hysplit-values`), where ``run_trajectories``
+used HYSPLIT's own defaults in Step 2.
 
 What PYSTILT wrote
 ------------------
@@ -298,8 +297,7 @@ Create a project folder with a starter ``config.yaml`` and ``releases.csv``:
 Open ``my_first_project/config.yaml`` and set the meteorology folder and the
 footprint grid. The blocks are the same as in the Python example above, and
 the lines below are the ones to change. Keep the starter's other ``hysplit``
-lines: they are STILT-R's values (:ref:`the list <stilt-r-hysplit-values>`),
-which a file written without them replaces with HYSPLIT's own defaults. The
+lines, which are STILT-R's values (:ref:`stilt-r-hysplit-values`). The
 starter names no HYSPLIT folder: if ``hycs_std`` is not on your ``PATH``,
 add the ``directory`` line shown below to it, so that ``stilt check`` finds it.
 
