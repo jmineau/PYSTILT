@@ -76,6 +76,11 @@ def _column(n_levels=4, per_level=200, spread=1.0, seed=0, level_spacing=500.0):
     )
 
 
+def _level_var(p):
+    """Variance (ddof=0, as the estimator's) of a column's particles at each release height."""
+    return p.groupby("release_height")["flux_sensitivity"].var(ddof=0)
+
+
 # -- transport_error ---------------------------------------------------------------
 
 
@@ -104,7 +109,7 @@ def test_error_is_the_extra_spread_combined_over_levels():
     default = transport_error(main, err, FLUX)
 
     dvar = independent.levels["dvar"].to_numpy()
-    assert dvar == pytest.approx(4.0, rel=0.3)
+    assert dvar == pytest.approx((_level_var(err) - _level_var(main)).to_numpy())
     # independent levels: sum w² dvar ~ 4/4; fully correlated: sum w dvar ~ 4
     assert independent.variance == pytest.approx(np.sum(0.25**2 * dvar))
     assert fully.variance == pytest.approx(np.sum(0.25 * dvar), rel=1e-6)
@@ -253,7 +258,9 @@ def test_point_release_particles_are_one_level():
     assert result.levels.loc[0, "factor"] == pytest.approx(1.0)
     assert result.variance == pytest.approx(result.levels.loc[0, "dvar"])
     assert result.noise == pytest.approx(result.levels.loc[0, "noise"])
-    assert result.sd == pytest.approx(np.sqrt(4.0 - 1.0), rel=0.2)
+    extra = np.var(err["flux_sensitivity"]) - np.var(main["flux_sensitivity"])
+    assert result.variance == pytest.approx(extra)
+    assert result.sd == pytest.approx(np.sqrt(extra))
 
 
 def test_continuous_release_heights_are_binned():
@@ -326,24 +333,26 @@ def test_less_spread_gives_a_negative_variance_and_zero_sd():
 
     result = transport_error(main, err, FLUX)
 
-    assert result.variance == pytest.approx(1.0 - 4.0, rel=0.2)
+    less = np.var(err["flux_sensitivity"]) - np.var(main["flux_sensitivity"])
+    assert less < 0
+    assert result.variance == pytest.approx(less)
     assert result.sd == 0.0
     assert result.levels.loc[0, "dvar"] < 0  # kept with its sign
 
 
 def test_independent_unperturbed_runs_sit_within_the_noise():
-    """Two runs that differ only by seed: |variance| should be O(noise), not O(signal)."""
-    ratios = []
-    for seed in range(12):
+    """Two runs that differ only by seed: variance / noise is a standard normal."""
+    n = 60
+    ratios = np.empty(n)
+    for seed in range(n):
         a = _column(spread=1.0, seed=100 + seed)
         b = _column(spread=1.0, seed=200 + seed)
         r = transport_error(a, b, FLUX)
-        assert r.noise > 0
-        ratios.append(abs(r.variance) / r.noise)
-    # |variance| is O(noise): most draws within 3 sigma, none absurdly outside
-    assert np.median(ratios) < 2.0
-    assert np.mean(np.asarray(ratios) < 3.0) >= 0.75
-    assert max(ratios) < 8.0
+        ratios[seed] = r.variance / r.noise
+    # The mean has a standard error of 1/sqrt(n), the standard deviation of
+    # about 1/sqrt(2n): a noise twice too large or too small fails the second.
+    assert abs(ratios.mean()) < 3 / np.sqrt(n)
+    assert abs(ratios.std(ddof=1) - 1.0) < 3 / np.sqrt(2 * n)
 
 
 def test_noise_is_the_standard_error_from_both_runs():
@@ -382,9 +391,14 @@ def test_background_field_adds_the_endpoint_spread_to_the_error():
     assert still.background == pytest.approx(background(main, field).value)
     assert still.enhancement == pytest.approx(main["flux_sensitivity"].mean() + 1.0)
     assert still.variance == pytest.approx(0.0)
-    # the perturbed endpoints alternate between 0 and 2: +1 variance per level,
-    # combined uncorrelated over four equal levels -> sum(w^2) = 0.25
-    assert moved.variance == pytest.approx(0.25, rel=0.4)
+    # Each particle's enhancement is its foot plus its endpoint's background:
+    # 1 for every unperturbed one, 0 or 2 alternately for the perturbed. Four
+    # equal levels, uncorrelated, count 0.25² each.
+    x_main = main["flux_sensitivity"] + 1.0
+    x_err = err["flux_sensitivity"] + np.where(np.arange(len(err)) % 2 == 0, 0.0, 2.0)
+    by = main["release_height"]
+    dvar = x_err.groupby(by).var(ddof=0) - x_main.groupby(by).var(ddof=0)
+    assert moved.variance == pytest.approx((0.25**2 * dvar).sum())
     assert transport_error(main, err, FLUX).background == 0.0
 
 
