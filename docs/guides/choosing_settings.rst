@@ -188,12 +188,10 @@ depth for HYSPLIT's own, set ``veght`` under ``models: hysplit:``; a
 Set ``pbl_height`` when you want PYSTILT to compute ``flux_sensitivity``
 itself from the met files the run read: to compare two transport models
 with the same mixed layer, so that only their transport differs, or to test
-how much the mixed-layer height matters. ``pbl_height: richardson`` with
-``pbl_height_min: 150`` matches HYSPLIT's defaults; ``met`` takes the met's
-``PBLH``; a number is a fixed height in meters. These are footprint
-settings, so a variant that changes only them shares your particles and
-runs no transport model. :ref:`mixed-layer-height` gives the details, and
-:doc:`../development/validation` how far each choice moves a footprint.
+how much the mixed-layer height matters. :ref:`mixed-layer-height` says what
+each value does. These are footprint settings, so a variant that changes
+only them shares your particles and runs no transport model.
+:doc:`../development/validation` says how far each choice moves a footprint.
 
 What else to set
 ----------------
