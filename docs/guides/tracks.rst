@@ -113,7 +113,7 @@ Add the releases, and keep the table with the project's inputs as
 
 After the run, average the measurements in each group and set them beside
 the modeled enhancement of its release
-(``foot.stilt.enhancement``, :doc:`aggregation`):
+(``foot.stilt.enhancement``, :doc:`enhancement`):
 
 .. code-block:: python
 

@@ -149,7 +149,7 @@ with the seeds ``seed``, ``seed + 1``, and so on:
    spread = totals.std("realization", ddof=1) / totals.mean("realization")
 
 Sum the footprint over the cells that matter to your study instead, or
-multiply it by your flux first (:doc:`aggregation`) to get the spread of
+multiply it by your flux first (:doc:`enhancement`) to get the spread of
 the enhancement. In a paper, report ``numpar`` and this spread for the
 quantity you use (:doc:`../getting_started/citing`).
 
@@ -163,7 +163,7 @@ around all of them.
 
 Make the cells as fine as the finest flux inventory you will multiply the
 footprints by, so that every inventory is as coarse as the footprint or
-coarser (:doc:`aggregation`, "Footprints times a flux"). We use 0.01°
+coarser (:doc:`enhancement`). We use 0.01°
 (about 1 km) for a city and 0.1° for a region.
 
 .. ipython:: python
