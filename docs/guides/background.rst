@@ -25,7 +25,7 @@ vertical dimension after the particle column it should be matched against.
 Use ``pressure`` for pressure levels in hPa or ``zagl`` for height above ground
 in meters. Both are in the particle table by default. You can also add a
 column of your own, such as height above sea level from ``zagl + terrain_height``
-(add ``zsfc`` to ``varsiwant`` to get it).
+(:ref:`terrain-height`).
 
 .. code-block:: python
 

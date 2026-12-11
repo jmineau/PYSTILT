@@ -51,9 +51,8 @@ that matches how your instrument samples the air.
 Every release also needs a ``time`` in UTC. A timezone-aware time is
 converted to UTC. Altitudes are in meters above ground level. Pass
 ``altitude_ref="msl"`` to give them above mean sea level instead.
-Heights above sea level need ``zsfc`` in ``varsiwant`` in ``config.yaml``,
-which the starter config leaves out. Add it before the first run
-(:ref:`terrain-height` says what needs it).
+Heights above sea level need the terrain height, which the starter config
+does not ask HYSPLIT for (:ref:`terrain-height`).
 
 PointRelease
 -------------

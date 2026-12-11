@@ -37,10 +37,9 @@ tutorial:
 
 The grid must hold the soundings' longitudes and latitudes below, or
 ``stilt check`` reports each release outside it. The ``varsiwant`` line is
-the starter ``config.yaml``'s with ``zsfc`` added. The releases in Step 3 are
-heights above sea level, so PYSTILT needs the terrain height to find each
-particle's release height and to weight it by pressure (Step 4). Without
-``zsfc`` the particles are made, and then every footprint fails.
+the starter ``config.yaml``'s with ``zsfc`` added: the releases in Step 3 are
+heights above sea level, so they need the terrain height
+(:ref:`terrain-height`).
 
 A Level 2 file becomes a table with one row per sounding, and PYSTILT works
 on that table. The TROPOMI file in Step 1 is a free download from the
