@@ -236,7 +236,7 @@ where each run's workdir is made. It never changes a result, and projects
 can share one.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    ProjectConfig
@@ -280,7 +280,7 @@ The kinds of area you can name in the ``geometry`` footprint setting.
 :meth:`stilt.Mesh.from_spec` reads one into a :class:`stilt.Mesh`.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    footprint.config.FileGeometrySpec
