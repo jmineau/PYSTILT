@@ -281,8 +281,8 @@ project again later without repeating them:
 ``FileExistsError`` if the folder already has a ``config.yaml``. To change a
 setting later, edit ``config.yaml``.
 
-If you call ``project.run()`` again, nothing happens. PYSTILT sees that the
-outputs already exist and skips them. If you add releases with
+If you call ``project.run()`` again, nothing happens: PYSTILT skips what is
+finished (:ref:`rerun-skips`). If you add releases with
 ``project.add_releases(...)``, only the new ones run.
 
 The same run from the command line
