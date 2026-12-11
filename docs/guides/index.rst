@@ -33,6 +33,8 @@ you are new to PYSTILT, start with :doc:`../getting_started/quickstart`.
 - :doc:`outputs`: load and plot footprints and particles, draw each
   footprint for a web map, and write them for other tools (CF NetCDF, CF
   trajectories, openghg)
+- :doc:`enhancement`: multiply a footprint by a flux, and which flux step and
+  grid cell each footprint hour takes
 - :doc:`aggregation`: sum footprints over counties, hexagons, or sources,
   and many at once into a Jacobian
 - :doc:`transport_error`: the transport uncertainty of a modeled
@@ -104,6 +106,7 @@ steps are in PYSTILT.
    :caption: Results
 
    outputs
+   enhancement
    aggregation
    transport_error
    wind_error_statistics
