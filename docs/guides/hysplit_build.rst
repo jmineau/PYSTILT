@@ -8,35 +8,14 @@ tables, such as a higher-resolution land use.
 A HYSPLIT build
 ---------------
 
-Get HYSPLIT from NOAA's download, a cluster's HYSPLIT module, or by
-compiling NOAA's source. Then point ``directory`` at the folder, laid out
-as HYSPLIT's download is: ``exec/hycs_std``, and the data tables in
-``bdyfiles/``:
-
-.. code-block:: yaml
-
-   models:
-     hysplit:
-       directory: /path/to/hysplit
-
-Each of NOAA's Linux downloads is built for one operating system release.
-Choose yours (a Rocky Linux 8 cluster takes the RHEL 8 build), or the one
-built for all Linux distributions: a download built for a newer system
-stops on an older one with an error that names ``GLIBC``. Unpacked on
-Windows and copied over, ``exec/hycs_std`` loses its permission to run;
-``chmod +x exec/hycs_std`` gives it back.
-
-``directory`` is a HYSPLIT setting, so a variant can set its own and
-compare two builds on the same releases:
+``directory`` is a HYSPLIT setting, so a variant can set its own and compare
+two builds on the same releases:
 
 .. code-block:: yaml
 
    variants:
      hrrr: {}
      hrrr-v532: {directory: /path/to/hysplit-5.3.2}
-
-Without ``directory``, PYSTILT runs the first ``hycs_std`` on ``PATH``, with
-the tables of a ``bdyfiles/`` folder beside the folder it is in.
 
 Two builds can give different particles from the same settings, so a run
 records the SHA-256 of the ``hycs_std`` it ran, and runs of different
