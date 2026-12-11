@@ -63,6 +63,19 @@ stop on it.
        executable; without ``directory``, no ``hycs_std`` on ``PATH``.
      - Get HYSPLIT and set ``directory`` or ``PATH``
        (:doc:`../getting_started/installation`).
+   * - ``release_refused``
+     - The transport model cannot run a release. HYSPLIT cannot run a
+       ``MultiPointRelease`` whose points share a latitude and longitude: it
+       takes them for one vertical line source. The message says why for
+       each release.
+     - Use a ``ColumnRelease`` for a vertical column, or one
+       ``PointRelease`` per height (:doc:`releases`).
+   * - ``setting_refused``
+     - The transport model would ignore or change a setting without a
+       word, such as ``krand`` 10 to 13 before HYSPLIT 5.1.0, or a
+       ``varsiwant`` that asks for ``dswf`` before 5.2.0. One row, with no
+       release, since the setting refuses every release.
+     - Change the setting, or use a newer HYSPLIT.
    * - ``met_directory``
      - A met's ``directory`` does not exist or holds no ARL file.
      - Correct ``directory`` under ``mets:``. A met with ``download`` makes
@@ -73,6 +86,10 @@ stop on it.
        two files.
      - Add the files, or keep each product in its own folder
        (:doc:`meteorology`).
+   * - ``met_count``
+     - A release's run needs more met files than HYSPLIT reads at once
+       (128).
+     - Use files that each hold more hours, or shorten the run.
    * - ``met_domain``
      - With the crop off, a release lies outside the grid of the met files
        its run starts in, where HYSPLIT cannot start particles ("source
