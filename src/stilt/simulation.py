@@ -11,7 +11,6 @@ particle part, and nothing on disk names this class.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import timedelta
 from functools import cached_property
 from typing import TYPE_CHECKING, Any
 
@@ -129,10 +128,7 @@ class Simulation(simulation.Simulation):
         self,
         *,
         grid: Grid | None = None,
-        smooth_factor: float | None = None,
-        tres: str | timedelta | None = None,
-        hnf_plume: bool | None = None,
-        transforms: Sequence[Any] | None = None,
+        **settings: Any,
     ) -> xr.DataArray | None:
         """
         Calculate a footprint from the stored particles, without writing it.
@@ -144,25 +140,20 @@ class Simulation(simulation.Simulation):
         Each setting given replaces the variant's own. Use it to try other settings; the
         workers write the variant's own footprint. A relative file name in
         a transform's settings starts from the project directory. The
-        footprint records the settings it was made with, the variant's
-        ``pbl_height`` and ``pbl_height_min`` included.
+        footprint records the settings it was made with. When
+        ``pbl_height``, ``pbl_height_min`` or ``footprint_depth`` differ from
+        the variant's, the particles' ``flux_sensitivity`` is computed again
+        for them (:func:`stilt.footprint.footprint_particles`).
 
         Parameters
         ----------
         grid : Grid, optional
             Domain and resolution of the footprint. Defaults to the variant's.
-        smooth_factor : float, optional
-            Factor on the width of the smoothing kernel, 0 for none.
-            Defaults to the variant's.
-        tres : str or timedelta, optional
-            Length of each time layer, such as ``"15min"``. Defaults to the
-            variant's.
-        hnf_plume : bool, optional
-            Whether to correct ``flux_sensitivity`` for the thin plume near the release.
-            Defaults to the variant's.
-        transforms : sequence, optional
-            Particle transforms applied before the footprint is calculated,
-            in place of the variant's. ``[]`` applies none.
+        **settings
+            Any other :class:`~stilt.FootprintConfig` field, such as
+            ``smooth_factor``, ``tres``, ``hnf_plume``, ``transforms`` (``[]``
+            applies none), ``pbl_height``, ``pbl_height_min`` or
+            ``footprint_depth``. The default of each is the variant's.
 
         Returns
         -------
@@ -173,6 +164,9 @@ class Simulation(simulation.Simulation):
         ------
         TypeError
             If the variant has no grid and none is given.
+        pydantic.ValidationError
+            If a setting is not a :class:`~stilt.FootprintConfig` field or
+            its value is not valid.
         FileNotFoundError
             If the particles have not been written yet.
 
@@ -184,29 +178,23 @@ class Simulation(simulation.Simulation):
         ...     grid=hexes.to_grid(cells_per_target=4)
         ... )  # doctest: +SKIP
         """
-        settings = dict(self._footprint_config) | {
-            key: value
-            for key, value in {
-                "smooth_factor": smooth_factor,
-                "tres": tres,
-                "hnf_plume": hnf_plume,
-                "transforms": transforms,
-            }.items()
-            if value is not None
-        }
+        own = self._footprint_config
+        settings = dict(own) | settings
         if grid is not None:
             # The variant's geometry names its own grid, not another one.
             settings |= {"grid": grid, "geometry": None, "geometry_hash": None}
         if settings["grid"] is None:
             raise TypeError(f"{self} has no footprint settings; give a grid.")
         config = FootprintConfig.model_validate(settings)
+        foot = ("pbl_height", "pbl_height_min", "footprint_depth")
+        particles = (
+            self._footprint_particles
+            if all(getattr(config, k) == getattr(own, k) for k in foot)
+            else _simulation_particles(self, config)
+        )
         try:
             return _calc_footprint(
-                self._footprint_particles,
-                self.release,
-                config,
-                self.variant.name,
-                self.directory,
+                particles, self.release, config, self.variant.name, self.directory
             )
         except EmptyFootprint:
             return None
