@@ -11,6 +11,8 @@ further. The extra spread of the modeled enhancement across the particles
 is the transport-error variance. An inversion uses it as the transport part
 of each observation's model-data mismatch.
 
+.. _wind-error-variant:
+
 Run with wind errors
 --------------------
 
