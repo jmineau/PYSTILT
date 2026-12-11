@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -498,7 +498,7 @@ EM27/SUN; only the reader changes.</p>
 </section>
 <section id="starting-point">
 <h2>Starting point<a class="headerlink" href="#starting-point" title="Link to this heading">#</a></h2>
-<p>A project made with <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">init</span></code> or <a class="reference internal" href="../reference/_api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a>, with HRRR
+<p>A project made with <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">init</span></code> or <a class="reference internal" href="../reference/api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a>, with HRRR
 meteorology for the overpass day and the day before it, and a footprint grid
 that covers every sounding you will run. Two settings matter for this
 tutorial:</p>
@@ -514,10 +514,9 @@ tutorial:</p>
 </div>
 <p>The grid must hold the soundings’ longitudes and latitudes below, or
 <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">check</span></code> reports each release outside it. The <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> line is
-the starter <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>’s with <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> added. The releases in Step 3 are
-heights above sea level, so PYSTILT needs the terrain height to find each
-particle’s release height and to weight it by pressure (Step 4). Without
-<code class="docutils literal notranslate"><span class="pre">zsfc</span></code> the particles are made, and then every footprint fails.</p>
+the starter <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>’s with <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> added: the releases in Step 3 are
+heights above sea level, so they need the terrain height
+(<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).</p>
 <p>A Level 2 file becomes a table with one row per sounding, and PYSTILT works
 on that table. The TROPOMI file in Step 1 is a free download from the
 <a class="reference external" href="https://dataspace.copernicus.eu">Copernicus Data Space Ecosystem</a>
@@ -526,7 +525,7 @@ needs a free account.</p>
 </section>
 <section id="step-1-read-the-soundings">
 <h2>Step 1: Read the soundings<a class="headerlink" href="#step-1-read-the-soundings" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../reference/_api/stilt.observations.read_tropomi_ch4.html#stilt.observations.read_tropomi_ch4" title="stilt.observations.read_tropomi_ch4"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_tropomi_ch4()</span></code></a> reads an orbit into a table
+<p><a class="reference internal" href="../reference/api/stilt.observations.read_tropomi_ch4.html#stilt.observations.read_tropomi_ch4" title="stilt.observations.read_tropomi_ch4"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_tropomi_ch4()</span></code></a> reads an orbit into a table
 with one row per pixel. Its columns are the same for every reader
 (<a class="reference internal" href="../guides/readers.html"><span class="doc">Reading Retrieval Products</span></a>). Quality flags are a pandas filter:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -548,8 +547,8 @@ with one row per pixel. Its columns are the same for every reader
 <h2>Step 2: Choose the soundings to run<a class="headerlink" href="#step-2-choose-the-soundings-to-run" title="Link to this heading">#</a></h2>
 <p>A swath over a city has more pixels than you need. X-STILT’s sampling keeps
 every pixel near the city and a thinner grid of pixels farther out, for
-the background. <a class="reference internal" href="../reference/_api/stilt.observations.group_by_overpass.html#stilt.observations.group_by_overpass" title="stilt.observations.group_by_overpass"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_by_overpass()</span></code></a> labels each
-overpass, and <a class="reference internal" href="../reference/_api/stilt.observations.select_observations_spatial.html#stilt.observations.select_observations_spatial" title="stilt.observations.select_observations_spatial"><code class="xref py py-func docutils literal notranslate"><span class="pre">select_observations_spatial()</span></code></a>
+the background. <a class="reference internal" href="../reference/api/stilt.observations.group_by_overpass.html#stilt.observations.group_by_overpass" title="stilt.observations.group_by_overpass"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_by_overpass()</span></code></a> labels each
+overpass, and <a class="reference internal" href="../reference/api/stilt.observations.select_observations_spatial.html#stilt.observations.select_observations_spatial" title="stilt.observations.select_observations_spatial"><code class="xref py py-func docutils literal notranslate"><span class="pre">select_observations_spatial()</span></code></a>
 thins each one:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">group_by_overpass</span><span class="p">,</span> <span class="n">select_observations_spatial</span>
 
@@ -571,7 +570,7 @@ thins each one:</p>
 </section>
 <section id="step-3-make-a-release-and-a-kernel-for-each-sounding">
 <h2>Step 3: Make a release and a kernel for each sounding<a class="headerlink" href="#step-3-make-a-release-and-a-kernel-for-each-sounding" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../reference/_api/stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_soundings()</span></code></a> makes one release per
+<p><a class="reference internal" href="../reference/api/stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_soundings()</span></code></a> makes one release per
 row and the table of their averaging kernels. <code class="docutils literal notranslate"><span class="pre">&quot;slant&quot;</span></code> releases the
 particles along the satellite’s line of sight, at the retrieval’s own
 levels up to 3 km above the surface (<a class="reference internal" href="../guides/slant_columns.html"><span class="doc">Slant Columns</span></a>).
@@ -591,7 +590,7 @@ already there as they were.</p>
 <p>Other products need a change to this step:</p>
 <ul class="simple">
 <li><p>OCO-2 files give pressures but no heights. Add <code class="docutils literal notranslate"><span class="pre">altitude_levels</span></code> from
-<a class="reference internal" href="../reference/_api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a> before a slant release.</p></li>
+<a class="reference internal" href="../reference/api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a> before a slant release.</p></li>
 <li><p>A TCCON prior grid starts at sea level, below the station. Drop the
 levels below <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> and put <code class="docutils literal notranslate"><span class="pre">surface_altitude</span></code> first, so
 the path starts at the instrument.</p></li>
@@ -637,7 +636,7 @@ the soundings outside the plume of a forward run
 (<a class="reference internal" href="../guides/plume_background.html#plume-background"><span class="std std-ref">Plume Background</span></a>); a mole-fraction field also works
 (<a class="reference internal" href="../guides/background.html"><span class="doc">Background</span></a>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">plume</span></code> is the outline of the forward run’s particles at the overpass
-(<a class="reference internal" href="../reference/_api/stilt.observations.plume_polygon.html#stilt.observations.plume_polygon" title="stilt.observations.plume_polygon"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_polygon()</span></code></a>, as in that guide).</p>
+(<a class="reference internal" href="../reference/api/stilt.observations.plume_polygon.html#stilt.observations.plume_polygon" title="stilt.observations.plume_polygon"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_polygon()</span></code></a>, as in that guide).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">plume_background</span>
 
@@ -666,7 +665,7 @@ the prior’s share cancels in the difference.</p>
 <h3>Comparing absolute columns<a class="headerlink" href="#comparing-absolute-columns" title="Link to this heading">#</a></h3>
 <p>To compare the retrieved value itself, with a background from a model
 field, add the prior the retrieval carries where it is not sensitive.
-<a class="reference internal" href="../reference/_api/stilt.observations.modeled_column.html#stilt.observations.modeled_column" title="stilt.observations.modeled_column"><code class="xref py py-func docutils literal notranslate"><span class="pre">modeled_column()</span></code></a> does that:</p>
+<a class="reference internal" href="../reference/api/stilt.observations.modeled_column.html#stilt.observations.modeled_column" title="stilt.observations.modeled_column"><code class="xref py py-func docutils literal notranslate"><span class="pre">modeled_column()</span></code></a> does that:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">modeled_column</span>
 

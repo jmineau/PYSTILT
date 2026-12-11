@@ -52,9 +52,8 @@ one row per simulation with a ``state`` column. Both read and write the
 same project folder, so you can mix them: run with ``stilt run`` and
 analyze in a notebook with ``stilt.Project("./my_project")``.
 
-A finished simulation is skipped, so running again only runs what is left.
-``--no-skip`` (``project.run(skip_existing=False)``) runs every simulation
-again.
+A finished simulation is skipped, so running again only runs what is left
+(:ref:`rerun-skips`, which says how to run everything again).
 
 Use several CPU cores
 ---------------------

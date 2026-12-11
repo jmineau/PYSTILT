@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -540,7 +540,7 @@
 
 
 <div class="viewcode-block" id="Bounds">
-<a class="viewcode-back" href="../../reference/_api/stilt.Bounds.html#stilt.Bounds">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Bounds.html#stilt.Bounds">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Bounds</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Longitude/latitude bounding box, in degrees.</span>
@@ -586,7 +586,7 @@
         <span class="k">return</span> <span class="p">{</span><span class="s2">"xmin"</span><span class="p">:</span> <span class="n">west</span><span class="p">,</span> <span class="s2">"xmax"</span><span class="p">:</span> <span class="n">east</span><span class="p">,</span> <span class="s2">"ymin"</span><span class="p">:</span> <span class="n">south</span><span class="p">,</span> <span class="s2">"ymax"</span><span class="p">:</span> <span class="n">north</span><span class="p">}</span>
 
 <div class="viewcode-block" id="Bounds.from_bbox">
-<a class="viewcode-back" href="../../reference/_api/stilt.Bounds.from_bbox.html#stilt.Bounds.from_bbox">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Bounds.from_bbox.html#stilt.Bounds.from_bbox">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_bbox</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">bbox</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -640,7 +640,7 @@
         <span class="k">return</span> <span class="bp">self</span>
 
 <div class="viewcode-block" id="Bounds.contains">
-<a class="viewcode-back" href="../../reference/_api/stilt.Bounds.contains.html#stilt.Bounds.contains">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Bounds.contains.html#stilt.Bounds.contains">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">contains</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">longitude</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">latitude</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return whether each point is in the box, counting longitudes modulo 360.</span>

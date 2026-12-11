@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,13 +59,13 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Trajectory-Style Analyses" href="trajectory_analyses.html" />
+    <link rel="next" title="Results In Other Tools" href="other_tools.html" />
     <link rel="prev" title="Wind-Error Statistics" href="wind_error_statistics.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -527,7 +529,7 @@ background from observations for an inversion, you need both.</p>
 <p>Each back-trajectory ends where its air came from. Sample a mole-fraction
 field at every particle’s endpoint, average over the particles, and you
 have the background the release saw. <code class="docutils literal notranslate"><span class="pre">sim.background(field)</span></code> does this
-with any field you give it (<a class="reference internal" href="../reference/_api/stilt.background.html#stilt.background" title="stilt.background"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.background()</span></code></a> without a
+with any field you give it (<a class="reference internal" href="../reference/api/stilt.background.html#stilt.background" title="stilt.background"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.background()</span></code></a> without a
 project). X-STILT does the same with
 CarbonTracker in <code class="docutils literal notranslate"><span class="pre">endpts.trajfoot</span></code>. For a satellite swath you can also
 take the background from the soundings that a city’s plume did not reach
@@ -540,7 +542,7 @@ vertical dimension after the particle column it should be matched against.
 Use <code class="docutils literal notranslate"><span class="pre">pressure</span></code> for pressure levels in hPa or <code class="docutils literal notranslate"><span class="pre">zagl</span></code> for height above ground
 in meters. Both are in the particle table by default. You can also add a
 column of your own, such as height above sea level from <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">terrain_height</span></code>
-(add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> to get it).</p>
+(<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="n">cams</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"cams_ch4_2023-07.nc"</span><span class="p">)[</span><span class="s2">"ch4"</span><span class="p">]</span>     <span class="c1"># (time, level, lat, lon), ppb</span>
@@ -715,11 +717,11 @@ every endpoint.</p></li>
       </div>
     </a>
     <a class="right-next"
-       href="trajectory_analyses.html"
+       href="other_tools.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Trajectory-Style Analyses</p>
+        <p class="prev-next-title">Results In Other Tools</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

@@ -63,6 +63,19 @@ stop on it.
        executable; without ``directory``, no ``hycs_std`` on ``PATH``.
      - Get HYSPLIT and set ``directory`` or ``PATH``
        (:doc:`../getting_started/installation`).
+   * - ``release_refused``
+     - The transport model cannot run a release. HYSPLIT cannot run a
+       ``MultiPointRelease`` whose points share a latitude and longitude: it
+       takes them for one vertical line source. The message says why for
+       each release.
+     - Use a ``ColumnRelease`` for a vertical column, or one
+       ``PointRelease`` per height (:doc:`releases`).
+   * - ``setting_refused``
+     - The transport model would ignore or change a setting without a
+       word, such as ``krand`` 10 to 13 before HYSPLIT 5.1.0, or a
+       ``varsiwant`` that asks for ``dswf`` before 5.2.0. One row, with no
+       release, since the setting refuses every release.
+     - Change the setting, or use a newer HYSPLIT.
    * - ``met_directory``
      - A met's ``directory`` does not exist or holds no ARL file.
      - Correct ``directory`` under ``mets:``. A met with ``download`` makes
@@ -73,6 +86,10 @@ stop on it.
        two files.
      - Add the files, or keep each product in its own folder
        (:doc:`meteorology`).
+   * - ``met_count``
+     - A release's run needs more met files than HYSPLIT reads at once
+       (128).
+     - Use files that each hold more hours, or shorten the run.
    * - ``met_domain``
      - With the crop off, a release lies outside the grid of the met files
        its run starts in, where HYSPLIT cannot start particles ("source
@@ -113,8 +130,7 @@ stop on it.
        pressure weighting (one row, from the footprint), or for the release
        heights of a multipoint release (one row, from runtraj). Each row
        says why.
-     - Add ``zsfc`` to ``varsiwant`` before the runs. It is a run setting,
-       so adding it later makes the particles again in a new folder.
+     - Add ``zsfc`` to ``varsiwant`` before the runs (:ref:`terrain-height`).
 
 A transform of your own can add rows of its own (:doc:`transforms`,
 "Writing your own transform"). ``stilt check`` reads the headers of the met
@@ -237,6 +253,8 @@ HYSPLIT ran in, is kept under ``scratch/`` in the output directory, and
 ``SETUP.CFG`` and ``MESSAGE``, enough to rerun ``hycs_std`` by hand. Set
 ``keep_workdir: true`` under ``execution:`` to keep every run's workdir.
 
+.. _empty-footprints:
+
 Empty footprints
 ----------------
 
@@ -301,8 +319,8 @@ The length of the run
    ``subgrid_bounds``.
 
 The number of particles
-   Few particles give a patchy footprint, so raise ``numpar``. We use 1000
-   for a tower.
+   Few particles give a patchy footprint, so raise ``numpar``
+   (:ref:`particle-noise`).
 
 The near-field correction
    ``hnf_plume`` (on by default) corrects the footprint close to the

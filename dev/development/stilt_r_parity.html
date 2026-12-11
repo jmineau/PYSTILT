@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -593,9 +593,8 @@ cell with STILT-R’s footprint of them (<code class="docutils literal notransla
 still what STILT-R makes.</p>
 <p>The same marker holds the settings test in
 <a class="reference external" href="https://github.com/jmineau/PYSTILT/blob/main/tests/r_stilt/test_config_parity.py">tests/r_stilt/test_config_parity.py</a>.
-PYSTILT’s HYSPLIT block has HYSPLIT’s own defaults, and a new project’s
-config carries STILT-R’s values where they differ
-(<a class="reference internal" href="../guides/migration/stilt_r.html"><span class="doc">Coming From STILT-R</span></a>). The test has STILT-R’s <code class="docutils literal notranslate"><span class="pre">write_setup()</span></code>
+A new project’s config carries STILT-R’s values where they differ from
+HYSPLIT’s own defaults (<a class="reference internal" href="../guides/migration/stilt_r.html#stilt-r-hysplit-values"><span class="std std-ref">STILT-R’s HYSPLIT values</span></a>). The test has STILT-R’s <code class="docutils literal notranslate"><span class="pre">write_setup()</span></code>
 write <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> from the values in its <code class="docutils literal notranslate"><span class="pre">run_stilt.r</span></code> and compares it,
 entry by entry, with the one PYSTILT writes from the starter config. It runs
 no HYSPLIT. The fidelity scenarios give their configs the same values.</p>

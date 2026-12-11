@@ -11,6 +11,8 @@ further. The extra spread of the modeled enhancement across the particles
 is the transport-error variance. An inversion uses it as the transport part
 of each observation's model-data mismatch.
 
+.. _wind-error-variant:
+
 Run with wind errors
 --------------------
 
@@ -127,8 +129,7 @@ footprint times the flux, summed over the grid. ``flux`` is an
 :class:`xarray.DataArray` on ``lat`` and ``lon``, with an optional ``time``
 dimension. Footprint cells outside the flux field add nothing. Which flux
 step each footprint hour takes, and what to do with a flux on finer cells
-or shorter steps than the footprint's, is in :doc:`aggregation` ("Footprints
-times a flux").
+or shorter steps than the footprint's, is in :doc:`enhancement`.
 
 .. code-block:: python
 

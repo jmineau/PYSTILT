@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -502,7 +502,7 @@
 
 
 <div class="viewcode-block" id="MapConfig">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.MapConfig.html#stilt.footprint.MapConfig">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.MapConfig.html#stilt.footprint.MapConfig">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MapConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Map settings: the color scale every footprint image is drawn on.</span>
@@ -541,7 +541,7 @@
 
 
 <div class="viewcode-block" id="MapStage">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.MapStage.html#stilt.footprint.MapStage">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.MapStage.html#stilt.footprint.MapStage">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">MapStage</span><span class="p">(</span><span class="n">Stage</span><span class="p">[</span><span class="n">MapConfig</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The stage that draws each simulation's footprint as an image for a web map.</span>
@@ -578,7 +578,7 @@
     <span class="n">reads</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"footprint"</span><span class="p">,)</span>
 
 <div class="viewcode-block" id="MapStage.resolve">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.MapStage.resolve.html#stilt.footprint.MapStage.resolve">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.MapStage.resolve.html#stilt.footprint.MapStage.resolve">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">config</span><span class="p">:</span> <span class="n">MapConfig</span><span class="p">,</span>
@@ -605,7 +605,7 @@
 
 
 <div class="viewcode-block" id="MapStage.run">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.MapStage.run.html#stilt.footprint.MapStage.run">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.MapStage.run.html#stilt.footprint.MapStage.run">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">MapConfig</span><span class="p">,</span> <span class="n">sim</span><span class="p">:</span> <span class="n">Simulation</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">UPath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Draw a simulation's footprint and write its JSON file at *path*.</span>

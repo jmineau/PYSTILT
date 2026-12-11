@@ -99,7 +99,7 @@ ground mixes less and lingers over the city longer.
 An inventory with a ``time`` dimension works the same way, each footprint
 hour taking the flux step it falls in. How the steps are read, and what to
 do when the inventory's grid differs from the footprint's, is in
-:doc:`../guides/aggregation` ("Footprints times a flux").
+:doc:`../guides/enhancement`.
 
 A few point sources
 -------------------

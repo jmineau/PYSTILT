@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -544,9 +546,10 @@ to do when a footprint looks wrong</p></li>
 </ul>
 <p><strong>Results</strong></p>
 <ul class="simple">
-<li><p><a class="reference internal" href="outputs.html"><span class="doc">Footprints And Particles</span></a>: load and plot footprints and particles, draw each
-footprint for a web map, and write them for other tools (CF NetCDF, CF
-trajectories, openghg)</p></li>
+<li><p><a class="reference internal" href="outputs.html"><span class="doc">Footprints And Particles</span></a>: load and plot footprints and particles, and read the
+output files without PYSTILT</p></li>
+<li><p><a class="reference internal" href="enhancement.html"><span class="doc">Enhancement</span></a>: multiply a footprint by a flux, and which flux step and
+grid cell each footprint hour takes</p></li>
 <li><p><a class="reference internal" href="aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>: sum footprints over counties, hexagons, or sources,
 and many at once into a Jacobian</p></li>
 <li><p><a class="reference internal" href="transport_error.html"><span class="doc">Transport Error</span></a>: the transport uncertainty of a modeled
@@ -555,6 +558,8 @@ enhancement</p></li>
 transport-error run needs, for your meteorology and region</p></li>
 <li><p><a class="reference internal" href="background.html"><span class="doc">Background</span></a>: the mole fraction at the trajectory endpoints, as a
 background for the release</p></li>
+<li><p><a class="reference internal" href="other_tools.html"><span class="doc">Results In Other Tools</span></a>: draw each footprint for a web map, and write results
+for other tools (CF NetCDF, CF trajectories, openghg)</p></li>
 <li><p><a class="reference internal" href="trajectory_analyses.html"><span class="doc">Trajectory-Style Analyses</span></a>: residence time, PSCF, CWT, mean paths, and
 the transit time from a source, from particles and footprints</p></li>
 </ul>

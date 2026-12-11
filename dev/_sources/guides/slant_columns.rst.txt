@@ -91,11 +91,8 @@ hour, so build one release per averaging window, not one per day:
 Twenty points over 3 km is a typical spacing. HYSPLIT splits ``numpar``
 among the points, so raise ``numpar`` when you add points.
 
-Also add ``zsfc`` to ``varsiwant`` in ``config.yaml``: the points are
-given above sea level, and the release heights, the weighting and the
-near-field correction then need the terrain height (:ref:`terrain-height`).
-``stilt check`` lists a missing ``terrain_height`` before the run
-(:doc:`checking`).
+The points are given above sea level, so the release heights, the weighting
+and the near-field correction need the terrain height (:ref:`terrain-height`).
 
 Before running, check the geometry. Plot ``release.longitudes`` and
 ``release.latitudes`` against ``release.altitudes`` for a morning window
@@ -120,8 +117,8 @@ it no inputs. Each point of the slant stands for its share of the air
 mass, split evenly among the particles released there. The weights add up
 to the fraction of the atmosphere's mass that the release covers. The air
 above the release top is part of the background. For an MSL release the
-transform needs ``zsfc`` in ``varsiwant``, as the release-height matching
-does.
+transform needs the terrain height (:ref:`terrain-height`), as the
+release-height matching does.
 
 Each window needs its own averaging kernel, because an EM27/SUN kernel
 changes with the solar zenith angle. A ``.oof`` file does not have the

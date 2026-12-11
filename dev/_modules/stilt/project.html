@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -672,7 +672,7 @@
 
 
 <div class="viewcode-block" id="Project">
-<a class="viewcode-back" href="../../reference/_api/stilt.Project.html#stilt.Project">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Project.html#stilt.Project">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Project</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">Project</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A STILT project: releases, settings, the simulations they define, and their footprints.</span>
@@ -754,7 +754,7 @@
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="Project.simulation">
-<a class="viewcode-back" href="../../reference/_api/stilt.Project.simulation.html#stilt.Project.simulation">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Project.simulation.html#stilt.Project.simulation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulation</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">release_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">variant</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">realization</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Simulation</span><span class="p">:</span>
@@ -795,7 +795,7 @@
 
 
 <div class="viewcode-block" id="Project.init">
-<a class="viewcode-back" href="../../reference/_api/stilt.Project.init.html#stilt.Project.init">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Project.init.html#stilt.Project.init">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
@@ -869,7 +869,7 @@
 
 
 <div class="viewcode-block" id="Project.footprints">
-<a class="viewcode-back" href="../../reference/_api/stilt.Project.footprints.html#stilt.Project.footprints">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Project.footprints.html#stilt.Project.footprints">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">footprints</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sel</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Open the footprints of the selected simulations as one dataset.</span>
@@ -943,7 +943,7 @@
 
 
 <div class="viewcode-block" id="Project.jacobian">
-<a class="viewcode-back" href="../../reference/_api/stilt.Project.jacobian.html#stilt.Project.jacobian">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Project.jacobian.html#stilt.Project.jacobian">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">sel</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -1028,7 +1028,7 @@
 
 
 <div class="viewcode-block" id="Project.transport_error">
-<a class="viewcode-back" href="../../reference/_api/stilt.Project.transport_error.html#stilt.Project.transport_error">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.Project.transport_error.html#stilt.Project.transport_error">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">transport_error</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">sel</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>

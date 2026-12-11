@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -514,7 +514,7 @@
 
 
 <div class="viewcode-block" id="FileGeometrySpec">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.config.FileGeometrySpec.html#stilt.FileGeometrySpec">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.config.FileGeometrySpec.html#stilt.FileGeometrySpec">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FileGeometrySpec</span><span class="p">(</span><span class="n">_GeometrySpec</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Polygons read from a vector file such as a shapefile or GeoPackage."""</span>
 
@@ -534,7 +534,7 @@
 
 
 <div class="viewcode-block" id="H3GeometrySpec">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.config.H3GeometrySpec.html#stilt.H3GeometrySpec">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.config.H3GeometrySpec.html#stilt.H3GeometrySpec">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">H3GeometrySpec</span><span class="p">(</span><span class="n">_GeometrySpec</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""H3 hexagons of one resolution covering a longitude/latitude box."""</span>
 
@@ -545,7 +545,7 @@
 
 
 <div class="viewcode-block" id="WindowsGeometrySpec">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.config.WindowsGeometrySpec.html#stilt.WindowsGeometrySpec">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.config.WindowsGeometrySpec.html#stilt.WindowsGeometrySpec">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">WindowsGeometrySpec</span><span class="p">(</span><span class="n">_GeometrySpec</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Rectangular windows centered on points, such as known point sources."""</span>
 
@@ -600,7 +600,7 @@
 
 
 <div class="viewcode-block" id="FootprintConfig">
-<a class="viewcode-back" href="../../../reference/_api/stilt.FootprintConfig.html#stilt.FootprintConfig">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.FootprintConfig.html#stilt.FootprintConfig">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FootprintConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Footprint settings: the grid, smoothing, the near-field correction, ``flux_sensitivity``, and particle transforms.</span>
@@ -727,7 +727,7 @@
     <span class="p">)</span>
 
 <div class="viewcode-block" id="FootprintConfig.override">
-<a class="viewcode-back" href="../../../reference/_api/stilt.FootprintConfig.override.html#stilt.FootprintConfig.override">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.FootprintConfig.override.html#stilt.FootprintConfig.override">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">override</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">block</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">own</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -847,7 +847,7 @@
 
 
 <div class="viewcode-block" id="footprint_settings">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.config.footprint_settings.html#stilt.footprint_settings">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.config.footprint_settings.html#stilt.footprint_settings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">footprint_settings</span><span class="p">(</span><span class="n">footprint</span><span class="p">:</span> <span class="n">FootprintConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return the settings that identify a footprint, besides its particles, in canonical form.</span>
@@ -865,7 +865,7 @@
 
 
 <div class="viewcode-block" id="read_footprint_settings">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.config.read_footprint_settings.html#stilt.read_footprint_settings">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.config.read_footprint_settings.html#stilt.read_footprint_settings">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_footprint_settings</span><span class="p">(</span>
     <span class="n">stored</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"footprint settings"</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FootprintConfig</span><span class="p">:</span>

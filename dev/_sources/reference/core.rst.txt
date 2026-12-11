@@ -24,7 +24,7 @@ stores the results.
    foot = stilt.calc_footprint(particles, release, grid)
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    run_trajectories
@@ -43,7 +43,7 @@ the HYSPLIT values STILT-R runs with (:data:`project.STILT_R_HYSPLIT`), or
 the commented starter ``config.yaml`` (:data:`project.STARTER_CONFIG`).
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    Project
@@ -54,7 +54,7 @@ Release objects
 ----------------
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    Release
@@ -77,7 +77,7 @@ transport error to runtraj's :class:`runtraj.Simulation`, which the workers
 and the stages are given.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    Simulation
@@ -94,7 +94,7 @@ read back through the current config classes, so a setting added since, with
 a default, still matches.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    footprint.config.footprint_settings
@@ -111,7 +111,7 @@ DataArray. PYSTILT's methods on them are under ``.stilt``:
 write particle and footprint files without a project.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    read_particles
@@ -132,7 +132,7 @@ particles over its footprint (:doc:`/guides/outputs`). They need the
 ``visualization`` extra.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    visualization.FootprintPlotAccessor
@@ -146,7 +146,7 @@ grid or areas, one row per release, and returns a
 :class:`~stilt.footprint.Jacobian` (:doc:`/guides/aggregation`).
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    footprint.Jacobian
@@ -160,7 +160,7 @@ it into an output directory, where a ``stilt-r`` variant reads it
 (:doc:`/guides/migration/stilt_r`).
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    migration.read_stilt_r
@@ -172,12 +172,13 @@ transport model that runs nothing: its variants read the runs
 STILT-R's files record.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    migration.StiltRModel
    migration.StiltRConfig
    migration.StiltRMetConfig
+   migration.STILT_R_MODEL
 
 What the particles give beyond the footprint
 --------------------------------------------
@@ -191,7 +192,7 @@ Both weight the particles the way the footprint does, as
 ``sim.enhancement(flux)`` does for the enhancement of each particle.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    background
@@ -215,8 +216,6 @@ pandas, then pass the selection to the project's :meth:`~Project.status`,
    tower = sims[(sims.variant == "hrrr") & (sims.site == "tower_a")]
    feet = project.footprints(tower)
 
-.. currentmodule:: stilt
-
 Spatial geometries
 ------------------
 
@@ -225,7 +224,7 @@ polygons, hexagons, windows around point sources, or groups of grid cells.
 A :class:`Grid` works as well. It is documented under :doc:`configuration`.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    Mesh
@@ -237,7 +236,7 @@ footprint cell falls in each target cell. These overlap weights are cached,
 so each geometry's weights are computed once per footprint grid.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    footprint.overlap_weights
@@ -271,7 +270,7 @@ reaches the grid, and a run writes a footprint file with no rows, marked
 empty (:doc:`layout`). It is exported as ``stilt.EmptyFootprint``.
 
 .. autosummary::
-   :toctree: _api
+   :toctree: api
    :nosignatures:
 
    RuntrajError

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -566,8 +568,14 @@ continents.</p></td>
 <tr class="row-odd"><td><p>ERA5</p></td>
 <td><p>0.25 degree, hourly</p></td>
 <td><p>The globe, 1940 on</p></td>
-<td><p>Long, consistent records. You convert it to ARL yourself
+<td><p>Long, consistent records. You convert it to ARL with arlmet
 (<a class="reference internal" href="#era5">ERA5</a> below).</p></td>
+</tr>
+<tr class="row-even"><td><p>Your own model output (WRF, ICON, and others)</p></td>
+<td><p>Yours</p></td>
+<td><p>Yours</p></td>
+<td><p>A domain or a period no archive covers. Convert it to ARL with
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">arlmet.converters</span></code> (<a class="reference external" href="https://jmineau.github.io/arl-met/stable/converting.html" title="(in arl-met v0.1.0b16)"><span>Converting Other Models’ Output</span></a>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -632,10 +640,10 @@ the region, which is the kind of detail a coarser product would lose:</p>
 <span class="gp">In [12]: </span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
 
 <span class="gp">In [13]: </span><span class="n">pblh</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"lon"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"lat"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cbar_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"mixed-layer height (m)"</span><span class="p">})</span>
-<span class="gh">Out[13]: </span><span class="go">&lt;matplotlib.collections.QuadMesh at 0x70db30f60cd0&gt;</span>
+<span class="gh">Out[13]: </span><span class="go">&lt;matplotlib.collections.QuadMesh at 0x7385118c8a50&gt;</span>
 
 <span class="gp">In [14]: </span><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">-</span><span class="mf">111.848</span><span class="p">,</span> <span class="mf">40.766</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"*"</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">markeredgecolor</span><span class="o">=</span><span class="s2">"black"</span><span class="p">)</span>
-<span class="gh">Out[14]: </span><span class="go">[&lt;matplotlib.lines.Line2D at 0x70db38161550&gt;]</span>
+<span class="gh">Out[14]: </span><span class="go">[&lt;matplotlib.lines.Line2D at 0x738517156e40&gt;]</span>
 
 <span class="gp">In [15]: </span><span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"HRRR, 14 January 2021, 19:00 UTC"</span><span class="p">);</span>
 </pre></div>
@@ -776,9 +784,24 @@ for runs that stay in the lower atmosphere.</p>
 </section>
 <section id="era5">
 <h2>ERA5<a class="headerlink" href="#era5" title="Link to this heading">#</a></h2>
-<p>ERA5, ECMWF’s reanalysis, is not published in ARL format, and PYSTILT does
-not convert it, so convert it to ARL first. Then it is a met like any other.
-We recommend two settings that differ from the defaults:</p>
+<p>ERA5, ECMWF’s reanalysis, is not published in ARL format, so convert it
+first with <a class="reference external" href="https://jmineau.github.io/arl-met/stable/_autosummary/arlmet.converters.from_era5.html#arlmet.converters.from_era5" title="(in arl-met v0.1.0b16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.converters.from_era5()</span></code></a>. It takes the pressure-level
+or model-level fields and the single-level fields of a Copernicus Climate
+Data Store download, and <a class="reference external" href="https://jmineau.github.io/arl-met/stable/_autosummary/arlmet.write_dataset.html#arlmet.write_dataset" title="(in arl-met v0.1.0b16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">arlmet.write_dataset()</span></code></a> writes the ARL file:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">arlmet</span>
+
+<span class="n">levels</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"era5_pressure_levels.nc"</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="p">{})</span>
+<span class="c1"># a CDS netCDF download of the single levels is two files: xr.merge them</span>
+<span class="n">single</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataset</span><span class="p">(</span><span class="s2">"era5_single_levels.nc"</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="p">{})</span>
+<span class="n">ds</span> <span class="o">=</span> <span class="n">arlmet</span><span class="o">.</span><span class="n">converters</span><span class="o">.</span><span class="n">from_era5</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="n">single</span><span class="p">)</span>
+<span class="n">arlmet</span><span class="o">.</span><span class="n">write_dataset</span><span class="p">(</span><span class="n">ds</span><span class="p">,</span> <span class="s2">"/data/met/era5/era5_20210114.arl"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="https://jmineau.github.io/arl-met/stable/converting.html" title="(in arl-met v0.1.0b16)"><span>Converting Other Models’ Output</span></a> lists the converters for other model output
+(<code class="docutils literal notranslate"><span class="pre">from_wrf</span></code>, <code class="docutils literal notranslate"><span class="pre">from_icon</span></code>, <code class="docutils literal notranslate"><span class="pre">from_gfs</span></code>, <code class="docutils literal notranslate"><span class="pre">from_flex_extract</span></code>) and says
+what each needs. The converted files are a met like any other. We recommend
+two settings that differ from the defaults:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">mets</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">era5</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/met/era5</span>
 

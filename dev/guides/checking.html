@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -572,6 +574,21 @@ executable; without <code class="docutils literal notranslate"><span class="pre"
 <td><p>Get HYSPLIT and set <code class="docutils literal notranslate"><span class="pre">directory</span></code> or <code class="docutils literal notranslate"><span class="pre">PATH</span></code>
 (<a class="reference internal" href="../getting_started/installation.html"><span class="doc">Installation</span></a>).</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">release_refused</span></code></p></td>
+<td><p>The transport model cannot run a release. HYSPLIT cannot run a
+<code class="docutils literal notranslate"><span class="pre">MultiPointRelease</span></code> whose points share a latitude and longitude: it
+takes them for one vertical line source. The message says why for
+each release.</p></td>
+<td><p>Use a <code class="docutils literal notranslate"><span class="pre">ColumnRelease</span></code> for a vertical column, or one
+<code class="docutils literal notranslate"><span class="pre">PointRelease</span></code> per height (<a class="reference internal" href="releases.html"><span class="doc">Releases (receptors)</span></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">setting_refused</span></code></p></td>
+<td><p>The transport model would ignore or change a setting without a
+word, such as <code class="docutils literal notranslate"><span class="pre">krand</span></code> 10 to 13 before HYSPLIT 5.1.0, or a
+<code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> that asks for <code class="docutils literal notranslate"><span class="pre">dswf</span></code> before 5.2.0. One row, with no
+release, since the setting refuses every release.</p></td>
+<td><p>Change the setting, or use a newer HYSPLIT.</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_directory</span></code></p></td>
 <td><p>A met’s <code class="docutils literal notranslate"><span class="pre">directory</span></code> does not exist or holds no ARL file.</p></td>
 <td><p>Correct <code class="docutils literal notranslate"><span class="pre">directory</span></code> under <code class="docutils literal notranslate"><span class="pre">mets:</span></code>. A met with <code class="docutils literal notranslate"><span class="pre">download</span></code> makes
@@ -584,55 +601,59 @@ two files.</p></td>
 <td><p>Add the files, or keep each product in its own folder
 (<a class="reference internal" href="meteorology.html"><span class="doc">Meteorology</span></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_domain</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_count</span></code></p></td>
+<td><p>A release’s run needs more met files than HYSPLIT reads at once
+(128).</p></td>
+<td><p>Use files that each hold more hours, or shorten the run.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">met_domain</span></code></p></td>
 <td><p>With the crop off, a release lies outside the grid of the met files
 its run starts in, where HYSPLIT cannot start particles (“source
 point off grid”). The grid is read from a file’s header.</p></td>
 <td><p>Use met files whose domain holds the release, or move the release.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">met_crop</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_crop</span></code></p></td>
 <td><p>With <code class="docutils literal notranslate"><span class="pre">subgrid_enable</span></code> on, a release lies outside
 <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code>, where HYSPLIT cannot start particles.</p></td>
 <td><p>Widen <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code> to hold the whole run, not only the
 footprint grid.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_periods</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">met_periods</span></code></p></td>
 <td><p>A file the releases need holds one time period, which HYSPLIT
 cannot read.</p></td>
 <td><p>Use files that each hold at least two time periods.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">met_cut</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_cut</span></code></p></td>
 <td><p>A file the releases need ends partway through a time step, so it
 is damaged.</p></td>
 <td><p>Download or crop the file again.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grid</span></code></p></td>
 <td><p>A release lies outside the variant’s footprint grid, so only
 particles that travel into the grid add to its footprint.</p></td>
 <td><p>Widen the grid. A release meant to lie outside it, such as one far
 downwind, is still listed.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_table</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_missing</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_unused</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kernel_table</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_missing</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel_unused</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> table is missing, lacks a column, has no
 kernel for a release, or has one for an id that is no release.</p></td>
 <td><p>Make the table with <code class="docutils literal notranslate"><span class="pre">project.add_table(&quot;kernels&quot;,</span> <span class="pre">table)</span></code>
-(<a class="reference internal" href="../reference/_api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>). Ids that differ
+(<a class="reference internal" href="../reference/api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a>). Ids that differ
 from the releases’ in a digit were made from other coordinates.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oxidant_file</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oxidant_file</span></code></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">oxidation</span></code> transform’s <code class="docutils literal notranslate"><span class="pre">oxidant</span></code> file does not exist, cannot
 be read, or lacks the variable it names.</p></td>
 <td><p>Correct the path (relative to the project folder) or <code class="docutils literal notranslate"><span class="pre">variable</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">terrain_height</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">terrain_height</span></code></p></td>
 <td><p>The transport model is not asked for <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> (HYSPLIT’s
 <code class="docutils literal notranslate"><span class="pre">zsfc</span></code>), and a release given above sea level
 (<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>) needs it for the near-field correction or
 pressure weighting (one row, from the footprint), or for the release
 heights of a multipoint release (one row, from runtraj). Each row
 says why.</p></td>
-<td><p>Add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> before the runs. It is a run setting,
-so adding it later makes the particles again in a new folder.</p></td>
+<td><p>Add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> before the runs (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -774,7 +795,7 @@ HYSPLIT ran in, is kept under <code class="docutils literal notranslate"><span c
 <code class="docutils literal notranslate"><span class="pre">keep_workdir:</span> <span class="pre">true</span></code> under <code class="docutils literal notranslate"><span class="pre">execution:</span></code> to keep every run’s workdir.</p>
 </section>
 <section id="empty-footprints">
-<h2>Empty footprints<a class="headerlink" href="#empty-footprints" title="Link to this heading">#</a></h2>
+<span id="id1"></span><h2>Empty footprints<a class="headerlink" href="#empty-footprints" title="Link to this heading">#</a></h2>
 <p>Sometimes a run succeeds but no particle reaches the footprint grid. The
 footprint is then empty, and the simulation is complete, so reruns skip it:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sim</span><span class="o">.</span><span class="n">has_footprint</span>            <span class="c1"># True</span>
@@ -823,8 +844,8 @@ still complete. <code class="docutils literal notranslate"><span class="pre">sim
 hours they went. If that is short and the footprint needs more, widen
 <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code>.</p>
 </dd>
-<dt>The number of particles</dt><dd><p>Few particles give a patchy footprint, so raise <code class="docutils literal notranslate"><span class="pre">numpar</span></code>. We use 1000
-for a tower.</p>
+<dt>The number of particles</dt><dd><p>Few particles give a patchy footprint, so raise <code class="docutils literal notranslate"><span class="pre">numpar</span></code>
+(<a class="reference internal" href="choosing_settings.html#particle-noise"><span class="std std-ref">How much the random numbers change a footprint</span></a>).</p>
 </dd>
 <dt>The near-field correction</dt><dd><p><code class="docutils literal notranslate"><span class="pre">hnf_plume</span></code> (on by default) corrects the footprint close to the
 release, where particles have not yet mixed through the boundary

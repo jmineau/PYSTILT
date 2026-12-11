@@ -189,7 +189,7 @@ Glossary
    enhancement
       The rise in concentration at the release (receptor) that the fluxes
       inside the footprint grid cause: the footprint times a flux, summed
-      over the cells and layers. See :doc:`../guides/aggregation`.
+      over the cells and layers. See :doc:`../guides/enhancement`.
 
    background
       The concentration of the air before it entered the footprint grid. A

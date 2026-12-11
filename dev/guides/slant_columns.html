@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -435,10 +435,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -523,12 +525,12 @@
 <p>A column instrument that does not look straight up measures the air along
 a tilted path. A ground-based solar tracker (EM27/SUN, TCCON) looks at the
 sun. An off-nadir satellite sounding looks toward the satellite. PYSTILT
-models the path as a <a class="reference internal" href="../reference/_api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> whose points step up
+models the path as a <a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> whose points step up
 the line of sight. All the points run in one simulation, and the particles
 are weighted afterwards.</p>
 <section id="geometry">
 <h2>Geometry<a class="headerlink" href="#geometry" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../reference/_api/stilt.observations.slant_points.html#stilt.observations.slant_points" title="stilt.observations.slant_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">slant_points()</span></code></a> turns a location, a list of
+<p><a class="reference internal" href="../reference/api/stilt.observations.slant_points.html#stilt.observations.slant_points" title="stilt.observations.slant_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">slant_points()</span></code></a> turns a location, a list of
 altitudes, and two angles into <code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude,</span> <span class="pre">altitude)</span></code> points.
 Each altitude <span class="math notranslate nohighlight">\(z\)</span> is placed a horizontal distance</p>
 <div class="math notranslate nohighlight">
@@ -564,7 +566,7 @@ column height.</p>
 <section id="em27-sun-example">
 <h2>EM27/SUN example<a class="headerlink" href="#em27-sun-example" title="Link to this heading">#</a></h2>
 <p>An EM27/SUN retrieval gives one column value per spectrum, with the solar
-zenith and azimuth angles at that time. <a class="reference internal" href="../reference/_api/stilt.observations.read_ggg_oof.html#stilt.observations.read_ggg_oof" title="stilt.observations.read_ggg_oof"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_ggg_oof()</span></code></a>
+zenith and azimuth angles at that time. <a class="reference internal" href="../reference/api/stilt.observations.read_ggg_oof.html#stilt.observations.read_ggg_oof" title="stilt.observations.read_ggg_oof"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_ggg_oof()</span></code></a>
 reads a day of these (see <a class="reference internal" href="readers.html"><span class="doc">Reading Retrieval Products</span></a>). The sun moves about 15° per
 hour, so build one release per averaging window, not one per day:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -599,11 +601,8 @@ hour, so build one release per averaging window, not one per day:</p>
 </div>
 <p>Twenty points over 3 km is a typical spacing. HYSPLIT splits <code class="docutils literal notranslate"><span class="pre">numpar</span></code>
 among the points, so raise <code class="docutils literal notranslate"><span class="pre">numpar</span></code> when you add points.</p>
-<p>Also add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>: the points are
-given above sea level, and the release heights, the weighting and the
-near-field correction then need the terrain height (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).
-<code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">check</span></code> lists a missing <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> before the run
-(<a class="reference internal" href="checking.html"><span class="doc">Checking A Run</span></a>).</p>
+<p>The points are given above sea level, so the release heights, the weighting
+and the near-field correction need the terrain height (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).</p>
 <p>Before running, check the geometry. Plot <code class="docutils literal notranslate"><span class="pre">release.longitudes</span></code> and
 <code class="docutils literal notranslate"><span class="pre">release.latitudes</span></code> against <code class="docutils literal notranslate"><span class="pre">release.altitudes</span></code> for a morning window
 and an afternoon window. The path should lean east in the morning and west
@@ -624,15 +623,15 @@ it no inputs. Each point of the slant stands for its share of the air
 mass, split evenly among the particles released there. The weights add up
 to the fraction of the atmosphere’s mass that the release covers. The air
 above the release top is part of the background. For an MSL release the
-transform needs <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> in <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>, as the release-height matching
-does.</p>
+transform needs the terrain height (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>), as the
+release-height matching does.</p>
 <p>Each window needs its own averaging kernel, because an EM27/SUN kernel
 changes with the solar zenith angle. A <code class="docutils literal notranslate"><span class="pre">.oof</span></code> file does not have the
 kernels. Take them from the run’s <code class="docutils literal notranslate"><span class="pre">*.private.nc</span></code> with
-<a class="reference internal" href="../reference/_api/stilt.observations.read_ggg_netcdf.html#stilt.observations.read_ggg_netcdf" title="stilt.observations.read_ggg_netcdf"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_ggg_netcdf()</span></code></a>, which expands GGG’s kernel
+<a class="reference internal" href="../reference/api/stilt.observations.read_ggg_netcdf.html#stilt.observations.read_ggg_netcdf" title="stilt.observations.read_ggg_netcdf"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_ggg_netcdf()</span></code></a>, which expands GGG’s kernel
 table for each spectrum. You can also use a site table keyed by solar
 zenith angle, as PROFFAST provides. Make the table with
-<a class="reference internal" href="../reference/_api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a> and add it to the project
+<a class="reference internal" href="../reference/api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">averaging_kernel_table()</span></code></a> and add it to the project
 with <code class="docutils literal notranslate"><span class="pre">project.add_table</span></code>. The <code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> transform then looks
 up each release’s kernel:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_ggg_netcdf</span>
@@ -663,11 +662,11 @@ close enough for a whole campaign, give it inline as <code class="docutils liter
 <h2>Satellite soundings<a class="headerlink" href="#satellite-soundings" title="Link to this heading">#</a></h2>
 <p>A satellite overpass gives many soundings. Each has its own location,
 surface altitude, viewing angles, and averaging kernel.
-<a class="reference internal" href="../reference/_api/stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_soundings()</span></code></a> makes one slant
+<a class="reference internal" href="../reference/api/stilt.observations.releases_from_soundings.html#stilt.observations.releases_from_soundings" title="stilt.observations.releases_from_soundings"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_soundings()</span></code></a> makes one slant
 release per row of the product table, on the retrieval’s own levels, and
 the table of their kernels (<a class="reference internal" href="../tutorials/satellite_column.html"><span class="doc">Tutorial: A Satellite Column, Start To Finish</span></a>).</p>
 <p>Many satellite workflows ignore the slant and use a
-<a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> instead. At a 20° viewing angle the top of a
+<a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> instead. At a 20° viewing angle the top of a
 3 km column is only about 1 km from the nadir point, which is within one
 cell of a coarse footprint grid.</p>
 <section id="altitudes-from-the-retrieval-s-pressure-levels">
@@ -676,7 +675,7 @@ cell of a coarse footprint grid.</p>
 <code class="docutils literal notranslate"><span class="pre">pressure_levels</span></code> for each sounding. TROPOMI’s layer edges are
 <code class="docutils literal notranslate"><span class="pre">surface_pressure</span></code> minus multiples of <code class="docutils literal notranslate"><span class="pre">pressure_interval</span></code>. To put the
 slant points on those levels, convert them with
-<a class="reference internal" href="../reference/_api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a>. It uses the hypsometric
+<a class="reference internal" href="../reference/api/stilt.observations.pressure_altitudes.html#stilt.observations.pressure_altitudes" title="stilt.observations.pressure_altitudes"><code class="xref py py-func docutils literal notranslate"><span class="pre">pressure_altitudes()</span></code></a>. It uses the hypsometric
 equation, starting from the sounding’s surface pressure and surface
 altitude (<code class="docutils literal notranslate"><span class="pre">row</span></code> is one row of the sounding table):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">pressure_altitudes</span><span class="p">,</span> <span class="n">slant_points</span>

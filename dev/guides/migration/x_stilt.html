@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -540,23 +542,23 @@ the ones that have an equivalent.</p>
 <tbody>
 <tr class="row-even"><td><p>Column receptor (<code class="docutils literal notranslate"><span class="pre">minagl</span></code> / <code class="docutils literal notranslate"><span class="pre">maxagl</span></code>, <code class="docutils literal notranslate"><span class="pre">agl</span></code> levels)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">get.recp.sensorv2.r</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.ColumnRelease</span></code></a> from the sounding’s coordinates</p></td>
+<td><p><a class="reference internal" href="../../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.ColumnRelease</span></code></a> from the sounding’s coordinates</p></td>
 </tr>
 <tr class="row-odd"><td><p>Slant column (<code class="docutils literal notranslate"><span class="pre">run_slant</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">get.recp.sensorv2.r</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.observations.slant_points.html#stilt.observations.slant_points" title="stilt.observations.slant_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.slant_points()</span></code></a> + <a class="reference internal" href="../../reference/_api/stilt.Release.from_points.html#stilt.Release.from_points" title="stilt.Release.from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Release.from_points()</span></code></a></p></td>
+<td><p><a class="reference internal" href="../../reference/api/stilt.observations.slant_points.html#stilt.observations.slant_points" title="stilt.observations.slant_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.slant_points()</span></code></a> + <a class="reference internal" href="../../reference/api/stilt.Release.from_points.html#stilt.Release.from_points" title="stilt.Release.from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Release.from_points()</span></code></a></p></td>
 </tr>
 <tr class="row-even"><td><p>Sounding selection (near-field + background)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sel.obs4recpv2</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.observations.select_observations_spatial.html#stilt.observations.select_observations_spatial" title="stilt.observations.select_observations_spatial"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.select_observations_spatial()</span></code></a></p></td>
+<td><p><a class="reference internal" href="../../reference/api/stilt.observations.select_observations_spatial.html#stilt.observations.select_observations_spatial" title="stilt.observations.select_observations_spatial"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.select_observations_spatial()</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Jittered receptors in a pixel (<code class="docutils literal notranslate"><span class="pre">jitterTF</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">jitter.obs4recp.r</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.observations.jitter_points.html#stilt.observations.jitter_points" title="stilt.observations.jitter_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.jitter_points()</span></code></a></p></td>
+<td><p><a class="reference internal" href="../../reference/api/stilt.observations.jitter_points.html#stilt.observations.jitter_points" title="stilt.observations.jitter_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.jitter_points()</span></code></a></p></td>
 </tr>
 <tr class="row-even"><td><p>Overpass grouping</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">get_timestr</span></code> / overpass search</p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.observations.group_by_overpass.html#stilt.observations.group_by_overpass" title="stilt.observations.group_by_overpass"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.group_by_overpass()</span></code></a>, then <code class="docutils literal notranslate"><span class="pre">df.groupby(&quot;overpass&quot;)</span></code></p></td>
+<td><p><a class="reference internal" href="../../reference/api/stilt.observations.group_by_overpass.html#stilt.observations.group_by_overpass" title="stilt.observations.group_by_overpass"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.group_by_overpass()</span></code></a>, then <code class="docutils literal notranslate"><span class="pre">df.groupby(&quot;overpass&quot;)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Vertical weighting (AK × PWF)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wgt.trajec.foot*.r</span></code></p></td>
@@ -564,7 +566,7 @@ the ones that have an equivalent.</p>
 </tr>
 <tr class="row-even"><td><p>Per-sounding averaging kernels (<code class="docutils literal notranslate"><span class="pre">get.wgt.funcv3</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wgt.trajec.foot*.r</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> with <code class="docutils literal notranslate"><span class="pre">table:</span></code> (<a class="reference internal" href="../../reference/_api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.averaging_kernel_table()</span></code></a>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> with <code class="docutils literal notranslate"><span class="pre">table:</span></code> (<a class="reference internal" href="../../reference/api/stilt.averaging_kernel_table.html#stilt.averaging_kernel_table" title="stilt.averaging_kernel_table"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.averaging_kernel_table()</span></code></a>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>First-order chemistry</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">chem_lifetime</span></code></p></td>
@@ -576,13 +578,13 @@ the ones that have an equivalent.</p>
 </tr>
 <tr class="row-odd"><td><p>Product readers (OCO-2/3, TROPOMI, TCCON)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">column_obs/*</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.observations.read_oco2.html#stilt.observations.read_oco2" title="stilt.observations.read_oco2"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_oco2()</span></code></a>, <a class="reference internal" href="../../reference/_api/stilt.observations.read_tropomi_ch4.html#stilt.observations.read_tropomi_ch4" title="stilt.observations.read_tropomi_ch4"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_tropomi_ch4()</span></code></a>,
-<a class="reference internal" href="../../reference/_api/stilt.observations.read_tccon.html#stilt.observations.read_tccon" title="stilt.observations.read_tccon"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_tccon()</span></code></a> (<a class="reference internal" href="../readers.html"><span class="doc">Reading Retrieval Products</span></a>). For other
+<td><p><a class="reference internal" href="../../reference/api/stilt.observations.read_oco2.html#stilt.observations.read_oco2" title="stilt.observations.read_oco2"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_oco2()</span></code></a>, <a class="reference internal" href="../../reference/api/stilt.observations.read_tropomi_ch4.html#stilt.observations.read_tropomi_ch4" title="stilt.observations.read_tropomi_ch4"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_tropomi_ch4()</span></code></a>,
+<a class="reference internal" href="../../reference/api/stilt.observations.read_tccon.html#stilt.observations.read_tccon" title="stilt.observations.read_tccon"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_tccon()</span></code></a> (<a class="reference internal" href="../readers.html"><span class="doc">Reading Retrieval Products</span></a>). For other
 products, write a reader that returns the same table.</p></td>
 </tr>
 <tr class="row-even"><td><p>Transport error on the modeled column (<code class="docutils literal notranslate"><span class="pre">cal.trajfoot.stat</span></code>, <code class="docutils literal notranslate"><span class="pre">cal.trans.err</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">error_functions/</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.Simulation.transport_error.html#stilt.Simulation.transport_error" title="stilt.Simulation.transport_error"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sim.transport_error</span></code></a> on the particles of an
+<td><p><a class="reference internal" href="../../reference/api/stilt.Simulation.transport_error.html#stilt.Simulation.transport_error" title="stilt.Simulation.transport_error"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sim.transport_error</span></code></a> on the particles of an
 unperturbed variant and a wind-error variant
 (<a class="reference internal" href="../transport_error.html"><span class="doc">Transport Error</span></a>). X-STILT’s separate <code class="docutils literal notranslate"><span class="pre">outerr_</span></code> tree
 becomes one more variant.</p></td>
@@ -609,7 +611,7 @@ unset. PYSTILT supports both.</p></td>
 </tr>
 <tr class="row-even"><td><p>Background from trajectory endpoints (<code class="docutils literal notranslate"><span class="pre">endpts.trajfoot</span></code>, CarbonTracker)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">background/</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.Simulation.background.html#stilt.Simulation.background" title="stilt.Simulation.background"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sim.background</span></code></a> with any xarray field
+<td><p><a class="reference internal" href="../../reference/api/stilt.Simulation.background.html#stilt.Simulation.background" title="stilt.Simulation.background"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sim.background</span></code></a> with any xarray field
 (<a class="reference internal" href="../background.html"><span class="doc">Background</span></a>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Emission-error propagation (<code class="docutils literal notranslate"><span class="pre">cal.emiss.err</span></code>, footprint × inventory spread)</p></td>
@@ -620,22 +622,22 @@ emission error section of <a class="reference internal" href="../transport_error
 </tr>
 <tr class="row-even"><td><p>Satellite-derived plume background (<code class="docutils literal notranslate"><span class="pre">compute_bg</span></code>, forward trajectories)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">background/</span></code></p></td>
-<td><p><a class="reference internal" href="../../reference/_api/stilt.observations.plume_polygon.html#stilt.observations.plume_polygon" title="stilt.observations.plume_polygon"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.plume_polygon()</span></code></a> and
-<a class="reference internal" href="../../reference/_api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.plume_background()</span></code></a> on forward runs
+<td><p><a class="reference internal" href="../../reference/api/stilt.observations.plume_polygon.html#stilt.observations.plume_polygon" title="stilt.observations.plume_polygon"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.plume_polygon()</span></code></a> and
+<a class="reference internal" href="../../reference/api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.observations.plume_background()</span></code></a> on forward runs
 (<a class="reference internal" href="../plume_background.html#plume-background"><span class="std std-ref">Plume Background</span></a>)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>Runs you already have in X-STILT’s <code class="docutils literal notranslate"><span class="pre">out/by-id</span></code> folder are read with
-<a class="reference internal" href="../../reference/_api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r" title="stilt.migration.read_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.read_stilt_r()</span></code></a> (<a class="reference internal" href="stilt_r.html"><span class="doc">Coming From STILT-R</span></a>). X-STILT weights the
+<a class="reference internal" href="../../reference/api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r" title="stilt.migration.read_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.read_stilt_r()</span></code></a> (<a class="reference internal" href="stilt_r.html"><span class="doc">Coming From STILT-R</span></a>). X-STILT weights the
 footprint by the averaging kernel and pressure weighting, but saves the
 particles before it does, so the particles read are unweighted. X-STILT keeps
 rslurm’s <code class="docutils literal notranslate"><span class="pre">params.RDS</span></code> in a folder named for the job inside its own working
 directory, not beside <code class="docutils literal notranslate"><span class="pre">out/</span></code>, so give the <code class="docutils literal notranslate"><span class="pre">smooth_factor</span></code> of
 <code class="docutils literal notranslate"><span class="pre">run_xstilt.r</span></code> to read the footprints:
 <code class="docutils literal notranslate"><span class="pre">read_stilt_r(&quot;out/by-id&quot;,</span> <span class="pre">smooth_factor=1)</span></code>.
-<a class="reference internal" href="../../reference/_api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r" title="stilt.migration.import_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.import_stilt_r()</span></code></a> writes them into a project’s output
+<a class="reference internal" href="../../reference/api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r" title="stilt.migration.import_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.import_stilt_r()</span></code></a> writes them into a project’s output
 directory the same way, with the X-STILT commit as <code class="docutils literal notranslate"><span class="pre">version</span></code>
 (<a class="reference internal" href="stilt_r.html"><span class="doc">Coming From STILT-R</span></a>).</p>
 <section id="where-the-methods-differ">

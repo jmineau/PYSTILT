@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -549,7 +549,7 @@
 
 
 <div class="viewcode-block" id="Mesh">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.html#stilt.Mesh">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.html#stilt.Mesh">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Mesh</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Polygon cells with ids, the most general geometry.</span>
@@ -588,7 +588,7 @@
     <span class="c1"># -- constructors -------------------------------------------------------</span>
 
 <div class="viewcode-block" id="Mesh.from_geodataframe">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.from_geodataframe.html#stilt.Mesh.from_geodataframe">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.from_geodataframe.html#stilt.Mesh.from_geodataframe">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_geodataframe</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">gdf</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">ids</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
@@ -610,7 +610,7 @@
 
 
 <div class="viewcode-block" id="Mesh.from_file">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.from_file.html#stilt.Mesh.from_file">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.from_file.html#stilt.Mesh.from_file">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_file</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">ids</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">read_kwargs</span>
@@ -621,7 +621,7 @@
 
 
 <div class="viewcode-block" id="Mesh.from_windows">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.from_windows.html#stilt.Mesh.from_windows">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.from_windows.html#stilt.Mesh.from_windows">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_windows</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span>
@@ -658,7 +658,7 @@
 
 
 <div class="viewcode-block" id="Mesh.from_grid">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.from_grid.html#stilt.Mesh.from_grid">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.from_grid.html#stilt.Mesh.from_grid">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_grid</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">Grid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mesh</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -678,7 +678,7 @@
 
 
 <div class="viewcode-block" id="Mesh.from_spec">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.from_spec.html#stilt.Mesh.from_spec">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.from_spec.html#stilt.Mesh.from_spec">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_spec</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="n">GeometrySpec</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mesh</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -699,7 +699,7 @@
 
 
 <div class="viewcode-block" id="Mesh.from_h3">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.from_h3.html#stilt.Mesh.from_h3">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.from_h3.html#stilt.Mesh.from_h3">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_h3</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">resolution</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">Bounds</span> <span class="o">|</span> <span class="n">Grid</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
@@ -758,7 +758,7 @@
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">widths</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
 
 <div class="viewcode-block" id="Mesh.hash">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.hash.html#stilt.Mesh.hash">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.hash.html#stilt.Mesh.hash">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">hash</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""First 10 characters of a SHA-256 hash of the ids, polygons, and CRS."""</span>
@@ -771,7 +771,7 @@
 
 
 <div class="viewcode-block" id="Mesh.to_crs">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.to_crs.html#stilt.Mesh.to_crs">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.to_crs.html#stilt.Mesh.to_crs">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_crs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">crs</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mesh</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the mesh reprojected to ``crs``. Requires pyproj."""</span>
         <span class="k">if</span> <span class="n">_same_crs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">crs</span><span class="p">):</span>
@@ -784,7 +784,7 @@
 
 
 <div class="viewcode-block" id="Mesh.to_grid">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Mesh.to_grid.html#stilt.Mesh.to_grid">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Mesh.to_grid.html#stilt.Mesh.to_grid">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_grid</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
@@ -874,7 +874,7 @@
 
 
 <div class="viewcode-block" id="Zones">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Zones.html#stilt.Zones">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Zones.html#stilt.Zones">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Zones</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Regions made by merging the cells of a ``Grid`` or ``Mesh``.</span>
@@ -905,7 +905,7 @@
         <span class="k">return</span> <span class="bp">self</span>
 
 <div class="viewcode-block" id="Zones.from_labels">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Zones.from_labels.html#stilt.Zones.from_labels">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Zones.from_labels.html#stilt.Zones.from_labels">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_labels</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="n">Grid</span> <span class="o">|</span> <span class="n">Mesh</span><span class="p">,</span> <span class="n">labels</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Zones</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return zones from labels of any type, converted to strings."""</span>
@@ -931,7 +931,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="o">.</span><span class="n">is_longlat</span>
 
 <div class="viewcode-block" id="Zones.to_grid">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Zones.to_grid.html#stilt.Zones.to_grid">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Zones.to_grid.html#stilt.Zones.to_grid">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_grid</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
@@ -971,7 +971,7 @@
         <span class="p">)</span>
 
 <div class="viewcode-block" id="Zones.hash">
-<a class="viewcode-back" href="../../../reference/_api/stilt.Zones.hash.html#stilt.Zones.hash">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.Zones.hash.html#stilt.Zones.hash">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">hash</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""First 10 characters of a SHA-256 hash of the base geometry and labels."""</span>
@@ -1148,7 +1148,7 @@
 
 
 <div class="viewcode-block" id="overlap_weights">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.overlap_weights.html#stilt.overlap_weights">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.overlap_weights.html#stilt.overlap_weights">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">overlap_weights</span><span class="p">(</span>
     <span class="n">geometry</span><span class="p">:</span> <span class="n">Geometry</span><span class="p">,</span>
     <span class="n">x_centers</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
@@ -1228,7 +1228,7 @@
 
 
 <div class="viewcode-block" id="check_resolution">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.check_resolution.html#stilt.check_resolution">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.check_resolution.html#stilt.check_resolution">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">check_resolution</span><span class="p">(</span><span class="n">geometry</span><span class="p">:</span> <span class="n">Geometry</span><span class="p">,</span> <span class="n">xres</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">yres</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">crs</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Warn when the raster is too coarse to resolve the smallest target cell.</span>

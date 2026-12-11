@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -60,12 +60,12 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Transport Error" href="transport_error.html" />
-    <link rel="prev" title="Footprints And Particles" href="outputs.html" />
+    <link rel="prev" title="Enhancement" href="enhancement.html" />
   
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -551,16 +553,16 @@ the total influence is kept, which is what you want before multiplying by
 emissions. Influence that falls outside every area is dropped.</p>
 <p>The target can be:</p>
 <ul class="simple">
-<li><p>a <a class="reference internal" href="../reference/_api/stilt.Grid.html#stilt.Grid" title="stilt.Grid"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Grid</span></code></a>. Rows follow <code class="docutils literal notranslate"><span class="pre">grid.index</span></code>, one <code class="docutils literal notranslate"><span class="pre">(lon,</span> <span class="pre">lat)</span></code>
+<li><p>a <a class="reference internal" href="../reference/api/stilt.Grid.html#stilt.Grid" title="stilt.Grid"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Grid</span></code></a>. Rows follow <code class="docutils literal notranslate"><span class="pre">grid.index</span></code>, one <code class="docutils literal notranslate"><span class="pre">(lon,</span> <span class="pre">lat)</span></code>
 pair per cell.</p></li>
-<li><p>a <a class="reference internal" href="../reference/_api/stilt.Mesh.html#stilt.Mesh" title="stilt.Mesh"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Mesh</span></code></a> of polygons with ids: a shapefile
+<li><p>a <a class="reference internal" href="../reference/api/stilt.Mesh.html#stilt.Mesh" title="stilt.Mesh"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Mesh</span></code></a> of polygons with ids: a shapefile
 (<code class="docutils literal notranslate"><span class="pre">Mesh.from_file</span></code>), H3 hexagons (<code class="docutils literal notranslate"><span class="pre">Mesh.from_h3</span></code>), or windows around
 points (<code class="docutils literal notranslate"><span class="pre">Mesh.from_windows</span></code>). Rows are the polygon ids.</p></li>
-<li><p>a <a class="reference internal" href="../reference/_api/stilt.Zones.html#stilt.Zones" title="stilt.Zones"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Zones</span></code></a>, which merges the cells of a grid or mesh into
+<li><p>a <a class="reference internal" href="../reference/api/stilt.Zones.html#stilt.Zones" title="stilt.Zones"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Zones</span></code></a>, which merges the cells of a grid or mesh into
 larger groups by label.</p></li>
 </ul>
 <p>For cells given some other way, such as an xarray grid or a list of cell
-centers, build the <a class="reference internal" href="../reference/_api/stilt.Grid.html#stilt.Grid" title="stilt.Grid"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Grid</span></code></a> they lie on and select the rows you
+centers, build the <a class="reference internal" href="../reference/api/stilt.Grid.html#stilt.Grid" title="stilt.Grid"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Grid</span></code></a> they lie on and select the rows you
 need from the result.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sources</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Mesh</span><span class="o">.</span><span class="n">from_windows</span><span class="p">(</span>
     <span class="p">[(</span><span class="o">-</span><span class="mf">111.97</span><span class="p">,</span> <span class="mf">40.515</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">112.015</span><span class="p">,</span> <span class="mf">40.779</span><span class="p">)],</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"landfill"</span><span class="p">,</span> <span class="s2">"wwtp"</span><span class="p">]</span>
@@ -604,7 +606,7 @@ set of areas you try later. The other names the areas in a variant’s
 footprint <code class="docutils literal notranslate"><span class="pre">geometry</span></code> in place of a grid, so the run makes each footprint
 on a grid fine enough for them. Take it when you know the areas before the
 run: PYSTILT works out the grid, and each footprint records the areas it
-was made for. The grid is the one <a class="reference internal" href="../reference/_api/stilt.Mesh.to_grid.html#stilt.Mesh.to_grid" title="stilt.Mesh.to_grid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Mesh.to_grid()</span></code></a> picks. This
+was made for. The grid is the one <a class="reference internal" href="../reference/api/stilt.Mesh.to_grid.html#stilt.Mesh.to_grid" title="stilt.Mesh.to_grid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Mesh.to_grid()</span></code></a> picks. This
 needs the <code class="docutils literal notranslate"><span class="pre">geometry</span></code> extra
 (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;pystilt[geometry]&quot;</span></code>).</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">stages</span><span class="p">:</span>
@@ -643,19 +645,19 @@ one variant per geometry; they share the particles:</p>
 <code class="docutils literal notranslate"><span class="pre">cells_per_target</span></code>. The grid is saved with each footprint, so you do not
 need the shapefile again to read one, and
 <code class="docutils literal notranslate"><span class="pre">stilt.Mesh.from_spec(sim.variant.stages[&quot;footprint&quot;].geometry)</span></code> gives back the
-<a class="reference internal" href="../reference/_api/stilt.Mesh.html#stilt.Mesh" title="stilt.Mesh"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Mesh</span></code></a> to aggregate onto. <code class="docutils literal notranslate"><span class="pre">foot.stilt.aggregate</span></code> warns if the
+<a class="reference internal" href="../reference/api/stilt.Mesh.html#stilt.Mesh" title="stilt.Mesh"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Mesh</span></code></a> to aggregate onto. <code class="docutils literal notranslate"><span class="pre">foot.stilt.aggregate</span></code> warns if the
 mesh you pass no longer matches the one the footprint was made for, for
 example because the shapefile was edited after the run.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><a class="reference internal" href="../reference/_api/stilt.Zones.html#stilt.Zones" title="stilt.Zones"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Zones</span></code></a> (groups of grid cells) cannot be written in YAML.
+<p><a class="reference internal" href="../reference/api/stilt.Zones.html#stilt.Zones" title="stilt.Zones"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.Zones</span></code></a> (groups of grid cells) cannot be written in YAML.
 Build them in code with <code class="docutils literal notranslate"><span class="pre">Zones.from_labels(base,</span> <span class="pre">labels)</span></code>.</p>
 </div>
 </section>
 <section id="many-footprints-the-jacobian">
 <h2>Many footprints: the Jacobian<a class="headerlink" href="#many-footprints-the-jacobian" title="Link to this heading">#</a></h2>
 <p>An inversion needs every footprint summed onto the flux cells, one row
-per release: the Jacobian. <a class="reference internal" href="../reference/_api/stilt.Project.jacobian.html#stilt.Project.jacobian" title="stilt.Project.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a> does this for
+per release: the Jacobian. <a class="reference internal" href="../reference/api/stilt.Project.jacobian.html#stilt.Project.jacobian" title="stilt.Project.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a> does this for
 a selection of simulations (<a class="reference internal" href="outputs.html"><span class="doc">Footprints And Particles</span></a>), all of one variant:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sims</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">simulations</span>
 <span class="n">july</span> <span class="o">=</span> <span class="n">sims</span><span class="p">[(</span><span class="n">sims</span><span class="o">.</span><span class="n">variant</span> <span class="o">==</span> <span class="s2">"hrrr"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">sims</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span> <span class="o">==</span> <span class="mi">7</span><span class="p">)]</span>
@@ -689,7 +691,7 @@ row of <code class="docutils literal notranslate"><span class="pre">H</span></co
 <span id="jacobian-per-realization"></span><h3>One Jacobian per realization<a class="headerlink" href="#one-jacobian-per-realization" title="Link to this heading">#</a></h3>
 <p>A variant with a grid and <code class="docutils literal notranslate"><span class="pre">realizations</span></code> makes a footprint for each
 release and each realization, <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">-</span> <span class="pre">1</span></code>
-(<a class="reference internal" href="transport_error.html"><span class="doc">Transport Error</span></a>). <a class="reference internal" href="../reference/_api/stilt.Project.jacobian.html#stilt.Project.jacobian" title="stilt.Project.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a> makes a Jacobian
+(<a class="reference internal" href="transport_error.html"><span class="doc">Transport Error</span></a>). <a class="reference internal" href="../reference/api/stilt.Project.jacobian.html#stilt.Project.jacobian" title="stilt.Project.jacobian"><code class="xref py py-meth docutils literal notranslate"><span class="pre">jacobian()</span></code></a> makes a Jacobian
 from one realization, so select each realization by the <code class="docutils literal notranslate"><span class="pre">realization</span></code>
 column of <code class="docutils literal notranslate"><span class="pre">project.simulations</span></code> and loop:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ens</span> <span class="o">=</span> <span class="n">sims</span><span class="p">[</span><span class="n">sims</span><span class="o">.</span><span class="n">variant</span> <span class="o">==</span> <span class="s2">"hrrr-err"</span><span class="p">]</span>
@@ -704,103 +706,7 @@ column of <code class="docutils literal notranslate"><span class="pre">project.s
 one realization is missing from that matrix alone. The dict holds every
 matrix at once. When each is large, loop with <code class="docutils literal notranslate"><span class="pre">for</span></code> instead and keep
 only what you compute from each one, such as a posterior.</p>
-</section>
-</section>
-<section id="footprints-times-a-flux">
-<h2>Footprints times a flux<a class="headerlink" href="#footprints-times-a-flux" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">foot.stilt.enhancement(flux)</span></code> multiplies a footprint by a flux and
-gives the enhancement, the rise in concentration at the release that the
-flux explains, for each hour of the footprint. Sum it over the hours for
-the release’s total. The flux is an <a class="reference external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray" title="(in xarray v2026.12.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">xarray.DataArray</span></code></a> in
-µmol m⁻² s⁻¹ with <code class="docutils literal notranslate"><span class="pre">lat</span></code> and <code class="docutils literal notranslate"><span class="pre">lon</span></code> dimensions.
-<a class="reference internal" href="../tutorials/footprints_to_concentrations.html"><span class="doc">Tutorial: From Footprints To Concentrations</span></a> uses it step by step. Two things decide
-whether the numbers are right: which flux step each footprint hour takes,
-and how the two grids line up.</p>
-<p><code class="docutils literal notranslate"><span class="pre">sim.enhancement(flux)</span></code> gives the same enhancement per particle, with
-the flux taken at each particle position instead of on the grid: it uses
-the <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, near-field correction and transforms the footprint uses.
-<code class="docutils literal notranslate"><span class="pre">sim.particles.stilt.enhancement(flux)</span></code> uses the particle table’s
-<code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> as it is, the transport model’s. With <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> set the
-footprint computes its own <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> and the two differ.</p>
-<section id="time-steps">
-<h3>Time steps<a class="headerlink" href="#time-steps" title="Link to this heading">#</a></h3>
-<p>PYSTILT reads a flux’s <code class="docutils literal notranslate"><span class="pre">time</span></code> labels as the start of each step, as CF
-time bounds do, and each footprint hour takes the last step that starts at
-or before it. A monthly inventory labeled on the 1st gives 20 July the July
-flux, and a 3-hourly inventory labeled 09:00 gives 09:00 to 11:59 its 09:00
-step. <code class="docutils literal notranslate"><span class="pre">foot.stilt.aggregate</span></code> and <code class="docutils literal notranslate"><span class="pre">project.jacobian</span></code> use the same rule,
-so an enhancement and a Jacobian built on one inventory agree. An hour
-before the first label gets zero flux, and an hour after the last takes the
-last step, because the labels do not say where it ends. Add a step of zeros
-after the last to end it.</p>
-<p>A footprint layer takes the flux of the one step where it starts, so make
-the layers (<code class="docutils literal notranslate"><span class="pre">tres</span></code>) no longer than the flux’s steps:</p>
-<ul class="simple">
-<li><p><strong>Layers longer than the steps are refused.</strong> A 1-day layer over an
-hourly flux would take the flux of its first hour for the whole day, so
-<code class="docutils literal notranslate"><span class="pre">foot.stilt.enhancement</span></code> raises, and so do <code class="docutils literal notranslate"><span class="pre">foot.stilt.aggregate</span></code> and
-<code class="docutils literal notranslate"><span class="pre">project.jacobian</span></code> for a time bin shorter than the layers. Make the
-footprints with a shorter <code class="docutils literal notranslate"><span class="pre">tres</span></code>, or average the flux onto the layers
-first.</p></li>
-<li><p><strong>Layers as long as the steps or shorter pass</strong>, and so does a static
-flux with one time. A layer that crosses a step boundary still takes only
-the step where it starts.</p></li>
-<li><p><strong>Layers are counted back from the release time</strong>, not from the clock.
-Releases on the hour line up with hourly or longer flux steps. A
-release at 18:30 does not: its hourly layers run from :30 to :30, so
-each takes the flux of the step that starts half an hour before it.</p></li>
-</ul>
-<p>The steps of a flux with CF time bounds are the bounds; without them, the
-gaps between the labels.</p>
-<section id="when-the-labels-are-not-the-starts">
-<span id="flux-step-labels"></span><h4>When the labels are not the starts<a class="headerlink" href="#when-the-labels-are-not-the-starts" title="Link to this heading">#</a></h4>
-<p>If your file has CF time bounds (a <code class="docutils literal notranslate"><span class="pre">time_bnds</span></code> variable), use them, so
-that every step has an exact start and end. Make <code class="docutils literal notranslate"><span class="pre">time</span></code> an interval index
-of the bounds. <code class="docutils literal notranslate"><span class="pre">foot.stilt.enhancement</span></code> and <code class="docutils literal notranslate"><span class="pre">particles.stilt.enhancement</span></code>
-then give each hour the step whose bounds hold it, and zero outside every
-step:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-<span class="n">bounds</span> <span class="o">=</span> <span class="n">inventory</span><span class="p">[</span><span class="s2">"time_bnds"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>  <span class="c1"># (n_steps, 2): start, end</span>
-<span class="n">inventory</span> <span class="o">=</span> <span class="n">inventory</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span>
-    <span class="n">time</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">IntervalIndex</span><span class="o">.</span><span class="n">from_arrays</span><span class="p">(</span><span class="n">bounds</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">bounds</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">closed</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">project.jacobian</span></code> takes its time bins as an argument, so give it the
-same intervals as <code class="docutils literal notranslate"><span class="pre">time_bins</span></code>.</p>
-<p>Without bounds, shift the labels to the starts yourself. A mean labeled at
-the middle of its step (a monthly mean dated the 15th, a 3-hourly mean
-dated 10:30) would be read half a step late, and an accumulation labeled at
-its end (as ERA5’s accumulated fields are) a full step late:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">step</span> <span class="o">=</span> <span class="n">inventory</span><span class="o">.</span><span class="n">time</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">inventory</span><span class="o">.</span><span class="n">time</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>   <span class="c1"># for equal steps</span>
-<span class="n">inventory</span> <span class="o">=</span> <span class="n">inventory</span><span class="o">.</span><span class="n">assign_coords</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="n">inventory</span><span class="o">.</span><span class="n">time</span> <span class="o">-</span> <span class="n">step</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># or - step</span>
-</pre></div>
-</div>
-<p>For steps of unequal length, such as calendar months, set the starts
-directly with <code class="docutils literal notranslate"><span class="pre">inventory.assign_coords(time=month_starts)</span></code>. The labels
-must strictly increase, so the overlap of two concatenated files is an
-error.</p>
-</section>
-</section>
-<section id="grids">
-<h3>Grids<a class="headerlink" href="#grids" title="Link to this heading">#</a></h3>
-<p>Each footprint cell takes the flux of the inventory cell nearest its
-center, which is right when the inventory’s cells are as large as the
-footprint’s or larger. So make the footprint grid as fine as the finest
-inventory you will use. For a coarser inventory, or to solve for fluxes on
-coarse cells, sum the footprints onto its cells with <code class="docutils literal notranslate"><span class="pre">project.jacobian</span></code>
-or <code class="docutils literal notranslate"><span class="pre">foot.stilt.aggregate</span></code> (above). For a finer inventory, average it onto
-the footprint grid with a conservative regridder such as
-<a class="reference external" href="https://xesmf.readthedocs.io">xESMF</a>, or make the footprints on the
-inventory’s grid with <code class="docutils literal notranslate"><span class="pre">sim.calc_footprint(grid=...)</span></code>.
-<code class="docutils literal notranslate"><span class="pre">foot.stilt.enhancement</span></code> refuses an inventory with finer cells than the
-footprint’s, and warns when grids of one cell size are offset by more than
-a tenth of a cell.</p>
-<p>A flux is averaged onto larger cells because it is per unit area, and a
-footprint is summed because each value belongs to its whole cell. A
-conservative (averaging) regridder would make a footprint too small by the
-ratio of the cell areas.</p>
+<p>To multiply a footprint by a flux, see <a class="reference internal" href="enhancement.html"><span class="doc">Enhancement</span></a>.</p>
 </section>
 </section>
 </section>
@@ -816,12 +722,12 @@ ratio of the cell areas.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="outputs.html"
+       href="enhancement.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Footprints And Particles</p>
+        <p class="prev-next-title">Enhancement</p>
       </div>
     </a>
     <a class="right-next"
@@ -856,14 +762,6 @@ ratio of the cell areas.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#footprints-for-shapefiles-hexagons-or-point-sources">Footprints for shapefiles, hexagons, or point sources</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#many-footprints-the-jacobian">Many footprints: the Jacobian</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#one-jacobian-per-realization">One Jacobian per realization</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#footprints-times-a-flux">Footprints times a flux</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#time-steps">Time steps</a><ul class="nav section-nav flex-column">
-<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#when-the-labels-are-not-the-starts">When the labels are not the starts</a></li>
-</ul>
-</li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#grids">Grids</a></li>
 </ul>
 </li>
 </ul>

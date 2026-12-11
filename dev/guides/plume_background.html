@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -525,8 +527,8 @@ background. Soundings that the city’s plume did not reach saw clean air at
 the same time, with the same instrument and the same biases. To find those
 soundings, run particles forward from the city over the hours before the
 overpass, see where they are when the satellite passes, and draw the plume
-around them. <a class="reference internal" href="../reference/_api/stilt.observations.plume_polygon.html#stilt.observations.plume_polygon" title="stilt.observations.plume_polygon"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_polygon()</span></code></a> draws the plume and
-<a class="reference internal" href="../reference/_api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_background()</span></code></a> picks the background
+around them. <a class="reference internal" href="../reference/api/stilt.observations.plume_polygon.html#stilt.observations.plume_polygon" title="stilt.observations.plume_polygon"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_polygon()</span></code></a> draws the plume and
+<a class="reference internal" href="../reference/api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_background()</span></code></a> picks the background
 soundings. This follows X-STILT’s <code class="docutils literal notranslate"><span class="pre">fit.kde.plume</span></code> and <code class="docutils literal notranslate"><span class="pre">calc.bg.upwind</span></code>
 (method M3 in <a class="reference external" href="https://doi.org/10.5194/gmd-11-4843-2018">Wu et al., 2018</a>).</p>
 <section id="forward-runs">
@@ -542,7 +544,7 @@ X-STILT’s defaults are a 0.3° box, 10 m above ground, and releases from ten
 hours before the overpass up to the overpass, each followed twelve hours
 forward with 1000 particles. In PYSTILT each release is a
 <code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code>, and
-<a class="reference internal" href="../reference/_api/stilt.observations.jitter_points.html#stilt.observations.jitter_points" title="stilt.observations.jitter_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">jitter_points()</span></code></a> spreads its points over the box:</p>
+<a class="reference internal" href="../reference/api/stilt.observations.jitter_points.html#stilt.observations.jitter_points" title="stilt.observations.jitter_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">jitter_points()</span></code></a> spreads its points over the box:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">jitter_points</span>
@@ -610,7 +612,7 @@ background to take.</p>
 <section id="the-background">
 <h2>The background<a class="headerlink" href="#the-background" title="Link to this heading">#</a></h2>
 <p>Pass the soundings of the overpass and the plume to
-<a class="reference internal" href="../reference/_api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_background()</span></code></a>:</p>
+<a class="reference internal" href="../reference/api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_background()</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt.observations</span><span class="w"> </span><span class="kn">import</span> <span class="n">plume_background</span><span class="p">,</span> <span class="n">read_tropomi_ch4</span>
 
 <span class="n">obs</span> <span class="o">=</span> <span class="n">read_tropomi_ch4</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">113.5</span><span class="p">,</span> <span class="mf">39.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">110.5</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">))</span>
@@ -641,7 +643,7 @@ tells you which side is upwind.</p>
 90th percentile of their values. This guards against enhanced air that the
 outline missed, at the cost of a slightly low background when the air is
 clean. <code class="docutils literal notranslate"><span class="pre">trim=None</span></code> keeps every sounding.</p>
-<p><a class="reference internal" href="../reference/_api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_background()</span></code></a> raises an error when no
+<p><a class="reference internal" href="../reference/api/stilt.observations.plume_background.html#stilt.observations.plume_background" title="stilt.observations.plume_background"><code class="xref py py-func docutils literal notranslate"><span class="pre">plume_background()</span></code></a> raises an error when no
 sounding lies inside the plume, because then the overpass did not see the
 city. Pass only good-quality soundings. Missing values are ignored.</p>
 </section>

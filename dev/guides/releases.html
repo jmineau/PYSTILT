@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -549,17 +551,17 @@ source.</span><a class="headerlink" href="#id1" title="Link to this image">#</a>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="../reference/_api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a></p></td>
 <td><p>An instrument sampling at one point, such as a tower inlet, a flask,
 or an aircraft or vehicle measurement (<a class="reference internal" href="tracks.html"><span class="doc">Mobile Measurements</span></a>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">altitude</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a></p></td>
 <td><p>An instrument measuring the vertical column above one spot, such as a
 ground-based spectrometer (TCCON, EM27/SUN)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">bottom</span></code>, <code class="docutils literal notranslate"><span class="pre">top</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="../reference/_api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a></p></td>
 <td><p>A slanted line of sight, such as a solar-tracking spectrometer or an
 off-nadir satellite sounding (see <a class="reference internal" href="slant_columns.html"><span class="doc">Slant Columns</span></a>), or any set of
 release points at one time</p></td>
@@ -571,9 +573,8 @@ release points at one time</p></td>
 <p>Every release also needs a <code class="docutils literal notranslate"><span class="pre">time</span></code> in UTC. A timezone-aware time is
 converted to UTC. Altitudes are in meters above ground level. Pass
 <code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code> to give them above mean sea level instead.
-Heights above sea level need <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> in <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>,
-which the starter config leaves out. Add it before the first run
-(<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a> says what needs it).</p>
+Heights above sea level need the terrain height, which the starter config
+does not ask HYSPLIT for (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).</p>
 <section id="pointrelease">
 <h2>PointRelease<a class="headerlink" href="#pointrelease" title="Link to this heading">#</a></h2>
 <p>This is the most common type. Use it for a fixed surface site or an airborne
@@ -606,7 +607,6 @@ HYSPLIT releases the particles evenly in height between <code class="docutils li
 <span class="gp">   ...: </span>    <span class="n">latitude</span><span class="o">=</span><span class="mf">40.766</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">bottom</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">top</span><span class="o">=</span><span class="mf">6000.0</span><span class="p">,</span>
-<span class="gp">   ...: </span>    <span class="n">altitude_ref</span><span class="o">=</span><span class="s2">"msl"</span><span class="p">,</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -632,7 +632,6 @@ other satellite views with a full line-of-sight geometry are examples.</p>
 <span class="gp">   ...: </span>    <span class="n">longitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">111.85</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.80</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
 <span class="gp">   ...: </span>    <span class="n">latitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">40.76</span><span class="p">,</span>  <span class="mf">40.80</span><span class="p">,</span>  <span class="mi">10</span><span class="p">),</span>
 <span class="gp">   ...: </span>    <span class="n">altitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span>    <span class="mf">8000.0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-<span class="gp">   ...: </span>    <span class="n">altitude_ref</span><span class="o">=</span><span class="s2">"msl"</span><span class="p">,</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -651,10 +650,10 @@ same ID. To build the points from viewing angles instead of by hand, see
 consecutive release points at the same latitude and longitude as one
 vertical line source, and releases particles only between the last two
 heights. Stacking several heights at one location would silently drop all
-but the top segment, so <a class="reference internal" href="../reference/_api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> raises
+but the top segment, so <a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> raises
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> instead.</p>
-<p>For a vertical column, use <a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>. For several separate
-heights at one location, run one <a class="reference internal" href="../reference/_api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> per height (a
+<p>For a vertical column, use <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>. For several separate
+heights at one location, run one <a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> per height (a
 distinct <code class="docutils literal notranslate"><span class="pre">group</span></code> in the CSV) and combine the footprints afterward.</p>
 </div>
 </section>
@@ -688,8 +687,8 @@ share the same <code class="docutils literal notranslate"><span class="pre">time
 2023-07-15 18:00:00,-111.848,40.766,3000,1
 </pre></div>
 </div>
-<p>Two rows at the same location make a <a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>. Rows at
-different locations make a <a class="reference internal" href="../reference/_api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a>.</p>
+<p>Two rows at the same location make a <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>. Rows at
+different locations make a <a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a>.</p>
 <p>Any other column is kept on the release in <code class="docutils literal notranslate"><span class="pre">attrs</span></code>. A <code class="docutils literal notranslate"><span class="pre">scene</span></code> or
 <code class="docutils literal notranslate"><span class="pre">site</span></code> label you add to the file is also a column of
 <code class="docutils literal notranslate"><span class="pre">project.releases</span></code> and <code class="docutils literal notranslate"><span class="pre">project.simulations</span></code>, so you can select
@@ -710,7 +709,7 @@ or a column of equal heights is an error at once.
 <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.releases.releases_to_frame.html#runtraj.releases.releases_to_frame" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_to_frame()</span></code></a> gives releases back as one
 table with a row per release point, in the same columns as the file.</p>
 <p>A project’s <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code> is read automatically. To load another CSV,
-use <a class="reference internal" href="../reference/_api/stilt.read_releases.html#stilt.read_releases" title="stilt.read_releases"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_releases()</span></code></a>, or pass the path to the project:</p>
+use <a class="reference internal" href="../reference/api/stilt.read_releases.html#stilt.read_releases" title="stilt.read_releases"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_releases()</span></code></a>, or pass the path to the project:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">releases</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">read_releases</span><span class="p">(</span><span class="s2">"my_releases.csv"</span><span class="p">)</span>
 <span class="n">project</span><span class="o">.</span><span class="n">add_releases</span><span class="p">(</span><span class="s2">"my_releases.csv"</span><span class="p">)</span>
 </pre></div>
@@ -724,9 +723,9 @@ column is added.</p>
 <h2>How particles are released<a class="headerlink" href="#how-particles-are-released" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">numpar</span></code> is the number of particles released in each simulation.</p>
 <ul class="simple">
-<li><p>A <a class="reference internal" href="../reference/_api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> releases all of them from its one location.</p></li>
-<li><p>A <a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> spreads them evenly from <code class="docutils literal notranslate"><span class="pre">bottom</span></code> to <code class="docutils literal notranslate"><span class="pre">top</span></code>.</p></li>
-<li><p>A <a class="reference internal" href="../reference/_api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> divides them among its locations, and every
+<li><p>A <a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> releases all of them from its one location.</p></li>
+<li><p>A <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> spreads them evenly from <code class="docutils literal notranslate"><span class="pre">bottom</span></code> to <code class="docutils literal notranslate"><span class="pre">top</span></code>.</p></li>
+<li><p>A <a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> divides them among its locations, and every
 location gets the same number: <code class="docutils literal notranslate"><span class="pre">numpar</span> <span class="pre">//</span> <span class="pre">n</span></code> for <code class="docutils literal notranslate"><span class="pre">n</span></code> locations, which
 HYSPLIT’s rounding often raises by one. So a run can hold up to <code class="docutils literal notranslate"><span class="pre">n</span></code>
 more particles than <code class="docutils literal notranslate"><span class="pre">numpar</span></code>. With 1000 particles over 40 locations,
@@ -766,9 +765,9 @@ timezone attached.</p>
 <dt><code class="docutils literal notranslate"><span class="pre">release.attrs</span></code></dt><dd><p>A dictionary of extra labels, such as the extra columns of
 <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>. They are not part of the release’s ID.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">release.coords()</span></code></dt><dd><p>The release’s points as a list of <code class="docutils literal notranslate"><span class="pre">(latitude,</span> <span class="pre">longitude,</span> <span class="pre">altitude)</span></code>.
-A <a class="reference internal" href="../reference/_api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> has one point, a <a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> two
-(bottom and top), and a <a class="reference internal" href="../reference/_api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> one per location.
+<dt><code class="docutils literal notranslate"><span class="pre">release.coords()</span></code></dt><dd><p>The release’s points as a list of <code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude,</span> <span class="pre">altitude)</span></code>.
+A <a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> has one point, a <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> two
+(bottom and top), and a <a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> one per location.
 This lets code read coordinates without checking the type.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">release.geometry</span></code></dt><dd><p>A shapely geometry: a <code class="docutils literal notranslate"><span class="pre">Point</span></code>, <code class="docutils literal notranslate"><span class="pre">LineString</span></code>, or <code class="docutils literal notranslate"><span class="pre">MultiPoint</span></code>.</p>
@@ -797,17 +796,17 @@ name, so a longitude cannot be passed as a latitude by mistake.</p>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Multi-point with </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">coords</span><span class="p">())</span><span class="si">}</span><span class="s2"> locations"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>All three are subclasses of <a class="reference internal" href="../reference/_api/stilt.Release.html#stilt.Release" title="stilt.Release"><code class="xref py py-class docutils literal notranslate"><span class="pre">Release</span></code></a>.</p>
+<p>All three are subclasses of <a class="reference internal" href="../reference/api/stilt.Release.html#stilt.Release" title="stilt.Release"><code class="xref py py-class docutils literal notranslate"><span class="pre">Release</span></code></a>.</p>
 </section>
 <section id="building-a-release-from-a-list-of-points">
 <h3>Building a release from a list of points<a class="headerlink" href="#building-a-release-from-a-list-of-points" title="Link to this heading">#</a></h3>
-<p><a class="reference internal" href="../reference/_api/stilt.Release.from_points.html#stilt.Release.from_points" title="stilt.Release.from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Release.from_points()</span></code></a> takes a list of <code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude,</span>
+<p><a class="reference internal" href="../reference/api/stilt.Release.from_points.html#stilt.Release.from_points" title="stilt.Release.from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Release.from_points()</span></code></a> takes a list of <code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude,</span>
 <span class="pre">altitude)</span></code> tuples and returns the matching type:</p>
 <ul class="simple">
-<li><p>one tuple gives a <a class="reference internal" href="../reference/_api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a>;</p></li>
-<li><p>two tuples at the same location give a <a class="reference internal" href="../reference/_api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>, with
+<li><p>one tuple gives a <a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a>;</p></li>
+<li><p>two tuples at the same location give a <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>, with
 <code class="docutils literal notranslate"><span class="pre">bottom</span></code> and <code class="docutils literal notranslate"><span class="pre">top</span></code> in the right order;</p></li>
-<li><p>anything else gives a <a class="reference internal" href="../reference/_api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a>.</p></li>
+<li><p>anything else gives a <a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a>.</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">Release</span><span class="o">.</span><span class="n">from_points</span><span class="p">(</span>
     <span class="n">time</span><span class="o">=</span><span class="s2">"2023-07-15 18:00:00"</span><span class="p">,</span>

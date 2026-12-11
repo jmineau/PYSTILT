@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -651,7 +653,7 @@ with the seeds <code class="docutils literal notranslate"><span class="pre">seed
 </pre></div>
 </div>
 <p>Sum the footprint over the cells that matter to your study instead, or
-multiply it by your flux first (<a class="reference internal" href="aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>) to get the spread of
+multiply it by your flux first (<a class="reference internal" href="enhancement.html"><span class="doc">Enhancement</span></a>) to get the spread of
 the enhancement. In a paper, report <code class="docutils literal notranslate"><span class="pre">numpar</span></code> and this spread for the
 quantity you use (<a class="reference internal" href="../getting_started/citing.html"><span class="doc">Citing PYSTILT</span></a>).</p>
 </section>
@@ -664,7 +666,7 @@ few releases from different seasons and times of day, and draw the grid
 around all of them.</p>
 <p>Make the cells as fine as the finest flux inventory you will multiply the
 footprints by, so that every inventory is as coarse as the footprint or
-coarser (<a class="reference internal" href="aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>, “Footprints times a flux”). We use 0.01°
+coarser (<a class="reference internal" href="enhancement.html"><span class="doc">Enhancement</span></a>). We use 0.01°
 (about 1 km) for a city and 0.1° for a region.</p>
 </section>
 <section id="how-flux-sensitivity-is-computed">
@@ -681,12 +683,10 @@ depth for HYSPLIT’s own, set <code class="docutils literal notranslate"><span 
 <p>Set <code class="docutils literal notranslate"><span class="pre">pbl_height</span></code> when you want PYSTILT to compute <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>
 itself from the met files the run read: to compare two transport models
 with the same mixed layer, so that only their transport differs, or to test
-how much the mixed-layer height matters. <code class="docutils literal notranslate"><span class="pre">pbl_height:</span> <span class="pre">richardson</span></code> with
-<code class="docutils literal notranslate"><span class="pre">pbl_height_min:</span> <span class="pre">150</span></code> matches HYSPLIT’s defaults; <code class="docutils literal notranslate"><span class="pre">met</span></code> takes the met’s
-<code class="docutils literal notranslate"><span class="pre">PBLH</span></code>; a number is a fixed height in meters. These are footprint
-settings, so a variant that changes only them shares your particles and
-runs no transport model. <a class="reference internal" href="../reference/particles.html#mixed-layer-height"><span class="std std-ref">The mixed-layer height</span></a> gives the details, and
-<a class="reference internal" href="../development/validation.html"><span class="doc">Validation</span></a> how far each choice moves a footprint.</p>
+how much the mixed-layer height matters. <a class="reference internal" href="../reference/particles.html#mixed-layer-height"><span class="std std-ref">The mixed-layer height</span></a> says what
+each value does. These are footprint settings, so a variant that changes
+only them shares your particles and runs no transport model.
+<a class="reference internal" href="../development/validation.html"><span class="doc">Validation</span></a> says how far each choice moves a footprint.</p>
 </section>
 <section id="what-else-to-set">
 <h2>What else to set<a class="headerlink" href="#what-else-to-set" title="Link to this heading">#</a></h2>

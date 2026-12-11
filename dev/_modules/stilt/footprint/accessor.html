@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -530,7 +530,7 @@
 
 
 <div class="viewcode-block" id="FootprintAccessor">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintAccessor.html#stilt.footprint.FootprintAccessor">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.FootprintAccessor.html#stilt.footprint.FootprintAccessor">[docs]</a>
 <span class="nd">@xr</span><span class="o">.</span><span class="n">register_dataarray_accessor</span><span class="p">(</span><span class="s2">"stilt"</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FootprintAccessor</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -570,7 +570,7 @@
     <span class="c1"># xarray keeps one accessor per array, so each attribute is parsed once.</span>
 
 <div class="viewcode-block" id="FootprintAccessor.release">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintAccessor.release.html#stilt.footprint.FootprintAccessor.release">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.FootprintAccessor.release.html#stilt.footprint.FootprintAccessor.release">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">release</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Release</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The release the footprint belongs to."""</span>
@@ -578,7 +578,7 @@
 
 
 <div class="viewcode-block" id="FootprintAccessor.config">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintAccessor.config.html#stilt.footprint.FootprintAccessor.config">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.FootprintAccessor.config.html#stilt.footprint.FootprintAccessor.config">[docs]</a>
     <span class="nd">@cached_property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FootprintConfig</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The footprint settings (grid, smoothing, and particle transforms)."""</span>
@@ -613,7 +613,7 @@
         <span class="k">return</span> <span class="n">FootprintPlotAccessor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_foot</span><span class="p">)</span>
 
 <div class="viewcode-block" id="FootprintAccessor.to_netcdf">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintAccessor.to_netcdf.html#stilt.footprint.FootprintAccessor.to_netcdf">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.FootprintAccessor.to_netcdf.html#stilt.footprint.FootprintAccessor.to_netcdf">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_netcdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Write the footprint to a CF-1.8 NetCDF file.</span>
@@ -646,7 +646,7 @@
 
 
 <div class="viewcode-block" id="FootprintAccessor.to_paris">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintAccessor.to_paris.html#stilt.footprint.FootprintAccessor.to_paris">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.FootprintAccessor.to_paris.html#stilt.footprint.FootprintAccessor.to_paris">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_paris</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">particles</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the footprint as a PARIS-format dataset, which openghg reads.</span>
@@ -726,7 +726,7 @@
 
 
 <div class="viewcode-block" id="FootprintAccessor.enhancement">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintAccessor.enhancement.html#stilt.footprint.FootprintAccessor.enhancement">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.FootprintAccessor.enhancement.html#stilt.footprint.FootprintAccessor.enhancement">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">enhancement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flux</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Return the modeled enhancement at the release, footprint times flux summed over the grid.</span>
@@ -830,7 +830,7 @@
 
 
 <div class="viewcode-block" id="FootprintAccessor.aggregate">
-<a class="viewcode-back" href="../../../reference/_api/stilt.footprint.FootprintAccessor.aggregate.html#stilt.footprint.FootprintAccessor.aggregate">[docs]</a>
+<a class="viewcode-back" href="../../../reference/api/stilt.footprint.FootprintAccessor.aggregate.html#stilt.footprint.FootprintAccessor.aggregate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">aggregate</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">target</span><span class="p">:</span> <span class="n">Geometry</span><span class="p">,</span>

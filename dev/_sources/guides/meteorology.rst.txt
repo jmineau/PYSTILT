@@ -52,8 +52,13 @@ and a coarse grid smooths all three away.
    * - ERA5
      - 0.25 degree, hourly
      - The globe, 1940 on
-     - Long, consistent records. You convert it to ARL yourself
+     - Long, consistent records. You convert it to ARL with arlmet
        (`ERA5`_ below).
+   * - Your own model output (WRF, ICON, and others)
+     - Yours
+     - Yours
+     - A domain or a period no archive covers. Convert it to ARL with
+       :mod:`arlmet.converters` (:doc:`arlmet:converting`).
 
 If you run the same releases with two products, give each its own met and
 its own variant, and compare the footprints (:doc:`projects`).
@@ -250,9 +255,26 @@ for runs that stay in the lower atmosphere.
 ERA5
 ----
 
-ERA5, ECMWF's reanalysis, is not published in ARL format, and PYSTILT does
-not convert it, so convert it to ARL first. Then it is a met like any other.
-We recommend two settings that differ from the defaults:
+ERA5, ECMWF's reanalysis, is not published in ARL format, so convert it
+first with :func:`arlmet.converters.from_era5`. It takes the pressure-level
+or model-level fields and the single-level fields of a Copernicus Climate
+Data Store download, and :func:`arlmet.write_dataset` writes the ARL file:
+
+.. code-block:: python
+
+   import xarray as xr
+   import arlmet
+
+   levels = xr.open_dataset("era5_pressure_levels.nc", chunks={})
+   # a CDS netCDF download of the single levels is two files: xr.merge them
+   single = xr.open_dataset("era5_single_levels.nc", chunks={})
+   ds = arlmet.converters.from_era5(levels, single)
+   arlmet.write_dataset(ds, "/data/met/era5/era5_20210114.arl")
+
+:doc:`arlmet:converting` lists the converters for other model output
+(``from_wrf``, ``from_icon``, ``from_gfs``, ``from_flex_extract``) and says
+what each needs. The converted files are a met like any other. We recommend
+two settings that differ from the defaults:
 
 .. code-block:: yaml
 

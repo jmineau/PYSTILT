@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -553,7 +553,7 @@
 
 
 <div class="viewcode-block" id="StiltRConfig">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRConfig.html#stilt.migration.StiltRConfig">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.StiltRConfig.html#stilt.migration.StiltRConfig">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StiltRConfig</span><span class="p">(</span><span class="n">HysplitConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The settings of imported STILT-R runs: HYSPLIT's, as STILT-R ran it, and the STILT-R version.</span>
@@ -620,7 +620,7 @@
 
 
 <div class="viewcode-block" id="StiltRMetConfig">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRMetConfig.html#stilt.migration.StiltRMetConfig">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.StiltRMetConfig.html#stilt.migration.StiltRMetConfig">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StiltRMetConfig</span><span class="p">(</span><span class="n">MetConfig</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The met of imported STILT-R runs, as written under ``mets:`` in ``config.yaml``.</span>
@@ -641,7 +641,7 @@
     <span class="p">)</span>
 
 <div class="viewcode-block" id="StiltRMetConfig.settings">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRMetConfig.settings.html#stilt.migration.StiltRMetConfig.settings">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.StiltRMetConfig.settings.html#stilt.migration.StiltRMetConfig.settings">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">settings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return what an imported run records of its met: the directory, as written."""</span>
         <span class="k">return</span> <span class="p">{</span><span class="s2">"met_path"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">met_path</span><span class="p">}</span></div>
@@ -650,7 +650,7 @@
 
 
 <div class="viewcode-block" id="StiltRModel">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRModel.html#stilt.migration.StiltRModel">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.StiltRModel.html#stilt.migration.StiltRModel">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">StiltRModel</span><span class="p">(</span><span class="n">TransportModel</span><span class="p">[</span><span class="n">StiltRConfig</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The ``stilt-r`` transport model of imported runs, named by its import path (:data:`STILT_R_MODEL`).</span>
@@ -669,21 +669,21 @@
     <span class="n">needs_workdir</span> <span class="o">=</span> <span class="kc">False</span>
 
 <div class="viewcode-block" id="StiltRModel.version">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRModel.version.html#stilt.migration.StiltRModel.version">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.StiltRModel.version.html#stilt.migration.StiltRModel.version">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">version</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">StiltRConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the STILT-R version of *config*, which its settings record too."""</span>
         <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">version</span></div>
 
 
 <div class="viewcode-block" id="StiltRModel.columns">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRModel.columns.html#stilt.migration.StiltRModel.columns">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.StiltRModel.columns.html#stilt.migration.StiltRModel.columns">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">columns</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">StiltRConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return the particle columns of the imported runs: their ``varsiwant``, by the particle table's names."""</span>
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_COLUMNS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span> <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">varsiwant</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="StiltRModel.run">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.StiltRModel.run.html#stilt.migration.StiltRModel.run">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.StiltRModel.run.html#stilt.migration.StiltRModel.run">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span>
@@ -712,7 +712,7 @@
 
 
 <div class="viewcode-block" id="read_stilt_r">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_stilt_r</span><span class="p">(</span>
     <span class="n">by_id_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">smooth_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1180,7 +1180,7 @@
 
 
 <div class="viewcode-block" id="import_stilt_r">
-<a class="viewcode-back" href="../../reference/_api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r">[docs]</a>
+<a class="viewcode-back" href="../../reference/api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">import_stilt_r</span><span class="p">(</span>
     <span class="n">by_id_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">output_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>

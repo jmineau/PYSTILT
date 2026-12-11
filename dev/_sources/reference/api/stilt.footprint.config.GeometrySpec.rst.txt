@@ -1,0 +1,6 @@
+﻿stilt.footprint.config.GeometrySpec
+===================================
+
+.. currentmodule:: stilt.footprint.config
+
+.. autodata:: GeometrySpec

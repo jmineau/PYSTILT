@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -524,30 +526,13 @@ a newer HYSPLIT, a build with a fix STILT-R’s lacks, or your own data
 tables, such as a higher-resolution land use.</p>
 <section id="a-hysplit-build">
 <h2>A HYSPLIT build<a class="headerlink" href="#a-hysplit-build" title="Link to this heading">#</a></h2>
-<p>Get HYSPLIT from NOAA’s download, a cluster’s HYSPLIT module, or by
-compiling NOAA’s source. Then point <code class="docutils literal notranslate"><span class="pre">directory</span></code> at the folder, laid out
-as HYSPLIT’s download is: <code class="docutils literal notranslate"><span class="pre">exec/hycs_std</span></code>, and the data tables in
-<code class="docutils literal notranslate"><span class="pre">bdyfiles/</span></code>:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">models</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">hysplit</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">directory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/hysplit</span>
-</pre></div>
-</div>
-<p>Each of NOAA’s Linux downloads is built for one operating system release.
-Choose yours (a Rocky Linux 8 cluster takes the RHEL 8 build), or the one
-built for all Linux distributions: a download built for a newer system
-stops on an older one with an error that names <code class="docutils literal notranslate"><span class="pre">GLIBC</span></code>. Unpacked on
-Windows and copied over, <code class="docutils literal notranslate"><span class="pre">exec/hycs_std</span></code> loses its permission to run;
-<code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">exec/hycs_std</span></code> gives it back.</p>
-<p><code class="docutils literal notranslate"><span class="pre">directory</span></code> is a HYSPLIT setting, so a variant can set its own and
-compare two builds on the same releases:</p>
+<p><code class="docutils literal notranslate"><span class="pre">directory</span></code> is a HYSPLIT setting, so a variant can set its own and compare
+two builds on the same releases:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">variants</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">hrrr</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
 <span class="w">  </span><span class="nt">hrrr-v532</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">directory</span><span class="p">:</span><span class="w"> </span><span class="nv">/path/to/hysplit-5.3.2</span><span class="p p-Indicator">}</span>
 </pre></div>
 </div>
-<p>Without <code class="docutils literal notranslate"><span class="pre">directory</span></code>, PYSTILT runs the first <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, with
-the tables of a <code class="docutils literal notranslate"><span class="pre">bdyfiles/</span></code> folder beside the folder it is in.</p>
 <p>Two builds can give different particles from the same settings, so a run
 records the SHA-256 of the <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> it ran, and runs of different
 builds go to different settings folders (<a class="reference internal" href="projects.html"><span class="doc">Projects And Variants</span></a>). A rebuilt or

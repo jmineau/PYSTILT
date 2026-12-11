@@ -99,10 +99,8 @@ follows them back in time through the meteorology:
    because its met files start 13 hours before the measurement.
 
 ``numpar``
-   How many particles to release. More particles give a smoother footprint
-   but take longer. 200 is enough to see the shape. For results you will
-   publish we use 1000, STILT-R's default, because a footprint from fewer
-   particles is noisy far from the release.
+   How many particles to release. 200 is enough to see the shape; for
+   results, :ref:`particle-noise` says how many.
 
 ``krand`` and ``seed``
    HYSPLIT draws random numbers for the turbulence that moves each particle.
@@ -192,7 +190,9 @@ the particles, each :term:`stage` in a block that names its ``class``: here
 the footprint, with its grid. ``variants`` lists the runs: a
 :term:`variant` is a met plus any settings that differ from the blocks
 above, and every release runs once under each. The settings are the ones
-above, in these blocks:
+above, in these blocks. If ``hycs_std`` is not on your ``PATH``, name the
+HYSPLIT folder in the ``hysplit`` block too, as ``"directory":
+"/path/to/hysplit"``, the argument of Step 2 (:doc:`installation`):
 
 .. ipython:: python
 
@@ -245,9 +245,8 @@ the variant name:
 
 This footprint can differ a little from the one in Step 3. The seed is the
 same, but ``Project.init`` wrote STILT-R's HYSPLIT values into the project's
-``config.yaml`` where they differ from HYSPLIT's own defaults, which
-``run_trajectories`` used in Step 2. Open the file to see them;
-:doc:`../guides/migration/stilt_r` lists them.
+``config.yaml`` (:ref:`stilt-r-hysplit-values`), where ``run_trajectories``
+used HYSPLIT's own defaults in Step 2.
 
 What PYSTILT wrote
 ------------------
@@ -280,8 +279,8 @@ project again later without repeating them:
 ``FileExistsError`` if the folder already has a ``config.yaml``. To change a
 setting later, edit ``config.yaml``.
 
-If you call ``project.run()`` again, nothing happens. PYSTILT sees that the
-outputs already exist and skips them. If you add releases with
+If you call ``project.run()`` again, nothing happens: PYSTILT skips what is
+finished (:ref:`rerun-skips`). If you add releases with
 ``project.add_releases(...)``, only the new ones run.
 
 The same run from the command line
@@ -296,8 +295,9 @@ Create a project folder with a starter ``config.yaml`` and ``releases.csv``:
 Open ``my_first_project/config.yaml`` and set the meteorology folder and the
 footprint grid. The blocks are the same as in the Python example above, and
 the lines below are the ones to change. Keep the starter's other ``hysplit``
-lines: they are STILT-R's values (:ref:`the list <stilt-r-hysplit-values>`),
-which a file written without them replaces with HYSPLIT's own defaults.
+lines, which are STILT-R's values (:ref:`stilt-r-hysplit-values`). The
+starter names no HYSPLIT folder: if ``hycs_std`` is not on your ``PATH``,
+add the ``directory`` line shown below to it, so that ``stilt check`` finds it.
 
 .. code-block:: yaml
 
@@ -306,6 +306,7 @@ which a file written without them replaces with HYSPLIT's own defaults.
 
    models:
      hysplit:
+       # directory: /path/to/hysplit   # the HYSPLIT folder, if hycs_std is not on PATH
        n_hours: -12
        numpar: 200
        krand: 2

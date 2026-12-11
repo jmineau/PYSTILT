@@ -62,11 +62,9 @@ A typical config.yaml
    variants:
      hrrr: {}            # every release runs once, with these settings
 
-This example was written by hand, so its ``hysplit`` block has only the two
-settings shown and HYSPLIT's own defaults for the rest. ``stilt init`` and
-:meth:`stilt.Project.init` write STILT-R's values into the block instead
-(:ref:`the list <stilt-r-hysplit-values>`); keep them when you edit the
-file if you want particles like STILT-R's.
+This example was written by hand, so its ``hysplit`` block runs HYSPLIT's own
+defaults for what it does not set. ``stilt init`` writes STILT-R's values
+instead (:ref:`stilt-r-hysplit-values`).
 
 The file is four blocks, and each names its entries. ``mets`` is your
 meteorology. ``models`` is the transport model that makes the particles,
@@ -104,10 +102,9 @@ The settings most people change
        from the release (see :ref:`plume-background`).
      - ``-24`` to ``-72``
    * - ``numpar``, under ``models: hysplit:``
-     - Particles released per simulation. More particles give a smoother
-       footprint and take longer. ``stilt init`` writes 1000, STILT-R's
-       value, which we use for results; left out of the config, HYSPLIT's
-       2500 applies.
+     - Particles released per simulation (:ref:`particle-noise` says how
+       many). ``stilt init`` writes 1000, STILT-R's value; left out of the
+       config, HYSPLIT's 2500 applies.
      - ``1000``
    * - ``grid``, under ``stages: footprint:``
      - The map grid for the footprint: the longitude range
@@ -178,15 +175,9 @@ unchanged. Add more entries to run the same releases under other settings:
      hrrr: {}                     # the defaults with the hrrr met
      hrrr-zi08: {ziscale: 0.8}    # a mixed-layer sensitivity
      hrrr-np3k: {numpar: 3000}    # a particle-count check
-     hrrr-err:                    # a wind-error run (see transport_error)
-       siguverr: 2.6
-       tluverr: 260
-       zcoruverr: 450
-       horcoruverr: 14
-       stages: {footprint: null}  # particles only
 
-The wind-error values are for HRRR over the Salt Lake Valley and only show
-the syntax. :doc:`wind_error_statistics` says how to derive your own.
+A wind-error run is a variant too, with four more settings
+(:ref:`wind-error-variant`).
 
 Each variant of each release is one simulation, so 100 releases and
 three variants make 300 simulations. A variant may set:
@@ -286,6 +277,8 @@ package read as columns, so ``output/footprint`` opens as one table with
 
 The output directory can be on an object store such as Amazon S3
 (:ref:`object-store`).
+
+.. _rerun-skips:
 
 Reruns skip finished work
 -------------------------

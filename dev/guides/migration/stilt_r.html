@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -524,7 +526,7 @@ is in PYSTILT. The science is the same: on longitude/latitude grids
 PYSTILT’s footprints match STILT-R’s cell by cell, to a relative tolerance
 of 1e-7 in the 21 scenarios the tests compare. What changes is where the
 settings live. Instead of editing variables in <code class="docutils literal notranslate"><span class="pre">run_stilt.r</span></code>, you write
-them in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> or pass them to <a class="reference internal" href="../../reference/_api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a>, and the
+them in <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code> or pass them to <a class="reference internal" href="../../reference/api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a>, and the
 releases go in <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>.</p>
 <p>A few cases differ on purpose, and <a class="reference internal" href="../../development/stilt_r_parity.html#stilt-r-parity"><span class="std std-ref">STILT-R Parity</span></a> gives each one
 and why:</p>
@@ -704,7 +706,7 @@ factors.</p></td>
 <span id="stilt-r-hysplit-values"></span><h3>STILT-R’s HYSPLIT values<a class="headerlink" href="#stilt-r-s-hysplit-values" title="Link to this heading">#</a></h3>
 <p>PYSTILT’s <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block has HYSPLIT’s own defaults, and STILT-R runs
 HYSPLIT with other values for a few settings. So <code class="docutils literal notranslate"><span class="pre">stilt</span> <span class="pre">init</span></code> and
-<a class="reference internal" href="../../reference/_api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a> write STILT-R’s values into a new project’s
+<a class="reference internal" href="../../reference/api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">stilt.Project.init()</span></code></a> write STILT-R’s values into a new project’s
 <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>, and its runs match STILT-R’s:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">models</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">hysplit</span><span class="p">:</span>
@@ -834,7 +836,7 @@ a <code class="docutils literal notranslate"><span class="pre">group</span></cod
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
 <p>Particles are saved as Parquet files instead of R <code class="docutils literal notranslate"><span class="pre">.rds</span></code> files. Open them
-in Python with pandas or <a class="reference internal" href="../../reference/_api/stilt.read_particles.html#stilt.read_particles" title="stilt.read_particles"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.read_particles()</span></code></a>, and in R with
+in Python with pandas or <a class="reference internal" href="../../reference/api/stilt.read_particles.html#stilt.read_particles" title="stilt.read_particles"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.read_particles()</span></code></a>, and in R with
 <code class="docutils literal notranslate"><span class="pre">arrow::read_parquet</span></code>. Footprints are saved as Parquet too, holding only
 the cells the particles reached. <code class="docutils literal notranslate"><span class="pre">foot.stilt.to_netcdf(path)</span></code> writes one
 as CF NetCDF with dimensions <code class="docutils literal notranslate"><span class="pre">(time,</span> <span class="pre">lat,</span> <span class="pre">lon)</span></code>, as STILT-R does, and
@@ -847,7 +849,7 @@ after the <code class="docutils literal notranslate"><span class="pre">X</span><
 </section>
 <section id="reading-stilt-r-output">
 <h2>Reading STILT-R output<a class="headerlink" href="#reading-stilt-r-output" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../reference/_api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r" title="stilt.migration.read_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.read_stilt_r()</span></code></a> reads the <code class="docutils literal notranslate"><span class="pre">out/by-id</span></code> folder of a
+<p><a class="reference internal" href="../../reference/api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r" title="stilt.migration.read_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.read_stilt_r()</span></code></a> reads the <code class="docutils literal notranslate"><span class="pre">out/by-id</span></code> folder of a
 STILT-R project, so runs you already have work with PYSTILT’s tools. It
 reads X-STILT’s <code class="docutils literal notranslate"><span class="pre">out/by-id</span></code> the same way. It needs the <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code> extra,
 which reads R’s <code class="docutils literal notranslate"><span class="pre">.rds</span></code> files without R:</p>
@@ -889,7 +891,7 @@ become <code class="docutils literal notranslate"><span class="pre">particle</sp
 footprint, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the folder has none. Both are kept as STILT-R
 made them: the near-field correction STILT-R applied stays in <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>, and
 the footprint’s values are the file’s. To make a footprint on another grid,
-pass the particles to <a class="reference internal" href="../../reference/_api/stilt.calc_footprint.html#stilt.calc_footprint" title="stilt.calc_footprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.calc_footprint()</span></code></a> with
+pass the particles to <a class="reference internal" href="../../reference/api/stilt.calc_footprint.html#stilt.calc_footprint" title="stilt.calc_footprint"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.calc_footprint()</span></code></a> with
 <code class="docutils literal notranslate"><span class="pre">hnf_plume=False</span></code>, since their <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code> is corrected already.</p>
 <p>Some of what STILT-R saved is not read:</p>
 <ul class="simple">
@@ -899,7 +901,7 @@ pass the particles to <a class="reference internal" href="../../reference/_api/s
 place of the first, with no footprint: STILT-R makes none of it.</p></li>
 <li><p>The HYSPLIT settings in the <code class="docutils literal notranslate"><span class="pre">.rds</span></code> (<code class="docutils literal notranslate"><span class="pre">params</span></code>), the rest of
 <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> (<code class="docutils literal notranslate"><span class="pre">n_hours</span></code>, the met files) and of <code class="docutils literal notranslate"><span class="pre">params.RDS</span></code> are not
-returned. <a class="reference internal" href="../../reference/_api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r" title="stilt.migration.import_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">import_stilt_r()</span></code></a> records each run’s
+returned. <a class="reference internal" href="../../reference/api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r" title="stilt.migration.import_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">import_stilt_r()</span></code></a> records each run’s
 settings (below). No file records the STILT-R version.</p></li>
 <li><p>A footprint on a projected grid (a <code class="docutils literal notranslate"><span class="pre">projection</span></code> other than
 longitude/latitude) raises an error; open it with
@@ -913,7 +915,7 @@ particles are unweighted and its footprint is weighted.</p></li>
 </section>
 <section id="importing-stilt-r-output-into-a-project">
 <h2>Importing STILT-R output into a project<a class="headerlink" href="#importing-stilt-r-output-into-a-project" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="../../reference/_api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r" title="stilt.migration.import_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.import_stilt_r()</span></code></a> writes the runs of an <code class="docutils literal notranslate"><span class="pre">out/by-id</span></code>
+<p><a class="reference internal" href="../../reference/api/stilt.migration.import_stilt_r.html#stilt.migration.import_stilt_r" title="stilt.migration.import_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.migration.import_stilt_r()</span></code></a> writes the runs of an <code class="docutils literal notranslate"><span class="pre">out/by-id</span></code>
 folder into a PYSTILT output directory, so a project reads them as its own:
 <code class="docutils literal notranslate"><span class="pre">project.status</span></code>, <code class="docutils literal notranslate"><span class="pre">project.particles</span></code>, <code class="docutils literal notranslate"><span class="pre">project.footprints</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">project.jacobian</span></code>. Give it the STILT-R version the project ran, which no
@@ -933,7 +935,7 @@ STILT-R project folder:</p>
 <p>It returns the releases and <code class="docutils literal notranslate"><span class="pre">config</span></code>, the blocks that name the imported
 folders, here printed as YAML for <code class="docutils literal notranslate"><span class="pre">config.yaml</span></code>:
 the met, the <code class="docutils literal notranslate"><span class="pre">stilt-r</span></code> model (PYSTILT’s model of imported runs, named by
-its import path, <a class="reference internal" href="../../reference/_api/stilt.migration.StiltRModel.html#stilt.migration.StiltRModel" title="stilt.migration.StiltRModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.migration.StiltRModel</span></code></a>), the footprint stage,
+its import path, <a class="reference internal" href="../../reference/api/stilt.migration.StiltRModel.html#stilt.migration.StiltRModel" title="stilt.migration.StiltRModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">stilt.migration.StiltRModel</span></code></a>), the footprint stage,
 and the variant.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">mets</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">stilt-r</span><span class="p">:</span>
@@ -1032,7 +1034,7 @@ release time</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">smooth_factor</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">params.RDS</span></code>, or the <code class="docutils literal notranslate"><span class="pre">smooth_factor</span></code> argument, as for
-<a class="reference internal" href="../../reference/_api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r" title="stilt.migration.read_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_stilt_r()</span></code></a></p></td>
+<a class="reference internal" href="../../reference/api/stilt.migration.read_stilt_r.html#stilt.migration.read_stilt_r" title="stilt.migration.read_stilt_r"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_stilt_r()</span></code></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">version</span></code></p></td>
 <td><p>the <code class="docutils literal notranslate"><span class="pre">version</span></code> argument, recorded with the settings, so imports of

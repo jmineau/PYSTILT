@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=72a3fc78"></script>
+    <script src="../_static/documentation_options.js?v=4059e0a2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev45+g03bcc903b" />
+  <meta name="docsearch:version" content="0.1.0a33.dev62+g0a5b001bf" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -434,10 +434,12 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Results</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="outputs.html">Footprints And Particles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="enhancement.html">Enhancement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="aggregation.html">Summing Footprints: Areas And The Jacobian</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transport_error.html">Transport Error</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wind_error_statistics.html">Wind-Error Statistics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="background.html">Background</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_tools.html">Results In Other Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="trajectory_analyses.html">Trajectory-Style Analyses</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Columns and satellites</span></p>
@@ -522,8 +524,8 @@
 <p>An analyzer on a car, a train, an aircraft, or a ship measures every second
 or so as it moves. Measurements a few seconds apart see nearly the same air,
 so a simulation for each one would cost thousands of transport model runs
-for little gain. <a class="reference internal" href="../reference/_api/stilt.observations.releases_from_track.html#stilt.observations.releases_from_track" title="stilt.observations.releases_from_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_track()</span></code></a> groups the
-measurements along the track and makes one <a class="reference internal" href="../reference/_api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> for
+for little gain. <a class="reference internal" href="../reference/api/stilt.observations.releases_from_track.html#stilt.observations.releases_from_track" title="stilt.observations.releases_from_track"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_from_track()</span></code></a> groups the
+measurements along the track and makes one <a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> for
 each group. It also returns the track with each measurement’s release id,
 so after the run you can put the modeled value next to every measurement.</p>
 <section id="from-a-track-to-releases">
@@ -626,8 +628,7 @@ in the data.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">altitude</span></code> of a vehicle or a ship is the inlet’s height above the
 ground or the water, the default <code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;agl&quot;</span></code>. An aircraft
 usually records its GPS altitude above sea level, so pass
-<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>, and add <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> to <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code> before the first
-run (<a class="reference internal" href="releases.html"><span class="doc">Releases (receptors)</span></a>).</p>
+<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code> and read <a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>.</p>
 </section>
 <section id="in-a-project">
 <h2>In a project<a class="headerlink" href="#in-a-project" title="Link to this heading">#</a></h2>
@@ -643,7 +644,7 @@ run (<a class="reference internal" href="releases.html"><span class="doc">Releas
 </div>
 <p>After the run, average the measurements in each group and set them beside
 the modeled enhancement of its release
-(<code class="docutils literal notranslate"><span class="pre">foot.stilt.enhancement</span></code>, <a class="reference internal" href="aggregation.html"><span class="doc">Summing Footprints: Areas And The Jacobian</span></a>):</p>
+(<code class="docutils literal notranslate"><span class="pre">foot.stilt.enhancement</span></code>, <a class="reference internal" href="enhancement.html"><span class="doc">Enhancement</span></a>):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 
 <span class="n">flux</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">open_dataarray</span><span class="p">(</span><span class="s2">"ch4_flux.nc"</span><span class="p">)</span>   <span class="c1"># µmol m⁻² s⁻¹</span>

@@ -149,7 +149,7 @@ with the seeds ``seed``, ``seed + 1``, and so on:
    spread = totals.std("realization", ddof=1) / totals.mean("realization")
 
 Sum the footprint over the cells that matter to your study instead, or
-multiply it by your flux first (:doc:`aggregation`) to get the spread of
+multiply it by your flux first (:doc:`enhancement`) to get the spread of
 the enhancement. In a paper, report ``numpar`` and this spread for the
 quantity you use (:doc:`../getting_started/citing`).
 
@@ -163,7 +163,7 @@ around all of them.
 
 Make the cells as fine as the finest flux inventory you will multiply the
 footprints by, so that every inventory is as coarse as the footprint or
-coarser (:doc:`aggregation`, "Footprints times a flux"). We use 0.01°
+coarser (:doc:`enhancement`). We use 0.01°
 (about 1 km) for a city and 0.1° for a region.
 
 .. ipython:: python
@@ -188,12 +188,10 @@ depth for HYSPLIT's own, set ``veght`` under ``models: hysplit:``; a
 Set ``pbl_height`` when you want PYSTILT to compute ``flux_sensitivity``
 itself from the met files the run read: to compare two transport models
 with the same mixed layer, so that only their transport differs, or to test
-how much the mixed-layer height matters. ``pbl_height: richardson`` with
-``pbl_height_min: 150`` matches HYSPLIT's defaults; ``met`` takes the met's
-``PBLH``; a number is a fixed height in meters. These are footprint
-settings, so a variant that changes only them shares your particles and
-runs no transport model. :ref:`mixed-layer-height` gives the details, and
-:doc:`../development/validation` how far each choice moves a footprint.
+how much the mixed-layer height matters. :ref:`mixed-layer-height` says what
+each value does. These are footprint settings, so a variant that changes
+only them shares your particles and runs no transport model.
+:doc:`../development/validation` says how far each choice moves a footprint.
 
 What else to set
 ----------------

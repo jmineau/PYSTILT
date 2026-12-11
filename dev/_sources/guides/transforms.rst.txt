@@ -84,8 +84,8 @@ Built-in transforms
    use the retrieval's surface pressure in place of the fitted one. The
    transform needs ``pres`` and ``zagl`` in ``varsiwant``, and both are
    there by default. A release with ``altitude_ref="msl"`` also needs
-   ``zsfc``, the terrain height, so the fit can be made against height
-   above sea level. It adds ``xpres`` (release pressure, hPa) and ``pwf``
+   the terrain height (:ref:`terrain-height`), so the fit can be made
+   against height above sea level. It adds ``xpres`` (release pressure, hPa) and ``pwf``
    columns.
 
    The weights add up to the fraction of the atmosphere's mass the column
