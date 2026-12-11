@@ -7,6 +7,8 @@ To try PYSTILT before installing it, run
 Install PYSTILT
 ---------------
 
+PYSTILT needs Python 3.11 or newer.
+
 .. code-block:: bash
 
    pip install "pystilt[visualization]"
