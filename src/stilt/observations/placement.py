@@ -17,7 +17,7 @@ from typing import Literal
 
 import numpy as np
 import pandas as pd
-from arlmet.vertical import R_D, G
+from arlmet.vertical import R_D, G, hypsometric_z_agl
 from numpy.typing import ArrayLike
 from runtraj.releases import ColumnRelease, Release
 from runtraj.transforms import averaging_kernel_table
@@ -164,11 +164,7 @@ def pressure_altitudes(
 
     z_sfc = float(surface_altitude)
     if t is not None:
-        # Each layer is (R_d / g) * mean T * ln(p_below / p_above); the layer
-        # between the surface and the first level takes the first level's T.
-        p_below = np.concatenate([[surface_pressure], p[:-1]])
-        t_below = np.concatenate([t[:1], t[:-1]])
-        z = z_sfc + np.cumsum(R_D / G * (t_below + t) / 2 * np.log(p_below / p))
+        z = z_sfc + hypsometric_z_agl(p, surface_pressure, t)
     else:
         t_sfc = _STD_SEA_LEVEL_TEMPERATURE - _STD_LAPSE_RATE * z_sfc
         exponent = R_D * _STD_LAPSE_RATE / G
