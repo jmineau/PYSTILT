@@ -75,13 +75,16 @@ or as ``directory="/path/to/hysplit"`` in a call to
 
 PYSTILT runs ``exec/hycs_std`` under that folder and reads HYSPLIT's data
 tables from its ``bdyfiles/``. Without ``directory`` it runs the first
-``hycs_std`` on ``PATH``, which a cluster's HYSPLIT module sets when you
-load it.
+``hycs_std`` on ``PATH``, with the tables of a ``bdyfiles/`` folder beside
+the folder it is in. A cluster's HYSPLIT module sets ``PATH`` when you load
+it.
 
-.. tip::
-
-   Make sure ``hycs_std`` has permission to run:
-   ``chmod +x exec/hycs_std``.
+Each of NOAA's Linux downloads is built for one operating system release.
+Choose yours (a Rocky Linux 8 cluster takes the RHEL 8 build), or the one
+built for all Linux distributions: a download built for a newer system
+stops on an older one with an error that names ``GLIBC``. Unpacked on
+Windows and copied over, ``exec/hycs_std`` loses its permission to run;
+``chmod +x exec/hycs_std`` gives it back.
 
 ``stilt check`` says when a project can find no ``hycs_std``, or one that
 cannot run. :doc:`../guides/hysplit_build` has more on choosing a download
