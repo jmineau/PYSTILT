@@ -62,11 +62,9 @@ A typical config.yaml
    variants:
      hrrr: {}            # every release runs once, with these settings
 
-This example was written by hand, so its ``hysplit`` block has only the two
-settings shown and HYSPLIT's own defaults for the rest. ``stilt init`` and
-:meth:`stilt.Project.init` write STILT-R's values into the block instead
-(:ref:`the list <stilt-r-hysplit-values>`); keep them when you edit the
-file if you want particles like STILT-R's.
+This example was written by hand, so its ``hysplit`` block runs HYSPLIT's own
+defaults for what it does not set. ``stilt init`` writes STILT-R's values
+instead (:ref:`stilt-r-hysplit-values`).
 
 The file is four blocks, and each names its entries. ``mets`` is your
 meteorology. ``models`` is the transport model that makes the particles,
