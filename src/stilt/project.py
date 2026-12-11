@@ -92,6 +92,7 @@ mets:
 # variant that runs it. Negative n_hours means backward in time.
 models:
   hysplit:
+    # directory: /path/to/hysplit   # the HYSPLIT folder, if hycs_std is not on PATH
     n_hours: -24
     # STILT-R's values where HYSPLIT's own defaults differ. A setting left
     # out runs with HYSPLIT's default.

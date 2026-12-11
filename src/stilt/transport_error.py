@@ -308,7 +308,10 @@ def transport_error(
     Parameters
     ----------
     particles : pandas.DataFrame
-        Unperturbed particle table of a release (``sim.particles``).
+        Unperturbed particle table of a release: the particles the footprint
+        uses (:func:`stilt.footprint.footprint_particles`), with its
+        ``flux_sensitivity``. ``sim.particles`` is HYSPLIT's and differs when
+        ``pbl_height`` is set; ``sim.transport_error`` passes the right one.
     error_particles : pandas.DataFrame or sequence of pandas.DataFrame
         Particle table of a wind-error variant of the same release, or one
         table per realization for a variant with ``realizations: N`` (see

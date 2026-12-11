@@ -193,7 +193,7 @@ class FootprintStage(Stage[FootprintConfig]):
         Calculate a simulation's footprint from its particles and write it at *path*.
 
         The particles get the ``flux_sensitivity`` the settings ask for
-        (:func:`footprint_particles`): the transport model's own, or one
+        (:func:`stilt.footprint.footprint_particles`): the transport model's own, or one
         computed from the met files the run read, which is used and not
         stored. The near-field correction reads ``footprint_depth``. A
         relative file name in a transform's settings starts from the
