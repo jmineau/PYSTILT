@@ -102,10 +102,9 @@ The settings most people change
        from the release (see :ref:`plume-background`).
      - ``-24`` to ``-72``
    * - ``numpar``, under ``models: hysplit:``
-     - Particles released per simulation. More particles give a smoother
-       footprint and take longer. ``stilt init`` writes 1000, STILT-R's
-       value, which we use for results; left out of the config, HYSPLIT's
-       2500 applies.
+     - Particles released per simulation (:ref:`particle-noise` says how
+       many). ``stilt init`` writes 1000, STILT-R's value; left out of the
+       config, HYSPLIT's 2500 applies.
      - ``1000``
    * - ``grid``, under ``stages: footprint:``
      - The map grid for the footprint: the longitude range
