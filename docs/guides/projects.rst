@@ -285,6 +285,8 @@ package read as columns, so ``output/footprint`` opens as one table with
 The output directory can be on an object store such as Amazon S3
 (:ref:`object-store`).
 
+.. _rerun-skips:
+
 Reruns skip finished work
 -------------------------
 
