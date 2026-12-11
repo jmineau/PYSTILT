@@ -8,7 +8,7 @@ sums particles onto. Its bounds are a :class:`runtraj.spatial.Bounds`.
 from __future__ import annotations
 
 import functools
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Any, Self
 
 import numpy as np
 import pandas as pd
@@ -163,6 +163,17 @@ def _with_cf_grid(ds: xr.Dataset, crs: str) -> xr.Dataset:
 def _east_edge(xmin: float, xmax: float) -> float:
     """Return a grid's east edge in degrees, a turn later when *xmax* is written west of *xmin*."""
     return xmax + 360.0 if xmax < xmin else xmax
+
+
+def _wrap_longitudes(lon: Any, *, west: Any = 0.0) -> Any:
+    """Return *lon* shifted by whole turns into ``[west, west + 360)``; both are numbers, arrays, or Series."""
+    return (((lon - west) % 360) + 360) % 360 + west
+
+
+def _to_180(lon: Any) -> Any:
+    """Return longitudes in degrees from -180 up to 180, those already there as they are to the last bit."""
+    inside = (lon >= -180.0) & (lon < 180.0)
+    return np.where(inside, lon, _wrap_longitudes(lon, west=-180.0))
 
 
 #: The most cells a grid may have. An array on a grid holds a number per
