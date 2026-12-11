@@ -237,11 +237,9 @@ settings it ran with, the same ones as its folder's ``_settings.yaml``.
 Empty footprints
 ----------------
 
-A footprint that no particle reached is a file with no cells: the
-simulation is complete, ``sim.has_footprint`` is true, and
-``sim.footprint`` is ``None``. ``project.footprints()`` lists it in
-``attrs["empty"]``, and a Jacobian in ``H.empty``. It is not a footprint of
-zeros; :doc:`checking` says what it means and what to do.
+A footprint that no particle reached is a file with no cells, and
+``sim.footprint`` is ``None``. It is not a footprint of zeros
+(:ref:`empty-footprints` says what it means and what to do).
 
 Many simulations at once
 ------------------------

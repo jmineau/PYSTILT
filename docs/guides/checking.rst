@@ -253,6 +253,8 @@ HYSPLIT ran in, is kept under ``scratch/`` in the output directory, and
 ``SETUP.CFG`` and ``MESSAGE``, enough to rerun ``hycs_std`` by hand. Set
 ``keep_workdir: true`` under ``execution:`` to keep every run's workdir.
 
+.. _empty-footprints:
+
 Empty footprints
 ----------------
 

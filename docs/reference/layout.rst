@@ -289,9 +289,8 @@ The file's metadata:
      - The realization number, in an ensemble only.
 
 An empty footprint is a file with no rows and ``stilt:empty`` set to
-``true``. A file without the key is not empty. An empty footprint is
-complete: the run worked, and nothing reached the grid. Treat it as
-missing, not as a footprint of zeros.
+``true``. A file without the key is not empty. What an empty footprint
+means is in :ref:`empty-footprints`.
 
 The layer
 ~~~~~~~~~
