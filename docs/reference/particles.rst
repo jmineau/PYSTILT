@@ -220,8 +220,8 @@ Some that PYSTILT reads:
      - Pressure, for pressure weighting.
    * - ``terrain_height`` (``zsfc``)
      - m
-     - Terrain height above sea level. It is not in the default
-       ``varsiwant``; a release given above sea level needs it
+     - Terrain height above sea level. It is not in the ``varsiwant``
+       that ``stilt init`` writes; a release given above sea level needs it
        (`When the particles need terrain_height`_).
    * - ``convective_displacement`` (``zcfx``)
      - m
@@ -282,9 +282,11 @@ sea level (``altitude_ref="msl"``) is compared with them as
        which cannot be trusted for points closer than 1 km.
 
 A release above ground needs none of these. ``zsfc`` is not in the starter
-``config.yaml``, and it is a run setting, so adding it after the runs makes
-the particles again in a new settings folder. Add it before the first run;
-``stilt check`` lists it when a release needs it (:doc:`/guides/checking`).
+``config.yaml`` (a ``hysplit`` block written by hand without ``varsiwant``
+has it, because HYSPLIT's own list does), and it is a run setting, so adding
+it after the runs makes the particles again in a new settings folder. Add it
+before the first run; ``stilt check`` lists it when a release needs it
+(:doc:`/guides/checking`).
 
 Columns PYSTILT adds
 --------------------

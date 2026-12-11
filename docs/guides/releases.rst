@@ -92,7 +92,6 @@ HYSPLIT releases the particles evenly in height between ``bottom`` and
        latitude=40.766,
        bottom=50.0,
        top=6000.0,
-       altitude_ref="msl",
    )
 
    @savefig releases_column.png width=5in
@@ -121,7 +120,6 @@ other satellite views with a full line-of-sight geometry are examples.
        longitudes=np.linspace(-111.85, -111.80, 10),
        latitudes=np.linspace(40.76,  40.80,  10),
        altitudes=np.linspace(0.0,    8000.0, 10),
-       altitude_ref="msl",
    )
 
    @savefig releases_multipoint.png width=5in
@@ -280,7 +278,7 @@ All three classes have these members:
    ``releases.csv``. They are not part of the release's ID.
 
 ``release.coords()``
-   The release's points as a list of ``(latitude, longitude, altitude)``.
+   The release's points as a list of ``(longitude, latitude, altitude)``.
    A :class:`PointRelease` has one point, a :class:`ColumnRelease` two
    (bottom and top), and a :class:`MultiPointRelease` one per location.
    This lets code read coordinates without checking the type.
