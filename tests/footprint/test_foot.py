@@ -466,67 +466,45 @@ def _particles(**columns) -> pd.DataFrame:
     )
 
 
-@pytest.fixture
-def fake_add_foot(monkeypatch):
-    """Stand in for add_foot, recording what it was given."""
-    from stilt.footprint import foot as foot_module
-
-    seen: dict = {}
-
-    def fake(particles, met_files, footprint_depth, **mixed_layer):
-        seen.update(
-            columns=list(particles.columns),
-            met_files=met_files,
-            footprint_depth=footprint_depth,
-            **mixed_layer,
-        )
-        return particles.assign(flux_sensitivity=5.0, mixed_layer_height=300.0)
-
-    monkeypatch.setattr(foot_module, "add_foot", fake)
-    return seen
-
-
-def test_the_models_own_foot_is_used_as_it_is(fake_add_foot):
+def test_the_models_own_foot_is_used_as_it_is(met):
     from stilt.footprint import footprint_particles
 
     particles = _particles(flux_sensitivity=[1e-3, 2e-3])
     out = footprint_particles(particles, FootprintConfig(), [])
     assert out is particles
-    assert fake_add_foot == {}
+    assert met["calls"] == []
 
 
-def test_a_positions_only_run_gets_a_foot_from_its_met_files(
-    fake_add_foot, tmp_path, caplog
-):
+def test_a_positions_only_run_gets_a_foot_from_its_met_files(met, tmp_path, caplog):
     from stilt.footprint import footprint_particles
 
-    met = tmp_path / "met"
-    met.touch()
+    file = tmp_path / "met"
+    file.touch()
     particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
     config = FootprintConfig(footprint_depth=0.3)
     with caplog.at_level("INFO", logger="stilt.footprint.foot"):
-        out = footprint_particles(particles, config, [met], z_top=10000.0)
+        out = footprint_particles(particles, config, [file], z_top=10000.0)
 
-    assert out["flux_sensitivity"].tolist() == [5.0, 5.0]
+    # The met's 1000 m mixed layer, 0.3 of it: 300 m of air at 1 kg/m3. The
+    # first row is below it for its 60 s, the second (900 m) is above.
+    np.testing.assert_allclose(out["flux_sensitivity"], [0.02897 * 60 / 300, 0.0])
+    assert out["mixed_layer_height"].tolist() == [1000.0, 1000.0]
     assert (
         "flux_sensitivity" not in particles.columns
     )  # stored nowhere, the input untouched
-    assert fake_add_foot["met_files"] == [met]
-    assert fake_add_foot["footprint_depth"] == 0.3
-    assert (fake_add_foot["pbl_height"], fake_add_foot["pbl_height_min"]) == (None, 0.0)
-    assert fake_add_foot["z_top"] == 10000.0
+    assert [call[2] for call in met["calls"]] == [[file]] * 2
     assert "flux_sensitivity computed by PYSTILT from the met's PBLH" in caplog.text
 
 
 def test_the_variants_model_opens_the_met_around_the_particles(
-    fake_add_foot, tmp_path, monkeypatch
+    met, tmp_path, monkeypatch
 ):
     from runtraj import Bounds
 
     from stilt.footprint import footprint_particles
 
-    met = tmp_path / "met"
-    met.touch()
+    file = tmp_path / "met"
+    file.touch()
     variant = make_variant()
     opened = xr.Dataset()
     calls = []
@@ -537,16 +515,18 @@ def test_the_variants_model_opens_the_met_around_the_particles(
 
     monkeypatch.setattr(type(variant.met_config), "open", open_files)
     particles = _particles(time=pd.Timestamp("2023-01-01 11:59"))
-    footprint_particles(particles, FootprintConfig(), [met], variant=variant)
+    out = footprint_particles(
+        particles, FootprintConfig(footprint_depth=0.3), [file], variant=variant
+    )
 
     assert calls == [
         (
             variant.met_config,
-            [met],
+            [file],
             Bounds(xmin=-112.0, xmax=-111.9, ymin=40.6, ymax=40.7),
         )
     ]
-    assert fake_add_foot["met_files"] is opened
+    np.testing.assert_allclose(out["flux_sensitivity"], [0.02897 * 60 / 300, 0.0])
 
 
 @pytest.mark.parametrize(
@@ -574,24 +554,32 @@ def test_particles_with_no_position_open_the_whole_met():
     assert _particle_bounds(nowhere) is None
 
 
-def test_pbl_height_replaces_the_models_foot(fake_add_foot, tmp_path, caplog):
+def test_pbl_height_replaces_the_models_foot(met, tmp_path, caplog, monkeypatch):
     from stilt.footprint import footprint_particles
 
-    met = tmp_path / "met"
-    met.touch()
+    seen = {}
+
+    def calc_pbl_height(particles, files, **top):
+        seen.update(files=files, **top)
+        return np.full(len(particles), 100.0)
+
+    monkeypatch.setattr(foot_module, "calc_pbl_height", calc_pbl_height)
+    file = tmp_path / "met"
+    file.touch()
     particles = _particles(
         time=pd.Timestamp("2023-01-01"), flux_sensitivity=1e-3, mixed_layer_height=800.0
     )
-    config = FootprintConfig(pbl_height="richardson", pbl_height_min=150)
-    with caplog.at_level("INFO", logger="stilt.footprint.foot"):
-        out = footprint_particles(particles, config, [met])
-
-    assert "flux_sensitivity" not in fake_add_foot["columns"]
-    assert (fake_add_foot["pbl_height"], fake_add_foot["pbl_height_min"]) == (
-        "richardson",
-        150,
+    config = FootprintConfig(
+        footprint_depth=1.0, pbl_height="richardson", pbl_height_min=150
     )
-    assert out["flux_sensitivity"].tolist() == [5.0, 5.0]
+    with caplog.at_level("INFO", logger="stilt.footprint.foot"):
+        out = footprint_particles(particles, config, [file], z_top=10000.0)
+
+    assert seen == {"files": [file], "method": "hysplit", "z_top": 10000.0}
+    # The 100 m found is raised to 150 m: 150 m of air at 1 kg/m3, and only the
+    # first row (5 m) is below it, for its 60 s.
+    assert out["mixed_layer_height"].tolist() == [150.0, 150.0]
+    np.testing.assert_allclose(out["flux_sensitivity"], [0.02897 * 60 / 150, 0.0])
     assert particles["flux_sensitivity"].tolist() == [1e-3, 1e-3]
     assert (
         "the mixed layer found from the met's profile (HYSPLIT's kmixd 3), at "
@@ -600,9 +588,7 @@ def test_pbl_height_replaces_the_models_foot(fake_add_foot, tmp_path, caplog):
     assert "in place of the model's flux_sensitivity" in caplog.text
 
 
-def test_a_foot_to_compute_needs_the_met_files_where_the_run_read_them(
-    fake_add_foot, tmp_path
-):
+def test_a_foot_to_compute_needs_the_met_files_where_the_run_read_them(met, tmp_path):
     from stilt.footprint import footprint_particles
 
     with pytest.raises(FileNotFoundError, match="the run named none"):
@@ -613,26 +599,24 @@ def test_a_foot_to_compute_needs_the_met_files_where_the_run_read_them(
         match=rf"{re.escape(str(gone))} is not there any more \(nor 1 more\). Put the met files back",
     ):
         footprint_particles(_particles(), FootprintConfig(), [gone, tmp_path / "b"])
-    assert fake_add_foot == {}
+    assert met["calls"] == []
 
 
 def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
-    fake_add_foot, tmp_path, monkeypatch
+    met, tmp_path, monkeypatch
 ):
     from types import SimpleNamespace
 
     from runtraj.particles import write_particles
     from runtraj.releases import PointRelease
 
-    from stilt.footprint import foot as foot_module
-
-    met = tmp_path / "met"
-    met.touch()
+    file = tmp_path / "met"
+    file.touch()
     release = PointRelease(
         time="2023-01-01 12:00", longitude=-111.9, latitude=40.7, altitude=5.0
     )
     path = write_particles(
-        tmp_path / "p.parquet", _particles(flux_sensitivity=1e-3), release, {}, [met]
+        tmp_path / "p.parquet", _particles(flux_sensitivity=1e-3), release, {}, [file]
     )
     # The simulation's particles are in memory, without time.
     particles = _particles(flux_sensitivity=1e-3)
@@ -645,32 +629,32 @@ def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
     )
 
     # HYSPLIT's foot: the file's metadata is not read.
-    monkeypatch.setattr(
-        foot_module, "particles_metadata", lambda p: pytest.fail("read the metadata")
-    )
-    assert foot_module._simulation_particles(sim, FootprintConfig()) is particles
-    monkeypatch.undo()
-    monkeypatch.setattr(foot_module, "add_foot", _record_time(fake_add_foot))
-
-    out = foot_module._simulation_particles(sim, FootprintConfig(pbl_height=500.0))
-    assert fake_add_foot["met_files"] == [met]
-    assert fake_add_foot["time"] == [
-        pd.Timestamp("2023-01-01 11:59"),
-        pd.Timestamp("2023-01-01 11:58"),
-    ]
-    assert "time" not in out.columns  # given for add_foot, then taken off
-
-
-def _record_time(seen: dict):
-    """An add_foot that records the time and met files it was given."""
-
-    def fake(particles, met_files, footprint_depth, **mixed_layer):
-        seen.update(met_files=met_files, time=particles["time"].tolist())
-        return particles.drop(columns="flux_sensitivity", errors="ignore").assign(
-            flux_sensitivity=5.0
+    with monkeypatch.context() as m:
+        m.setattr(
+            foot_module,
+            "particles_metadata",
+            lambda p: pytest.fail("read the metadata"),
         )
+        assert foot_module._simulation_particles(sim, FootprintConfig()) is particles
 
-    return fake
+    # The met is sampled where and when the particles were: the release time
+    # plus their (negative) age.
+    sampled = []
+    stand_in = foot_module.sample_met
+
+    def record(where, files, columns, *, z_top):
+        sampled.append(where["time"].tolist())
+        return stand_in(where, files, columns, z_top=z_top)
+
+    monkeypatch.setattr(foot_module, "sample_met", record)
+    config = FootprintConfig(pbl_height=500.0, footprint_depth=0.6)
+    out = foot_module._simulation_particles(sim, config)
+
+    times = [pd.Timestamp("2023-01-01 11:59"), pd.Timestamp("2023-01-01 11:58")]
+    assert sampled == [times * 2]  # the ground, then the 300 m depth
+    assert [call[2] for call in met["calls"]] == [[file]]
+    np.testing.assert_allclose(out["flux_sensitivity"], [0.02897 * 60 / 300, 0.0])
+    assert "time" not in out.columns  # given for add_foot, then taken off
 
 
 def test_a_variant_without_a_footprint_corrects_with_its_runs_veght():
