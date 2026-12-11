@@ -175,15 +175,9 @@ unchanged. Add more entries to run the same releases under other settings:
      hrrr: {}                     # the defaults with the hrrr met
      hrrr-zi08: {ziscale: 0.8}    # a mixed-layer sensitivity
      hrrr-np3k: {numpar: 3000}    # a particle-count check
-     hrrr-err:                    # a wind-error run (see transport_error)
-       siguverr: 2.6
-       tluverr: 260
-       zcoruverr: 450
-       horcoruverr: 14
-       stages: {footprint: null}  # particles only
 
-The wind-error values are for HRRR over the Salt Lake Valley and only show
-the syntax. :doc:`wind_error_statistics` says how to derive your own.
+A wind-error run is a variant too, with four more settings
+(:ref:`wind-error-variant`).
 
 Each variant of each release is one simulation, so 100 releases and
 three variants make 300 simulations. A variant may set:
