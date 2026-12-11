@@ -27,7 +27,7 @@ from stilt._paths import absolute
 from stilt.exceptions import EmptyFootprint
 from stilt.footprint.foot import (
     HNF_PLUME_COLUMNS,
-    _model_foot_depth,
+    _check_foot_depth,
     _simulation_particles,
 )
 from stilt.footprint.grid import Grid
@@ -147,18 +147,8 @@ class FootprintStage(Stage[FootprintConfig]):
                     "hnf_plume: false."
                 )
         update: dict[str, Any] = {"geometry_hash": None}
-        depth = _model_foot_depth(config, model_settings)
+        depth = _check_foot_depth(config, model, model_settings)
         if depth is not None:
-            written = "footprint_depth" in config.model_fields_set
-            if written and config.footprint_depth != depth:
-                raise ValueError(
-                    f"footprint_depth is {config.footprint_depth:g}, and the "
-                    f"footprint is made from the {model} model's own flux_sensitivity, "
-                    f"which it made with veght {depth:g}. Set veght: "
-                    f"{config.footprint_depth:g} in the model's settings for "
-                    "that depth, or set pbl_height so that PYSTILT computes "
-                    "flux_sensitivity with footprint_depth."
-                )
             update["footprint_depth"] = depth
         if config.geometry is not None:
             mesh = _mesh(config.geometry, directory)
