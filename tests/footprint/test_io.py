@@ -62,7 +62,7 @@ def test_netcdf_writes_cf_grid_mapping_and_coordinates(tmp_path):
         assert "release_time" not in ds.coords
         assert "release_longitude" not in ds.coords
         assert "release_latitude" not in ds.coords
-        assert "release_altitude" not in ds.coords
+        assert "release_height" not in ds.coords
     finally:
         ds.close()
 
@@ -164,7 +164,7 @@ def test_netcdf_roundtrip_with_timezone_aware_time(tmp_path):
         time=release_time,
         longitude=-111.85,
         latitude=40.77,
-        altitude=5.0,
+        height=5.0,
     )
     config = FootprintConfig(
         grid=Grid(xmin=-114.0, xmax=-113.8, ymin=39.0, ymax=39.2, xres=0.1, yres=0.1)
@@ -275,7 +275,7 @@ def test_write_footprint_refuses_a_grid_wider_than_int16(tmp_path):
     from stilt.footprint import calc_footprint, write_footprint
 
     release = PointRelease(
-        time="2023-07-01 12:00", longitude=-110.25, latitude=40.0005, altitude=5
+        time="2023-07-01 12:00", longitude=-110.25, latitude=40.0005, height=5
     )
     particles = pd.DataFrame(
         {
@@ -313,7 +313,7 @@ def test_a_stored_footprint_reads_back_with_its_layer_times(tmp_path):
     from stilt.footprint import calc_footprint, write_footprint
 
     release = PointRelease(
-        time="2023-07-01 12:30", longitude=-111.85, latitude=40.77, altitude=5
+        time="2023-07-01 12:30", longitude=-111.85, latitude=40.77, height=5
     )
     grid = Grid(xmin=-112, xmax=-111.5, ymin=40.5, ymax=41, xres=0.1, yres=0.1)
     foot = calc_footprint(
@@ -335,7 +335,7 @@ def test_write_footprint_refuses_more_layers_than_int16(tmp_path):
     from stilt.footprint import calc_footprint, write_footprint
 
     release = PointRelease(
-        time="2023-07-01 12:00", longitude=-111.85, latitude=40.77, altitude=5
+        time="2023-07-01 12:00", longitude=-111.85, latitude=40.77, height=5
     )
     grid = Grid(xmin=-112, xmax=-111.5, ymin=40.5, ymax=41, xres=0.1, yres=0.1)
     foot = calc_footprint(
@@ -352,7 +352,7 @@ def test_write_footprint_refuses_layers_not_whole_layers_from_the_release(tmp_pa
     from stilt.footprint import calc_footprint, write_footprint
 
     release = PointRelease(
-        time="2023-07-01 12:00", longitude=-111.85, latitude=40.77, altitude=5
+        time="2023-07-01 12:00", longitude=-111.85, latitude=40.77, height=5
     )
     grid = Grid(xmin=-112, xmax=-111.5, ymin=40.5, ymax=41, xres=0.1, yres=0.1)
     foot = calc_footprint(

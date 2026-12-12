@@ -141,7 +141,7 @@ def test_empty_footprint(tmp_path, wbb_release, wbb_config):
 
     sim = model.simulation(*_sim_id(wbb_release))
     assert sim.is_complete
-    assert sim.has_particles
+    assert sim.has("particles")
     assert sim.has_footprint
     assert sim.footprint is None
     ds = model.footprints()
@@ -188,7 +188,7 @@ def test_failure_missing_met(tmp_path, wbb_release, traj_only_config, met_dir):
 
     sim = model.simulation(*_sim_id(wbb_release))
     # The particles are absent (incomplete), and the worker recorded why.
-    assert not sim.has_particles
+    assert not sim.has("particles")
     assert sim.failure is not None
     assert sim.failure["reason"] == "MET_COVERAGE"
     assert "No met file" in sim.failure["message"]
@@ -208,7 +208,7 @@ def test_particles_that_leave_the_met_domain_complete_the_run(
     # one of the 100 stayed all 24 hours in some (#529), so the turbulence is
     # seeded: the same particles every run, and every one leaves.
     release = PointRelease(
-        time="2021-01-15 06:00", longitude=-111.848, latitude=40.766, altitude=10
+        time="2021-01-15 06:00", longitude=-111.848, latitude=40.766, height=10
     )
     config = _with(traj_only_config, hysplit={"n_hours": -24, "krand": 2, "seed": 7})
     project = Project.init(tmp_path / "domain_exit", config=config, releases=[release])
@@ -256,7 +256,7 @@ def _skip_the_met_checks(monkeypatch, tmp_path) -> None:
     blocks = ("20210114_18-23*", "20210115_00-05*", "20210115_06-11*")
     files = [next((tmp_path / "met").glob(block)).resolve() for block in blocks]
     monkeypatch.setattr(Met, "files_for", lambda self, window: files)
-    monkeypatch.setattr(Met, "check", lambda self, *args, **kwargs: None)
+    monkeypatch.setattr(Met, "check_files", lambda self, *args, **kwargs: None)
 
 
 @integration
@@ -268,7 +268,7 @@ def test_failure_met_cut_short(tmp_path, wbb_release, traj_only_config, met_dir)
     project.run()
 
     sim = project.simulation(*_sim_id(wbb_release))
-    assert not sim.has_particles
+    assert not sim.has("particles")
     assert sim.failure is not None and sim.failure["reason"] == "MET_COVERAGE"
     # The hours no file holds: the cut file still has 18:00.
     assert "for 2021-01-14 19:00 to 2021-01-14 23:00" in sim.failure["message"]
@@ -293,7 +293,7 @@ def test_a_run_whose_met_runs_out_fails_on_any_hysplit_build(
     project.run()
 
     sim = project.simulation(*_sim_id(wbb_release))
-    assert not sim.has_particles
+    assert not sim.has("particles")
     assert sim.failure is not None and sim.failure["reason"] == "MET_COVERAGE"
     message = sim.failure["message"]
     assert "no more meteorology" in message or "the met ran out" in message
@@ -323,7 +323,7 @@ def test_column(tmp_path, wbb_column_release, wbb_config):
     )
 
     sim = model.simulation(*sid)
-    assert sim.has_particles
+    assert sim.has("particles")
     assert sim.has_footprint
 
 
@@ -341,7 +341,7 @@ def test_multipoint(tmp_path, wbb_multipoint_release, multipoint_config):
     assert "multi_" in sid[0], f"Expected a multipoint release id, got {sid}"
 
     sim = model.simulation(*sid)
-    assert sim.has_particles
+    assert sim.has("particles")
     assert sim.has_footprint
 
 
@@ -366,7 +366,7 @@ def test_footprint_only_variant_rasterizes_the_same_particles(
     coarse = model.simulation(*_sim_id(wbb_release, "coarse"))
 
     assert fine.has_footprint and coarse.has_footprint
-    assert coarse.particles_path == fine.particles_path  # one set of particles
+    assert coarse.path("particles") == fine.path("particles")  # one set of particles
     assert len(model.output.hashes("particles")) == 1
     assert len(model.output.hashes("footprint")) == 2
     assert coarse.footprint is not None and fine.footprint is not None
@@ -385,7 +385,7 @@ def test_adding_a_footprint_only_variant_runs_no_hysplit(
     first = Project.init(project, config=wbb_config, releases=[wbb_release])
     first.run()
     base = first.simulation(*_sim_id(wbb_release))
-    traj_mtime = base.particles_path.stat().st_mtime
+    traj_mtime = base.path("particles").stat().st_mtime
     log_before = base.log_path.read_text()
 
     # The user adds a variant to config.yaml.
@@ -395,7 +395,7 @@ def test_adding_a_footprint_only_variant_runs_no_hysplit(
     assert _incomplete(grown) == [_sim_id(wbb_release, "s2")]
     grown.run()
 
-    assert base.particles_path.stat().st_mtime == traj_mtime
+    assert base.path("particles").stat().st_mtime == traj_mtime
     assert base.log_path.read_text() == log_before
     assert grown.incomplete().empty
 
@@ -415,10 +415,10 @@ def test_pbl_height_is_the_footprints_and_shares_the_run(
     own = project.simulation(*_sim_id(wbb_release))
     computed = project.simulation(*_sim_id(wbb_release, "rich"))
     assert project.incomplete().empty
-    assert computed.particles_path == own.particles_path
+    assert computed.path("particles") == own.path("particles")
     assert len(project.output.hashes("footprint")) == 2
     # The particle file holds HYSPLIT's foot; the computed one is stored nowhere.
-    stored = pd.read_parquet(own.particles_path, columns=["flux_sensitivity"])[
+    stored = pd.read_parquet(own.path("particles"), columns=["flux_sensitivity"])[
         "flux_sensitivity"
     ]
     assert stored.equals(own.particles["flux_sensitivity"])
@@ -449,7 +449,7 @@ def test_cli_run(tmp_path, wbb_config, wbb_release):
     wbb_config.to_yaml(project_dir / "config.yaml")
 
     (project_dir / "releases.csv").write_text(
-        "time,latitude,longitude,altitude\n2021-01-15 06:00:00,40.5,-112.0,5.0\n"
+        "time,latitude,longitude,height\n2021-01-15 06:00:00,40.5,-112.0,5.0\n"
     )
 
     result = CliRunner().invoke(app, ["run", str(project_dir)])
@@ -460,7 +460,7 @@ def test_cli_run(tmp_path, wbb_config, wbb_release):
     assert "complete=1" in result.output
 
     sim = Project(project_dir).simulation(*_sim_id(wbb_release))
-    assert sim.has_particles, "CLI run: no particles"
+    assert sim.has("particles"), "CLI run: no particles"
     assert sim.has_footprint, "CLI run: no footprint"
     assert (project_dir / "output" / "particles").is_dir()
 
@@ -499,7 +499,7 @@ def test_error_variant(tmp_path, wbb_release, traj_only_config):
         .reset_index(drop=True)
         .equals(error_traj["lon"].reset_index(drop=True))
     ), "Error trajectory identical to main — wind perturbation had no effect"
-    settings = particles_metadata(err.particles_path).settings
+    settings = particles_metadata(err.path("particles")).settings
     assert winderrtf(transport_from_settings(settings)) == 1
 
 
@@ -528,16 +528,16 @@ def test_error_realizations(tmp_path, wbb_release, traj_only_config):
     main = model.simulation(*_sim_id(wbb_release))
     err0 = model.simulation(*_sim_id(wbb_release, "err"), 0)
     err1 = model.simulation(*_sim_id(wbb_release, "err"), 1)
-    main_bytes = main.particles_path.read_bytes()
-    err0_bytes = err0.particles_path.read_bytes()
-    err1.particles_path.unlink()
+    main_bytes = main.path("particles").read_bytes()
+    err0_bytes = err0.path("particles").read_bytes()
+    err1.path("particles").unlink()
     assert _incomplete(model) == [err1.id[:2]]
 
     model.run(skip_existing=True)
 
-    assert main.particles_path.read_bytes() == main_bytes
-    assert err0.particles_path.read_bytes() == err0_bytes
-    assert err1.particles_path.exists()
+    assert main.path("particles").read_bytes() == main_bytes
+    assert err0.path("particles").read_bytes() == err0_bytes
+    assert err1.path("particles").exists()
 
 
 @integration
@@ -652,7 +652,7 @@ def test_forward_run(tmp_path, met_dir, wbb_grid):
     from runtraj.releases import PointRelease
 
     from ..fixtures.r_stilt_reference import (
-        REFERENCE_ALTITUDE,
+        REFERENCE_HEIGHT,
         REFERENCE_KRAND,
         REFERENCE_LATITUDE,
         REFERENCE_LONGITUDE,
@@ -665,7 +665,7 @@ def test_forward_run(tmp_path, met_dir, wbb_grid):
         time=REFERENCE_SUMMER_TIME,
         longitude=REFERENCE_LONGITUDE,
         latitude=REFERENCE_LATITUDE,
-        altitude=REFERENCE_ALTITUDE,
+        height=REFERENCE_HEIGHT,
     )
     config = ProjectConfig(
         **blocks(
@@ -684,7 +684,7 @@ def test_forward_run(tmp_path, met_dir, wbb_grid):
     model.run()
 
     sim = model.simulation(*_sim_id(release))
-    assert sim.has_particles, f"no trajectory for {sim.id}"
+    assert sim.has("particles"), f"no trajectory for {sim.id}"
     assert sim.particles is not None
 
     particles = sim.particles

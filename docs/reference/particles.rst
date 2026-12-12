@@ -95,7 +95,7 @@ settings and the met files the run read:
    from stilt.footprint import footprint_particles
    from runtraj.particles import particles_metadata
 
-   meta = particles_metadata(sim.particles_path)
+   meta = particles_metadata(sim.path("particles"))
    particles = footprint_particles(
        sim.particles,
        sim.variant.stages["footprint"],
@@ -171,7 +171,7 @@ point in this order:
 
 1. If the model writes rows at release time (``age = 0``), it uses them.
    The result is exact.
-2. If the release altitudes are all different, as they are in a slant
+2. If the release heights are all different, as they are in a slant
    column, it matches particles by height. Height changes much less than
    horizontal position over one timestep, so this is accurate to about
    20 m. For a release above sea level the height is ``zagl + terrain_height``,
@@ -246,7 +246,7 @@ its domain, which a stored run records (for met that is not in ARL files,
    from runtraj.particles import particles_metadata
    from runtraj.sampling import sample_met
 
-   meta = particles_metadata(sim.particles_path)
+   meta = particles_metadata(sim.path("particles"))
    sampled = sample_met(
        sim.particles.drop(columns=["mixed_layer_height", "density"]),
        meta.met_files,
@@ -263,7 +263,7 @@ When the particles need terrain_height
 --------------------------------------
 
 The particles' heights are above ground (``zagl``). A release given above
-sea level (``altitude_ref="msl"``) is compared with them as
+sea level (``height_ref="msl"``) is compared with them as
 ``zagl + terrain_height``, so these need ``zsfc`` in ``varsiwant``:
 
 .. list-table::

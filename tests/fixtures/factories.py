@@ -119,7 +119,7 @@ def make_met_files(directory: Path, time: Any, n_hours: int) -> list[Path]:
     They reach one hour beyond the run on each side, so :class:`runtraj.models.hysplit.Met` finds them.
     Each holds its own hour and half past it (:func:`write_arl_file`), since
     HYSPLIT cannot read a file with one time period and
-    :meth:`runtraj.models.hysplit.Met.check` refuses it; the transport
+    :meth:`runtraj.models.hysplit.Met.check_files` refuses it; the transport
     model cannot run on them.
     """
     import pandas as pd
@@ -261,7 +261,7 @@ def make_release(
     time: dt.datetime = dt.datetime(2023, 1, 1, 12),
     longitude: float = -111.85,
     latitude: float = 40.77,
-    altitude: float = 5.0,
+    height: float = 5.0,
     **attrs: Any,
 ) -> PointRelease:
     """Return a point release at the University of Utah's WBB site; *attrs* become its extra columns."""
@@ -269,7 +269,7 @@ def make_release(
         time=time,
         longitude=longitude,
         latitude=latitude,
-        altitude=altitude,
+        height=height,
         attrs=attrs,
     )
 

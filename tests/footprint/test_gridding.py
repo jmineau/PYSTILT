@@ -340,7 +340,7 @@ def test_calc_footprint_interpolates_a_full_particle_table():
         }
     )
     release = PointRelease(
-        time="2023-07-01 12:00", longitude=-112.5, latitude=40.505, altitude=5.0
+        time="2023-07-01 12:00", longitude=-112.5, latitude=40.505, height=5.0
     )
     grid = Grid(xmin=-113.0, xmax=-106.0, ymin=40.0, ymax=41.0, xres=0.01, yres=0.01)
 
@@ -1062,7 +1062,7 @@ def test_projected_footprint_is_made_when_a_far_step_is_where_the_projection_has
     """
     p = _tropical_run()
     release = PointRelease(
-        time=dt.datetime(2023, 1, 1, 12), longitude=103.85, latitude=1.35, altitude=5.0
+        time=dt.datetime(2023, 1, 1, 12), longitude=103.85, latitude=1.35, height=5.0
     )
     grid = projected_grid(103.3, 104.4, 1.0, 1.8, xres=1000, yres=1000, crs=crs)
     foot = _whole_run(p, release, grid)
@@ -1781,7 +1781,7 @@ def test_calc_footprint_returns_a_named_dataarray_with_its_release(point_release
 def test_one_layer_footprint_is_stamped_at_its_hour():
     """A backward footprint with only layer -1 is stamped an hour before the release, as in STILT-R."""
     release = PointRelease(
-        time="2023-01-01 12:00", longitude=-111.95, latitude=40.75, altitude=5.0
+        time="2023-01-01 12:00", longitude=-111.95, latitude=40.75, height=5.0
     )
     grid = Grid(xmin=-112.3, xmax=-111.6, ymin=40.5, ymax=41.0, xres=0.01, yres=0.01)
 
@@ -1800,7 +1800,7 @@ def test_one_layer_footprint_is_stamped_at_its_hour():
 def test_calculated_coordinates_match_the_grid_axes():
     """A calculated footprint has the coordinates a stored one is read back with."""
     release = PointRelease(
-        time="2023-01-01 12:00", longitude=-111.95, latitude=40.75, altitude=5.0
+        time="2023-01-01 12:00", longitude=-111.95, latitude=40.75, height=5.0
     )
     grid = Grid(xmin=-112.3, xmax=-111.6, ymin=40.5, ymax=41.0, xres=0.01, yres=0.01)
 
@@ -1889,8 +1889,8 @@ def test_calc_footprint_skips_the_near_field_correction_without_its_columns(capl
         time="2023-01-01 12:00",
         longitude=-111.85,
         latitude=40.77,
-        altitude=1305.0,
-        altitude_ref="msl",
+        height=1305.0,
+        height_ref="msl",
     )
     particles = _near_field_particles()
 
@@ -1981,7 +1981,7 @@ def test_calc_footprint_takes_particles_from_any_release_point(point_release):
         time=point_release.time,
         longitudes=[-111.85, -110.9],
         latitudes=[40.77, 41.3],
-        altitudes=[5.0, 5.0],
+        heights=[5.0, 5.0],
     )
     with pytest.raises(ValueError, match="first positions"):
         calc_footprint(_walk(second), point_release, _WALK_GRID)
@@ -2062,7 +2062,7 @@ def test_an_empty_footprint_of_rows_with_no_foot_says_so(point_release):
 def test_a_forward_run_keeps_the_row_at_the_end_of_a_layer_in_it():
     """The row at +60 minutes closes the first hour: a two-hour run has two layers (#509)."""
     release = PointRelease(
-        time="2024-01-15 18:00", longitude=-111.85, latitude=40.77, altitude=10
+        time="2024-01-15 18:00", longitude=-111.85, latitude=40.77, height=10
     )
     n, minutes = 50, np.arange(1, 121)
     rng = np.random.default_rng(0)
@@ -2114,7 +2114,7 @@ def test_calc_footprint_regenerates_a_footprint_on_a_new_grid():
         }
     )
     release = PointRelease(
-        time="2023-01-01 12:00:00", longitude=-113.5, latitude=39.5, altitude=5.0
+        time="2023-01-01 12:00:00", longitude=-113.5, latitude=39.5, height=5.0
     )
     traj = finished(particles, release)
     grid = make_grid()

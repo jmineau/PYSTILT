@@ -24,7 +24,7 @@ import rdata
 import xarray as xr
 import yaml
 from runtraj.exceptions import SimulationError
-from runtraj.models import MODELS, get_model, run_window
+from runtraj.models import MODELS, get_model
 from runtraj.models.hysplit import HysplitConfig
 from runtraj.particles import particles_metadata
 
@@ -104,7 +104,7 @@ def bare(tmp_path: Path) -> Path:
 def test_point_release_is_the_one_stilt_r_ran():
     release, _, _ = _read()[POINT]
     assert release == PointRelease(
-        time=dt.datetime(2015, 7, 5), longitude=-111.85, latitude=40.77, altitude=5
+        time=dt.datetime(2015, 7, 5), longitude=-111.85, latitude=40.77, height=5
     )
     assert release.id == POINT
 
@@ -134,7 +134,7 @@ def test_slant_points_in_control_are_a_multipoint_release(copy):
     release, _, _ = _read(copy)[POINT]
     assert isinstance(release, MultiPointRelease)
     assert release.longitudes == (-112.0, -112.01, -112.02)
-    assert release.altitudes == (100.0, 1000.0, 2000.0)
+    assert release.heights == (100.0, 1000.0, 2000.0)
 
 
 def test_a_folder_without_control_raises_naming_it(copy):
@@ -788,9 +788,8 @@ def test_stilt_r_is_a_model_named_by_import_path_that_cannot_run(point_release):
     assert isinstance(model, StiltRModel)
     met = StiltRMetConfig(met_path="/data/hrrr")
     assert met.settings() == {"met_path": "/data/hrrr"}
-    window = run_window(point_release.time, -24)
     with pytest.raises(SimulationError) as caught:
-        model.run(point_release, None, met, window)
+        model.run(point_release, None, met)
     assert caught.value.reason == "NOT_RUNNABLE"
 
 

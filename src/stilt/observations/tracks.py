@@ -26,9 +26,9 @@ TRACK_SCHEMA: dict[str, str] = {
     "time": "Time of the measurement. A time without a time zone is taken as UTC.",
     "longitude": "Longitude where the air was sampled, degrees.",
     "latitude": "Latitude where the air was sampled, degrees.",
-    "altitude": (
+    "height": (
         "Height where the air was sampled, in meters above ground or above sea "
-        "level (the altitude_ref of releases_from_track)."
+        "level (the height_ref of releases_from_track)."
     ),
 }
 
@@ -54,7 +54,7 @@ def check_track(track: pd.DataFrame) -> None:
     >>> check_track(pd.DataFrame(columns=["time", "longitude", "latitude"]))
     Traceback (most recent call last):
     ...
-    ValueError: The track lacks the columns ['altitude'] (see TRACK_SCHEMA).
+    ValueError: The track lacks the columns ['height'] (see TRACK_SCHEMA).
     """
     missing = [name for name in TRACK_SCHEMA if name not in track.columns]
     if missing:
@@ -66,7 +66,7 @@ def releases_from_track(
     *,
     every: str | dt.timedelta | None = None,
     spacing: float | None = None,
-    altitude_ref: VerticalReference = "agl",
+    height_ref: VerticalReference = "agl",
     gap: str | dt.timedelta = "10min",
 ) -> tuple[list[PointRelease], pd.DataFrame]:
     """
@@ -89,8 +89,8 @@ def releases_from_track(
     spacing : float, optional
         Length of each group along the track, in meters, in place of
         ``every``. The distance is summed between consecutive measurements.
-    altitude_ref : {"agl", "msl"}, default "agl"
-        Whether ``altitude`` is above ground (an inlet on a vehicle) or
+    height_ref : {"agl", "msl"}, default "agl"
+        Whether ``height`` is above ground (an inlet on a vehicle) or
         above sea level (an aircraft's GPS altitude).
     gap : str or timedelta, default "10min"
         A pause in the track longer than this ends a group, so a group never
@@ -119,7 +119,7 @@ def releases_from_track(
     A release's time is its group's mean time, rounded to the nearest
     minute, because a run starts on a whole minute. Its longitude and
     latitude are the mean position, rounded to 5 decimals (about 1 m), and
-    its altitude the mean height, rounded to 0.1 m. The mean longitude of a
+    its height the mean of the heights, rounded to 0.1 m. The mean longitude of a
     group that crosses 180 degrees is taken across it.
 
     A release stands for a stretch of track, so the release of a group
@@ -139,7 +139,7 @@ def releases_from_track(
     ...         "time": pd.date_range("2024-07-01 18:00", periods=600, freq="1s"),
     ...         "longitude": np.linspace(-111.90, -111.83, 600),
     ...         "latitude": 40.76,
-    ...         "altitude": 3.0,
+    ...         "height": 3.0,
     ...     }
     ... )
     >>> releases, table = releases_from_track(track, every="5min")
@@ -175,7 +175,7 @@ def releases_from_track(
     time = pd.Series(times.to_numpy()[order])
     lon = track["longitude"].to_numpy(dtype=float)[order]
     lat = track["latitude"].to_numpy(dtype=float)[order]
-    alt = track["altitude"].to_numpy(dtype=float)[order]
+    alt = track["height"].to_numpy(dtype=float)[order]
 
     # A stretch is the track between two pauses longer than gap.
     breaks = time.diff().to_numpy()[1:] > pause.to_timedelta64()
@@ -218,8 +218,8 @@ def releases_from_track(
             time=t,
             longitude=float(x),
             latitude=float(y),
-            altitude=float(z),
-            altitude_ref=altitude_ref,
+            height=float(z),
+            height_ref=height_ref,
         )
         for t, x, y, z in zip(
             release_times, release_lons, release_lats, release_alts, strict=True

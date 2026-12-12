@@ -87,7 +87,7 @@ hours back:
    from runtraj.models import run_window
    from runtraj.models.hysplit import Met, HysplitMetConfig
 
-   hrrr = Met("hrrr", HysplitMetConfig(directory=met_dir))
+   hrrr = Met(HysplitMetConfig(directory=met_dir))
    window = run_window("2021-01-14 19:00", n_hours=-12)
    window
 
@@ -230,7 +230,6 @@ memory, which matters most for global products and on cluster nodes.
    mets:
      hrrr:
        directory: /data/met/hrrr
-       subgrid_enable: true
        subgrid_bounds: {xmin: -114, xmax: -110, ymin: 39, ymax: 42}
        subgrid_dir: /scratch/met_crops
 

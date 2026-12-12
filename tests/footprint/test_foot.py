@@ -74,14 +74,14 @@ def test_correct_near_field_starts_an_msl_release_at_the_ground():
     """An MSL release's plume starts at its height above ground, not above sea level (#287)."""
     p = particles_basic().drop(columns=["zagl"]).assign(terrain_height=1300.0)
     agl = PointRelease(
-        time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, altitude=5.0
+        time="2023-01-01 12:00", longitude=-111.85, latitude=40.77, height=5.0
     )
     msl = PointRelease(
         time="2023-01-01 12:00",
         longitude=-111.85,
         latitude=40.77,
-        altitude=1305.0,
-        altitude_ref="msl",
+        height=1305.0,
+        height_ref="msl",
     )
 
     from_agl = correct_near_field(p, agl, 0.5)
@@ -101,8 +101,8 @@ def test_correct_near_field_puts_an_msl_release_below_the_terrain_at_the_ground(
         time="2023-01-01 12:00",
         longitude=-111.85,
         latitude=40.77,
-        altitude=1290.0,
-        altitude_ref="msl",
+        height=1290.0,
+        height_ref="msl",
     )
     foot = correct_near_field(p, below, 0.5)["flux_sensitivity"]
     assert np.isfinite(foot).all() and (foot > 0).all()
@@ -116,7 +116,7 @@ def test_correct_near_field_needs_zsfc_for_an_msl_release():
         latitude=40.77,
         bottom=1300,
         top=2300,
-        altitude_ref="msl",
+        height_ref="msl",
     )
     with pytest.raises(ValueError, match="terrain_height"):
         correct_near_field(p, msl, 0.5)
@@ -613,7 +613,7 @@ def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
     file = tmp_path / "met"
     file.touch()
     release = PointRelease(
-        time="2023-01-01 12:00", longitude=-111.9, latitude=40.7, altitude=5.0
+        time="2023-01-01 12:00", longitude=-111.9, latitude=40.7, height=5.0
     )
     path = write_particles(
         tmp_path / "p.parquet", _particles(flux_sensitivity=1e-3), release, {}, [file]
@@ -622,7 +622,7 @@ def test_a_stored_runs_met_files_are_read_only_to_compute_foot(
     particles = _particles(flux_sensitivity=1e-3)
     sim = SimpleNamespace(
         particles=particles,
-        particles_path=path,
+        path={"particles": path}.get,
         release=release,
         transport=SimpleNamespace(),
         variant=None,

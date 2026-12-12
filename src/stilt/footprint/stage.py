@@ -21,7 +21,7 @@ import pandas as pd
 from pydantic import TypeAdapter
 from runtraj.models.hysplit.config import PARTICLE_COLUMNS
 from runtraj.stages import Stage
-from runtraj.transforms import transform_kind
+from runtraj.transforms import PressureWeighting, transform_kind
 
 from stilt._paths import absolute
 from stilt.exceptions import EmptyFootprint
@@ -235,12 +235,13 @@ def _terrain_height(
     Say what goes wrong for the releases above sea level when the particles will have no ``terrain_height``.
 
     The near-field correction is skipped for such a release, and a
-    transform that reads the terrain height (``reads_zsfc``) fails. No
+    transform that reads the terrain height (pressure weighting, or a plug-in
+    with ``reads_zsfc``) fails. No
     *columns* means the variant makes no particles, and so no footprint.
     """
     if not columns or "terrain_height" in columns:
         return []
-    n_msl = releases.loc[releases["altitude_ref"] == "msl", "release"].nunique()
+    n_msl = releases.loc[releases["height_ref"] == "msl", "release"].nunique()
     reasons = []
     if config.hnf_plume:
         reasons.append("the near-field correction (hnf_plume) is skipped for them")
@@ -248,7 +249,8 @@ def _terrain_height(
         dict.fromkeys(
             transform_kind(t)
             for t in config.transforms
-            if getattr(t, "reads_zsfc", False)
+            # runtraj's pressure weighting no longer says it reads terrain_height; a plug-in may
+            if isinstance(t, PressureWeighting) or getattr(t, "reads_zsfc", False)
         )
     )
     if kinds:

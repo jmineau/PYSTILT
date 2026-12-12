@@ -38,7 +38,7 @@ def _pystilt_footprint() -> xr.DataArray:
     particles = pd.read_csv(HERE / "particles.csv").rename(columns=PYSTILT_NAMES)
     particles["age"] *= 60  # STILT-R's minutes; PYSTILT's age is in seconds
     release = PointRelease(
-        time=RELEASE_TIME, longitude=LONGITUDE, latitude=LATITUDE, altitude=5.0
+        time=RELEASE_TIME, longitude=LONGITUDE, latitude=LATITUDE, height=5.0
     )
     return calc_footprint(
         particles,

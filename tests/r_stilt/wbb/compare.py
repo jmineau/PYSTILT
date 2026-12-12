@@ -81,7 +81,7 @@ def _stilt_r_particles(
             release.time.strftime("%Y-%m-%dT%H:%M:%S"),
             repr(release.longitude),
             repr(release.latitude),
-            repr(release.altitude),
+            repr(release.height),
             str(SETTINGS["n_hours"]),
             str(SETTINGS["numpar"]),
             str(SETTINGS["krand"]),
@@ -102,7 +102,7 @@ def compare(index: int, met_dir: Path) -> dict:
         time=row.time,
         longitude=row.longitude,
         latitude=row.latitude,
-        altitude=row.altitude,
+        height=row.height,
     )
     result: dict = {"index": index, "time": str(row.time)}
     with tempfile.TemporaryDirectory() as tmp:

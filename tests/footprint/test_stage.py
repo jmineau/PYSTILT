@@ -256,8 +256,8 @@ def _rows(**columns) -> pd.DataFrame:
         "release": ["202407010000_-111.85_40.77_5", "202407010000_-100_40.77_5"],
         "longitude": [-111.85, -100.0],
         "latitude": [40.77, 40.77],
-        "altitude": [5.0, 5.0],
-        "altitude_ref": ["agl", "agl"],
+        "height": [5.0, 5.0],
+        "height_ref": ["agl", "agl"],
         "kind": ["point", "point"],
     }
     return pd.DataFrame({**rows, **columns})
@@ -292,7 +292,7 @@ def test_check_lists_the_releases_outside_a_projected_grid():
 
 def _terrain_height_messages(config: FootprintConfig, columns) -> list[str]:
     """Return what the check says about ``terrain_height`` for one release above sea level."""
-    rows = _rows(altitude_ref=["msl", "agl"])
+    rows = _rows(height_ref=["msl", "agl"])
     found = FootprintStage().check(config, rows, None, tuple(columns))
     return [message for check, _, message in found if check == "terrain_height"]
 

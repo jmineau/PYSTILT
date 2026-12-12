@@ -210,7 +210,7 @@ Commands
 
 ``stilt schedule <project>``
    Run the project every hour on Kubernetes, for the sites in its
-   ``sites.csv``, one row each with a longitude, latitude and altitude
+   ``sites.csv``, one row each with a longitude, latitude and height
    (:ref:`runtraj:kubernetes-schedule`).
 
 ``stilt tick <project>``

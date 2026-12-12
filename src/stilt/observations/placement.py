@@ -359,7 +359,7 @@ def releases_from_soundings(
             azimuth=float(row["azimuth"]),
         )
         releases.append(
-            Release.from_points(row["time"], points, altitude_ref="msl", attrs=attrs)
+            Release.from_points(row["time"], points, height_ref="msl", attrs=attrs)
         )
     kernels = None
     if "ak" in soundings.columns and "ak_pressure" in soundings.columns:
