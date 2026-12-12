@@ -352,7 +352,7 @@ def test_calc_footprint_requires_a_grid_and_particles(point_release, tmp_path):
     with pytest.raises(FileNotFoundError, match="no particles"):
         sim.calc_footprint(grid=GRID)
     _write_particles(sim)
-    with pytest.raises(TypeError, match="no footprint settings"):
+    with pytest.raises(ValueError, match="no footprint settings"):
         sim.calc_footprint()
 
 
