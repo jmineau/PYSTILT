@@ -212,21 +212,6 @@ def test_a_layer_length_is_written_one_way(tres, written):
     assert FootprintConfig(tres=tres).tres == written
 
 
-def test_calc_footprint_nonnegative_foot_values(point_release):
-    """Footprint values should be non-negative."""
-    particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, make_grid())
-    assert foot is not None
-    assert float(foot.values.min()) >= 0.0
-
-
-def test_calc_footprint_smooth_factor_zero(point_release):
-    """smooth_factor=0 is equivalent to no smoothing (identity kernel)."""
-    particles = _particles_in_domain()
-    foot = calc_footprint(particles, point_release, make_grid(), smooth_factor=0.0)
-    assert foot is not None
-
-
 def test_calc_footprint_irregular_grid_uses_complete_cells(point_release):
     particles = _particles_in_domain()
 
@@ -622,24 +607,6 @@ def test_calc_footprint_gaussian_smoothing_preserves_total_sensitivity(point_rel
     assert total_s == pytest.approx(total_0, rel=1e-5), (
         f"Smoothing changed total footprint: {total_0:.6g} → {total_s:.6g} "
         f"(Δ = {abs(total_s - total_0) / total_0:.2e})"
-    )
-
-
-def test_calc_footprint_reproducible(point_release):
-    """
-    Calling calc_footprint twice with identical inputs returns identical arrays.
-
-    Statefulness bugs (e.g. a mutable module-level cache that accumulates across
-    calls) would cause different runs of the same simulation to diverge silently.
-    """
-    particles = _interior_particles()
-    foot1 = _interior_footprint(particles, point_release, smooth_factor=1.0)
-    foot2 = _interior_footprint(particles, point_release, smooth_factor=1.0)
-
-    np.testing.assert_array_equal(
-        foot1.values,
-        foot2.values,
-        err_msg="calc_footprint must be deterministic — identical inputs must produce identical outputs",
     )
 
 

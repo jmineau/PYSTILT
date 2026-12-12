@@ -6,6 +6,7 @@ import pytest
 import xarray as xr
 
 import stilt
+from tests.fixtures.factories import make_release
 from tests.fixtures.paris import (
     LAT,
     LON,
@@ -21,12 +22,7 @@ from tests.fixtures.particles import random_walk
 @pytest.fixture
 def release():
     """A point release 5 m above ground in Salt Lake City."""
-    return stilt.PointRelease(
-        time=RELEASE_TIME.to_pydatetime(),
-        longitude=-111.85,
-        latitude=40.77,
-        altitude=5,
-    )
+    return make_release(RELEASE_TIME.to_pydatetime())
 
 
 @pytest.fixture
