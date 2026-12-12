@@ -26,7 +26,7 @@ from tests.fixtures.factories import blocks
 from .fixtures.factories import (
     make_met_config,
     make_met_files,
-    make_release,
+    make_release_at,
     write_arl_file,
 )
 
@@ -37,13 +37,6 @@ GRID = Grid(xmin=-112.0, xmax=-111.0, ymin=40.0, ymax=41.0, xres=0.1, yres=0.1)
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def _release(
-    hour: float = 12, longitude: float = -111.85, latitude: float = 40.77
-) -> PointRelease:
-    time = dt.datetime(2023, 1, 1) + dt.timedelta(hours=hour)
-    return make_release(time, longitude, latitude)
 
 
 def _project(
@@ -70,7 +63,7 @@ def _project(
     settings.setdefault("variants", {"hrrr": {}})
     return Project.init(
         tmp_path / "proj",
-        releases=[_release()] if releases is None else releases,
+        releases=[make_release_at()] if releases is None else releases,
         **blocks(mets={"hrrr": config}, n_hours=n_hours, **settings),
     )
 
@@ -85,7 +78,7 @@ def _found(table: pd.DataFrame, check: str) -> pd.DataFrame:
 
 
 def test_check_returns_one_row_for_each_thing_found(tmp_path):
-    inside, outside = _release(12), _release(12, longitude=-110.0)
+    inside, outside = make_release_at(12), make_release_at(12, longitude=-110.0)
     project = _project(tmp_path, [inside, outside])
 
     table = project.check()
@@ -113,7 +106,9 @@ def test_releases_are_listed_when_the_run_would_stop_for_a_missing_file(
             met_dir / f"20230101_{hour}",
             times=pd.date_range(f"2023-01-01 {hour}:00", periods=6, freq="h"),
         )
-    releases = [_release(hour) for hour in (0, 1, 5, 6, 11, 12, 17, 18, 23, 24, 30, 35)]
+    releases = [
+        make_release_at(hour) for hour in (0, 1, 5, 6, 11, 12, 17, 18, 23, 24, 30, 35)
+    ]
     project = Project.init(
         tmp_path / "proj",
         releases=releases,
@@ -156,7 +151,10 @@ def _cropped(tmp_path, **met) -> dict[str, Any]:
 
 
 def test_a_release_outside_the_crop_box_is_listed(tmp_path):
-    west, inside = _release(12, longitude=-111.95), _release(12, longitude=-111.7)
+    west, inside = (
+        make_release_at(12, longitude=-111.95),
+        make_release_at(12, longitude=-111.7),
+    )
     project = _project(tmp_path, [west, inside], met=_cropped(tmp_path), grid=None)
 
     table = project.check()
@@ -168,7 +166,9 @@ def test_a_release_outside_the_crop_box_is_listed(tmp_path):
 
 def test_the_crop_box_is_not_checked_when_the_crop_is_off(tmp_path):
     met = _cropped(tmp_path, subgrid_enable=False)
-    project = _project(tmp_path, [_release(12, longitude=-111.95)], met=met, grid=None)
+    project = _project(
+        tmp_path, [make_release_at(12, longitude=-111.95)], met=met, grid=None
+    )
 
     assert project.check().empty
 
@@ -180,7 +180,7 @@ def test_a_downloaded_met_is_checked_for_its_crop_only(tmp_path):
         "subgrid_enable": True,
         "subgrid_bounds": _CROP,
     }
-    west = _release(12, longitude=-111.95)
+    west = make_release_at(12, longitude=-111.95)
     project = _project(tmp_path, [west], met=met, files=False, grid=None)
 
     table = project.check()
@@ -197,10 +197,10 @@ def test_a_downloaded_met_is_checked_for_its_crop_only(tmp_path):
 def test_a_release_outside_the_met_files_grid_is_listed(tmp_path):
     """HYSPLIT stopped such a run with "source point off grid", and check said nothing (#440)."""
     # The test met files' grid has points from 125 W to 106 W and 30 N to 49 N.
-    east = _release(12, longitude=-105.5)
-    north = _release(12, latitude=49.5)
-    edge = _release(12, longitude=-106.0, latitude=49.0)
-    inside = _release(12)
+    east = make_release_at(12, longitude=-105.5)
+    north = make_release_at(12, latitude=49.5)
+    edge = make_release_at(12, longitude=-106.0, latitude=49.0)
+    inside = make_release_at(12)
     project = _project(tmp_path, [east, north, edge, inside], grid=None)
 
     table = project.check()
@@ -211,7 +211,7 @@ def test_a_release_outside_the_met_files_grid_is_listed(tmp_path):
 
 
 def test_a_cropped_met_is_checked_for_its_crop_box_not_its_domain(tmp_path):
-    east = _release(12, longitude=-105.5)
+    east = make_release_at(12, longitude=-105.5)
     project = _project(tmp_path, [east], met=_cropped(tmp_path), grid=None)
 
     assert list(project.check()["check"]) == ["met_crop"]
@@ -250,7 +250,7 @@ def test_the_grid_counts_longitudes_modulo_360(
 ):
     """A release is in the grid when its longitude, east of the grid's west edge, is within its width."""
     grid = {**_grid_box(xmin, xmax), "xres": 0.5, "yres": 0.5}
-    releases = [_release(12, longitude=lon, latitude=40.5) for lon in longitudes]
+    releases = [make_release_at(12, longitude=lon, latitude=40.5) for lon in longitudes]
     project = _project(tmp_path, releases, grid=grid)
 
     table = _found(project.check(), "grid")
@@ -261,7 +261,7 @@ def test_the_grid_counts_longitudes_modulo_360(
 
 def test_a_release_outside_a_grid_across_the_dateline_in_latitude_is_listed(tmp_path):
     grid = {**_grid_box(170, -170), "xres": 0.5, "yres": 0.5}
-    north = _release(12, longitude=175, latitude=42.0)
+    north = make_release_at(12, longitude=175, latitude=42.0)
     project = _project(tmp_path, [north], grid=grid)
 
     table = _found(project.check(), "grid")
@@ -290,7 +290,7 @@ def test_a_column_or_multipoint_release_with_a_point_outside_is_listed_once(tmp_
 def test_a_variant_that_makes_no_footprint_has_no_grid_to_check(tmp_path):
     project = _project(
         tmp_path,
-        [_release(12, longitude=-110.0)],
+        [make_release_at(12, longitude=-110.0)],
         variants={"hrrr": {"grid": None}},
     )
 
@@ -301,7 +301,7 @@ def test_variants_with_their_own_grid_are_checked_against_it(tmp_path):
     wide = {"xmin": -113.0, "xmax": -109.0, "ymin": 39.0, "ymax": 42.0}
     project = _project(
         tmp_path,
-        [_release(12, longitude=-110.0)],
+        [make_release_at(12, longitude=-110.0)],
         variants={"hrrr": {}, "wide": {"grid": wide}},
     )
 
@@ -328,7 +328,7 @@ def _kernels(project: Project, releases) -> None:
 
 
 def test_a_kernel_table_that_matches_the_releases_has_nothing_to_check(tmp_path):
-    releases = [_release(11), _release(12)]
+    releases = [make_release_at(11), make_release_at(12)]
     project = _project(tmp_path, releases, variants=_KERNELS)
     _kernels(project, releases)
 
@@ -336,7 +336,7 @@ def test_a_kernel_table_that_matches_the_releases_has_nothing_to_check(tmp_path)
 
 
 def test_a_release_with_no_kernel_is_listed(tmp_path):
-    a, b = _release(11), _release(12)
+    a, b = make_release_at(11), make_release_at(12)
     project = _project(tmp_path, [a, b], variants=_KERNELS)
     _kernels(project, [a])
 
@@ -348,7 +348,7 @@ def test_a_release_with_no_kernel_is_listed(tmp_path):
 
 
 def test_a_second_check_sees_the_kernel_table_that_was_fixed_in_between(tmp_path):
-    a, b = _release(11), _release(12)
+    a, b = make_release_at(11), make_release_at(12)
     project = _project(tmp_path, [a, b], variants=_KERNELS)
     _kernels(project, [a])
     assert list(project.check()["check"]) == ["kernel_missing"]
@@ -359,7 +359,7 @@ def test_a_second_check_sees_the_kernel_table_that_was_fixed_in_between(tmp_path
 
 
 def test_a_kernel_with_no_release_is_listed(tmp_path):
-    a, b = _release(11), _release(12)
+    a, b = make_release_at(11), make_release_at(12)
     project = _project(tmp_path, [a], variants=_KERNELS)
     _kernels(project, [a, b])
 
@@ -370,7 +370,9 @@ def test_a_kernel_with_no_release_is_listed(tmp_path):
 
 
 def test_a_kernel_table_that_does_not_exist_is_found_once(tmp_path):
-    project = _project(tmp_path, [_release(11), _release(12)], variants=_KERNELS)
+    project = _project(
+        tmp_path, [make_release_at(11), make_release_at(12)], variants=_KERNELS
+    )
 
     table = project.check()
 
@@ -380,10 +382,10 @@ def test_a_kernel_table_that_does_not_exist_is_found_once(tmp_path):
 
 
 def test_a_kernel_table_without_its_columns_is_found(tmp_path):
-    project = _project(tmp_path, [_release(11)], variants=_KERNELS)
+    project = _project(tmp_path, [make_release_at(11)], variants=_KERNELS)
     path = project.table_path("kernels")
     path.parent.mkdir()
-    pd.DataFrame({"release": [_release(11).id]}).to_parquet(path)
+    pd.DataFrame({"release": [make_release_at(11).id]}).to_parquet(path)
 
     table = project.check()
 
@@ -392,7 +394,7 @@ def test_a_kernel_table_without_its_columns_is_found(tmp_path):
 
 
 def test_a_kernel_table_given_as_a_file_is_read_from_the_project(tmp_path):
-    a, b = _release(11), _release(12)
+    a, b = make_release_at(11), make_release_at(12)
     variants = {
         "hrrr-ak": {"transforms": [{"kind": "averaging_kernel", "table": "k.csv"}]}
     }
@@ -578,7 +580,7 @@ def test_a_multipoint_release_with_one_altitude_still_needs_zsfc_for_the_rest(
 def test_only_the_releases_above_sea_level_are_counted(tmp_path):
     project = _project(
         tmp_path,
-        [_release(), _above_sea_level_point()],
+        [make_release_at(), _above_sea_level_point()],
         variants={"hrrr": _WEIGHTING},
     )
 
@@ -617,7 +619,7 @@ def test_no_zsfc_is_needed_when_it_is_in_varsiwant(tmp_path):
 def test_no_zsfc_is_needed_for_releases_above_ground(tmp_path):
     project = _project(
         tmp_path,
-        [_release(), _multipoint("agl"), _column("agl")],
+        [make_release_at(), _multipoint("agl"), _column("agl")],
         variants={"hrrr": _WEIGHTING},
     )
 
@@ -660,7 +662,7 @@ def test_a_variant_with_zsfc_is_not_listed_with_one_without(tmp_path):
 
 
 def test_every_check_runs_for_every_variant(tmp_path):
-    a, b = _release(11), _release(20, longitude=-110.0)
+    a, b = make_release_at(11), make_release_at(20, longitude=-110.0)
     project = _project(tmp_path, [a, b], variants=_KERNELS)
     _kernels(project, [a])
 
