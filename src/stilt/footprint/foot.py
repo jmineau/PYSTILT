@@ -168,7 +168,7 @@ def add_foot(
     --------
     >>> particles = sim.particles.drop(columns="flux_sensitivity")  # doctest: +SKIP
     >>> meta = runtraj.particles.particles_metadata(
-    ...     sim.particles_path
+    ...     sim.path("particles")
     ... )  # doctest: +SKIP
     >>> stilt.footprint.add_foot(
     ...     particles, meta.met_files, footprint_depth=0.5
@@ -267,9 +267,9 @@ def correct_near_field(
     particles another way, or before ``particles.stilt.enhancement``.
 
     Needs the columns :data:`HNF_PLUME_COLUMNS`, and the release height:
-    ``release_height`` (:func:`runtraj.particles.add_release_heights`) or the altitude of a point
+    ``release_height`` (:func:`runtraj.particles.add_release_heights`) or the height of a point
     release. The plume grows from the ground, so for a release whose
-    heights are above sea level (``altitude_ref="msl"``) it starts at the
+    heights are above sea level (``height_ref="msl"``) it starts at the
     release height minus the terrain under it, the median ``terrain_height`` of the
     first rows of the particles released there, which must be a column too.
 
@@ -296,14 +296,14 @@ def correct_near_field(
         If a required column is missing, or the release height is unknown.
     """
     missing = set(HNF_PLUME_COLUMNS) - set(particles.columns)
-    if release.altitude_ref == "msl" and "terrain_height" not in particles.columns:
+    if release.height_ref == "msl" and "terrain_height" not in particles.columns:
         missing.add("terrain_height")
     if missing:
         raise ValueError(
             "The near-field correction needs the particle columns "
             f"{', '.join(sorted(missing))}."
         )
-    r_zagl = release.altitude if isinstance(release, PointRelease) else None
+    r_zagl = release.height if isinstance(release, PointRelease) else None
 
     p = particles.copy()
     p["foot_no_hnf_dilution"] = p["flux_sensitivity"]
@@ -330,7 +330,7 @@ def correct_near_field(
             "The near-field correction needs each particle's release height: "
             "add release_height first (add_release_heights)."
         )
-    if release.altitude_ref == "msl":
+    if release.height_ref == "msl":
         # mixed_layer_height and footprint_depth are heights above ground, so the plume is too.
         start_h = _above_ground(p, pd.Series(start_h, index=p.index, dtype=float))
     # The plume grows outward from the release point, so the cumsum must walk
@@ -362,7 +362,7 @@ def _near_field(
     gets no correction, and a warning says so.
     """
     needed = set(HNF_PLUME_COLUMNS) | (
-        {"terrain_height"} if release.altitude_ref == "msl" else set()
+        {"terrain_height"} if release.height_ref == "msl" else set()
     )
     missing = sorted(needed - set(particles.columns))
     if missing:
@@ -450,7 +450,7 @@ def footprint_particles(
     Examples
     --------
     >>> meta = runtraj.particles.particles_metadata(
-    ...     sim.particles_path
+    ...     sim.path("particles")
     ... )  # doctest: +SKIP
     >>> config = stilt.FootprintConfig(
     ...     grid=grid, pbl_height="richardson"
@@ -554,7 +554,7 @@ def _simulation_particles(sim: Simulation, config: FootprintConfig) -> pd.DataFr
     particles = sim.particles
     if not _computes_foot(particles, config):
         return particles
-    path = sim.particles_path
+    path = sim.path("particles")
     met_files = [] if path is None else particles_metadata(path).met_files
     added_time = "time" not in particles.columns
     if added_time:

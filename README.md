@@ -72,7 +72,7 @@ release = stilt.PointRelease(
     time="2023-07-15 18:00",   # UTC
     longitude=-111.848,
     latitude=40.766,
-    altitude=10,               # meters above ground
+    height=10,                 # meters above ground
 )
 met = "/data/hrrr"             # a folder of ARL files; change it to yours (see below)
 grid = stilt.Grid(xmin=-113.0, xmax=-110.5, ymin=40.0, ymax=42.0, xres=0.01, yres=0.01)

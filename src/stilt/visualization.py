@@ -311,7 +311,7 @@ class SimulationPlotAccessor:
         """
         sim = self._sim
         foot = sim.footprint if sim.has_footprint else None
-        particles = sim.particles if sim.has_particles else None
+        particles = sim.particles if sim.has("particles") else None
 
         # Map extent: the footprint grid, else the particles, else the release
         if foot is not None:

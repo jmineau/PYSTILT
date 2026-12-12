@@ -92,10 +92,10 @@ def test_simulation_is_a_frozen_value(point_release, tmp_path):
 
 def test_paths_are_none_until_the_run_exists(point_release, tmp_path):
     sim = _sim(tmp_path, point_release, footprint=FOOT)
-    assert sim.particles_path is None
+    assert sim.path("particles") is None
     assert sim.footprint_path is None
     assert sim.log_path is None
-    assert not sim.has_particles and not sim.has_footprint
+    assert not sim.has("particles") and not sim.has_footprint
     assert not sim.is_complete
     assert sim.failure is None
     with pytest.raises(FileNotFoundError):
@@ -105,8 +105,8 @@ def test_paths_are_none_until_the_run_exists(point_release, tmp_path):
 
     rid = str(point_release.id)
     sim.output.write_log(sim.variant, rid, "")  # makes the particles folder
-    assert sim.particles_path == sim.output.path("particles", sim.variant, rid)
-    assert sim.particles_path is not None and not sim.particles_path.exists()
+    assert sim.path("particles") == sim.output.path("particles", sim.variant, rid)
+    assert sim.path("particles") is not None and not sim.path("particles").exists()
     assert sim.log_path == sim.output.log_path(sim.variant, rid)
     assert sim.footprint_path is None  # no footprint folder yet
     sim.output.record_failure("footprint", sim.variant, rid, {})
@@ -128,9 +128,9 @@ def test_reads_particles_written_under_the_same_settings(point_release, tmp_path
     written = _write_particles(sim)
 
     again = _sim(tmp_path, point_release)  # a fresh value
-    assert again.has_particles and again.is_complete
+    assert again.has("particles") and again.is_complete
     assert len(again.particles) == len(written)
-    meta = particles_metadata(again.particles_path)
+    meta = particles_metadata(again.path("particles"))
     assert meta.release == point_release
     assert meta.settings["numpar"] == 10
     assert meta.met_files == []
@@ -173,8 +173,8 @@ def test_variants_with_equal_transport_share_particles(point_release, tmp_path):
         ),
     )
     _write_particles(fine)
-    assert coarse.particles_path == fine.particles_path
-    assert coarse.has_particles  # written under fine's variant
+    assert coarse.path("particles") == fine.path("particles")
+    assert coarse.has("particles")  # written under fine's variant
     assert fine.footprint_path is None and coarse.footprint_path is None
 
 
@@ -183,7 +183,7 @@ def test_completion_needs_particles_and_the_footprint_when_configured(
 ):
     sim = _sim(tmp_path, point_release, footprint=FOOT)
     traj = _write_particles(sim)
-    assert sim.has_particles and not sim.is_complete
+    assert sim.has("particles") and not sim.is_complete
     run_footprint(sim, traj)
     assert sim.is_complete
     assert sim.footprint_path is not None

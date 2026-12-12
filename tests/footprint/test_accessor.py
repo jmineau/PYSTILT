@@ -35,7 +35,7 @@ def test_footprints_stack_along_the_release_coordinate():
     """xr.concat labels a stack of footprints by release with no extra work."""
     a = make_footprint()
     other = PointRelease(
-        time=a.stilt.release.time, longitude=-112.0, latitude=40.0, altitude=5.0
+        time=a.stilt.release.time, longitude=-112.0, latitude=40.0, height=5.0
     )
     b = as_footprint(a * 2, other, a.stilt.config, "slv")
     stack = xr.concat([a, b], dim="release")

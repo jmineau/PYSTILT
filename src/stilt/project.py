@@ -39,10 +39,10 @@ from stilt.transport_error import _transport_errors
 #: are those of STILT-R's ``run_stilt.r``. ``kblt``, ``kmixd`` and ``vscales``
 #: are what HYSPLIT chooses itself in STILT mode, and are written so that
 #: ``SETUP.CFG`` matches STILT-R's line for line, as are ``conage``,
-#: ``cpack``, ``delt``, ``kagl``, ``mhrs``, ``pinbc``, ``pinpf`` and
-#: ``poutf``, which change nothing in the particles: HYSPLIT steps 1 minute
-#: whatever ``delt`` is, and the others are read only for puffs, the
-#: concentration grid, the trajectory model, or files a run has none of.
+#: ``cpack``, ``pinbc``, ``pinpf`` and ``poutf``, which change nothing in the
+#: particles: they are read only for puffs, the concentration grid, or files a
+#: run has none of. STILT-R's ``delt``, ``kagl`` and ``mhrs`` are left out:
+#: runtraj refuses them in the particle mode, where no program reads them.
 #: ``varsiwant`` is STILT-R's list with ``pres`` added, for pressure weighting.
 STILT_R_HYSPLIT: dict[str, Any] = {
     "numpar": 1000,
@@ -54,9 +54,6 @@ STILT_R_HYSPLIT: dict[str, Any] = {
     "wvert": False,
     "conage": 48,
     "cpack": 1,
-    "delt": 1.0,
-    "kagl": 1,
-    "mhrs": 9999,
     "pinbc": "",
     "pinpf": "",
     "poutf": "",
@@ -106,9 +103,6 @@ models:
     # These change nothing in the particles; they make SETUP.CFG match STILT-R's.
     conage: 48
     cpack: 1
-    delt: 1.0
-    kagl: 1
-    mhrs: 9999
     pinbc: ""
     pinpf: ""
     poutf: ""
@@ -264,7 +258,7 @@ class Project(project.Project):
 
     >>> import stilt  # doctest: +SKIP
     >>> release = stilt.PointRelease(  # doctest: +SKIP
-    ...     time="2023-07-15 18:00", longitude=-111.848, latitude=40.766, altitude=10
+    ...     time="2023-07-15 18:00", longitude=-111.848, latitude=40.766, height=10
     ... )
     >>> project = stilt.Project.init(  # doctest: +SKIP
     ...     "./my_project",
@@ -402,7 +396,7 @@ class Project(project.Project):
         new.config_path.write_text(STARTER_CONFIG)
         if releases is None:
             # Header only: every other line of a releases file is a release.
-            new.releases_path.write_text("time,longitude,latitude,altitude\n")
+            new.releases_path.write_text("time,longitude,latitude,height\n")
         return new
 
     def footprints(self, sel: Any = None) -> xr.Dataset:

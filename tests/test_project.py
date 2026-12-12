@@ -139,8 +139,8 @@ def test_an_output_given_when_opening_replaces_the_configs(tmp_path, point_relea
 
     assert elsewhere.output.directory == tmp_path / "bucket"
     _write_trajectory(elsewhere, point_release)
-    assert elsewhere.simulation(point_release.id, "hrrr").has_particles
-    assert not project.simulation(point_release.id, "hrrr").has_particles
+    assert elsewhere.simulation(point_release.id, "hrrr").has("particles")
+    assert not project.simulation(point_release.id, "hrrr").has("particles")
 
 
 def test_init_writes_stilt_rs_hysplit_values_where_none_are_given(tmp_path):
@@ -190,7 +190,7 @@ def test_releases_that_would_share_result_files_are_refused(tmp_path):
             time="2023-01-01 12:00",
             longitudes=[-111.85, -111.86],
             latitudes=[40.77, 40.78],
-            altitudes=[alt, 500.0],
+            heights=[alt, 500.0],
         )
 
     a, b = slant(10.001), slant(10.004)

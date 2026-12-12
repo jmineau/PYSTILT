@@ -201,7 +201,7 @@ class _MyModel(TransportModel):
     config_class = TransportConfig
     met_config_class = _AnyMet
 
-    def run(self, release, config, met, window, workdir=None, timeout=None):
+    def run(self, release, config, met, workdir=None, timeout=None):
         raise NotImplementedError
 
 

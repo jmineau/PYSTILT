@@ -46,7 +46,7 @@ def multi_release():
         time=dt.datetime(2023, 1, 1, 12),
         longitudes=[-111.85, -111.86, -111.84],
         latitudes=[40.77, 40.78, 40.76],
-        altitudes=[5.0, 5.0, 5.0],
+        heights=[5.0, 5.0, 5.0],
     )
 
 
@@ -445,7 +445,7 @@ def test_simulation_map_multipoint_release_has_one_height_colorbar(multi_release
     )
     foot = as_footprint(data, multi_release, FootprintConfig(grid=grid), "")
     ax = SimulationPlotAccessor(_simulation(multi_release, foot)).map()
-    label = f"Height {multi_release.altitude_ref.upper()} (m)"
+    label = f"Height {multi_release.height_ref.upper()} (m)"
     assert [a.get_ylabel() for a in ax.figure.axes].count(label) == 1
     assert len(_release_marks(ax)) == 1
 

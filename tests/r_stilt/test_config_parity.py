@@ -30,6 +30,10 @@ _R_HELPERS = Path(__file__).parents[1] / "fixtures" / "r_helpers"
 #: settings, rather than from the config (``write_inputs``).
 _PER_RUN = {"ivmax", "kmsl", "maxpar", "winderrtf"}
 
+#: Entries STILT-R sets that HYSPLIT's particle mode never reads, so runtraj
+#: refuses them in ``config.yaml`` and the starter leaves them at HYSPLIT's own.
+_UNREAD = {"delt", "kagl", "mhrs"}
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
@@ -42,7 +46,8 @@ def test_a_new_projects_setup_cfg_is_the_one_stilt_r_writes(
     """
     Every SETUP.CFG entry of the starter config has STILT-R's value.
 
-    PYSTILT adds ``pres`` to ``varsiwant``, which changes no particle. A
+    PYSTILT adds ``pres`` to ``varsiwant``, which changes no particle, and
+    leaves out the entries no particle run reads (``_UNREAD``). A
     setting left out of the starter would run HYSPLIT's own default and
     show here as missing from PYSTILT's file or as another value.
     """
@@ -71,7 +76,7 @@ def test_a_new_projects_setup_cfg_is_the_one_stilt_r_writes(
     assert winderrtf(config) == r_entries["winderrtf"]
     differ = {
         name: (py_entries.get(name, "absent"), r_entries.get(name, "absent"))
-        for name in (py_entries.keys() | r_entries.keys()) - _PER_RUN
+        for name in (py_entries.keys() | r_entries.keys()) - _PER_RUN - _UNREAD
         if py_entries.get(name) != r_entries.get(name)
     }
     assert not differ, f"(PYSTILT, STILT-R) values that differ: {differ}"

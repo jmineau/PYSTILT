@@ -91,7 +91,7 @@ def sample_project() -> Path:
                 time=f"2021-01-15 {hour:02d}:00",
                 longitude=-111.848,
                 latitude=40.766,
-                altitude=10,
+                height=10,
             )
             for hour in SAMPLE_HOURS
         ]

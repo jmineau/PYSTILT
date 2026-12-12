@@ -19,20 +19,20 @@ def _drive(minutes=10, start="2024-07-01 18:00", lon0=-111.90, lon1=-111.83):
             "time": pd.date_range(start, periods=n, freq="1s"),
             "longitude": np.linspace(lon0, lon1, n),
             "latitude": 40.76,
-            "altitude": 3.0,
+            "height": 3.0,
             "ch4": 2.0 + rng.random(n) / 10,
         }
     )
 
 
 def test_schema_names_the_required_columns():
-    assert list(TRACK_SCHEMA) == ["time", "longitude", "latitude", "altitude"]
+    assert list(TRACK_SCHEMA) == ["time", "longitude", "latitude", "height"]
 
 
 def test_check_track_names_the_missing_columns():
     check_track(_drive())
-    with pytest.raises(ValueError, match=r"\['latitude', 'altitude'\]"):
-        check_track(_drive().drop(columns=["latitude", "altitude"]))
+    with pytest.raises(ValueError, match=r"\['latitude', 'height'\]"):
+        check_track(_drive().drop(columns=["latitude", "height"]))
 
 
 def test_groups_of_five_minutes_by_default():
@@ -46,8 +46,8 @@ def test_groups_of_five_minutes_by_default():
     assert first.time == pd.Timestamp("2024-07-01 18:02")
     assert first.longitude == round(track["longitude"][:300].mean(), 5)
     assert first.latitude == 40.76
-    assert first.altitude == 3.0
-    assert first.altitude_ref == "agl"
+    assert first.height == 3.0
+    assert first.height_ref == "agl"
     assert (table["release"][:300] == first.id).all()
     assert (table["release"][300:] == releases[1].id).all()
 
@@ -123,15 +123,15 @@ def test_mean_longitude_across_180():
             "time": pd.date_range("2024-07-01 18:00", periods=4, freq="1min"),
             "longitude": [179.9, 179.95, -179.95, -179.9],
             "latitude": 10.0,
-            "altitude": 9000.0,
+            "height": 9000.0,
         }
     )
-    (release,), _ = releases_from_track(track, every="1h", altitude_ref="msl")
+    (release,), _ = releases_from_track(track, every="1h", height_ref="msl")
     assert release.longitude in (180.0, -180.0)
     assert release.id.endswith("msl")
 
     shifted = track.assign(longitude=[179.8, 179.9, 179.95, -179.95])
-    (release,), _ = releases_from_track(shifted, every="1h", altitude_ref="msl")
+    (release,), _ = releases_from_track(shifted, every="1h", height_ref="msl")
     assert release.longitude == pytest.approx(179.925)
 
 

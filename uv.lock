@@ -4290,7 +4290,7 @@ requires-dist = [
     { name = "pystilt", extras = ["visualization"], marker = "extra == 'complete'" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rdata", marker = "extra == 'stilt-r'", specifier = ">=1.0" },
-    { name = "runtraj", specifier = ">=0.1.0a9,<0.1.0a10" },
+    { name = "runtraj", specifier = ">=0.1.0a10,<0.1.0a11" },
     { name = "runtraj", extras = ["download"], marker = "extra == 'download'" },
     { name = "s3fs", marker = "extra == 's3'", specifier = ">=2024.12" },
     { name = "scipy", specifier = ">=1.10" },
@@ -4648,7 +4648,7 @@ wheels = [
 
 [[package]]
 name = "runtraj"
-version = "0.1.0a9"
+version = "0.1.0a10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "arlmet" },
@@ -4665,9 +4665,9 @@ dependencies = [
     { name = "universal-pathlib" },
     { name = "xarray" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ad/98/1d1c4a3f227180c22952b2b0776986ca28f9a7b102e2285fb6abea395dd2/runtraj-0.1.0a9.tar.gz", hash = "sha256:df37294f58904565eae33dfba9f9b9cdd40e4075a8afd27decaaa1441a97931e", size = 1416522, upload-time = "2026-12-08T23:21:10.255Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/82/ce5c7adad0456d514b3488733b6cdaea9e301c38b18fc0f473737350d320/runtraj-0.1.0a10.tar.gz", hash = "sha256:4a0daaf302178e9ce3bcfff0184308498d09d6eb43a7d4e292b2b529e9926fe8", size = 1443500, upload-time = "2026-12-12T17:05:18.708Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/24/94/8b1018b302505736ce207a1de63be1b685e72a873e84739da457aa68bde0/runtraj-0.1.0a9-py3-none-any.whl", hash = "sha256:122fdbd77680c5bcb0536b1e8e0f8e39527e2486c305ceeaccb851e957a9b26e", size = 371917, upload-time = "2026-12-08T23:21:08.987Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/62/917d224532fd4d8916b5555619e0f9f407133b9b3fef547f936f95bb0cd8/runtraj-0.1.0a10-py3-none-any.whl", hash = "sha256:0df368e64f0f5a29d37d94169c9c2533b976ac1c0c55c9de617fc9b8ac8d1094", size = 381539, upload-time = "2026-12-12T17:05:17.204Z" },
 ]
 
 [package.optional-dependencies]

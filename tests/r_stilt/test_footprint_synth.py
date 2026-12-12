@@ -248,14 +248,12 @@ def _released_from(particles: pd.DataFrame) -> PointRelease | MultiPointRelease:
     )
     if len(points) == 1:
         lon, lat = points[0]
-        return PointRelease(
-            time=_RELEASE_TIME, longitude=lon, latitude=lat, altitude=5.0
-        )
+        return PointRelease(time=_RELEASE_TIME, longitude=lon, latitude=lat, height=5.0)
     return MultiPointRelease(
         time=_RELEASE_TIME,
         longitudes=points[:, 0].tolist(),
         latitudes=points[:, 1].tolist(),
-        altitudes=[5.0] * len(points),
+        heights=[5.0] * len(points),
     )
 
 

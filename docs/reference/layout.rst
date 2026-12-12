@@ -388,7 +388,7 @@ location:
 
 .. code-block:: text
 
-   202407151830_-111.85_40.77_5            a point: lon_lat_altitude
+   202407151830_-111.85_40.77_5            a point: lon_lat_height
    202407151830_-111.85_40.77_X0-3000msl   a column: lon_lat_X<bottom>-<top>
    202407151830_multi_7bb3ffdc53           a multipoint: a hash of its points
 
@@ -402,15 +402,15 @@ the seconds, and is UTC with no time zone:
 
 .. code-block:: text
 
-   {"kind": "point", "time": "2024-07-15T18:30:00", "altitude_ref": "agl",
-    "longitude": -111.85, "latitude": 40.77, "altitude": 5.0}
+   {"kind": "point", "time": "2024-07-15T18:30:00", "height_ref": "agl",
+    "longitude": -111.85, "latitude": 40.77, "height": 5.0}
 
-   {"kind": "column", "time": "2024-07-15T18:30:00", "altitude_ref": "msl",
+   {"kind": "column", "time": "2024-07-15T18:30:00", "height_ref": "msl",
     "longitude": -111.85, "latitude": 40.77, "bottom": 0.0, "top": 3000.0}
 
-   {"kind": "multipoint", "time": "2024-07-15T18:30:00", "altitude_ref": "agl",
+   {"kind": "multipoint", "time": "2024-07-15T18:30:00", "height_ref": "agl",
     "longitudes": [-111.85, -111.86], "latitudes": [40.77, 40.78],
-    "altitudes": [5.0, 10.0]}
+    "heights": [5.0, 10.0]}
 
 Reading many files
 ------------------

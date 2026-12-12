@@ -59,7 +59,7 @@ def wbb_multipoint_release():
         time=REFERENCE_TIME,
         longitudes=[-112.0, -111.5, -111.0],
         latitudes=[40.5, 41.0, 41.5],
-        altitudes=[5.0, 500.0, 1000.0],
+        heights=[5.0, 500.0, 1000.0],
     )
 
 

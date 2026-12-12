@@ -43,9 +43,9 @@ def finished(particles: pd.DataFrame, release: Release) -> pd.DataFrame:
     return add_release_heights(particles, release)
 
 
-def point_at(altitude: float) -> PointRelease:
-    """Return a point release at *altitude* m above ground, for the near-field correction."""
-    return make_release(altitude=altitude)
+def point_at(height: float) -> PointRelease:
+    """Return a point release at *height* m above ground, for the near-field correction."""
+    return make_release(height=height)
 
 
 def random_walk(

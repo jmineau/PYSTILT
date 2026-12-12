@@ -238,10 +238,10 @@ jobs:
         run: |
           .pkgtest/bin/python - <<'PY'
           from runtraj.exceptions import ProgramNotFoundError
-          from runtraj.models.hysplit import find_hycs_std
+          from runtraj.models.hysplit import find_program
 
           try:
-              find_hycs_std()
+              find_program("hycs_std")
           except ProgramNotFoundError as err:
               print(err)
           else:

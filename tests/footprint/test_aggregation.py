@@ -38,7 +38,7 @@ def _foot_on_grid(
         time=t0.to_pydatetime(),
         longitude=float(lons.mean()),
         latitude=float(lats.mean()),
-        altitude=5.0,
+        height=5.0,
     )
     grid = Grid(
         xmin=float(lons.min() - xres / 2),

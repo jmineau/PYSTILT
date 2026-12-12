@@ -47,7 +47,7 @@ Each measurement is a release. We make one for every hour from 18:00 UTC on
            time=t,
            latitude=40.7665,
            longitude=-111.8472,
-           altitude=21.0,         # inlet height above ground, in meters
+           height=21.0,           # inlet height above ground, in meters
        )
        for t in times
    ]

@@ -26,7 +26,6 @@ package, which needs no R (``pip install "pystilt[stilt-r]"``).
 from __future__ import annotations
 
 import dataclasses
-import datetime as dt
 import warnings
 from collections.abc import Iterator, Mapping
 from pathlib import Path
@@ -160,6 +159,11 @@ class StiltRConfig(HysplitConfig):
                 )
         return data
 
+    @model_validator(mode="after")
+    def _refuse_unread_settings(self, info: Any) -> StiltRConfig:
+        """Accept STILT-R's ``delt``, ``kagl`` and ``mhrs``: they are what its runs recorded, and nothing is run from them."""
+        return self
+
 
 class StiltRMetConfig(MetConfig):
     """
@@ -215,7 +219,6 @@ class StiltRModel(TransportModel[StiltRConfig]):
         release: Release,
         config: StiltRConfig,
         met: StiltRMetConfig,
-        window: tuple[dt.datetime, dt.datetime],
         workdir: Path | None = None,
         timeout: int | None = None,
     ) -> ModelRun:
