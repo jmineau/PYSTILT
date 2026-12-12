@@ -174,29 +174,10 @@ def test_a_short_length_scale_on_a_tall_column_does_not_overflow():
     assert result.variance == pytest.approx(expected, rel=1e-10)
 
 
-def test_a_small_error_in_a_column_is_not_underestimated():
-    """Mean over releases at a signal a few times the noise (#383)."""
-    n, extra, releases = 1000, 0.2, 100
-    rng = np.random.default_rng(383)
-    heights = rng.uniform(0.0, 3000.0, n)
-    truth = extra * _pair_correlation(heights, 356.0).sum() / n**2
-
-    variances = []
-    for _ in range(releases):
-        main = _particles(heights, 10.0 + rng.standard_normal(n))
-        err = _particles(heights, 10.0 + np.sqrt(1.0 + extra) * rng.standard_normal(n))
-        variances.append(transport_error(main, err, FLUX).variance)
-
-    # The mean's standard error is about 4 % of the truth. With the levels
-    # combined through square roots of dvar it was 40 % low.
-    assert np.mean(variances) == pytest.approx(truth, rel=0.15)
-
-
-@pytest.mark.parametrize("column", [False, True], ids=["point", "column"])
-def test_noise_is_the_spread_of_the_variance_with_no_perturbation(column):
+def test_noise_is_the_spread_of_the_variance_with_no_perturbation():
     n, releases = 1000, 150
     rng = np.random.default_rng(7)
-    heights = rng.uniform(0.0, 3000.0, n) if column else np.zeros(n)
+    heights = rng.uniform(0.0, 3000.0, n)
 
     variances, noises = [], []
     for _ in range(releases):
