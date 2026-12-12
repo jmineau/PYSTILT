@@ -816,7 +816,7 @@ def test_footprints_open_one_variant_as_a_dataset(tmp_path, monkeypatch):
         foot.isel(time=0).values,
         rtol=1e-6,
     )
-    with pytest.raises(ValueError, match="no grid"):
+    with pytest.raises(ValueError, match="footprint stage is null"):
         project.footprints(sims[sims.variant == "traj"])
     with pytest.raises(ValueError, match="has a footprint yet"):
         project.footprints(
@@ -877,7 +877,7 @@ def test_jacobian_of_a_variant(tmp_path):
         project.jacobian(hrrr, target, right_closed)
     with pytest.raises(ValueError, match="no footprints yet"):
         project.jacobian(sims[sims.variant == "zi08"], target, bins)
-    with pytest.raises(ValueError, match="no grid"):
+    with pytest.raises(ValueError, match="footprint stage is null"):
         project.jacobian(sims[sims.variant == "traj"], target, bins)
     with pytest.raises(ValueError, match="one variant"):
         project.jacobian(sims, target, bins)
