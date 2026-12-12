@@ -12,7 +12,7 @@ import xarray as xr
 from runtraj.config import ProjectConfig
 from runtraj.models.hysplit import HysplitMetConfig
 from runtraj.models.hysplit.driver import winderrtf
-from runtraj.releases import ColumnRelease, PointRelease
+from runtraj.releases import ColumnRelease
 
 from stilt import Project, transport_error
 from stilt.footprint.io import store_empty_footprint, store_footprint
@@ -23,9 +23,10 @@ from .fixtures.factories import (
     make_grid,
     make_met_config,
     make_release,
+    make_release_at,
 )
 from .fixtures.footprints import as_footprint
-from .fixtures.particles import finished
+from .fixtures.particles import finished, particles_basic
 
 matplotlib.use("Agg")
 
@@ -72,34 +73,12 @@ def _project(tmp_path, releases=None, name="proj", **overrides) -> Project:
     )
 
 
-def _release(hour: int, longitude: float = -111.85, **attrs) -> PointRelease:
-    return make_release(dt.datetime(2023, 1, 1, hour), longitude, **attrs)
-
-
-def _particles() -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            "age": [-60.0, -120.0],
-            "particle": [1.0, 1.0],
-            "lon": [-113.9, -113.5],
-            "lat": [39.7, 39.6],
-            "zagl": [10.0, 20.0],
-            "flux_sensitivity": [1e-5, 2e-5],
-            "density": [1.2, 1.2],
-            "surface_layer_time": [1.0, 1.0],
-            "vertical_wind_std": [0.1, 0.1],
-            "lagrangian_timescale": [10.0, 10.0],
-            "mixed_layer_height": [500.0, 500.0],
-        }
-    )
-
-
 def _write_trajectory(
     project: Project, release, variant="hrrr", realization=None
 ) -> Path:
     """Write a small particle file for one simulation into the output directory."""
     sim = project.simulation(release.id, variant, realization)
-    particles = finished(_particles(), sim.release)
+    particles = finished(particles_basic(), sim.release)
     return sim.output.write_result(sim.variant, sim.release, particles, [], realization)
 
 
@@ -345,7 +324,7 @@ def test_status_marks_outputs_a_variant_does_not_produce(tmp_path, point_release
 
 
 def test_status_counts_an_empty_footprint_as_complete(tmp_path):
-    a, b = _release(12), _release(13)
+    a, b = make_release_at(12), make_release_at(13)
     project = _project(tmp_path, [a, b])
     assert project.status()["state"].tolist() == ["pending", "pending"]
 
@@ -363,7 +342,7 @@ def test_status_opens_no_result_file_and_builds_no_release(tmp_path, monkeypatch
     """#141: on a large project, opening files or building releases per row took minutes."""
     import pyarrow.parquet as pq
 
-    a, b = _release(12), _release(13)
+    a, b = make_release_at(12), make_release_at(13)
     project = _project(tmp_path, [a, b])
     _write_trajectory(project, a)
     _write_footprint(project, a)
@@ -382,7 +361,7 @@ def test_status_opens_no_result_file_and_builds_no_release(tmp_path, monkeypatch
 
 def _mixed_state_project(tmp_path):
     """Six releases under three variants, in every state a simulation can be in."""
-    releases = [_release(h) for h in range(10, 16)]
+    releases = [make_release_at(h) for h in range(10, 16)]
     project = _project(
         tmp_path,
         releases,
@@ -477,7 +456,7 @@ def test_status_and_incomplete_in_every_state(tmp_path):
 
 
 def test_particles_of_a_selection_is_one_table(tmp_path):
-    a, b = _release(12), _release(13)
+    a, b = make_release_at(12), make_release_at(13)
     project = _project(tmp_path, [a, b], variants={"hrrr": {}, "fine": {"grid": None}})
     assert project.particles().empty
 
@@ -504,7 +483,7 @@ def test_particles_of_a_selection_is_one_table(tmp_path):
 
 def test_particles_come_in_the_order_of_the_selection(tmp_path):
     """Python hashes strings differently in each process; the rows must not follow it."""
-    releases = [_release(hour) for hour in range(8, 20)]
+    releases = [make_release_at(hour) for hour in range(8, 20)]
     project = _project(tmp_path, releases)
     for release in releases:
         _write_trajectory(project, release)
@@ -518,7 +497,7 @@ def test_particles_come_in_the_order_of_the_selection(tmp_path):
 
 
 def test_particles_name_their_variant_and_realization(tmp_path):
-    release = _release(12)
+    release = make_release_at(12)
     project = _project(
         tmp_path,
         [release],
@@ -540,7 +519,7 @@ def test_particles_name_their_variant_and_realization(tmp_path):
 
 def test_particles_reads_only_the_columns_asked_for(tmp_path):
     """A day of a site was 12 GB with every column (#191)."""
-    a = _release(12)
+    a = make_release_at(12)
     project = _project(tmp_path, [a])
     _write_trajectory(project, a)
     every = project.particles()
@@ -607,7 +586,7 @@ def test_transport_error_docstring_recipe_gives_the_realizations_of_sim_transpor
     tmp_path,
 ):
     """The docstring's recipe passes one table per realization, as ``sim.transport_error`` does (#239)."""
-    a, b = _release(12), _release(13)
+    a, b = make_release_at(12), make_release_at(13)
     project = _project(
         tmp_path,
         [a, b],
@@ -781,7 +760,7 @@ def test_transport_error_of_a_selection_is_sim_transport_error_per_release(
 
 
 def test_transport_error_takes_the_unperturbed_run_and_an_error_variant(tmp_path):
-    a = _release(12)
+    a = make_release_at(12)
     project = _project(
         tmp_path,
         [a],
@@ -812,7 +791,7 @@ def test_transport_error_takes_the_unperturbed_run_and_an_error_variant(tmp_path
 
 
 def test_footprints_open_one_variant_as_a_dataset(tmp_path, monkeypatch):
-    done, empty, missing = _release(12), _release(13), _release(14)
+    done, empty, missing = make_release_at(12), make_release_at(13), make_release_at(14)
     project = _project(
         tmp_path,
         [done, empty, missing],
@@ -861,7 +840,7 @@ def test_footprints_take_one_variant(tmp_path, point_release):
 
 
 def test_jacobian_of_a_variant(tmp_path):
-    a, b, c = _release(12), _release(13), _release(14)
+    a, b, c = make_release_at(12), make_release_at(13), make_release_at(14)
     project = _project(
         tmp_path,
         [a, b, c],
@@ -905,7 +884,7 @@ def test_jacobian_of_a_variant(tmp_path):
 
 
 def test_jacobian_of_an_ensemble_is_one_realization_at_a_time(tmp_path):
-    a, b = _release(12), _release(13)
+    a, b = make_release_at(12), make_release_at(13)
     project = _project(
         tmp_path,
         [a, b],
@@ -948,7 +927,7 @@ def test_jacobian_of_an_ensemble_is_one_realization_at_a_time(tmp_path):
 
 
 def test_jacobian_in_threads_is_the_same_matrix(tmp_path):
-    releases = [_release(h) for h in range(8, 16)]
+    releases = [make_release_at(h) for h in range(8, 16)]
     project = _project(tmp_path, releases, execution={"local": {"cpus": 3}})
     for r in releases[:-1]:
         _write_footprint(project, r)
@@ -980,7 +959,7 @@ def test_jacobian_in_threads_is_the_same_matrix(tmp_path):
 def test_jacobian_lists_each_date_folder_once(tmp_path, monkeypatch):
     import runtraj.output as output_module
 
-    a = _release(12)
+    a = make_release_at(12)
     project = _project(tmp_path, [a])
     _write_footprint(project, a)
     target = make_grid(0.5)
@@ -1021,7 +1000,7 @@ def test_plot_availability_returns_axes(tmp_path, point_release):
 def test_a_selection_may_be_a_frame_a_mask_or_another_table(tmp_path):
     import pyarrow as pa
 
-    a, b = _release(12, site="WBB"), _release(13, site="UOU")
+    a, b = make_release_at(12, site="WBB"), make_release_at(13, site="UOU")
     project = _project(
         tmp_path, [a, b], variants={"hrrr": {}, "zi08": {"ziscale": 0.8}}
     )

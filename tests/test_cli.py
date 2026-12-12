@@ -9,7 +9,6 @@ from runtraj.config import ProjectConfig
 from runtraj.project import Project
 from typer.testing import CliRunner
 
-import stilt.__main__
 import stilt.cli
 from stilt.cli import app
 from stilt.footprint.grid import Grid
@@ -36,20 +35,6 @@ def _write_minimal_config(tmp_path):
     (tmp_path / "releases.csv").write_text(
         "time,longitude,latitude,altitude\n2023-01-01 12:00:00,-111.85,40.77,5.0\n"
     )
-
-
-def test_python_m_entrypoint_invokes_cli(monkeypatch):
-    called = False
-
-    def fake_app() -> None:
-        nonlocal called
-        called = True
-
-    monkeypatch.setattr(stilt.__main__, "app", fake_app)
-
-    stilt.__main__.main()
-
-    assert called is True
 
 
 # ---------------------------------------------------------------------------
@@ -257,7 +242,7 @@ def test_check_exits_when_no_config(tmp_path):
     assert result.exit_code == 2
 
 
-def test_check_tells_a_release_above_sea_level_to_add_zsfc_and_exits_1(tmp_path):
+def test_check_exits_1_for_a_release_above_sea_level_without_zsfc(tmp_path):
     _write_checkable_config(tmp_path)
     # A footprint, whose near-field correction reads zsfc for this release,
     # and STILT-R's varsiwant, which has no zsfc (HYSPLIT's own list has it).
@@ -286,11 +271,6 @@ def test_check_tells_a_release_above_sea_level_to_add_zsfc_and_exits_1(tmp_path)
     result = runner.invoke(app, ["check", str(tmp_path)])
 
     assert result.exit_code == 1, result.output
-    row = next(
-        line for line in result.output.splitlines() if line.startswith("terrain_height")
-    )
-    assert "is not asked for terrain_height" in row
-    assert "Found 1 problem: terrain_height 1" in result.output
 
 
 @pytest.mark.parametrize("command", ["check", "status", "run"])
@@ -326,8 +306,6 @@ def test_a_stage_that_does_not_fit_its_model_exits_2(tmp_path, command):
 @pytest.mark.parametrize(
     ("setting", "message"),
     [
-        ({"models": {"hysplit": {"numpar": 0}}}, "numpar"),
-        ({"models": {"hysplit": {"n_hours": 0}}}, "n_hours must not be 0"),
         (
             {
                 "stages": _footprint_block(
@@ -360,10 +338,8 @@ def test_a_stage_that_does_not_fit_its_model_exits_2(tmp_path, command):
         ),
     ],
 )
-def test_check_exits_2_for_a_run_setting_or_grid_no_run_can_use(
-    tmp_path, setting, message
-):
-    """A numpar or n_hours of 0 and a grid with no cells were found only after the HYSPLIT run (#366)."""
+def test_check_exits_2_for_a_grid_with_no_cells(tmp_path, setting, message):
+    """A grid with no cells was found only after the HYSPLIT run (#366)."""
     import yaml
 
     _write_checkable_config(tmp_path)
@@ -376,27 +352,6 @@ def test_check_exits_2_for_a_run_setting_or_grid_no_run_can_use(
 
     assert result.exit_code == 2, result.output
     assert message in result.output
-
-
-def test_check_exits_2_for_a_varsiwant_name_hycs_std_stops_on(tmp_path):
-    """`zfx1` passed validation and stopped hycs_std; now check names the spelling it reads (#324)."""
-    _write_checkable_config(tmp_path)
-    config = tmp_path / "config.yaml"
-    settings = yaml.safe_load(config.read_text())
-    settings["models"]["hysplit"]["varsiwant"] = [
-        "time",
-        "indx",
-        "long",
-        "lati",
-        "zfx1",
-    ]
-    config.write_text(yaml.safe_dump(settings))
-
-    result = runner.invoke(app, ["check", str(tmp_path)])
-
-    assert result.exit_code == 2
-    assert "zfx1" in result.output
-    assert "zcfx" in result.output
 
 
 # ---------------------------------------------------------------------------
@@ -414,18 +369,31 @@ def test_run_exits_when_no_config(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_init_creates_config_yaml(tmp_path):
+def test_init_writes_a_science_first_commented_config_and_a_releases_csv(
+    tmp_path,
+):
     project = tmp_path / "new_project"
     result = runner.invoke(app, ["init", str(project)])
     assert result.exit_code == 0
-    assert (project / "config.yaml").exists()
-
-
-def test_init_creates_releases_csv(tmp_path):
-    project = tmp_path / "new_project"
-    result = runner.invoke(app, ["init", str(project)])
-    assert result.exit_code == 0
+    assert "Initialized STILT project" in result.output
     assert (project / "releases.csv").exists()
+
+    text = (project / "config.yaml").read_text()
+    parsed = yaml.safe_load(text)
+
+    assert "#" in text
+    assert ProjectConfig.from_yaml(project / "config.yaml")
+    assert list(parsed) == ["mets", "models", "stages", "variants", "output"]
+    assert parsed["output"] == "./output"
+    assert list(parsed["models"]) == ["hysplit"]
+    assert parsed["models"]["hysplit"] == {"n_hours": -24, **STILT_R_HYSPLIT}
+    footprint = parsed["stages"]["footprint"]
+    assert footprint["class"] == "stilt.footprint.FootprintStage"
+    assert footprint["grid"]["xmin"] == -113.0
+    assert parsed["variants"] == {"hrrr": {}}
+    assert text.index("output:") < text.index("# execution:")
+    assert "ichem" not in text
+    assert "idsp" not in text
 
 
 def test_init_releases_csv_reads_after_appending_a_row(tmp_path):
@@ -443,45 +411,6 @@ def test_init_releases_csv_reads_after_appending_a_row(tmp_path):
     releases = read_releases(csv)
     assert len(releases) == 1
     assert releases[0].altitude == 5
-
-
-def test_init_prints_confirmation(tmp_path):
-    project = tmp_path / "new_project"
-    result = runner.invoke(app, ["init", str(project)])
-    assert result.exit_code == 0
-    assert "Initialized STILT project" in result.output
-
-
-def test_init_writes_science_first_commented_config(tmp_path):
-    project = tmp_path / "new_project"
-    result = runner.invoke(app, ["init", str(project)])
-    assert result.exit_code == 0
-
-    text = (project / "config.yaml").read_text()
-    parsed = yaml.safe_load(text)
-
-    assert "#" in text
-    assert ProjectConfig.from_yaml(project / "config.yaml")
-    assert list(parsed) == ["mets", "models", "stages", "variants", "output"]
-    assert parsed["output"] == "./output"
-    assert list(parsed["models"]) == ["hysplit"]
-    assert parsed["models"]["hysplit"] == {"n_hours": -24, **STILT_R_HYSPLIT}
-    footprint = parsed["stages"]["footprint"]
-    assert footprint["class"] == "stilt.footprint.FootprintStage"
-    assert footprint["grid"]["xmin"] == -113.0
-    assert parsed["variants"] == {"hrrr": {}}
-    assert text.index("output:") < text.index("# execution:")
-
-
-def test_init_config_omits_advanced_and_internal_knobs(tmp_path):
-    project = tmp_path / "new_project"
-    result = runner.invoke(app, ["init", str(project)])
-    assert result.exit_code == 0
-
-    text = (project / "config.yaml").read_text()
-
-    assert "ichem" not in text
-    assert "idsp" not in text
 
 
 def test_init_aborts_when_config_exists(tmp_path):

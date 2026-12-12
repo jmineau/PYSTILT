@@ -274,6 +274,18 @@ def make_release(
     )
 
 
+def make_release_at(
+    hour: float = 12,
+    longitude: float = -111.85,
+    latitude: float = 40.77,
+    **attrs: Any,
+) -> PointRelease:
+    """Return a :func:`make_release` *hour* hours after 2023-01-01 00:00 UTC."""
+    return make_release(
+        dt.datetime(2023, 1, 1) + dt.timedelta(hours=hour), longitude, latitude, **attrs
+    )
+
+
 #: Stand-ins for HYSPLIT's data tables, which PYSTILT does not include. The
 #: sixth line of ASCDATA.CFG says where the tables are, as HYSPLIT's own does.
 STAND_IN_TABLES = {

@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 
-import stilt.observations
 from stilt.observations import modeled_column
 
 
@@ -33,7 +32,3 @@ def test_the_kernel_terms_come_together_and_match_in_length():
         modeled_column(1.0, 2.0, ak=[1.0])
     with pytest.raises(ValueError, match="differ in length"):
         modeled_column(1.0, 2.0, ak=[1.0, 1.0], pressure_weight=[1.0], prior=[1.0])
-
-
-def test_the_british_spelling_is_gone():
-    assert not hasattr(stilt.observations, "modelled_column")

@@ -278,29 +278,6 @@ def test_without_a_stages_block_a_project_makes_particles_only(tmp_path, grid):
 # ---------------------------------------------------------------------------
 
 
-def test_model_config_yaml_roundtrip_with_footprint(tmp_path, grid):
-    """The footprint settings survive a to_yaml/from_yaml roundtrip."""
-    cfg = ProjectConfig(
-        **blocks(
-            mets={
-                "hrrr": make_met_config(
-                    directory=tmp_path / "met",
-                )
-            },
-            grid=grid,
-            tres="15min",
-            variants={"hrrr": {}},
-        )
-    )
-    path = tmp_path / "config.yaml"
-    cfg.to_yaml(path)
-    loaded = ProjectConfig.from_yaml(path)
-    assert _default_footprint(loaded) is not None
-    assert (
-        _default_footprint(loaded).model_dump() == _default_footprint(cfg).model_dump()
-    )
-
-
 @pytest.mark.parametrize("where", ["block", "variant"])
 def test_the_removed_time_integrate_is_refused_as_an_unknown_setting(
     tmp_path, grid, where
@@ -526,58 +503,49 @@ def _met_config(tmp_path):
     }
 
 
-def test_model_config_yaml_roundtrip_with_footprint_transforms(tmp_path, grid):
-    given = [
-        AveragingKernel(
-            levels=[0.0, 1000.0], values=[0.2, 0.8], coordinate="release_height"
-        ),
-        PressureWeighting(),
-        FirstOrderLifetime(lifetime_hours=4.0),
-    ]
+@pytest.mark.parametrize(
+    "footprint",
+    [
+        {"tres": "15min"},
+        {
+            "transforms": [
+                AveragingKernel(
+                    levels=[0.0, 1000.0], values=[0.2, 0.8], coordinate="release_height"
+                ),
+                PressureWeighting(),
+                FirstOrderLifetime(lifetime_hours=4.0),
+            ]
+        },
+        {"transforms": [ScaleFoot(factor=2.5)]},
+    ],
+    ids=["tres", "built-in transforms", "user transform"],
+)
+def test_model_config_yaml_roundtrip_with_footprint(tmp_path, grid, footprint):
+    """The footprint settings, transforms included, survive a to_yaml/from_yaml roundtrip."""
     cfg = ProjectConfig(
         **blocks(
             mets=_met_config(tmp_path),
             grid=grid,
-            transforms=given,
             variants={"hrrr": {}},
+            **footprint,
         )
     )
     path = tmp_path / "config.yaml"
     cfg.to_yaml(path)
     loaded = ProjectConfig.from_yaml(path)
-    transforms = loaded.resolve()["hrrr"].stages.get("footprint").transforms
-    assert len(transforms) == 3
-    assert transforms == given
-    assert isinstance(transforms[0], AveragingKernel)
-    assert isinstance(transforms[1], PressureWeighting)
-    assert isinstance(transforms[2], FirstOrderLifetime)
-    assert loaded.resolve()["hrrr"].stages.get("footprint").transforms == given
+
+    assert _default_footprint(loaded) == _default_footprint(cfg)
+    for key, value in footprint.items():
+        assert getattr(_default_footprint(loaded), key) == value
 
 
-def test_model_config_yaml_roundtrip_with_user_transform(tmp_path, grid):
-    cfg = ProjectConfig(
-        **blocks(
-            mets=_met_config(tmp_path),
-            grid=grid,
-            transforms=[ScaleFoot(factor=2.5)],
-            variants={"hrrr": {}},
-        )
-    )
+def _config_from_yaml(tmp_path, footprint="", variants="hrrr: {}", xres=0.05):
+    """Write a config.yaml with a 3 x 3 degree footprint grid and these extra footprint lines and variants, and load it."""
+    footprint = textwrap.indent(textwrap.dedent(footprint), " " * 4)
+    variants = textwrap.indent(textwrap.dedent(variants), " " * 2)
     path = tmp_path / "config.yaml"
-    cfg.to_yaml(path)
-
-    text = path.read_text()
-    assert f"class: {SCALE_FOOT_KIND}" in text
-    assert "factor: 2.5" in text
-
-    loaded = ProjectConfig.from_yaml(path)
-    transforms = loaded.resolve()["hrrr"].stages.get("footprint").transforms
-    assert transforms == [ScaleFoot(factor=2.5)]
-
-
-def test_model_config_variant_grid_in_yaml(tmp_path):
-    """A variant may carry its own grid; the others inherit the default."""
-    yaml_text = textwrap.dedent(f"""\
+    path.write_text(
+        textwrap.dedent(f"""\
         mets:
           hrrr:
             directory: {tmp_path / "met"}
@@ -593,20 +561,31 @@ def test_model_config_variant_grid_in_yaml(tmp_path):
               xmax: -111.0
               ymin: 39.0
               ymax: 42.0
-              xres: 0.01
-              yres: 0.01
-        variants:
-          hrrr: {{}}
-          coarse:
-            stages:
-              footprint:
-                grid:
-                  xres: 0.05
-                  yres: 0.05
-    """)
-    path = tmp_path / "config.yaml"
-    path.write_text(yaml_text)
-    variants = ProjectConfig.from_yaml(path).resolve()
+              xres: {xres}
+              yres: {xres}
+        """)
+        + footprint
+        + "variants:\n"
+        + variants
+    )
+    return ProjectConfig.from_yaml(path)
+
+
+def test_model_config_variant_grid_in_yaml(tmp_path):
+    """A variant may carry its own grid; the others inherit the default."""
+    variants = _config_from_yaml(
+        tmp_path,
+        xres=0.01,
+        variants="""\
+            hrrr: {}
+            coarse:
+              stages:
+                footprint:
+                  grid:
+                    xres: 0.05
+                    yres: 0.05
+            """,
+    ).resolve()
     assert variants["hrrr"].stages.get("footprint").grid.xres == 0.01
     assert variants["coarse"].stages.get("footprint").grid.xres == 0.05
     assert variants["coarse"].stages.get("footprint").grid.xmin == -114.0
@@ -614,104 +593,48 @@ def test_model_config_variant_grid_in_yaml(tmp_path):
 
 def test_model_config_inline_grid_in_yaml(tmp_path):
     """The default grid is a mapping under ``grid``."""
-    yaml_text = textwrap.dedent(f"""\
-        mets:
-          hrrr:
-            directory: {tmp_path / "met"}
-        models:
-          hysplit:
-            n_hours: -24
-            numpar: 100
-        stages:
-          footprint:
-            class: stilt.footprint.FootprintStage
-            grid:
-              xmin: -114.0
-              xmax: -111.0
-              ymin: 39.0
-              ymax: 42.0
-              xres: 0.05
-              yres: 0.05
-            smooth_factor: 0.75
-        variants:
-          hrrr: {{}}
-    """)
-    path = tmp_path / "config.yaml"
-    path.write_text(yaml_text)
-    footprint = ProjectConfig.from_yaml(path).resolve()["hrrr"].stages.get("footprint")
+    footprint = (
+        _config_from_yaml(tmp_path, footprint="smooth_factor: 0.75\n")
+        .resolve()["hrrr"]
+        .stages.get("footprint")
+    )
     assert footprint.grid.xres == 0.05
     assert footprint.grid.xmin == -114.0
     assert footprint.smooth_factor == 0.75
 
 
 def test_model_config_null_grid_means_trajectory_only(tmp_path):
-    yaml_text = textwrap.dedent(f"""\
-        mets:
-          hrrr:
-            directory: {tmp_path / "met"}
-        models:
-          hysplit:
-            n_hours: -24
-            numpar: 100
-        stages:
-          footprint:
-            class: stilt.footprint.FootprintStage
-            grid:
-              xmin: -114.0
-              xmax: -111.0
-              ymin: 39.0
-              ymax: 42.0
-              xres: 0.05
-              yres: 0.05
-        variants:
-          hrrr: {{}}
-          traj:
-            stages:
-              footprint: null
-    """)
-    path = tmp_path / "config.yaml"
-    path.write_text(yaml_text)
-    variants = ProjectConfig.from_yaml(path).resolve()
+    variants = _config_from_yaml(
+        tmp_path,
+        variants="""\
+            hrrr: {}
+            traj:
+              stages:
+                footprint: null
+            """,
+    ).resolve()
     assert variants["hrrr"].stages.get("footprint") is not None
     assert variants["traj"].stages.get("footprint") is None
 
 
-def test_model_config_loads_footprint_transforms_from_yaml(tmp_path):
-    yaml_text = textwrap.dedent(f"""\
-        mets:
-          hrrr:
-            directory: {tmp_path / "met"}
-        models:
-          hysplit:
-            n_hours: -24
-            numpar: 100
-        stages:
-          footprint:
-            class: stilt.footprint.FootprintStage
-            grid:
-              xmin: -114.0
-              xmax: -111.0
-              ymin: 39.0
-              ymax: 42.0
-              xres: 0.05
-              yres: 0.05
-            transforms:
-              - kind: averaging_kernel
-                levels: [0.0, 1000.0]
-                values: [0.3, 0.7]
-                coordinate: release_height
-              - kind: pressure_weighting
-              - kind: first_order_lifetime
-                lifetime_hours: 3.0
-              - class: {SCALE_FOOT_KIND}
-                factor: 0.5
-        variants:
-          hrrr: {{}}
-    """)
-    path = tmp_path / "config.yaml"
-    path.write_text(yaml_text)
+_TRANSFORMS = """\
+    transforms:
+      - kind: averaging_kernel
+        levels: [0.0, 1000.0]
+        values: [0.3, 0.7]
+        coordinate: release_height
+      - kind: pressure_weighting
+      - kind: first_order_lifetime
+        lifetime_hours: 3.0
+      - class: {scale_foot}
+        factor: 0.5
+"""
 
-    loaded = ProjectConfig.from_yaml(path)
+
+def test_model_config_loads_footprint_transforms_from_yaml(tmp_path):
+    loaded = _config_from_yaml(
+        tmp_path, footprint=_TRANSFORMS.format(scale_foot=SCALE_FOOT_KIND)
+    )
     transforms = loaded.resolve()["hrrr"].stages.get("footprint").transforms
 
     assert len(transforms) == 4
@@ -728,35 +651,13 @@ def test_model_config_loads_footprint_transforms_from_yaml(tmp_path):
 
 
 def test_model_config_rejects_unimportable_transform_from_yaml(tmp_path):
-    yaml_text = textwrap.dedent(f"""\
-        mets:
-          hrrr:
-            directory: {tmp_path / "met"}
-        models:
-          hysplit:
-            n_hours: -24
-            numpar: 100
-        stages:
-          footprint:
-            class: stilt.footprint.FootprintStage
-            grid:
-              xmin: -114.0
-              xmax: -111.0
-              ymin: 39.0
-              ymax: 42.0
-              xres: 0.05
-              yres: 0.05
-            transforms:
-              - class: no_such_pkg_for_stilt_tests.transforms.MyKernel
-                levels: [0.0, 1000.0]
-        variants:
-          hrrr: {{}}
-    """)
-    path = tmp_path / "config.yaml"
-    path.write_text(yaml_text)
-
+    footprint = """\
+        transforms:
+          - class: no_such_pkg_for_stilt_tests.transforms.MyKernel
+            levels: [0.0, 1000.0]
+        """
     with pytest.raises(ImportError, match="is not installed here"):
-        ProjectConfig.from_yaml(path)
+        _config_from_yaml(tmp_path, footprint=footprint)
 
 
 # ---------------------------------------------------------------------------

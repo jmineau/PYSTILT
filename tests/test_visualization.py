@@ -14,12 +14,13 @@ from matplotlib.collections import PathCollection, QuadMesh
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # must come after use("Agg")
-from runtraj.releases import MultiPointRelease, PointRelease
+from runtraj.releases import MultiPointRelease
 
 from stilt.footprint.config import FootprintConfig
 from stilt.footprint.grid import Grid
 from stilt.visualization import SimulationPlotAccessor, _log10_safe
 
+from .fixtures.factories import make_release
 from .fixtures.footprints import as_footprint
 
 # ---------------------------------------------------------------------------
@@ -36,12 +37,7 @@ def close_figures():
 
 @pytest.fixture
 def release():
-    return PointRelease(
-        time=dt.datetime(2023, 1, 1, 12),
-        longitude=-111.85,
-        latitude=40.77,
-        altitude=5.0,
-    )
+    return make_release()
 
 
 @pytest.fixture
@@ -318,42 +314,39 @@ def _colorbar_axes(fig, axes):
     return cbar_ax
 
 
-def test_footprint_facet_titles_each_panel_with_its_clock_time(hourly_footprint):
+def test_footprint_facet_draws_a_titled_panel_per_step_and_a_slim_colorbar(
+    hourly_footprint,
+):
     fig, axes = hourly_footprint.stilt.plot.facet()
+
     titles = [ax.get_title() for ax in axes.flat][:13]
     assert titles[0] == "2023-01-01 19:00"
     assert titles[5] == "2023-01-02 00:00"  # xarray titles midnight with no hour
     assert titles[-1] == "2023-01-02 07:00"
-
-
-def test_footprint_facet_has_no_title_over_the_panels(hourly_footprint):
-    fig, _ = hourly_footprint.stilt.plot.facet()
     assert [text.get_text() for text in fig.texts] == []
 
-
-def test_footprint_facet_is_sized_by_its_panels(hourly_footprint):
-    """Each row of panels is 2.2 inches high, whatever the number of panels."""
-    fig, _ = hourly_footprint.stilt.plot.facet(ncols=4)  # 13 panels: 4 rows
-    assert fig.get_figheight() == pytest.approx(4 * 2.2)
-
-
-def test_footprint_facet_figsize_wins(hourly_footprint):
-    fig, _ = hourly_footprint.stilt.plot.facet(figsize=(6, 5))
-    assert tuple(fig.get_size_inches()) == (6, 5)
-
-
-def test_footprint_facet_colorbar_is_slim(hourly_footprint):
-    """The colorbar was as tall as the figure and 0.7 inch wide for thirteen panels."""
-    fig, axes = hourly_footprint.stilt.plot.facet()
+    # The colorbar was as tall as the figure and 0.7 inch wide for thirteen panels.
     fig.canvas.draw()  # the colorbar's aspect is applied when it is drawn
     box = _colorbar_axes(fig, axes).get_position()
     assert box.width * fig.get_figwidth() < 0.4
     assert box.height < 0.7
 
 
-def test_footprint_facet_merges_cbar_kwargs(hourly_footprint):
-    fig, axes = hourly_footprint.stilt.plot.facet(cbar_kwargs={"label": "ppm"})
+def test_footprint_facet_is_sized_by_its_panels_and_merges_cbar_kwargs(
+    hourly_footprint,
+):
+    """Each row of panels is 2.2 inches high, whatever the number of panels."""
+    fig, axes = hourly_footprint.stilt.plot.facet(
+        ncols=4,
+        cbar_kwargs={"label": "ppm"},  # 13 panels: 4 rows
+    )
+    assert fig.get_figheight() == pytest.approx(4 * 2.2)
     assert _colorbar_axes(fig, axes).get_ylabel() == "ppm"
+
+
+def test_footprint_facet_figsize_wins(hourly_footprint):
+    fig, _ = hourly_footprint.stilt.plot.facet(figsize=(6, 5))
+    assert tuple(fig.get_size_inches()) == (6, 5)
 
 
 # ---------------------------------------------------------------------------
@@ -465,9 +458,7 @@ def test_simulation_map_multipoint_release_has_one_height_colorbar(multi_release
 @pytest.fixture
 def dateline_footprint():
     """A footprint on a grid from 170 to 190 degrees east, written with the grid's own longitudes."""
-    release = PointRelease(
-        time=dt.datetime(2023, 1, 1, 12), longitude=-179.5, latitude=45.0, altitude=5.0
-    )
+    release = make_release(longitude=-179.5, latitude=45.0)
     grid = Grid(xmin=170.0, xmax=190.0, ymin=40.0, ymax=50.0, xres=1.0, yres=1.0)
     lons = np.arange(170.5, 190.0, 1.0)
     lats = np.arange(40.5, 50.0, 1.0)
