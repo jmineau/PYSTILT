@@ -169,7 +169,7 @@ class Simulation(simulation.Simulation):
 
         Raises
         ------
-        TypeError
+        ValueError
             If the variant has no grid and none is given.
         pydantic.ValidationError
             If a setting is not a :class:`~stilt.FootprintConfig` field or
@@ -195,7 +195,7 @@ class Simulation(simulation.Simulation):
             # The variant's geometry names its own grid, not another one.
             settings |= {"grid": grid, "geometry": None, "geometry_hash": None}
         if settings["grid"] is None:
-            raise TypeError(f"{self} has no footprint settings; give a grid.")
+            raise ValueError(f"{self} has no footprint settings; give a grid.")
         config = FootprintConfig.model_validate(settings)
         _check_foot_depth(config, self.variant.model, self.variant.transport.settings())
         foot = ("pbl_height", "pbl_height_min", "footprint_depth")

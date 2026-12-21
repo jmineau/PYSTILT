@@ -433,8 +433,8 @@ class Project(project.Project):
         ------
         ValueError
             If the selection holds more or fewer than one variant, or
-            several realizations of an ensemble, the variant has no grid, or
-            no selected simulation has a footprint file yet.
+            several realizations of an ensemble, the variant has no footprint
+            stage, or no selected simulation has a footprint file yet.
 
         Notes
         -----
@@ -452,7 +452,9 @@ class Project(project.Project):
         name, k = _one_group(frame, "A footprint dataset")
         variant = self.variants[name]
         if "footprint" not in variant.stages:
-            raise ValueError(f"Variant {name!r} makes no footprints (no grid).")
+            raise ValueError(
+                f"Variant {name!r} makes no footprints (its footprint stage is null)."
+            )
         requested = list(dict.fromkeys(frame["release"]))
         found = self.output.present("footprint", variant, requested, k)
         paths = [
@@ -528,8 +530,8 @@ class Project(project.Project):
             If ``time_bins`` is not a :class:`pandas.IntervalIndex`.
         ValueError
             If the selection holds more or fewer than one variant, or
-            several realizations of an ensemble, the variant has no grid or
-            no footprints yet, ``time_bins`` is not closed on the left, or a
+            several realizations of an ensemble, the variant has no footprint
+            stage or no footprints yet, ``time_bins`` is not closed on the left, or a
             bin is shorter than the footprints' layers (use a shorter
             ``tres``).
         """
@@ -537,7 +539,9 @@ class Project(project.Project):
         name, k = _one_group(frame, "A Jacobian")
         variant = self.variants[name]
         if "footprint" not in variant.stages:
-            raise ValueError(f"Variant {name!r} makes no footprints (no grid).")
+            raise ValueError(
+                f"Variant {name!r} makes no footprints (its footprint stage is null)."
+            )
         if self.output.folder("footprint", variant) is None:
             raise ValueError(f"Variant {name!r} has no footprints yet.")
         requested = list(dict.fromkeys(frame["release"]))
