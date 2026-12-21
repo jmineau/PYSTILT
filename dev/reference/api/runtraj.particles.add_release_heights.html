@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -734,11 +734,13 @@
 <p>Each particle’s release row says where it started: its row at
 <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>, or, for a transport model that writes none, the row
 <em>release_rows</em> gives (the model’s <code class="docutils literal notranslate"><span class="pre">release_rows</span></code>,
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.TransportModel.html#runtraj.models.TransportModel" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.TransportModel</span></code></a>). For a multipoint release
-<code class="docutils literal notranslate"><span class="pre">release_height</span></code> is the altitude of the point the particle started
-at. For a column release it is the center of the particle’s slab: the
-column is split into slabs of equal depth, one per release row, and the
-slab is what the particle stands for, not the random height inside it.
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.TransportModel.html#runtraj.models.TransportModel" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.TransportModel</span></code></a>). For a multipoint release
+<code class="docutils literal notranslate"><span class="pre">release_height</span></code> is the height of the point the particle started
+at. For a column release it is the center of the particle’s slab, the
+slab the particle stands for, not the random height inside it: the
+<code class="docutils literal notranslate"><span class="pre">height</span></code> of <em>release_rows</em> as it is, since the model knows its slabs,
+and otherwise (rows at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>) the center of the slab of the
+column’s split into slabs of equal depth, one per release row.
 A column’s rows come from <em>release_rows</em> whenever it is given, even when
 the particles have rows at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>: a particle does not start at the
 height its row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code> reports, so near a slab’s edge that row can
@@ -760,7 +762,7 @@ released but not in <em>particles</em>. Used for a column always, and for
 a multipoint release when the particles have no row at <code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>,
 or their heights above sea level cannot be known without <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code>.
 It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when it does not know, as
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.TransportModel.release_rows.html#runtraj.models.TransportModel.release_rows" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.TransportModel.release_rows()</span></code></a> does by default.</p></li>
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.TransportModel.release_rows.html#runtraj.models.TransportModel.release_rows" title="(in runtraj v0.1.0a10)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.TransportModel.release_rows()</span></code></a> does by default.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>

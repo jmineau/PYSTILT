@@ -145,8 +145,8 @@ Glossary
       day back.
 
    AGL
-      Above ground level. Release altitudes are AGL unless you set
-      ``altitude_ref="msl"``.
+      Above ground level. Release heights are AGL unless you set
+      ``height_ref="msl"``.
 
    MSL
       Above mean sea level.

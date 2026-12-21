@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -743,9 +743,9 @@ model’s particles when <code class="docutils literal notranslate"><span class=
 holds the uncorrected <code class="docutils literal notranslate"><span class="pre">flux_sensitivity</span></code>; call it yourself before gridding the
 particles another way, or before <code class="docutils literal notranslate"><span class="pre">particles.stilt.enhancement</span></code>.</p>
 <p>Needs the columns <a class="reference internal" href="stilt.footprint.HNF_PLUME_COLUMNS.html#stilt.footprint.HNF_PLUME_COLUMNS" title="stilt.footprint.HNF_PLUME_COLUMNS"><code class="xref py py-data docutils literal notranslate"><span class="pre">HNF_PLUME_COLUMNS</span></code></a>, and the release height:
-<code class="docutils literal notranslate"><span class="pre">release_height</span></code> (<a class="reference internal" href="runtraj.particles.add_release_heights.html#runtraj.particles.add_release_heights" title="runtraj.particles.add_release_heights"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.particles.add_release_heights()</span></code></a>) or the altitude of a point
+<code class="docutils literal notranslate"><span class="pre">release_height</span></code> (<a class="reference internal" href="runtraj.particles.add_release_heights.html#runtraj.particles.add_release_heights" title="runtraj.particles.add_release_heights"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.particles.add_release_heights()</span></code></a>) or the height of a point
 release. The plume grows from the ground, so for a release whose
-heights are above sea level (<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>) it starts at the
+heights are above sea level (<code class="docutils literal notranslate"><span class="pre">height_ref=&quot;msl&quot;</span></code>) it starts at the
 release height minus the terrain under it, the median <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> of the
 first rows of the particles released there, which must be a column too.</p>
 <dl class="field-list simple">

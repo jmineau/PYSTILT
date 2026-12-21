@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -758,7 +758,7 @@ stores the results.</p>
 <section id="project-interface">
 <h2>Project interface<a class="headerlink" href="#project-interface" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="api/stilt.Project.html#stilt.Project" title="stilt.Project"><code class="xref py py-class docutils literal notranslate"><span class="pre">Project</span></code></a> is what you open a project with. It is runtraj’s
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.Project.html#runtraj.Project" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.Project</span></code></a>, which runs the transport model and reads the
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.Project.html#runtraj.Project" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.Project</span></code></a>, which runs the transport model and reads the
 particles, with the reads of what STILT makes from the particles added: the
 footprints, the Jacobian, and the transport error of a selection. Both open
 the same directory; the workers use runtraj’s. <a class="reference internal" href="api/stilt.Project.init.html#stilt.Project.init" title="stilt.Project.init"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Project.init()</span></code></a> writes
@@ -804,13 +804,13 @@ the commented starter <code class="docutils literal notranslate"><span class="pr
 </section>
 <section id="simulation-objects">
 <h2>Simulation objects<a class="headerlink" href="#simulation-objects" title="Link to this heading">#</a></h2>
-<p>A <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code></a> is one variant of a project, resolved: its configs, its
+<p>A <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variant</span></code></a> is one variant of a project, resolved: its configs, its
 met, the transport model build, and the hashes that find its results.
 <code class="docutils literal notranslate"><span class="pre">project.variants</span></code> holds them, and <a class="reference internal" href="api/stilt.ProjectConfig.resolve.html#stilt.ProjectConfig.resolve" title="stilt.ProjectConfig.resolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ProjectConfig.resolve()</span></code></a> makes
 them from a config.</p>
 <p><a class="reference internal" href="api/stilt.Simulation.html#stilt.Simulation" title="stilt.Simulation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Simulation</span></code></a>, which <code class="docutils literal notranslate"><span class="pre">project.simulation(release_id,</span> <span class="pre">variant)</span></code>
 returns, adds the footprint, the enhancement, the background and the
-transport error to runtraj’s <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.Simulation.html#runtraj.Simulation" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.Simulation</span></code></a>, which the workers
+transport error to runtraj’s <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.Simulation.html#runtraj.Simulation" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.Simulation</span></code></a>, which the workers
 and the stages are given.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -823,9 +823,9 @@ and the stages are given.</p>
 </section>
 <section id="settings-and-their-hashes">
 <h2>Settings and their hashes<a class="headerlink" href="#settings-and-their-hashes" title="Link to this heading">#</a></h2>
-<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/core.html#module-runtraj.identity" title="(in runtraj v0.1.0a9)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.identity</span></code></a> records what a run was made with, as its folder’s
+<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/core.html#module-runtraj.identity" title="(in runtraj v0.1.0a10)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">runtraj.identity</span></code></a> records what a run was made with, as its folder’s
 <code class="docutils literal notranslate"><span class="pre">_settings.yaml</span></code> holds it, and hashes it. A stage records its own settings
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.stages.Stage.settings.html#runtraj.stages.Stage.settings" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.stages.Stage.settings()</span></code></a>; the footprint’s are
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.stages.Stage.settings.html#runtraj.stages.Stage.settings" title="(in runtraj v0.1.0a10)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.stages.Stage.settings()</span></code></a>; the footprint’s are
 <a class="reference internal" href="api/stilt.footprint.config.footprint_settings.html#stilt.footprint.config.footprint_settings" title="stilt.footprint.config.footprint_settings"><code class="xref py py-func docutils literal notranslate"><span class="pre">footprint_settings()</span></code></a>), which are hashed with
 the particles’ hash and the hash of each stage it reads. A stored record is
 read back through the current config classes, so a setting added since, with
@@ -847,7 +847,7 @@ a default, still matches.</p>
 <p>A simulation’s particles are a pandas DataFrame and its footprint an xarray
 DataArray. PYSTILT’s methods on them are under <code class="docutils literal notranslate"><span class="pre">.stilt</span></code>:
 <a class="reference internal" href="api/stilt.particles.ParticlesAccessor.html#stilt.particles.ParticlesAccessor" title="stilt.particles.ParticlesAccessor"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParticlesAccessor</span></code></a> (runtraj’s
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.particles.ParticlesAccessor.html#runtraj.particles.ParticlesAccessor" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParticlesAccessor</span></code></a> with <code class="docutils literal notranslate"><span class="pre">enhancement</span></code> added) and
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.particles.ParticlesAccessor.html#runtraj.particles.ParticlesAccessor" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParticlesAccessor</span></code></a> with <code class="docutils literal notranslate"><span class="pre">enhancement</span></code> added) and
 <a class="reference internal" href="api/stilt.footprint.FootprintAccessor.html#stilt.footprint.FootprintAccessor" title="stilt.footprint.FootprintAccessor"><code class="xref py py-class docutils literal notranslate"><span class="pre">FootprintAccessor</span></code></a>. The functions below read and
 write particle and footprint files without a project.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
@@ -1030,20 +1030,20 @@ so each geometry’s weights are computed once per footprint grid.</p>
 </section>
 <section id="sampling-fields">
 <h2>Sampling fields<a class="headerlink" href="#sampling-fields" title="Link to this heading">#</a></h2>
-<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_field()</span></code></a> looks up a gridded field at points:
+<p><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.sampling.sample_field.html#runtraj.sampling.sample_field" title="(in runtraj v0.1.0a10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_field()</span></code></a> looks up a gridded field at points:
 a surface flux under a footprint or along particle paths
 (<code class="docutils literal notranslate"><span class="pre">foot.stilt.enhancement</span></code>, <code class="docutils literal notranslate"><span class="pre">particles.stilt.enhancement</span></code>), or a
 mole-fraction field at particle endpoints (<a class="reference internal" href="api/stilt.background.html#stilt.background" title="stilt.background"><code class="xref py py-func docutils literal notranslate"><span class="pre">stilt.background()</span></code></a>); it
 is listed with runtraj’s transforms.
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a> reads the met at particle
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a> reads the met at particle
 positions, for the particle columns a transport model can write from the
-met, and <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a> finds the mixed-layer
+met, and <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a> finds the mixed-layer
 height from its profile. Both are runtraj’s, and both take ARL met files or
-met in another format as one dataset (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a>).</p>
+met in another format as one dataset (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a10)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a>).</p>
 </section>
 <section id="exceptions">
 <h2>Exceptions<a class="headerlink" href="#exceptions" title="Link to this heading">#</a></h2>
-<p>Every exception PYSTILT or runtraj raises is a <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.RuntrajError.html#runtraj.RuntrajError" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.RuntrajError</span></code></a>,
+<p>Every exception PYSTILT or runtraj raises is a <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.RuntrajError.html#runtraj.RuntrajError" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.RuntrajError</span></code></a>,
 exported as <code class="docutils literal notranslate"><span class="pre">stilt.RuntrajError</span></code>, so one <code class="docutils literal notranslate"><span class="pre">except</span></code> clause catches them
 all; runtraj’s reference has the others. Each also subclasses the builtin
 that describes it.</p>

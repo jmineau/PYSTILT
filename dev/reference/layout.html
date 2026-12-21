@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1146,7 +1146,7 @@ array it returns.</p>
 <span id="release-ids"></span><h2>Release ids and the release<a class="headerlink" href="#release-ids-and-the-release" title="Link to this heading">#</a></h2>
 <p>A release id is the release time to the minute, <code class="docutils literal notranslate"><span class="pre">YYYYMMDDHHMM</span></code>, then the
 location:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>202407151830_-111.85_40.77_5            a point: lon_lat_altitude
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>202407151830_-111.85_40.77_5            a point: lon_lat_height
 202407151830_-111.85_40.77_X0-3000msl   a column: lon_lat_X&lt;bottom&gt;-&lt;top&gt;
 202407151830_multi_7bb3ffdc53           a multipoint: a hash of its points
 </pre></div>
@@ -1157,15 +1157,15 @@ change if you reorder its points. Whole numbers are written without a
 decimal point.</p>
 <p><code class="docutils literal notranslate"><span class="pre">runtraj:release</span></code> holds the whole release as JSON. Its <code class="docutils literal notranslate"><span class="pre">time</span></code> keeps
 the seconds, and is UTC with no time zone:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{"kind": "point", "time": "2024-07-15T18:30:00", "altitude_ref": "agl",
- "longitude": -111.85, "latitude": 40.77, "altitude": 5.0}
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{"kind": "point", "time": "2024-07-15T18:30:00", "height_ref": "agl",
+ "longitude": -111.85, "latitude": 40.77, "height": 5.0}
 
-{"kind": "column", "time": "2024-07-15T18:30:00", "altitude_ref": "msl",
+{"kind": "column", "time": "2024-07-15T18:30:00", "height_ref": "msl",
  "longitude": -111.85, "latitude": 40.77, "bottom": 0.0, "top": 3000.0}
 
-{"kind": "multipoint", "time": "2024-07-15T18:30:00", "altitude_ref": "agl",
+{"kind": "multipoint", "time": "2024-07-15T18:30:00", "height_ref": "agl",
  "longitudes": [-111.85, -111.86], "latitudes": [40.77, 40.78],
- "altitudes": [5.0, 10.0]}
+ "heights": [5.0, 10.0]}
 </pre></div>
 </div>
 </section>

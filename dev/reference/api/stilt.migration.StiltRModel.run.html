@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -732,21 +732,20 @@
 <h1>stilt.migration.StiltRModel.run<a class="headerlink" href="#stilt-migration-stiltrmodel-run" title="Link to this heading">#</a></h1>
 <dl class="py method">
 <dt class="sig sig-object py" id="stilt.migration.StiltRModel.run">
-<span class="sig-prename descclassname"><span class="pre">StiltRModel.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">release</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">met</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/stilt/migration.html#StiltRModel.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.migration.StiltRModel.run" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">StiltRModel.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">release</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">met</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/stilt/migration.html#StiltRModel.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.migration.StiltRModel.run" title="Link to this definition">#</a></dt>
 <dd><p>Fail: STILT-R runs are imported, not run.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>SimulationError</strong> – Always, with <code class="docutils literal notranslate"><span class="pre">reason</span></code> <code class="docutils literal notranslate"><span class="pre">NOT_RUNNABLE</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.ModelRun.html#runtraj.models.ModelRun" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelRun</span></code></a></span></p>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.ModelRun.html#runtraj.models.ModelRun" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModelRun</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>release</strong> (<em>runtraj.releases.Release</em>)</p></li>
 <li><p><strong>config</strong> (<a class="reference internal" href="stilt.migration.StiltRConfig.html#stilt.migration.StiltRConfig" title="stilt.migration.StiltRConfig"><em>StiltRConfig</em></a>)</p></li>
 <li><p><strong>met</strong> (<a class="reference internal" href="stilt.migration.StiltRMetConfig.html#stilt.migration.StiltRMetConfig" title="stilt.migration.StiltRMetConfig"><em>StiltRMetConfig</em></a>)</p></li>
-<li><p><strong>window</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><em>datetime</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><em>datetime</em></a><em>]</em>)</p></li>
 <li><p><strong>workdir</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a><em> | </em><em>None</em>)</p></li>
 <li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
 </ul>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -607,8 +607,8 @@ run fails (<code class="docutils literal notranslate"><span class="pre">MET_COVE
 and writes the shorter footprint.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">met_subgrid_enable</span></code>, <code class="docutils literal notranslate"><span class="pre">met_subgrid_levels</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">mets:</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">subgrid_enable</span></code>, <code class="docutils literal notranslate"><span class="pre">subgrid_levels</span></code>. PYSTILT also
-needs <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code>, the crop box, and <code class="docutils literal notranslate"><span class="pre">subgrid_dir</span></code> for your
+<td><p><code class="docutils literal notranslate"><span class="pre">mets:</span> <span class="pre">&lt;name&gt;:</span> <span class="pre">subgrid_bounds</span></code>, the crop box, which turns the crop
+on, and <code class="docutils literal notranslate"><span class="pre">subgrid_levels</span></code>. PYSTILT also needs <code class="docutils literal notranslate"><span class="pre">subgrid_dir</span></code> for your
 own files.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_subgrid_buffer</span></code></p></td>
@@ -720,9 +720,6 @@ HYSPLIT with other values for a few settings. So <code class="docutils literal n
 <span class="w">    </span><span class="nt">wvert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">    </span><span class="nt">conage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">48</span>
 <span class="w">    </span><span class="nt">cpack</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="w">    </span><span class="nt">delt</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
-<span class="w">    </span><span class="nt">kagl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="w">    </span><span class="nt">mhrs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9999</span>
 <span class="w">    </span><span class="nt">pinbc</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
 <span class="w">    </span><span class="nt">pinpf</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
 <span class="w">    </span><span class="nt">poutf</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
@@ -772,14 +769,19 @@ run</p></td>
 <td><p>unset; HYSPLIT chooses the same values when it runs. They are written
 so that <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> matches STILT-R’s entry for entry.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">conage</span></code>, <code class="docutils literal notranslate"><span class="pre">cpack</span></code>, <code class="docutils literal notranslate"><span class="pre">delt</span></code>, <code class="docutils literal notranslate"><span class="pre">kagl</span></code>, <code class="docutils literal notranslate"><span class="pre">mhrs</span></code></p></td>
-<td><p>48, 1, 1, 1, 9999</p></td>
-<td><p>24, unset, 0, 0, 0. None changes the particles: HYSPLIT steps 1
-minute whatever <code class="docutils literal notranslate"><span class="pre">delt</span></code> is, and the others are read only for puffs,
-the concentration grid or HYSPLIT’s trajectory model. Written so that
-<code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> matches STILT-R’s.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">conage</span></code>, <code class="docutils literal notranslate"><span class="pre">cpack</span></code></p></td>
+<td><p>48, 1</p></td>
+<td><p>24, unset. Neither changes the particles: they are read only for puffs
+and the concentration grid. Written so that <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> matches
+STILT-R’s.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pinbc</span></code>, <code class="docutils literal notranslate"><span class="pre">pinpf</span></code>, <code class="docutils literal notranslate"><span class="pre">poutf</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">delt</span></code>, <code class="docutils literal notranslate"><span class="pre">kagl</span></code>, <code class="docutils literal notranslate"><span class="pre">mhrs</span></code></p></td>
+<td><p>1, 1, 9999</p></td>
+<td><p>Refused in the particle mode, where no program reads them: HYSPLIT
+steps 1 minute whatever <code class="docutils literal notranslate"><span class="pre">delt</span></code> is, and only its trajectory model
+reads <code class="docutils literal notranslate"><span class="pre">kagl</span></code> and <code class="docutils literal notranslate"><span class="pre">mhrs</span></code>. Leave them out.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pinbc</span></code>, <code class="docutils literal notranslate"><span class="pre">pinpf</span></code>, <code class="docutils literal notranslate"><span class="pre">poutf</span></code></p></td>
 <td><p>blank</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PARINBC</span></code>, <code class="docutils literal notranslate"><span class="pre">PARINIT</span></code>, <code class="docutils literal notranslate"><span class="pre">PARDUMP</span></code>: particle files a run has none
 of and writes none of. Written so that <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> matches STILT-R’s.</p></td>
@@ -819,13 +821,13 @@ new folder and the old one stays until you delete it (see
 <p><code class="docutils literal notranslate"><span class="pre">releases.csv</span></code> holds the same information as STILT-R’s <code class="docutils literal notranslate"><span class="pre">receptors</span></code> data
 frame. PYSTILT says <em>release</em> where STILT-R says <em>receptor</em>. Rename STILT-R’s
 <code class="docutils literal notranslate"><span class="pre">run_time</span></code>, <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, and <code class="docutils literal notranslate"><span class="pre">zagl</span></code> to <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>,
-<code class="docutils literal notranslate"><span class="pre">latitude</span></code>, and <code class="docutils literal notranslate"><span class="pre">altitude</span></code>: a file with STILT-R’s names is refused,
+<code class="docutils literal notranslate"><span class="pre">latitude</span></code>, and <code class="docutils literal notranslate"><span class="pre">height</span></code>: a file with STILT-R’s names is refused,
 naming the column to use. In the particle table, STILT-R’s
 <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code>, <code class="docutils literal notranslate"><span class="pre">indx</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, and <code class="docutils literal notranslate"><span class="pre">xhgt</span></code> are <code class="docutils literal notranslate"><span class="pre">lon</span></code>, <code class="docutils literal notranslate"><span class="pre">lat</span></code>,
 <code class="docutils literal notranslate"><span class="pre">particle</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code>, and <code class="docutils literal notranslate"><span class="pre">release_height</span></code>. PYSTILT’s <code class="docutils literal notranslate"><span class="pre">time</span></code> column is
 the UTC time of each row, so a script that filters on STILT-R’s <code class="docutils literal notranslate"><span class="pre">time</span></code>
 in minutes must use <code class="docutils literal notranslate"><span class="pre">age</span></code>, which is in seconds.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,altitude
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,height
 2015-07-05 00:00:00,-111.8472,40.7665,21
 </pre></div>
 </div>

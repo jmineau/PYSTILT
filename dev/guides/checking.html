@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -613,8 +613,7 @@ point off grid”). The grid is read from a file’s header.</p></td>
 <td><p>Use met files whose domain holds the release, or move the release.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">met_crop</span></code></p></td>
-<td><p>With <code class="docutils literal notranslate"><span class="pre">subgrid_enable</span></code> on, a release lies outside
-<code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code>, where HYSPLIT cannot start particles.</p></td>
+<td><p>A release lies outside <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code>, where HYSPLIT cannot start particles.</p></td>
 <td><p>Widen <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code> to hold the whole run, not only the
 footprint grid.</p></td>
 </tr>
@@ -649,7 +648,7 @@ be read, or lacks the variable it names.</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">terrain_height</span></code></p></td>
 <td><p>The transport model is not asked for <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> (HYSPLIT’s
 <code class="docutils literal notranslate"><span class="pre">zsfc</span></code>), and a release given above sea level
-(<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>) needs it for the near-field correction or
+(<code class="docutils literal notranslate"><span class="pre">height_ref=&quot;msl&quot;</span></code>) needs it for the near-field correction or
 pressure weighting (one row, from the footprint), or for the release
 heights of a multipoint release (one row, from runtraj). Each row
 says why.</p></td>
@@ -785,7 +784,7 @@ look for a slow node or a met file read over a slow filesystem.</p>
 </dd>
 </dl>
 <p>Every reason, with what to do, is in runtraj’s
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a9)"><span class="xref std std-doc">HYSPLIT reference</span></a> (“Failure reasons”). An error that is not a known reason is recorded by its class,
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a10)"><span class="xref std std-doc">HYSPLIT reference</span></a> (“Failure reasons”). An error that is not a known reason is recorded by its class,
 such as <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, with its traceback. That is usually a bug, and worth
 reporting.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sim.log</span></code> is the transport model’s log. A failed run’s workdir, the folder
@@ -831,7 +830,7 @@ the footprint covers the hours before that. Then check, in order:</p>
 with it every trajectory.</p>
 </dd>
 <dt>The release height</dt><dd><p>Altitudes are above ground unless the release says
-<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>. A tower inlet given above sea level as if above
+<code class="docutils literal notranslate"><span class="pre">height_ref=&quot;msl&quot;</span></code>. A tower inlet given above sea level as if above
 ground starts the particles high above the boundary layer, so the
 footprint is weak and far away.</p>
 </dd>

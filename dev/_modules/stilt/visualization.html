@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -779,7 +779,7 @@
 <span class="sd">        """</span>
         <span class="n">sim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_sim</span>
         <span class="n">foot</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">footprint</span> <span class="k">if</span> <span class="n">sim</span><span class="o">.</span><span class="n">has_footprint</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">particles</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles</span> <span class="k">if</span> <span class="n">sim</span><span class="o">.</span><span class="n">has_particles</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">particles</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles</span> <span class="k">if</span> <span class="n">sim</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s2">"particles"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
 
         <span class="c1"># Map extent: the footprint grid, else the particles, else the release</span>
         <span class="k">if</span> <span class="n">foot</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

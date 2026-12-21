@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -554,7 +554,7 @@ source.</span><a class="headerlink" href="#id1" title="Link to this image">#</a>
 <tr class="row-even"><td><p><a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a></p></td>
 <td><p>An instrument sampling at one point, such as a tower inlet, a flask,
 or an aircraft or vehicle measurement (<a class="reference internal" href="tracks.html"><span class="doc">Mobile Measurements</span></a>)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">altitude</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a></p></td>
 <td><p>An instrument measuring the vertical column above one spot, such as a
@@ -565,14 +565,14 @@ ground-based spectrometer (TCCON, EM27/SUN)</p></td>
 <td><p>A slanted line of sight, such as a solar-tracking spectrometer or an
 off-nadir satellite sounding (see <a class="reference internal" href="slant_columns.html"><span class="doc">Slant Columns</span></a>), or any set of
 release points at one time</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">longitudes</span></code>, <code class="docutils literal notranslate"><span class="pre">latitudes</span></code>, <code class="docutils literal notranslate"><span class="pre">altitudes</span></code> (arrays)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">longitudes</span></code>, <code class="docutils literal notranslate"><span class="pre">latitudes</span></code>, <code class="docutils literal notranslate"><span class="pre">heights</span></code> (arrays)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>Every release also needs a <code class="docutils literal notranslate"><span class="pre">time</span></code> in UTC. A timezone-aware time is
 converted to UTC. Altitudes are in meters above ground level. Pass
-<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code> to give them above mean sea level instead.
+<code class="docutils literal notranslate"><span class="pre">height_ref=&quot;msl&quot;</span></code> to give them above mean sea level instead.
 Heights above sea level need the terrain height, which the starter config
 does not ask HYSPLIT for (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).</p>
 <section id="pointrelease">
@@ -586,7 +586,7 @@ sample at one height. For an analyzer that measures as it moves,
 <span class="gp">   ...: </span>    <span class="n">time</span><span class="o">=</span><span class="s2">"2023-07-15 18:00:00"</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">longitude</span><span class="o">=-</span><span class="mf">111.848</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">latitude</span><span class="o">=</span><span class="mf">40.766</span><span class="p">,</span>
-<span class="gp">   ...: </span>    <span class="n">altitude</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>          <span class="c1"># meters above ground</span>
+<span class="gp">   ...: </span>    <span class="n">height</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>          <span class="c1"># meters above ground</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -615,7 +615,7 @@ HYSPLIT releases the particles evenly in height between <code class="docutils li
 </div>
 <a class="reference internal image-reference" href="../_images/releases_column.png"><img alt="../_images/releases_column.png" src="../_images/releases_column.png" style="width: 5in;" />
 </a>
-<p><code class="docutils literal notranslate"><span class="pre">bottom</span></code> must be below <code class="docutils literal notranslate"><span class="pre">top</span></code>. Above-ground altitudes cannot be negative.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bottom</span></code> must be below <code class="docutils literal notranslate"><span class="pre">top</span></code>. Above-ground heights cannot be negative.</p>
 <p>A column footprint usually needs weighting by pressure, and often by the
 instrument’s averaging kernel. Add the <code class="docutils literal notranslate"><span class="pre">pressure_weighting</span></code> and
 <code class="docutils literal notranslate"><span class="pre">averaging_kernel</span></code> transforms for that (see <a class="reference internal" href="transforms.html"><span class="doc">Particle Weighting (Transforms)</span></a>).</p>
@@ -631,7 +631,7 @@ other satellite views with a full line-of-sight geometry are examples.</p>
 <span class="gp">   ...: </span>    <span class="n">time</span><span class="o">=</span><span class="s2">"2023-07-15 18:00:00"</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">longitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">111.85</span><span class="p">,</span> <span class="o">-</span><span class="mf">111.80</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
 <span class="gp">   ...: </span>    <span class="n">latitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">40.76</span><span class="p">,</span>  <span class="mf">40.80</span><span class="p">,</span>  <span class="mi">10</span><span class="p">),</span>
-<span class="gp">   ...: </span>    <span class="n">altitudes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span>    <span class="mf">8000.0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+<span class="gp">   ...: </span>    <span class="n">heights</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span>    <span class="mf">8000.0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -661,7 +661,7 @@ distinct <code class="docutils literal notranslate"><span class="pre">group</spa
 <h2>Loading releases from a CSV file<a class="headerlink" href="#loading-releases-from-a-csv-file" title="Link to this heading">#</a></h2>
 <p>For more than a handful of releases, keep them in a CSV file. The simplest
 form has one row per point release:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,altitude
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,height
 2023-07-15 18:00:00,-111.848,40.766,10
 2023-07-15 19:00:00,-111.848,40.766,10
 </pre></div>
@@ -672,7 +672,7 @@ A time with an offset, such as <code class="docutils literal notranslate"><span 
 to UTC; one without is taken as UTC. Other forms are refused, naming the
 row: <code class="docutils literal notranslate"><span class="pre">05/07/2023</span></code> could be 5 July or 7 May.</p>
 <p>Altitudes are in meters above ground. For heights above sea level, or to
-mix the two in one file, add an <code class="docutils literal notranslate"><span class="pre">altitude_ref</span></code> column with <code class="docutils literal notranslate"><span class="pre">agl</span></code> or
+mix the two in one file, add an <code class="docutils literal notranslate"><span class="pre">height_ref</span></code> column with <code class="docutils literal notranslate"><span class="pre">agl</span></code> or
 <code class="docutils literal notranslate"><span class="pre">msl</span></code> on each row. Each column has only the name shown here, in lower
 case: a file with STILT-R’s <code class="docutils literal notranslate"><span class="pre">long</span></code>, <code class="docutils literal notranslate"><span class="pre">lati</span></code> or <code class="docutils literal notranslate"><span class="pre">zagl</span></code>, or with <code class="docutils literal notranslate"><span class="pre">lat</span></code>
 or <code class="docutils literal notranslate"><span class="pre">Time</span></code>, is refused, naming the column to use, since under another name
@@ -682,7 +682,7 @@ read as above ground.</p>
 <p>To build a column or multipoint release, give its rows the same <code class="docutils literal notranslate"><span class="pre">group</span></code>
 value. Rows that share a <code class="docutils literal notranslate"><span class="pre">group</span></code> become one release, so they must also
 share the same <code class="docutils literal notranslate"><span class="pre">time</span></code>:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,altitude,group
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,height,group
 2023-07-15 18:00:00,-111.848,40.766,0,1
 2023-07-15 18:00:00,-111.848,40.766,3000,1
 </pre></div>
@@ -706,7 +706,7 @@ reads <code class="docutils literal notranslate"><span class="pre">releases.csv<
 for it, so opening a project of a hundred thousand releases takes a second
 or two. The file is still checked as it is read: a longitude out of range
 or a column of equal heights is an error at once.
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.releases.releases_to_frame.html#runtraj.releases.releases_to_frame" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_to_frame()</span></code></a> gives releases back as one
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.releases.releases_to_frame.html#runtraj.releases.releases_to_frame" title="(in runtraj v0.1.0a10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">releases_to_frame()</span></code></a> gives releases back as one
 table with a row per release point, in the same columns as the file.</p>
 <p>A project’s <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code> is read automatically. To load another CSV,
 use <a class="reference internal" href="../reference/api/stilt.read_releases.html#stilt.read_releases" title="stilt.read_releases"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_releases()</span></code></a>, or pass the path to the project:</p>
@@ -716,7 +716,7 @@ use <a class="reference internal" href="../reference/api/stilt.read_releases.htm
 </div>
 <p>Releases you add to a project later are appended to its <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>
 using the file’s own columns (see <a class="reference internal" href="projects.html"><span class="doc">Projects And Variants</span></a>). If a new release’s
-heights are above sea level and the file has no <code class="docutils literal notranslate"><span class="pre">altitude_ref</span></code> column, the
+heights are above sea level and the file has no <code class="docutils literal notranslate"><span class="pre">height_ref</span></code> column, the
 column is added.</p>
 </section>
 <section id="how-particles-are-released">
@@ -760,12 +760,12 @@ location part.</p>
 <dt><code class="docutils literal notranslate"><span class="pre">release.time</span></code></dt><dd><p>The release time, as a <a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">datetime.datetime</span></code></a> in UTC with no
 timezone attached.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">release.altitude_ref</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code>.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">release.height_ref</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">release.attrs</span></code></dt><dd><p>A dictionary of extra labels, such as the extra columns of
 <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>. They are not part of the release’s ID.</p>
 </dd>
-<dt><code class="docutils literal notranslate"><span class="pre">release.coords()</span></code></dt><dd><p>The release’s points as a list of <code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude,</span> <span class="pre">altitude)</span></code>.
+<dt><code class="docutils literal notranslate"><span class="pre">release.coords()</span></code></dt><dd><p>The release’s points as a list of <code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude,</span> <span class="pre">height)</span></code>.
 A <a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a> has one point, a <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a> two
 (bottom and top), and a <a class="reference internal" href="../reference/api/stilt.MultiPointRelease.html#stilt.MultiPointRelease" title="stilt.MultiPointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointRelease</span></code></a> one per location.
 This lets code read coordinates without checking the type.</p>
@@ -780,7 +780,7 @@ This lets code read coordinates without checking the type.</p>
 </dd>
 </dl>
 <p>Releases are frozen. To change one, make a copy with
-<code class="docutils literal notranslate"><span class="pre">release.model_copy(update={&quot;altitude&quot;:</span> <span class="pre">20})</span></code>. Every argument is given by
+<code class="docutils literal notranslate"><span class="pre">release.model_copy(update={&quot;height&quot;:</span> <span class="pre">20})</span></code>. Every argument is given by
 name, so a longitude cannot be passed as a latitude by mistake.</p>
 </section>
 <section id="checking-the-type">
@@ -789,7 +789,7 @@ name, so a longitude cannot be passed as a latitude by mistake.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnRelease</span><span class="p">,</span> <span class="n">MultiPointRelease</span><span class="p">,</span> <span class="n">PointRelease</span>
 
 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">PointRelease</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Single point at </span><span class="si">{</span><span class="n">release</span><span class="o">.</span><span class="n">altitude</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Single point at </span><span class="si">{</span><span class="n">release</span><span class="o">.</span><span class="n">height</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
 <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">ColumnRelease</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Column from </span><span class="si">{</span><span class="n">release</span><span class="o">.</span><span class="n">bottom</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">release</span><span class="o">.</span><span class="n">top</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
 <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">MultiPointRelease</span><span class="p">):</span>
@@ -801,7 +801,7 @@ name, so a longitude cannot be passed as a latitude by mistake.</p>
 <section id="building-a-release-from-a-list-of-points">
 <h3>Building a release from a list of points<a class="headerlink" href="#building-a-release-from-a-list-of-points" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="../reference/api/stilt.Release.from_points.html#stilt.Release.from_points" title="stilt.Release.from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Release.from_points()</span></code></a> takes a list of <code class="docutils literal notranslate"><span class="pre">(longitude,</span> <span class="pre">latitude,</span>
-<span class="pre">altitude)</span></code> tuples and returns the matching type:</p>
+<span class="pre">height)</span></code> tuples and returns the matching type:</p>
 <ul class="simple">
 <li><p>one tuple gives a <a class="reference internal" href="../reference/api/stilt.PointRelease.html#stilt.PointRelease" title="stilt.PointRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointRelease</span></code></a>;</p></li>
 <li><p>two tuples at the same location give a <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a>, with

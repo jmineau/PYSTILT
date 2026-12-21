@@ -13,7 +13,7 @@ From a track to releases
 -------------------------
 
 A track is a table with one row per measurement and the columns ``time``,
-``longitude``, ``latitude``, and ``altitude``
+``longitude``, ``latitude``, and ``height``
 (:data:`~stilt.observations.TRACK_SCHEMA`). Other columns, such as the
 measured mole fractions, come along. Here is half an hour of a car driving
 east and then north, measured every second:
@@ -30,7 +30,7 @@ east and then north, measured every second:
        "time": pd.date_range("2024-07-01 18:00", periods=1800, freq="1s"),
        "longitude": -111.93 + 0.0001 * np.minimum(seconds, 900),
        "latitude": 40.76 + 0.00009 * np.maximum(seconds - 900, 0),
-       "altitude": 3.0,                  # inlet height, meters above ground
+       "height": 3.0,                    # inlet height, meters above ground
        "ch4": 2.0 + 0.02 * rng.standard_normal(1800),   # ppm
    })
 
@@ -88,13 +88,13 @@ A pause in the track longer than ``gap``, 10 minutes by default, ends a
 group, so no release stands for measurements from both sides of a break
 in the data.
 
-Altitudes
----------
+Heights
+-------
 
-The ``altitude`` of a vehicle or a ship is the inlet's height above the
-ground or the water, the default ``altitude_ref="agl"``. An aircraft
+The ``height`` of a vehicle or a ship is the inlet's height above the
+ground or the water, the default ``height_ref="agl"``. An aircraft
 usually records its GPS altitude above sea level, so pass
-``altitude_ref="msl"`` and read :ref:`terrain-height`.
+``height_ref="msl"`` and read :ref:`terrain-height`.
 
 In a project
 ------------

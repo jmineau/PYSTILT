@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -476,7 +476,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeAdapter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.models.hysplit.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">PARTICLE_COLUMNS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.stages</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stage</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">transform_kind</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">PressureWeighting</span><span class="p">,</span> <span class="n">transform_kind</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt._paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">absolute</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">stilt.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyFootprint</span>
@@ -705,12 +705,13 @@
 <span class="sd">    Say what goes wrong for the releases above sea level when the particles will have no ``terrain_height``.</span>
 
 <span class="sd">    The near-field correction is skipped for such a release, and a</span>
-<span class="sd">    transform that reads the terrain height (``reads_zsfc``) fails. No</span>
+<span class="sd">    transform that reads the terrain height (pressure weighting, or a plug-in</span>
+<span class="sd">    with ``reads_zsfc``) fails. No</span>
 <span class="sd">    *columns* means the variant makes no particles, and so no footprint.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">columns</span> <span class="ow">or</span> <span class="s2">"terrain_height"</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[]</span>
-    <span class="n">n_msl</span> <span class="o">=</span> <span class="n">releases</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">releases</span><span class="p">[</span><span class="s2">"altitude_ref"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"msl"</span><span class="p">,</span> <span class="s2">"release"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+    <span class="n">n_msl</span> <span class="o">=</span> <span class="n">releases</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">releases</span><span class="p">[</span><span class="s2">"height_ref"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"msl"</span><span class="p">,</span> <span class="s2">"release"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
     <span class="n">reasons</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">hnf_plume</span><span class="p">:</span>
         <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"the near-field correction (hnf_plume) is skipped for them"</span><span class="p">)</span>
@@ -718,7 +719,8 @@
         <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
             <span class="n">transform_kind</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">transforms</span>
-            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s2">"reads_zsfc"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+            <span class="c1"># runtraj's pressure weighting no longer says it reads terrain_height; a plug-in may</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">PressureWeighting</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s2">"reads_zsfc"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
         <span class="p">)</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">kinds</span><span class="p">:</span>

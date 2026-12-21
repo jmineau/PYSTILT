@@ -40,7 +40,7 @@ starting locations of ``CONTROL``:
    * - Two heights at one location, a line source
      - A :class:`~stilt.ColumnRelease`
    * - ``KMSL``, heights above ground or above sea level
-     - The release's ``altitude_ref``, ``"agl"`` or ``"msl"``
+     - The release's ``height_ref``, ``"agl"`` or ``"msl"``
    * - The settings of one ``CONTROL`` and ``SETUP.CFG``
      - A variant, a named set of settings
    * - The particle positions you read after a run
@@ -58,7 +58,7 @@ hour and are followed 6 hours forward:
    import stilt
 
    start = stilt.PointRelease(
-       time="2021-07-15 01:00", longitude=-111.85, latitude=40.77, altitude=500
+       time="2021-07-15 01:00", longitude=-111.85, latitude=40.77, height=500
    )
    cloud = stilt.run_trajectories(
        start, met_dir, model="hysplit", n_hours=6, numpar=1000, emisshrs=1.0,
@@ -153,7 +153,7 @@ The starting points go in ``releases.csv``, one row each:
 
 .. code-block:: text
 
-   time,longitude,latitude,altitude
+   time,longitude,latitude,height
    2021-07-15 01:00:00,-111.85,40.77,500
    2021-07-15 13:00:00,-111.85,40.77,500
 
@@ -203,7 +203,7 @@ writes the rest itself:
    * - ``CONTROL`` pollutant, concentration grid and deposition
      - Fixed: one pollutant, a placeholder grid, no deposition
    * - ``SETUP.CFG`` ``KMSL``
-     - The release's ``altitude_ref``
+     - The release's ``height_ref``
    * - ``SETUP.CFG`` ``MAXPAR``
      - ``maxpar``, or when unset enough for ``numpar`` shared over the locations
    * - ``SETUP.CFG`` ``IVMAX``

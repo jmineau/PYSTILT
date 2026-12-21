@@ -37,7 +37,7 @@ that matches how your instrument samples the air.
    * - :class:`PointRelease`
      - An instrument sampling at one point, such as a tower inlet, a flask,
        or an aircraft or vehicle measurement (:doc:`tracks`)
-     - ``longitude``, ``latitude``, ``altitude``
+     - ``longitude``, ``latitude``, ``height``
    * - :class:`ColumnRelease`
      - An instrument measuring the vertical column above one spot, such as a
        ground-based spectrometer (TCCON, EM27/SUN)
@@ -46,11 +46,11 @@ that matches how your instrument samples the air.
      - A slanted line of sight, such as a solar-tracking spectrometer or an
        off-nadir satellite sounding (see :doc:`slant_columns`), or any set of
        release points at one time
-     - ``longitudes``, ``latitudes``, ``altitudes`` (arrays)
+     - ``longitudes``, ``latitudes``, ``heights`` (arrays)
 
 Every release also needs a ``time`` in UTC. A timezone-aware time is
 converted to UTC. Altitudes are in meters above ground level. Pass
-``altitude_ref="msl"`` to give them above mean sea level instead.
+``height_ref="msl"`` to give them above mean sea level instead.
 Heights above sea level need the terrain height, which the starter config
 does not ask HYSPLIT for (:ref:`terrain-height`).
 
@@ -69,7 +69,7 @@ sample at one height. For an analyzer that measures as it moves,
        time="2023-07-15 18:00:00",
        longitude=-111.848,
        latitude=40.766,
-       altitude=10.0,          # meters above ground
+       height=10.0,          # meters above ground
    )
 
    @savefig releases_point.png width=5in
@@ -96,7 +96,7 @@ HYSPLIT releases the particles evenly in height between ``bottom`` and
    @savefig releases_column.png width=5in
    release.plot.map();
 
-``bottom`` must be below ``top``. Above-ground altitudes cannot be negative.
+``bottom`` must be below ``top``. Above-ground heights cannot be negative.
 
 A column footprint usually needs weighting by pressure, and often by the
 instrument's averaging kernel. Add the ``pressure_weighting`` and
@@ -118,7 +118,7 @@ other satellite views with a full line-of-sight geometry are examples.
        time="2023-07-15 18:00:00",
        longitudes=np.linspace(-111.85, -111.80, 10),
        latitudes=np.linspace(40.76,  40.80,  10),
-       altitudes=np.linspace(0.0,    8000.0, 10),
+       heights=np.linspace(0.0,    8000.0, 10),
    )
 
    @savefig releases_multipoint.png width=5in
@@ -151,7 +151,7 @@ form has one row per point release:
 
 .. code-block:: text
 
-   time,longitude,latitude,altitude
+   time,longitude,latitude,height
    2023-07-15 18:00:00,-111.848,40.766,10
    2023-07-15 19:00:00,-111.848,40.766,10
 
@@ -162,7 +162,7 @@ to UTC; one without is taken as UTC. Other forms are refused, naming the
 row: ``05/07/2023`` could be 5 July or 7 May.
 
 Altitudes are in meters above ground. For heights above sea level, or to
-mix the two in one file, add an ``altitude_ref`` column with ``agl`` or
+mix the two in one file, add an ``height_ref`` column with ``agl`` or
 ``msl`` on each row. Each column has only the name shown here, in lower
 case: a file with STILT-R's ``long``, ``lati`` or ``zagl``, or with ``lat``
 or ``Time``, is refused, naming the column to use, since under another name
@@ -176,7 +176,7 @@ share the same ``time``:
 
 .. code-block:: text
 
-   time,longitude,latitude,altitude,group
+   time,longitude,latitude,height,group
    2023-07-15 18:00:00,-111.848,40.766,0,1
    2023-07-15 18:00:00,-111.848,40.766,3000,1
 
@@ -215,7 +215,7 @@ use :func:`read_releases`, or pass the path to the project:
 
 Releases you add to a project later are appended to its ``releases.csv``
 using the file's own columns (see :doc:`projects`). If a new release's
-heights are above sea level and the file has no ``altitude_ref`` column, the
+heights are above sea level and the file has no ``height_ref`` column, the
 column is added.
 
 
@@ -269,7 +269,7 @@ All three classes have these members:
    The release time, as a :class:`datetime.datetime` in UTC with no
    timezone attached.
 
-``release.altitude_ref``
+``release.height_ref``
    ``"agl"`` or ``"msl"``.
 
 ``release.attrs``
@@ -277,7 +277,7 @@ All three classes have these members:
    ``releases.csv``. They are not part of the release's ID.
 
 ``release.coords()``
-   The release's points as a list of ``(longitude, latitude, altitude)``.
+   The release's points as a list of ``(longitude, latitude, height)``.
    A :class:`PointRelease` has one point, a :class:`ColumnRelease` two
    (bottom and top), and a :class:`MultiPointRelease` one per location.
    This lets code read coordinates without checking the type.
@@ -294,7 +294,7 @@ All three classes have these members:
    ``Release.from_dict`` uses to rebuild the right class.
 
 Releases are frozen. To change one, make a copy with
-``release.model_copy(update={"altitude": 20})``. Every argument is given by
+``release.model_copy(update={"height": 20})``. Every argument is given by
 name, so a longitude cannot be passed as a latitude by mistake.
 
 
@@ -308,7 +308,7 @@ Use :func:`isinstance` to branch on the release type:
    from stilt import ColumnRelease, MultiPointRelease, PointRelease
 
    if isinstance(release, PointRelease):
-       print(f"Single point at {release.altitude} m")
+       print(f"Single point at {release.height} m")
    elif isinstance(release, ColumnRelease):
        print(f"Column from {release.bottom} to {release.top} m")
    elif isinstance(release, MultiPointRelease):
@@ -321,7 +321,7 @@ Building a release from a list of points
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 :meth:`Release.from_points` takes a list of ``(longitude, latitude,
-altitude)`` tuples and returns the matching type:
+height)`` tuples and returns the matching type:
 
 - one tuple gives a :class:`PointRelease`;
 - two tuples at the same location give a :class:`ColumnRelease`, with

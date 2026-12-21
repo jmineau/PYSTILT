@@ -69,8 +69,8 @@ The workflow side by side
        run fails (``MET_COVERAGE``). STILT-R runs with the files it finds
        and writes the shorter footprint.
    * - ``met_subgrid_enable``, ``met_subgrid_levels``
-     - ``mets: <name>: subgrid_enable``, ``subgrid_levels``. PYSTILT also
-       needs ``subgrid_bounds``, the crop box, and ``subgrid_dir`` for your
+     - ``mets: <name>: subgrid_bounds``, the crop box, which turns the crop
+       on, and ``subgrid_levels``. PYSTILT also needs ``subgrid_dir`` for your
        own files.
    * - ``met_subgrid_buffer``
      - No setting. STILT-R crops to the footprint grid widened by this
@@ -164,9 +164,6 @@ HYSPLIT with other values for a few settings. So ``stilt init`` and
        wvert: false
        conage: 48
        cpack: 1
-       delt: 1.0
-       kagl: 1
-       mhrs: 9999
        pinbc: ""
        pinpf: ""
        poutf: ""
@@ -204,12 +201,16 @@ give it.
      - 5, 3, -1
      - unset; HYSPLIT chooses the same values when it runs. They are written
        so that ``SETUP.CFG`` matches STILT-R's entry for entry.
-   * - ``conage``, ``cpack``, ``delt``, ``kagl``, ``mhrs``
-     - 48, 1, 1, 1, 9999
-     - 24, unset, 0, 0, 0. None changes the particles: HYSPLIT steps 1
-       minute whatever ``delt`` is, and the others are read only for puffs,
-       the concentration grid or HYSPLIT's trajectory model. Written so that
-       ``SETUP.CFG`` matches STILT-R's.
+   * - ``conage``, ``cpack``
+     - 48, 1
+     - 24, unset. Neither changes the particles: they are read only for puffs
+       and the concentration grid. Written so that ``SETUP.CFG`` matches
+       STILT-R's.
+   * - ``delt``, ``kagl``, ``mhrs``
+     - 1, 1, 9999
+     - Refused in the particle mode, where no program reads them: HYSPLIT
+       steps 1 minute whatever ``delt`` is, and only its trajectory model
+       reads ``kagl`` and ``mhrs``. Leave them out.
    * - ``pinbc``, ``pinpf``, ``poutf``
      - blank
      - ``PARINBC``, ``PARINIT``, ``PARDUMP``: particle files a run has none
@@ -251,7 +252,7 @@ Releases (receptors)
 ``releases.csv`` holds the same information as STILT-R's ``receptors`` data
 frame. PYSTILT says *release* where STILT-R says *receptor*. Rename STILT-R's
 ``run_time``, ``long``, ``lati``, and ``zagl`` to ``time``, ``longitude``,
-``latitude``, and ``altitude``: a file with STILT-R's names is refused,
+``latitude``, and ``height``: a file with STILT-R's names is refused,
 naming the column to use. In the particle table, STILT-R's
 ``long``, ``lati``, ``indx``, ``time``, and ``xhgt`` are ``lon``, ``lat``,
 ``particle``, ``age``, and ``release_height``. PYSTILT's ``time`` column is
@@ -260,7 +261,7 @@ in minutes must use ``age``, which is in seconds.
 
 .. code-block:: text
 
-   time,longitude,latitude,altitude
+   time,longitude,latitude,height
    2015-07-05 00:00:00,-111.8472,40.7665,21
 
 STILT-R makes a column receptor from a row with several ``zagl`` values. In

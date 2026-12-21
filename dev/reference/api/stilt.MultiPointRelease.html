@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -729,7 +729,7 @@
 <h1>stilt.MultiPointRelease<a class="headerlink" href="#stilt-multipointrelease" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="stilt.MultiPointRelease">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">stilt.</span></span><span class="sig-name descname"><span class="pre">MultiPointRelease</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*,</span> <span class="pre">kind:</span> <span class="pre">Literal['multipoint']</span> <span class="pre">=</span> <span class="pre">'multipoint',</span> <span class="pre">time:</span> <span class="pre">datetime.datetime,</span> <span class="pre">altitude_ref:</span> <span class="pre">Literal['agl',</span> <span class="pre">'msl']</span> <span class="pre">=</span> <span class="pre">'agl',</span> <span class="pre">attrs:</span> <span class="pre">dict[str,</span> <span class="pre">typing.Any]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;,</span> <span class="pre">longitudes:</span> <span class="pre">tuple[float,</span> <span class="pre">...],</span> <span class="pre">latitudes:</span> <span class="pre">tuple[float,</span> <span class="pre">...],</span> <span class="pre">altitudes:</span> <span class="pre">tuple[float,</span> <span class="pre">...]</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/runtraj/releases/models.html#MultiPointRelease"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.MultiPointRelease" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">stilt.</span></span><span class="sig-name descname"><span class="pre">MultiPointRelease</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">*,</span> <span class="pre">kind:</span> <span class="pre">Literal['multipoint']</span> <span class="pre">=</span> <span class="pre">'multipoint',</span> <span class="pre">time:</span> <span class="pre">datetime.datetime,</span> <span class="pre">height_ref:</span> <span class="pre">Literal['agl',</span> <span class="pre">'msl']</span> <span class="pre">=</span> <span class="pre">'agl',</span> <span class="pre">attrs:</span> <span class="pre">dict[str,</span> <span class="pre">typing.Any]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;,</span> <span class="pre">longitudes:</span> <span class="pre">tuple[float,</span> <span class="pre">...],</span> <span class="pre">latitudes:</span> <span class="pre">tuple[float,</span> <span class="pre">...],</span> <span class="pre">heights:</span> <span class="pre">tuple[float,</span> <span class="pre">...]</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/runtraj/releases/models.html#MultiPointRelease"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stilt.MultiPointRelease" title="Link to this definition">#</a></dt>
 <dd><p>Release that releases particles from several points at once.</p>
 <p>Use it for a slanted column, such as a satellite sounding sampled at
 several heights along the line of sight. Points may share a horizontal
@@ -763,7 +763,7 @@ column.</p>
 <td><p>Release time, UTC. A time-zone-aware value is converted to UTC and a naive one taken as UTC, kept to the second. A string must be ISO 8601 or <code class="docutils literal notranslate"><span class="pre">YYYYMMDDHHMM[SS]</span></code>; other forms, such as the day-first <code class="docutils literal notranslate"><span class="pre">05/07/2023</span></code>, are refused.</p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">altitude_ref</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">height_ref</span></code></p></td>
 <td><p>Whether heights are above ground (agl) or sea level (msl).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">'agl'</span></code></p></td>
 </tr>
@@ -779,7 +779,7 @@ column.</p>
 <td><p>Latitude of each point in degrees, from -90 to 90.</p></td>
 <td><p>Required</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">altitudes</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">heights</span></code></p></td>
 <td><p>Height of each point in meters.</p></td>
 <td><p>Required</p></td>
 </tr>

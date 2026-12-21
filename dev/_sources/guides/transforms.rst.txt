@@ -54,7 +54,7 @@ Built-in transforms
    Multiplies each particle's weight by the kernel, interpolated to the
    particle's release height (``release_height``). The ``levels`` are in
    meters in the release's vertical reference: above ground, or above sea level for a
-   release built with ``altitude_ref="msl"``. For a kernel on pressure
+   release built with ``height_ref="msl"``. For a kernel on pressure
    levels (hPa), set ``coordinate: pressure``. Outside ``levels`` the kernel
    keeps its end values. Fold any instrument-specific factor, such as
    TCCON's wet-air scaling, into ``values``. Adds an ``ak_weight`` column.
@@ -83,7 +83,7 @@ Built-in transforms
    You do not need to supply anything. Pass ``surface_pressure`` (hPa) to
    use the retrieval's surface pressure in place of the fitted one. The
    transform needs ``pres`` and ``zagl`` in ``varsiwant``, and both are
-   there by default. A release with ``altitude_ref="msl"`` also needs
+   there by default. A release with ``height_ref="msl"`` also needs
    the terrain height (:ref:`terrain-height`), so the fit can be made
    against height above sea level. It adds ``xpres`` (release pressure, hPa) and ``pwf``
    columns.
@@ -300,7 +300,7 @@ A few rules keep custom transforms working everywhere:
   ``foot.stilt.config.transforms`` is left as its settings mapping.
 - **Get anything outside the table from the release or the directory.**
   ``release.id`` is the key for any per-release input file, and
-  ``release.altitude_ref`` says whether heights are above ground or sea
+  ``release.height_ref`` says whether heights are above ground or sea
   level. ``directory`` is the project directory. Read a file named in your
   transform's settings relative to it, as the ``averaging_kernel`` table
   is read. Both can be ``None`` when a transform is applied to particles

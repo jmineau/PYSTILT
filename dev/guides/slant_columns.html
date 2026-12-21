@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -550,7 +550,7 @@ give the bearing to the satellite as <code class="docutils literal notranslate">
 check the product’s definition.</p>
 </dd>
 <dt>Altitudes</dt><dd><p>Give the altitudes above mean sea level and build the release with
-<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>. The path is a straight line in height above sea
+<code class="docutils literal notranslate"><span class="pre">height_ref=&quot;msl&quot;</span></code>. The path is a straight line in height above sea
 level, and heights above ground would bend it with the terrain. Start at
 the station or surface altitude. End at the top of the air you want to
 resolve, and no higher than the top of the meteorology. Air above the
@@ -591,7 +591,7 @@ hour, so build one release per averaging window, not one per day:</p>
             <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">surface_altitude</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">surface_altitude</span> <span class="o">+</span> <span class="mf">3000.0</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
             <span class="n">zenith</span><span class="o">=</span><span class="n">w</span><span class="o">.</span><span class="n">zenith</span><span class="p">,</span> <span class="n">azimuth</span><span class="o">=</span><span class="n">w</span><span class="o">.</span><span class="n">azimuth</span><span class="p">,</span>
         <span class="p">),</span>
-        <span class="n">altitude_ref</span><span class="o">=</span><span class="s2">"msl"</span><span class="p">,</span>
+        <span class="n">height_ref</span><span class="o">=</span><span class="s2">"msl"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">windows</span><span class="o">.</span><span class="n">iterrows</span><span class="p">()</span>
 <span class="p">]</span>
@@ -604,7 +604,7 @@ among the points, so raise <code class="docutils literal notranslate"><span clas
 <p>The points are given above sea level, so the release heights, the weighting
 and the near-field correction need the terrain height (<a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>).</p>
 <p>Before running, check the geometry. Plot <code class="docutils literal notranslate"><span class="pre">release.longitudes</span></code> and
-<code class="docutils literal notranslate"><span class="pre">release.latitudes</span></code> against <code class="docutils literal notranslate"><span class="pre">release.altitudes</span></code> for a morning window
+<code class="docutils literal notranslate"><span class="pre">release.latitudes</span></code> against <code class="docutils literal notranslate"><span class="pre">release.heights</span></code> for a morning window
 and an afternoon window. The path should lean east in the morning and west
 in the afternoon.</p>
 </section>

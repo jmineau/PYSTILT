@@ -37,7 +37,7 @@ the location. It is the first altitude unless you pass ``anchor=``.
 
 Altitudes
    Give the altitudes above mean sea level and build the release with
-   ``altitude_ref="msl"``. The path is a straight line in height above sea
+   ``height_ref="msl"``. The path is a straight line in height above sea
    level, and heights above ground would bend it with the terrain. Start at
    the station or surface altitude. End at the top of the air you want to
    resolve, and no higher than the top of the meteorology. Air above the
@@ -81,7 +81,7 @@ hour, so build one release per averaging window, not one per day:
                np.linspace(w.surface_altitude, w.surface_altitude + 3000.0, 20),
                zenith=w.zenith, azimuth=w.azimuth,
            ),
-           altitude_ref="msl",
+           height_ref="msl",
        )
        for t, w in windows.iterrows()
    ]
@@ -95,7 +95,7 @@ The points are given above sea level, so the release heights, the weighting
 and the near-field correction need the terrain height (:ref:`terrain-height`).
 
 Before running, check the geometry. Plot ``release.longitudes`` and
-``release.latitudes`` against ``release.altitudes`` for a morning window
+``release.latitudes`` against ``release.heights`` for a morning window
 and an afternoon window. The path should lean east in the morning and west
 in the afternoon.
 

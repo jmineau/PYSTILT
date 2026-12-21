@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -823,7 +823,7 @@ settings and the met files the run read:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">stilt.footprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">footprint_particles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles_metadata</span>
 
-<span class="n">meta</span> <span class="o">=</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span><span class="p">)</span>
+<span class="n">meta</span> <span class="o">=</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="s2">"particles"</span><span class="p">))</span>
 <span class="n">particles</span> <span class="o">=</span> <span class="n">footprint_particles</span><span class="p">(</span>
     <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="p">,</span>
     <span class="n">sim</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">stages</span><span class="p">[</span><span class="s2">"footprint"</span><span class="p">],</span>
@@ -861,7 +861,7 @@ makes the footprint from it in place of the model’s <code class="docutils lite
 PYSTILT’s log says which height it used. <code class="docutils literal notranslate"><span class="pre">met</span></code> is the
 met’s <code class="docutils literal notranslate"><span class="pre">PBLH</span></code>; <code class="docutils literal notranslate"><span class="pre">richardson</span></code> finds the height from the met’s profile
 with a bulk Richardson number, as HYSPLIT’s default <code class="docutils literal notranslate"><span class="pre">kmixd:</span> <span class="pre">3</span></code> does
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a>), on HYSPLIT’s internal levels for
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.sampling.calc_pbl_height.html#runtraj.sampling.calc_pbl_height" title="(in runtraj v0.1.0a10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.calc_pbl_height()</span></code></a>), on HYSPLIT’s internal levels for
 a HYSPLIT run’s own <code class="docutils literal notranslate"><span class="pre">z_top</span></code> (for another model, HYSPLIT’s default top);
 a number is a fixed height in meters above ground.</p></li>
 </ul>
@@ -891,7 +891,7 @@ point in this order:</p>
 <ol class="arabic simple">
 <li><p>If the model writes rows at release time (<code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">=</span> <span class="pre">0</span></code>), it uses them.
 The result is exact.</p></li>
-<li><p>If the release altitudes are all different, as they are in a slant
+<li><p>If the release heights are all different, as they are in a slant
 column, it matches particles by height. Height changes much less than
 horizontal position over one timestep, so this is accurate to about
 20 m. For a release above sea level the height is <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">terrain_height</span></code>,
@@ -968,15 +968,15 @@ reads this name only: <code class="docutils literal notranslate"><span class="pr
 grows from the release height above ground, so for a release above sea
 level it also reads <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code>. Without it the run’s log says the correction
 was skipped.</p>
-<p>For a model that writes only positions, <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a9)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a>
+<p>For a model that writes only positions, <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.sampling.sample_met.html#runtraj.sampling.sample_met" title="(in runtraj v0.1.0a10)"><code class="xref py py-func docutils literal notranslate"><span class="pre">runtraj.sampling.sample_met()</span></code></a>
 reads <code class="docutils literal notranslate"><span class="pre">mixed_layer_height</span></code>, <code class="docutils literal notranslate"><span class="pre">density</span></code>, <code class="docutils literal notranslate"><span class="pre">pressure</span></code> and <code class="docutils literal notranslate"><span class="pre">terrain_height</span></code> from the met files at each
 particle’s position and time. Give it the files the run read and the top of
 its domain, which a stored run records (for met that is not in ARL files,
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a9)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a> opens it as the transport model reads it):</p>
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.MetConfig.open.html#runtraj.models.MetConfig.open" title="(in runtraj v0.1.0a10)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">runtraj.models.MetConfig.open()</span></code></a> opens it as the transport model reads it):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.particles</span><span class="w"> </span><span class="kn">import</span> <span class="n">particles_metadata</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_met</span>
 
-<span class="n">meta</span> <span class="o">=</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span><span class="p">)</span>
+<span class="n">meta</span> <span class="o">=</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">sim</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="s2">"particles"</span><span class="p">))</span>
 <span class="n">sampled</span> <span class="o">=</span> <span class="n">sample_met</span><span class="p">(</span>
     <span class="n">sim</span><span class="o">.</span><span class="n">particles</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"mixed_layer_height"</span><span class="p">,</span> <span class="s2">"density"</span><span class="p">]),</span>
     <span class="n">meta</span><span class="o">.</span><span class="n">met_files</span><span class="p">,</span>
@@ -991,7 +991,7 @@ its domain, which a stored run records (for met that is not in ARL files,
 <section id="when-the-particles-need-terrain-height">
 <span id="terrain-height"></span><h3>When the particles need terrain_height<a class="headerlink" href="#when-the-particles-need-terrain-height" title="Link to this heading">#</a></h3>
 <p>The particles’ heights are above ground (<code class="docutils literal notranslate"><span class="pre">zagl</span></code>). A release given above
-sea level (<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code>) is compared with them as
+sea level (<code class="docutils literal notranslate"><span class="pre">height_ref=&quot;msl&quot;</span></code>) is compared with them as
 <code class="docutils literal notranslate"><span class="pre">zagl</span> <span class="pre">+</span> <span class="pre">terrain_height</span></code>, so these need <code class="docutils literal notranslate"><span class="pre">zsfc</span></code> in <code class="docutils literal notranslate"><span class="pre">varsiwant</span></code>:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>

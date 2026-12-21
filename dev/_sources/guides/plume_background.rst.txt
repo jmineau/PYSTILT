@@ -50,7 +50,7 @@ forward with 1000 particles. In PYSTILT each release is a
            time=t,
            longitudes=[p[0] for p in points],
            latitudes=[p[1] for p in points],
-           altitudes=[10.0] * len(points),
+           heights=[10.0] * len(points),
        )
        for t in pd.date_range(overpass - pd.Timedelta(hours=10), overpass, freq="30min")
    ]

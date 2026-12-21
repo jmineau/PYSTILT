@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -494,10 +494,10 @@
 <span class="c1">#: are those of STILT-R's ``run_stilt.r``. ``kblt``, ``kmixd`` and ``vscales``</span>
 <span class="c1">#: are what HYSPLIT chooses itself in STILT mode, and are written so that</span>
 <span class="c1">#: ``SETUP.CFG`` matches STILT-R's line for line, as are ``conage``,</span>
-<span class="c1">#: ``cpack``, ``delt``, ``kagl``, ``mhrs``, ``pinbc``, ``pinpf`` and</span>
-<span class="c1">#: ``poutf``, which change nothing in the particles: HYSPLIT steps 1 minute</span>
-<span class="c1">#: whatever ``delt`` is, and the others are read only for puffs, the</span>
-<span class="c1">#: concentration grid, the trajectory model, or files a run has none of.</span>
+<span class="c1">#: ``cpack``, ``pinbc``, ``pinpf`` and ``poutf``, which change nothing in the</span>
+<span class="c1">#: particles: they are read only for puffs, the concentration grid, or files a</span>
+<span class="c1">#: run has none of. STILT-R's ``delt``, ``kagl`` and ``mhrs`` are left out:</span>
+<span class="c1">#: runtraj refuses them in the particle mode, where no program reads them.</span>
 <span class="c1">#: ``varsiwant`` is STILT-R's list with ``pres`` added, for pressure weighting.</span>
 <span class="n">STILT_R_HYSPLIT</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"numpar"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
@@ -509,9 +509,6 @@
     <span class="s2">"wvert"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
     <span class="s2">"conage"</span><span class="p">:</span> <span class="mi">48</span><span class="p">,</span>
     <span class="s2">"cpack"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-    <span class="s2">"delt"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
-    <span class="s2">"kagl"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-    <span class="s2">"mhrs"</span><span class="p">:</span> <span class="mi">9999</span><span class="p">,</span>
     <span class="s2">"pinbc"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
     <span class="s2">"pinpf"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
     <span class="s2">"poutf"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
@@ -561,9 +558,6 @@
 <span class="s2">    # These change nothing in the particles; they make SETUP.CFG match STILT-R's.</span>
 <span class="s2">    conage: 48</span>
 <span class="s2">    cpack: 1</span>
-<span class="s2">    delt: 1.0</span>
-<span class="s2">    kagl: 1</span>
-<span class="s2">    mhrs: 9999</span>
 <span class="s2">    pinbc: ""</span>
 <span class="s2">    pinpf: ""</span>
 <span class="s2">    poutf: ""</span>
@@ -721,7 +715,7 @@
 
 <span class="sd">    &gt;&gt;&gt; import stilt  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; release = stilt.PointRelease(  # doctest: +SKIP</span>
-<span class="sd">    ...     time="2023-07-15 18:00", longitude=-111.848, latitude=40.766, altitude=10</span>
+<span class="sd">    ...     time="2023-07-15 18:00", longitude=-111.848, latitude=40.766, height=10</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; project = stilt.Project.init(  # doctest: +SKIP</span>
 <span class="sd">    ...     "./my_project",</span>
@@ -864,7 +858,7 @@
         <span class="n">new</span><span class="o">.</span><span class="n">config_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">STARTER_CONFIG</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">releases</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># Header only: every other line of a releases file is a release.</span>
-            <span class="n">new</span><span class="o">.</span><span class="n">releases_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"time,longitude,latitude,altitude</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">new</span><span class="o">.</span><span class="n">releases_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"time,longitude,latitude,height</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">new</span></div>
 
 
@@ -904,8 +898,8 @@
 <span class="sd">        ------</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If the selection holds more or fewer than one variant, or</span>
-<span class="sd">            several realizations of an ensemble, the variant has no grid, or</span>
-<span class="sd">            no selected simulation has a footprint file yet.</span>
+<span class="sd">            several realizations of an ensemble, the variant has no footprint</span>
+<span class="sd">            stage, or no selected simulation has a footprint file yet.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
@@ -923,7 +917,9 @@
         <span class="n">name</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">_one_group</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">"A footprint dataset"</span><span class="p">)</span>
         <span class="n">variant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">variants</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
         <span class="k">if</span> <span class="s2">"footprint"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">variant</span><span class="o">.</span><span class="n">stages</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Variant </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> makes no footprints (no grid)."</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Variant </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> makes no footprints (its footprint stage is null)."</span>
+            <span class="p">)</span>
         <span class="n">requested</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"release"</span><span class="p">]))</span>
         <span class="n">found</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">present</span><span class="p">(</span><span class="s2">"footprint"</span><span class="p">,</span> <span class="n">variant</span><span class="p">,</span> <span class="n">requested</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
         <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span>
@@ -1002,8 +998,8 @@
 <span class="sd">            If ``time_bins`` is not a :class:`pandas.IntervalIndex`.</span>
 <span class="sd">        ValueError</span>
 <span class="sd">            If the selection holds more or fewer than one variant, or</span>
-<span class="sd">            several realizations of an ensemble, the variant has no grid or</span>
-<span class="sd">            no footprints yet, ``time_bins`` is not closed on the left, or a</span>
+<span class="sd">            several realizations of an ensemble, the variant has no footprint</span>
+<span class="sd">            stage or no footprints yet, ``time_bins`` is not closed on the left, or a</span>
 <span class="sd">            bin is shorter than the footprints' layers (use a shorter</span>
 <span class="sd">            ``tres``).</span>
 <span class="sd">        """</span>
@@ -1011,7 +1007,9 @@
         <span class="n">name</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">_one_group</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">"A Jacobian"</span><span class="p">)</span>
         <span class="n">variant</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">variants</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
         <span class="k">if</span> <span class="s2">"footprint"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">variant</span><span class="o">.</span><span class="n">stages</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Variant </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> makes no footprints (no grid)."</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Variant </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> makes no footprints (its footprint stage is null)."</span>
+            <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">folder</span><span class="p">(</span><span class="s2">"footprint"</span><span class="p">,</span> <span class="n">variant</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Variant </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> has no footprints yet."</span><span class="p">)</span>
         <span class="n">requested</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"release"</span><span class="p">]))</span>

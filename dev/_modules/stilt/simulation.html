@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -634,7 +634,7 @@
 
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
-<span class="sd">        TypeError</span>
+<span class="sd">        ValueError</span>
 <span class="sd">            If the variant has no grid and none is given.</span>
 <span class="sd">        pydantic.ValidationError</span>
 <span class="sd">            If a setting is not a :class:`~stilt.FootprintConfig` field or</span>
@@ -660,7 +660,7 @@
             <span class="c1"># The variant's geometry names its own grid, not another one.</span>
             <span class="n">settings</span> <span class="o">|=</span> <span class="p">{</span><span class="s2">"grid"</span><span class="p">:</span> <span class="n">grid</span><span class="p">,</span> <span class="s2">"geometry"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"geometry_hash"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
         <span class="k">if</span> <span class="n">settings</span><span class="p">[</span><span class="s2">"grid"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2"> has no footprint settings; give a grid."</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="si">}</span><span class="s2"> has no footprint settings; give a grid."</span><span class="p">)</span>
         <span class="n">config</span> <span class="o">=</span> <span class="n">FootprintConfig</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
         <span class="n">_check_foot_depth</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">variant</span><span class="o">.</span><span class="n">transport</span><span class="o">.</span><span class="n">settings</span><span class="p">())</span>
         <span class="n">foot</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"pbl_height"</span><span class="p">,</span> <span class="s2">"pbl_height_min"</span><span class="p">,</span> <span class="s2">"footprint_depth"</span><span class="p">)</span>

@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -683,7 +683,7 @@ project.</p>
 </section>
 <section id="particles">
 <h2>Particles<a class="headerlink" href="#particles" title="Link to this heading">#</a></h2>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [18]: </span><span class="n">sim</span><span class="o">.</span><span class="n">has_particles</span>           <span class="c1"># True once the particle file exists</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [18]: </span><span class="n">sim</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s2">"particles"</span><span class="p">)</span>        <span class="c1"># True once the particle file exists</span>
 <span class="gh">Out[18]: </span><span class="go">True</span>
 
 <span class="gp">In [19]: </span><span class="n">particles</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles</span>   <span class="c1"># raises FileNotFoundError before that</span>
@@ -892,7 +892,7 @@ footprint as a <a class="reference external" href="https://docs.xarray.dev/en/st
 particles takes 10 to 20 MB per simulation. For thousands of simulations,
 read the <code class="docutils literal notranslate"><span class="pre">particles/</span></code> folder of the output directory with pyarrow,
 DuckDB, or polars instead. To find a single file, use
-<code class="docutils literal notranslate"><span class="pre">sim.footprint_path</span></code> or <code class="docutils literal notranslate"><span class="pre">sim.particles_path</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">sim.footprint_path</span></code> or <code class="docutils literal notranslate"><span class="pre">sim.path(&quot;particles&quot;)</span></code>.</p>
 <p>To work with one simulation of a selection, look it up by its row:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [33]: </span><span class="k">for</span> <span class="n">release</span><span class="p">,</span> <span class="n">variant</span> <span class="ow">in</span> <span class="n">morning</span><span class="p">[[</span><span class="s2">"release"</span><span class="p">,</span> <span class="s2">"variant"</span><span class="p">]]</span><span class="o">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="gp">   ....: </span>    <span class="n">sim</span> <span class="o">=</span> <span class="n">project</span><span class="o">.</span><span class="n">simulation</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">variant</span><span class="p">)</span>

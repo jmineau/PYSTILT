@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -558,7 +558,7 @@ starting locations of <code class="docutils literal notranslate"><span class="pr
 <td><p>A <a class="reference internal" href="../reference/api/stilt.ColumnRelease.html#stilt.ColumnRelease" title="stilt.ColumnRelease"><code class="xref py py-class docutils literal notranslate"><span class="pre">ColumnRelease</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KMSL</span></code>, heights above ground or above sea level</p></td>
-<td><p>The release’s <code class="docutils literal notranslate"><span class="pre">altitude_ref</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code></p></td>
+<td><p>The release’s <code class="docutils literal notranslate"><span class="pre">height_ref</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;agl&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;msl&quot;</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>The settings of one <code class="docutils literal notranslate"><span class="pre">CONTROL</span></code> and <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code></p></td>
 <td><p>A variant, a named set of settings</p></td>
@@ -578,7 +578,7 @@ hour and are followed 6 hours forward:</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">stilt</span>
 
 <span class="gp">In [2]: </span><span class="n">start</span> <span class="o">=</span> <span class="n">stilt</span><span class="o">.</span><span class="n">PointRelease</span><span class="p">(</span>
-<span class="gp">   ...: </span>    <span class="n">time</span><span class="o">=</span><span class="s2">"2021-07-15 01:00"</span><span class="p">,</span> <span class="n">longitude</span><span class="o">=-</span><span class="mf">111.85</span><span class="p">,</span> <span class="n">latitude</span><span class="o">=</span><span class="mf">40.77</span><span class="p">,</span> <span class="n">altitude</span><span class="o">=</span><span class="mi">500</span>
+<span class="gp">   ...: </span>    <span class="n">time</span><span class="o">=</span><span class="s2">"2021-07-15 01:00"</span><span class="p">,</span> <span class="n">longitude</span><span class="o">=-</span><span class="mf">111.85</span><span class="p">,</span> <span class="n">latitude</span><span class="o">=</span><span class="mf">40.77</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">500</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 
@@ -692,7 +692,7 @@ options, each kept in its own folder:</p>
 </pre></div>
 </div>
 <p>The starting points go in <code class="docutils literal notranslate"><span class="pre">releases.csv</span></code>, one row each:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,altitude
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,height
 2021-07-15 01:00:00,-111.85,40.77,500
 2021-07-15 13:00:00,-111.85,40.77,500
 </pre></div>
@@ -750,7 +750,7 @@ writes the rest itself:</p>
 <td><p>Fixed: one pollutant, a placeholder grid, no deposition</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> <code class="docutils literal notranslate"><span class="pre">KMSL</span></code></p></td>
-<td><p>The release’s <code class="docutils literal notranslate"><span class="pre">altitude_ref</span></code></p></td>
+<td><p>The release’s <code class="docutils literal notranslate"><span class="pre">height_ref</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> <code class="docutils literal notranslate"><span class="pre">MAXPAR</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">maxpar</span></code>, or when unset enough for <code class="docutils literal notranslate"><span class="pre">numpar</span></code> shared over the locations</p></td>
@@ -766,7 +766,7 @@ writes the rest itself:</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> <code class="docutils literal notranslate"><span class="pre">ICHEM</span></code>, <code class="docutils literal notranslate"><span class="pre">IDSP</span></code></p></td>
 <td><p>In a run that makes particles, 8 and 2, the only values with which
-HYSPLIT writes them (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.config.FIXED_SETUP.html#runtraj.models.hysplit.config.FIXED_SETUP" title="(in runtraj v0.1.0a9)"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIXED_SETUP</span></code></a>):
+HYSPLIT writes them (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.hysplit.config.FIXED_SETUP.html#runtraj.models.hysplit.config.FIXED_SETUP" title="(in runtraj v0.1.0a10)"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIXED_SETUP</span></code></a>):
 <code class="docutils literal notranslate"><span class="pre">idsp</span></code> is not a setting and <code class="docutils literal notranslate"><span class="pre">ichem</span></code> may only be 8. <code class="docutils literal notranslate"><span class="pre">ichem</span></code> is
 free in a concentration run</p></td>
 </tr>

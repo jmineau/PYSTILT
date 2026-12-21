@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -744,9 +744,9 @@
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">mets</span></code> names the meteorology (for HYSPLIT,
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitMetConfig</span></code></a>). <code class="docutils literal notranslate"><span class="pre">models</span></code> names the transport
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitMetConfig</span></code></a>). <code class="docutils literal notranslate"><span class="pre">models</span></code> names the transport
 models, each block with that model’s settings
-(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitConfig</span></code></a> for <code class="docutils literal notranslate"><span class="pre">hysplit</span></code>).
+(<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">HysplitConfig</span></code></a> for <code class="docutils literal notranslate"><span class="pre">hysplit</span></code>).
 <code class="docutils literal notranslate"><span class="pre">stages</span></code> names what is made from each simulation’s particles: the
 footprint, with the footprint settings (<a class="reference internal" href="api/stilt.FootprintConfig.html#stilt.FootprintConfig" title="stilt.FootprintConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">FootprintConfig</span></code></a>). A stage’s
 block is named for its stage, so the footprint’s is <code class="docutils literal notranslate"><span class="pre">footprint</span></code>, the name
@@ -790,11 +790,11 @@ installed version.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mets</span></code></p></td>
-<td><p>Meteorology by name, such as <code class="docutils literal notranslate"><span class="pre">hrrr</span></code>: the folder of its files, or a mapping of its settings. At least one is required. Each is checked by the met config of the transport model that reads it (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitMetConfig</span></code></a> for HYSPLIT).</p></td>
+<td><p>Meteorology by name, such as <code class="docutils literal notranslate"><span class="pre">hrrr</span></code>: the folder of its files, or a mapping of its settings. At least one is required. Each is checked by the met config of the transport model that reads it (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.hysplit.HysplitMetConfig.html#runtraj.models.hysplit.HysplitMetConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitMetConfig</span></code></a> for HYSPLIT).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">models</span></code></p></td>
-<td><p>Transport models by name, each a block of its settings: the defaults of every variant that runs it. At least one is required: runtraj has no default model. A block named for a model runtraj supports (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.MODELS.html#runtraj.models.MODELS" title="(in runtraj v0.1.0a9)"><code class="xref py py-data docutils literal notranslate"><span class="pre">runtraj.models.MODELS</span></code></a>: <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> or <code class="docutils literal notranslate"><span class="pre">flexpart</span></code>) is that model, and <code class="docutils literal notranslate"><span class="pre">hysplit:</span> <span class="pre">{}</span></code> runs HYSPLIT with its own defaults. Any other model class gets a block of any name that gives its import path as <code class="docutils literal notranslate"><span class="pre">class</span></code>, such as <code class="docutils literal notranslate"><span class="pre">class:</span> <span class="pre">mypkg.models.MyModel</span></code>. A model has one block.</p></td>
+<td><p>Transport models by name, each a block of its settings: the defaults of every variant that runs it. At least one is required: runtraj has no default model. A block named for a model runtraj supports (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.MODELS.html#runtraj.models.MODELS" title="(in runtraj v0.1.0a10)"><code class="xref py py-data docutils literal notranslate"><span class="pre">runtraj.models.MODELS</span></code></a>: <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> or <code class="docutils literal notranslate"><span class="pre">flexpart</span></code>) is that model, and <code class="docutils literal notranslate"><span class="pre">hysplit:</span> <span class="pre">{}</span></code> runs HYSPLIT with its own defaults. Any other model class gets a block of any name that gives its import path as <code class="docutils literal notranslate"><span class="pre">class</span></code>, such as <code class="docutils literal notranslate"><span class="pre">class:</span> <span class="pre">mypkg.models.MyModel</span></code>. A model has one block.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stages</span></code></p></td>
@@ -820,7 +820,7 @@ installed version.</p>
 <section id="hysplit">
 <h3>HYSPLIT<a class="headerlink" href="#hysplit" title="Link to this heading">#</a></h3>
 <p>The keys of the <code class="docutils literal notranslate"><span class="pre">hysplit</span></code> block under <code class="docutils literal notranslate"><span class="pre">models:</span></code>, the transport model’s
-settings (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a9)"><span>HYSPLIT Integration</span></a>). They are the defaults of every variant that runs
+settings (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a10)"><span>HYSPLIT Integration</span></a>). They are the defaults of every variant that runs
 HYSPLIT, and a variant may override any of them by writing the key itself.
 Left out, the block is HYSPLIT with the defaults below, which are HYSPLIT’s
 own. <code class="docutils literal notranslate"><span class="pre">n_hours</span></code> has no default, and <code class="docutils literal notranslate"><span class="pre">capemin</span></code>, <code class="docutils literal notranslate"><span class="pre">kblt</span></code>, <code class="docutils literal notranslate"><span class="pre">kmixd</span></code>,
@@ -846,7 +846,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p>Required</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">seed</span></code></p></td>
-<td><p>Random seed for a reproducible run. Different seeds give different runs. Requires <code class="docutils literal notranslate"><span class="pre">krand:</span> <span class="pre">2</span></code>. HYSPLIT 5.1.0 ignores the seed under <code class="docutils literal notranslate"><span class="pre">krand</span></code> 4 and 10 to 13, and under 1 uses it only for the initial turbulent velocity. HYSPLIT 5.0.x never seeds the random numbers of a column release or an <code class="docutils literal notranslate"><span class="pre">ichem:</span> <span class="pre">5</span></code> run, so the seed does not reach them there. Must be 0 or more: runtraj writes it to <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> as <code class="docutils literal notranslate"><span class="pre">-(seed</span> <span class="pre">+</span> <span class="pre">1)</span></code>, because HYSPLIT reseeds its generator only from a negative value and gives every <code class="docutils literal notranslate"><span class="pre">SEED</span></code> of 0 or more the same stream, so a seed and its negative would give the same run. Realization <code class="docutils literal notranslate"><span class="pre">k</span></code> of a variant runs with <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">+</span> <span class="pre">k</span></code>, so realization 0 shares the unperturbed run’s seed.</p></td>
+<td><p>Random seed for a reproducible run. Different seeds give different runs. Requires <code class="docutils literal notranslate"><span class="pre">krand:</span> <span class="pre">2</span></code> or <code class="docutils literal notranslate"><span class="pre">krand:</span> <span class="pre">4</span></code>. HYSPLIT 5.4.2 and earlier ignore the seed under <code class="docutils literal notranslate"><span class="pre">krand:</span> <span class="pre">4</span></code>, which seeds each run from the clock (the development branch, the coming 5.5, reseeds from it, outside <code class="docutils literal notranslate"><span class="pre">ichem:</span> <span class="pre">8</span></code>); they ignore it under <code class="docutils literal notranslate"><span class="pre">krand</span></code> 10 to 13 too, and under 1 use it only for the initial turbulent velocity. HYSPLIT 5.0.x never seeds the random numbers of a column release or an <code class="docutils literal notranslate"><span class="pre">ichem:</span> <span class="pre">5</span></code> run, so the seed does not reach them there. Must be 0 or more: runtraj writes it to <code class="docutils literal notranslate"><span class="pre">SETUP.CFG</span></code> as <code class="docutils literal notranslate"><span class="pre">-(seed</span> <span class="pre">+</span> <span class="pre">1)</span></code>, because HYSPLIT reseeds its generator only from a negative value and gives every <code class="docutils literal notranslate"><span class="pre">SEED</span></code> of 0 or more the same stream, so a seed and its negative would give the same run. Realization <code class="docutils literal notranslate"><span class="pre">k</span></code> of a variant runs with <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">+</span> <span class="pre">k</span></code>, so realization 0 shares the unperturbed run’s seed.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></td>
@@ -874,7 +874,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p><code class="docutils literal notranslate"><span class="pre">2500</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">directory</span></code></p></td>
-<td><p>The HYSPLIT folder as unpacked: runtraj runs <code class="docutils literal notranslate"><span class="pre">exec/hycs_std</span></code> under it and reads the data tables (<code class="docutils literal notranslate"><span class="pre">ASCDATA.CFG</span></code>, <code class="docutils literal notranslate"><span class="pre">LANDUSE.ASC</span></code>, <code class="docutils literal notranslate"><span class="pre">ROUGLEN.ASC</span></code>, <code class="docutils literal notranslate"><span class="pre">TERRAIN.ASC</span></code>) from its <code class="docutils literal notranslate"><span class="pre">bdyfiles/</span></code>. Unset, the first <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code> runs, with the tables of a <code class="docutils literal notranslate"><span class="pre">bdyfiles/</span></code> folder beside its folder; runtraj includes neither. The SHA-256 of <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> and of each table is part of each run’s settings, so runs of different builds are kept apart.</p></td>
+<td><p>The HYSPLIT folder as unpacked: runtraj runs <code class="docutils literal notranslate"><span class="pre">exec/hycs_std</span></code> under it and reads the data tables (<code class="docutils literal notranslate"><span class="pre">ASCDATA.CFG</span></code>, <code class="docutils literal notranslate"><span class="pre">LANDUSE.ASC</span></code>, <code class="docutils literal notranslate"><span class="pre">ROUGLEN.ASC</span></code>, <code class="docutils literal notranslate"><span class="pre">TERRAIN.ASC</span></code>) from its <code class="docutils literal notranslate"><span class="pre">bdyfiles/</span></code>. Unset, the first <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code> runs, with the tables of a <code class="docutils literal notranslate"><span class="pre">bdyfiles/</span></code> folder beside its folder; runtraj includes neither. The SHA-256 of <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code> and of each table is part of each run’s settings, so runs of different builds are kept apart. In a project, a relative path starts from the project directory; <code class="docutils literal notranslate"><span class="pre">~</span></code> and <code class="docutils literal notranslate"><span class="pre">$VARIABLES</span></code> are expanded.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">varsiwant</span></code></p></td>
@@ -898,7 +898,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">delt</span></code></p></td>
-<td><p>Integration time step, in minutes. 0 lets HYSPLIT choose; a negative value sets the minimum step. With <code class="docutils literal notranslate"><span class="pre">ICHEM=8</span></code> HYSPLIT always steps 1 minute, so this setting has no effect.</p></td>
+<td><p>Integration time step, in minutes. 0 lets HYSPLIT choose; a negative value sets the minimum step. With <code class="docutils literal notranslate"><span class="pre">ICHEM=8</span></code> HYSPLIT always steps 1 minute, so <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">particle</span></code> refuses another value.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dxf</span></code></p></td>
@@ -958,7 +958,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kagl</span></code></p></td>
-<td><p>Trajectory heights above ground (1) or above sea level (0). Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> runtraj always writes 1, and refuses another value.</p></td>
+<td><p>Trajectory heights above ground (1) or above sea level (0). Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>, so the other modes refuse another value than 0. In <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code> runtraj always writes 1, and refuses another value.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kbls</span></code></p></td>
@@ -1026,7 +1026,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p><code class="docutils literal notranslate"><span class="pre">10</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mhrs</span></code></p></td>
-<td><p>Trajectory restart duration limit, in hours. Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>.</p></td>
+<td><p>Trajectory restart duration limit, in hours. Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>, and runtraj does not write it there, so every mode refuses another value than 0.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nbptyp</span></code></p></td>
@@ -1046,7 +1046,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nstr</span></code></p></td>
-<td><p>Trajectory restart interval, in hours. Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>. Refused in <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code>, where each release starts its own trajectories.</p></td>
+<td><p>Trajectory restart interval, in hours. Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>, so the other modes refuse another value than 0. Refused in <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code>, where each release starts its own trajectories.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nturb</span></code></p></td>
@@ -1054,7 +1054,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nver</span></code></p></td>
-<td><p>Trajectory vertical split number. Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>. Refused in <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code>.</p></td>
+<td><p>Trajectory vertical split number. Read only by HYSPLIT’s trajectory model, not by <code class="docutils literal notranslate"><span class="pre">hycs_std</span></code>, so the other modes refuse another value than 0. Refused in <code class="docutils literal notranslate"><span class="pre">mode:</span> <span class="pre">trajectory</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">outdt</span></code></p></td>
@@ -1062,7 +1062,7 @@ where they differ (<a class="reference internal" href="api/stilt.project.STILT_R
 <td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">p10f</span></code></p></td>
-<td><p>Dust threshold velocity sensitivity factor, read only by HYSPLIT’s dust emission module.</p></td>
+<td><p>Dust threshold velocity sensitivity factor, read only by HYSPLIT’s dust emission module, which runtraj does not run, so every mode refuses another value than 1.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pinbc</span></code></p></td>
@@ -1437,15 +1437,11 @@ for a web map (<a class="reference internal" href="../guides/other_tools.html#fo
 <td><p>Server to download from: <code class="docutils literal notranslate"><span class="pre">s3</span></code>, <code class="docutils literal notranslate"><span class="pre">ftp</span></code>, or <code class="docutils literal notranslate"><span class="pre">http</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">'s3'</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">subgrid_enable</span></code></p></td>
-<td><p>Crop the meteorology to <code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code> before running.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code></p></td>
-<td><p>Longitude/latitude box to crop the meteorology to. Particles that leave it stop, so make it wide enough for the whole run.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">subgrid_bounds</span></code></p></td>
+<td><p>Longitude/latitude box to crop the meteorology to before running; unset, the meteorology is not cropped. Particles that leave it stop, so make it wide enough for the whole run.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">subgrid_levels</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">subgrid_levels</span></code></p></td>
 <td><p>Number of vertical levels to keep, counted from the surface. Unset keeps all.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
@@ -1476,20 +1472,20 @@ its name. Only that block is read, so a config can hold both.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">'local'</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">local</span></code></p></td>
-<td><p>How a local run goes (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.LocalConfig.html#runtraj.execution.LocalConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">LocalConfig</span></code></a>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">local</span></code>.</p></td>
+<td><p>How a local run goes (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.execution.LocalConfig.html#runtraj.execution.LocalConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">LocalConfig</span></code></a>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">local</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">LocalConfig(cpus=1,</span> <span class="pre">fetch=True)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">slurm</span></code></p></td>
-<td><p>The job array of a Slurm run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.SlurmConfig.html#runtraj.execution.SlurmConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SlurmConfig</span></code></a>), and any other <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> option by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">slurm</span></code>.</p></td>
+<td><p>The job array of a Slurm run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.execution.SlurmConfig.html#runtraj.execution.SlurmConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SlurmConfig</span></code></a>), and any other <code class="docutils literal notranslate"><span class="pre">sbatch</span></code> option by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">slurm</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SlurmConfig(cpus=1,</span> <span class="pre">fetch=FetchConfig(partition=None,</span> <span class="pre">account=None,</span> <span class="pre">qos=None,</span> <span class="pre">time=No...</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pbs</span></code></p></td>
-<td><p>The job array of a PBS run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.PbsConfig.html#runtraj.execution.PbsConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PbsConfig</span></code></a>), and any other PBS resource by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">pbs</span></code>.</p></td>
+<td><p>The job array of a PBS run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.execution.PbsConfig.html#runtraj.execution.PbsConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PbsConfig</span></code></a>), and any other PBS resource by name. Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">pbs</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PbsConfig(cpus=1,</span> <span class="pre">fetch=False,</span> <span class="pre">n_workers=None,</span> <span class="pre">n_tasks=None,</span> <span class="pre">walltime=None,</span> <span class="pre">mem=None,...</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kubernetes</span></code></p></td>
-<td><p>The indexed Job of a Kubernetes run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.KubernetesConfig.html#runtraj.execution.KubernetesConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">KubernetesConfig</span></code></a>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">kubernetes</span></code>.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">KubernetesConfig(cpus=1,</span> <span class="pre">fetch=False,</span> <span class="pre">image=None,</span> <span class="pre">completions=1,</span> <span class="pre">parallelism=None,</span> <span class="pre">me...</span></code></p></td>
+<td><p>The indexed Job of a Kubernetes run (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.execution.KubernetesConfig.html#runtraj.execution.KubernetesConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">KubernetesConfig</span></code></a>). Read with <code class="docutils literal notranslate"><span class="pre">backend:</span> <span class="pre">kubernetes</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KubernetesConfig(cpus=1,</span> <span class="pre">fetch=False,</span> <span class="pre">image=None,</span> <span class="pre">completions=None,</span> <span class="pre">parallelism=None,...</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
 <td><p>Time limit for one transport model run, in seconds. A run that exceeds it is stopped and recorded as a failed simulation, and the worker moves on. Unset waits indefinitely, so a hung run can hold a worker until its job ends.</p></td>
@@ -1547,7 +1543,7 @@ its name. Only that block is read, so a config can hold both.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fetch</span></code></p></td>
-<td><p>Get the met files a met with <code class="docutils literal notranslate"><span class="pre">download</span></code> lacks once, in a job of its own that the array waits for, with these resources (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.FetchConfig.html#runtraj.execution.FetchConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FetchConfig</span></code></a>). <code class="docutils literal notranslate"><span class="pre">false</span></code> leaves each run to download what it needs, as when something else fills the met directory.</p></td>
+<td><p>Get the met files a met with <code class="docutils literal notranslate"><span class="pre">download</span></code> lacks once, in a job of its own that the array waits for, with these resources (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.execution.FetchConfig.html#runtraj.execution.FetchConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FetchConfig</span></code></a>). <code class="docutils literal notranslate"><span class="pre">false</span></code> leaves each run to download what it needs, as when something else fills the met directory.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">FetchConfig(partition=None,</span> <span class="pre">account=None,</span> <span class="pre">qos=None,</span> <span class="pre">time=None,</span> <span class="pre">mem=None)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_workers</span></code></p></td>
@@ -1706,8 +1702,8 @@ written as <code class="docutils literal notranslate"><span class="pre">#PBS</sp
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">completions</span></code></p></td>
-<td><p>Number of tasks (pods to complete), which the releases are split evenly among.</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Number of tasks (pods to complete), which the releases are split evenly among, required.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parallelism</span></code></p></td>
 <td><p>Most pods running at once. Unset runs every task at once.</p></td>
@@ -1726,7 +1722,7 @@ written as <code class="docutils literal notranslate"><span class="pre">#PBS</sp
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">volumes</span></code></p></td>
-<td><p>PersistentVolumeClaims mounted in every pod (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.execution.Volume.html#runtraj.execution.Volume" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Volume</span></code></a>), such as the met archive.</p></td>
+<td><p>PersistentVolumeClaims mounted in every pod (<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.execution.Volume.html#runtraj.execution.Volume" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Volume</span></code></a>), such as the met archive.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">secrets</span></code></p></td>
@@ -1749,7 +1745,7 @@ written as <code class="docutils literal notranslate"><span class="pre">#PBS</sp
 <section id="config-objects">
 <h2>Config objects<a class="headerlink" href="#config-objects" title="Link to this heading">#</a></h2>
 <p>A config is what you write. <code class="docutils literal notranslate"><span class="pre">project.variants</span></code> turns each declared
-variant into a <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.variant.Variant</span></code></a>: its transport settings
+variant into a <a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.variant.Variant.html#runtraj.variant.Variant" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.variant.Variant</span></code></a>: its transport settings
 checked by the model’s config class, and what the file alone does not
 say, such as the grid of a footprint given by a geometry and the transport
 model build. A variant with <code class="docutils literal notranslate"><span class="pre">realizations:</span> <span class="pre">N</span></code> stays one variant.</p>
@@ -1797,8 +1793,8 @@ can share one.</p>
 <p>The settings that shape a run’s particles belong to the transport model,
 and are written in its block under <code class="docutils literal notranslate"><span class="pre">models:</span></code> (<code class="docutils literal notranslate"><span class="pre">hysplit</span></code> when the config
 has no <code class="docutils literal notranslate"><span class="pre">models</span></code>). HYSPLIT’s are in
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/_api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a9)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitConfig</span></code></a>, under HYSPLIT’s names (see
-<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a9)"><span>HYSPLIT Integration</span></a>). Each model’s block holds all of its settings, the ones
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/api/runtraj.models.hysplit.HysplitConfig.html#runtraj.models.hysplit.HysplitConfig" title="(in runtraj v0.1.0a10)"><code class="xref py py-class docutils literal notranslate"><span class="pre">runtraj.models.hysplit.HysplitConfig</span></code></a>, under HYSPLIT’s names (see
+<a class="reference external" href="https://jmineau.github.io/runtraj/stable/reference/hysplit.html" title="(in runtraj v0.1.0a10)"><span>HYSPLIT Integration</span></a>). Each model’s block holds all of its settings, the ones
 PYSTILT reads itself among them (<code class="docutils literal notranslate"><span class="pre">n_hours</span></code> and <code class="docutils literal notranslate"><span class="pre">seed</span></code>): nothing passes
 from one model’s block to another’s.</p>
 <p>What is done with the particles afterwards is the footprint stage’s, under

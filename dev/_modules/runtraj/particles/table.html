@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -477,6 +477,7 @@
     <span class="n">Release</span><span class="p">,</span>
     <span class="n">parse_release_id</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">runtraj.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">haversine_km</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">upath</span><span class="w"> </span><span class="kn">import</span> <span class="n">UPath</span>
@@ -585,10 +586,10 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; meta = runtraj.particles.particles_metadata(</span>
-<span class="sd">    ...     sim.particles_path</span>
+<span class="sd">    ...     sim.path("particles")</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
-<span class="sd">    &gt;&gt;&gt; meta.settings["model"]  # doctest: +SKIP</span>
-<span class="sd">    {'name': 'hysplit', 'version': 'v5.1.0'}</span>
+<span class="sd">    &gt;&gt;&gt; meta.settings["model"]["name"]  # doctest: +SKIP</span>
+<span class="sd">    'hysplit'</span>
 <span class="sd">    """</span>
     <span class="k">with</span> <span class="n">readable</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">source</span><span class="p">:</span>
         <span class="n">meta</span> <span class="o">=</span> <span class="n">pq</span><span class="o">.</span><span class="n">read_schema</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="o">.</span><span class="n">metadata</span> <span class="ow">or</span> <span class="p">{}</span>
@@ -642,11 +643,15 @@
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If the file was written before the receptor was renamed the release,</span>
-<span class="sd">        so it records a ``receptor`` and not ``runtraj:release``, or</span>
+<span class="sd">        so it records a ``receptor`` and not ``runtraj:release``, if it</span>
+<span class="sd">        records the release's ``altitude`` (now ``height``), or if it</span>
 <span class="sd">        records neither.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="sa">b</span><span class="s2">"runtraj:release"</span> <span class="ow">in</span> <span class="n">meta</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">Release</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="sa">b</span><span class="s2">"runtraj:release"</span><span class="p">])</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">meta</span><span class="p">[</span><span class="sa">b</span><span class="s2">"runtraj:release"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="sa">b</span><span class="s1">'"altitude'</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">OLD_HEIGHT</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">Release</span><span class="o">.</span><span class="n">from_json</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">":receptor"</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">meta</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">OLD_FILE</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">what</span><span class="o">=</span><span class="sa">f</span><span class="s2">"The file </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not record its release."</span><span class="p">)</span>
@@ -658,6 +663,14 @@
     <span class="s2">"read. Delete it and run again to make it with the current names: its "</span>
     <span class="s2">"settings folder is the same, so the simulation counts as unfinished "</span>
     <span class="s2">"once the file is gone."</span>
+<span class="p">)</span>
+
+
+<span class="c1">#: The message for a stored file whose release has an ``altitude`` where it now has a ``height``.</span>
+<span class="n">OLD_HEIGHT</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"The file </span><span class="si">{path}</span><span class="s2"> records its release with the names altitude and "</span>
+    <span class="s2">"altitude_ref, which are now height and height_ref, and is not read. "</span>
+    <span class="s2">"Rename them in the file's runtraj:release metadata."</span>
 <span class="p">)</span>
 
 
@@ -698,7 +711,7 @@
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; particles = runtraj.read_particles(sim.particles_path)  # doctest: +SKIP</span>
+<span class="sd">    &gt;&gt;&gt; particles = runtraj.read_particles(sim.path("particles"))  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; particles.runtraj.endpoints()  # doctest: +SKIP</span>
 <span class="sd">    """</span>
     <span class="n">where</span> <span class="o">=</span> <span class="n">location</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -869,35 +882,42 @@
 <span class="n">_MIN_RELIABLE_SPACING_M</span> <span class="o">=</span> <span class="mf">1000.0</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_distances_m</span><span class="p">(</span>
+    <span class="n">lons1</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lats1</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lons2</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">lats2</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the great-circle distances in meters from each of the first points to each of the second."""</span>
+    <span class="k">return</span> <span class="mf">1000.0</span> <span class="o">*</span> <span class="n">haversine_km</span><span class="p">(</span>
+        <span class="n">lons1</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">lats1</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">lons2</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:],</span> <span class="n">lats2</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+    <span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_closest_points_m</span><span class="p">(</span><span class="n">longitudes</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">latitudes</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the horizontal distance in meters between the two closest of at least two points."""</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="n">longitudes</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">latitudes</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span> <span class="o">*</span> <span class="mf">111_320.0</span>
-    <span class="n">y</span> <span class="o">=</span> <span class="n">latitudes</span> <span class="o">*</span> <span class="mf">111_320.0</span>
-    <span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:],</span> <span class="n">y</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">y</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:])</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">gaps</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">triu_indices</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
+    <span class="n">gaps</span> <span class="o">=</span> <span class="n">_distances_m</span><span class="p">(</span><span class="n">longitudes</span><span class="p">,</span> <span class="n">latitudes</span><span class="p">,</span> <span class="n">longitudes</span><span class="p">,</span> <span class="n">latitudes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">gaps</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">triu_indices</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">longitudes</span><span class="p">),</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">needs_height_to_match</span><span class="p">(</span>
     <span class="n">longitudes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
     <span class="n">latitudes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
-    <span class="n">altitudes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="n">heights</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Return whether a multipoint release's particles can be told from their points only by height.</span>
 
 <span class="sd">    HYSPLIT's release rows match them by height when every point has its</span>
-<span class="sd">    own altitude and the run wrote no release (``t = 0``) rows</span>
+<span class="sd">    own height and the run wrote no release (``t = 0``) rows</span>
 <span class="sd">    (:func:`runtraj.models.hysplit.releases.release_rows`); for a</span>
 <span class="sd">    release above sea level that height is ``zagl + terrain_height``. Points that share</span>
-<span class="sd">    an altitude are matched by position, and so are points more than</span>
+<span class="sd">    a height are matched by position, and so are points more than</span>
 <span class="sd">    ``1000 m`` apart, which position tells apart reliably. This is the one</span>
-<span class="sd">    case left: every altitude differs and two points are closer than that.</span>
+<span class="sd">    case left: every height differs and two points are closer than that.</span>
 <span class="sd">    A model that writes release rows needs no height at all; this function</span>
 <span class="sd">    does not know the model.</span>
 <span class="sd">    """</span>
     <span class="n">lons</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">longitudes</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">lats</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">latitudes</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">alts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">altitudes</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">alts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">heights</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span>
         <span class="nb">len</span><span class="p">(</span><span class="n">alts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
         <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">alts</span><span class="p">))</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">alts</span><span class="p">)</span>
@@ -949,10 +969,12 @@
 <span class="sd">    ``age = 0``, or, for a transport model that writes none, the row</span>
 <span class="sd">    *release_rows* gives (the model's ``release_rows``,</span>
 <span class="sd">    :class:`runtraj.models.TransportModel`). For a multipoint release</span>
-<span class="sd">    ``release_height`` is the altitude of the point the particle started</span>
-<span class="sd">    at. For a column release it is the center of the particle's slab: the</span>
-<span class="sd">    column is split into slabs of equal depth, one per release row, and the</span>
-<span class="sd">    slab is what the particle stands for, not the random height inside it.</span>
+<span class="sd">    ``release_height`` is the height of the point the particle started</span>
+<span class="sd">    at. For a column release it is the center of the particle's slab, the</span>
+<span class="sd">    slab the particle stands for, not the random height inside it: the</span>
+<span class="sd">    ``height`` of *release_rows* as it is, since the model knows its slabs,</span>
+<span class="sd">    and otherwise (rows at ``age = 0``) the center of the slab of the</span>
+<span class="sd">    column's split into slabs of equal depth, one per release row.</span>
 <span class="sd">    A column's rows come from *release_rows* whenever it is given, even when</span>
 <span class="sd">    the particles have rows at ``age = 0``: a particle does not start at the</span>
 <span class="sd">    height its row at ``age = 0`` reports, so near a slab's edge that row can</span>
@@ -990,9 +1012,15 @@
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">ColumnRelease</span> <span class="o">|</span> <span class="n">MultiPointRelease</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">particles</span>
-    <span class="n">started</span> <span class="o">=</span> <span class="n">_started</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">release_rows</span><span class="p">)</span>
+    <span class="n">started</span><span class="p">,</span> <span class="n">from_model</span> <span class="o">=</span> <span class="n">_started</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">release</span><span class="p">,</span> <span class="n">release_rows</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">ColumnRelease</span><span class="p">):</span>
-        <span class="n">heights</span> <span class="o">=</span> <span class="n">_column_heights</span><span class="p">(</span><span class="n">started</span><span class="p">,</span> <span class="n">release</span><span class="p">)</span>
+        <span class="c1"># The model's rows are its own slab centers; rows at age = 0 are only</span>
+        <span class="c1"># near where each particle started, so they are put into slabs.</span>
+        <span class="n">heights</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">started</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">from_model</span>
+            <span class="k">else</span> <span class="n">_column_heights</span><span class="p">(</span><span class="n">started</span><span class="p">,</span> <span class="n">release</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">heights</span> <span class="o">=</span> <span class="n">_multipoint_heights</span><span class="p">(</span><span class="n">started</span><span class="p">,</span> <span class="n">release</span><span class="p">)</span>
     <span class="n">mapping</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">started</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">heights</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
@@ -1008,14 +1036,14 @@
     <span class="n">p</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">release</span><span class="p">:</span> <span class="n">Release</span><span class="p">,</span>
     <span class="n">release_rows</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">Release</span><span class="p">],</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return each particle's release row, with ``RELEASE_ROW_COLUMNS``."""</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return each particle's release row, with ``RELEASE_ROW_COLUMNS``, and whether *release_rows* gave it."""</span>
     <span class="c1"># A column's slab is its particle's number, which the model's release_rows</span>
     <span class="c1"># knows; a row at age = 0 is only near the height the model chose.</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">ColumnRelease</span><span class="p">)</span> <span class="ow">and</span> <span class="n">release_rows</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">given</span> <span class="o">=</span> <span class="n">release_rows</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">release</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">given</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">_checked_rows</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">release_rows</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">_checked_rows</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">release_rows</span><span class="p">),</span> <span class="kc">True</span>
     <span class="n">released</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">p</span><span class="p">[</span><span class="s2">"age"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="s2">"particle"</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">released</span><span class="o">.</span><span class="n">empty</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">released</span><span class="p">)</span> <span class="o">==</span> <span class="n">p</span><span class="p">[</span><span class="s2">"particle"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">():</span>
@@ -1028,15 +1056,15 @@
             <span class="p">}</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="k">return</span> <span class="n">rows</span>
+            <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="kc">False</span>
     <span class="c1"># No row at age = 0, or heights a release above sea level cannot have</span>
     <span class="c1"># without terrain_height: the model's own release rows may know them.</span>
     <span class="k">if</span> <span class="n">release_rows</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">given</span> <span class="o">=</span> <span class="n">release_rows</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">release</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">given</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">_checked_rows</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">release_rows</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">_checked_rows</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">release_rows</span><span class="p">),</span> <span class="kc">True</span>
     <span class="k">if</span> <span class="n">rows</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">rows</span>
+        <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="kc">False</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"The particles of </span><span class="si">{</span><span class="n">release</span><span class="o">.</span><span class="n">kind</span><span class="si">}</span><span class="s2"> release </span><span class="si">{</span><span class="n">release</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2"> have no row "</span>
         <span class="s2">"at age = 0, so where each one started is not known. A transport "</span>
@@ -1068,7 +1096,7 @@
 <span class="w">    </span><span class="sd">"""Return the rows' heights in the release's vertical reference, ``nan`` when they cannot be known."""</span>
     <span class="k">if</span> <span class="s2">"zagl"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
-    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"agl"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">height_ref</span> <span class="o">==</span> <span class="s2">"agl"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"zagl"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"terrain_height"</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"zagl"</span><span class="p">]</span> <span class="o">+</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"terrain_height"</span><span class="p">])</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
@@ -1094,21 +1122,20 @@
     <span class="n">started</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">release</span><span class="p">:</span> <span class="n">MultiPointRelease</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Return the altitude of the point each particle started at.</span>
+<span class="sd">    Return the height of the point each particle started at.</span>
 
 <span class="sd">    A particle started at the point nearest its release row horizontally;</span>
 <span class="sd">    among points at one location, at the one nearest its height.</span>
 <span class="sd">    """</span>
-    <span class="n">alts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">altitudes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">xy</span> <span class="o">=</span> <span class="n">started</span><span class="p">[[</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"lat"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
-        <span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">longitudes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">latitudes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
-        <span class="p">)</span>
+    <span class="n">alts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">heights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">_distances_m</span><span class="p">(</span>
+        <span class="n">started</span><span class="p">[</span><span class="s2">"lon"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+        <span class="n">started</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">longitudes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">release</span><span class="o">.</span><span class="n">latitudes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="n">d2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">xy</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">points</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">nearest</span> <span class="o">=</span> <span class="n">d2</span> <span class="o">&lt;=</span> <span class="n">d2</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1e-12</span>
+    <span class="c1"># Points less than 0.1 m apart are one location.</span>
+    <span class="n">nearest</span> <span class="o">=</span> <span class="n">d</span> <span class="o">&lt;=</span> <span class="n">d</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.1</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">nearest</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="n">height</span> <span class="o">=</span> <span class="n">started</span><span class="p">[</span><span class="s2">"height"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">height</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
@@ -1119,7 +1146,7 @@
             <span class="p">)</span>
         <span class="n">dz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">nearest</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">height</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">alts</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]),</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">alts</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">dz</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
-    <span class="k">return</span> <span class="n">alts</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">d2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">alts</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
 </pre></div>
 
                 </article>

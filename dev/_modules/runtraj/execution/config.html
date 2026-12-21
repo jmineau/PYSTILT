@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -517,10 +517,14 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; config = SlurmConfig(</span>
 <span class="sd">    ...     time="02:00:00",</span>
-<span class="sd">    ...     fetch={"partition": "notchpeak-dtn", "account": "dtn", "time": "12:00:00"},</span>
+<span class="sd">    ...     fetch={</span>
+<span class="sd">    ...         "partition": "my-dtn-partition",</span>
+<span class="sd">    ...         "account": "my-dtn-account",</span>
+<span class="sd">    ...         "time": "12:00:00",</span>
+<span class="sd">    ...     },</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; config.fetch.partition</span>
-<span class="sd">    'notchpeak-dtn'</span>
+<span class="sd">    'my-dtn-partition'</span>
 <span class="sd">    """</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">,</span> <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -669,7 +673,7 @@
 
 <span class="sd">    The releases are split among ``n_tasks`` array tasks, at most</span>
 <span class="sd">    ``n_workers`` of them running at once, and each task runs ``cpus`` of</span>
-<span class="sd">    them at once. Unset, ``n_tasks`` is :data:`~runtraj.execution.config.TASKS_PER_WORKER` per worker,</span>
+<span class="sd">    them at once. Unset, ``n_tasks`` is ``TASKS_PER_WORKER`` per worker,</span>
 <span class="sd">    so that a worker whose tasks run fast takes on more of them and one slow</span>
 <span class="sd">    task does not hold up the run. Any key that is not a setting below is an</span>
 <span class="sd">    ``sbatch`` option by its name, such as ``exclude: node1`` or</span>
@@ -1019,10 +1023,13 @@
             <span class="s2">"the project's stages. Required with ``backend: kubernetes``."</span>
         <span class="p">),</span>
     <span class="p">)</span>
-    <span class="n">completions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="mi">1</span><span class="p">,</span>
+    <span class="n">completions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span>
         <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"Number of tasks (pods to complete), which the releases are split evenly among."</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"Number of tasks (pods to complete), which the releases are split "</span>
+            <span class="s2">"evenly among, required."</span>
+        <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">parallelism</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="kc">None</span><span class="p">,</span>
@@ -1168,17 +1175,24 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The number of tasks, ``completions``."""</span>
+<span class="w">        </span><span class="sd">"""The number of tasks, ``completions``, which the backend that runs requires."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">completions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"execution.kubernetes.completions is required with backend: "</span>
+                <span class="s2">"kubernetes: how many pods the releases are split among, such "</span>
+                <span class="s2">"as completions: 20. Without it the whole project runs in one pod."</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">completions</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Raise when the pods have no image."""</span>
+<span class="w">        </span><span class="sd">"""Raise when the pods have no image, or when ``completions`` is unset."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"execution.kubernetes.image is required with backend: kubernetes: "</span>
                 <span class="s2">"an image with runtraj, the transport model and the project's "</span>
                 <span class="s2">"stages (runtraj publishes none)."</span>
             <span class="p">)</span>
+        <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_url</span><span class="p">(</span><span class="n">location</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1444,7 +1458,6 @@
     <span class="s2">"LocalConfig"</span><span class="p">,</span>
     <span class="s2">"PbsConfig"</span><span class="p">,</span>
     <span class="s2">"SlurmConfig"</span><span class="p">,</span>
-    <span class="s2">"TASKS_PER_WORKER"</span><span class="p">,</span>
     <span class="s2">"Volume"</span><span class="p">,</span>
     <span class="s2">"check_url"</span><span class="p">,</span>
     <span class="s2">"slurm_minutes"</span><span class="p">,</span>

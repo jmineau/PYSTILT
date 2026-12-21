@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../../../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -625,7 +625,7 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; particles = sim.particles.drop(columns="flux_sensitivity")  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; meta = runtraj.particles.particles_metadata(</span>
-<span class="sd">    ...     sim.particles_path</span>
+<span class="sd">    ...     sim.path("particles")</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; stilt.footprint.add_foot(</span>
 <span class="sd">    ...     particles, meta.met_files, footprint_depth=0.5</span>
@@ -727,9 +727,9 @@
 <span class="sd">    particles another way, or before ``particles.stilt.enhancement``.</span>
 
 <span class="sd">    Needs the columns :data:`HNF_PLUME_COLUMNS`, and the release height:</span>
-<span class="sd">    ``release_height`` (:func:`runtraj.particles.add_release_heights`) or the altitude of a point</span>
+<span class="sd">    ``release_height`` (:func:`runtraj.particles.add_release_heights`) or the height of a point</span>
 <span class="sd">    release. The plume grows from the ground, so for a release whose</span>
-<span class="sd">    heights are above sea level (``altitude_ref="msl"``) it starts at the</span>
+<span class="sd">    heights are above sea level (``height_ref="msl"``) it starts at the</span>
 <span class="sd">    release height minus the terrain under it, the median ``terrain_height`` of the</span>
 <span class="sd">    first rows of the particles released there, which must be a column too.</span>
 
@@ -756,14 +756,14 @@
 <span class="sd">        If a required column is missing, or the release height is unknown.</span>
 <span class="sd">    """</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">HNF_PLUME_COLUMNS</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="ow">and</span> <span class="s2">"terrain_height"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">height_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="ow">and</span> <span class="s2">"terrain_height"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
         <span class="n">missing</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s2">"terrain_height"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="s2">"The near-field correction needs the particle columns "</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">missing</span><span class="p">))</span><span class="si">}</span><span class="s2">."</span>
         <span class="p">)</span>
-    <span class="n">r_zagl</span> <span class="o">=</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">PointRelease</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">r_zagl</span> <span class="o">=</span> <span class="n">release</span><span class="o">.</span><span class="n">height</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">release</span><span class="p">,</span> <span class="n">PointRelease</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">particles</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">p</span><span class="p">[</span><span class="s2">"foot_no_hnf_dilution"</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"flux_sensitivity"</span><span class="p">]</span>
@@ -790,7 +790,7 @@
             <span class="s2">"The near-field correction needs each particle's release height: "</span>
             <span class="s2">"add release_height first (add_release_heights)."</span>
         <span class="p">)</span>
-    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">height_ref</span> <span class="o">==</span> <span class="s2">"msl"</span><span class="p">:</span>
         <span class="c1"># mixed_layer_height and footprint_depth are heights above ground, so the plume is too.</span>
         <span class="n">start_h</span> <span class="o">=</span> <span class="n">_above_ground</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">start_h</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">))</span>
     <span class="c1"># The plume grows outward from the release point, so the cumsum must walk</span>
@@ -823,7 +823,7 @@
 <span class="sd">    gets no correction, and a warning says so.</span>
 <span class="sd">    """</span>
     <span class="n">needed</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">HNF_PLUME_COLUMNS</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span>
-        <span class="p">{</span><span class="s2">"terrain_height"</span><span class="p">}</span> <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">altitude_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="p">{</span><span class="s2">"terrain_height"</span><span class="p">}</span> <span class="k">if</span> <span class="n">release</span><span class="o">.</span><span class="n">height_ref</span> <span class="o">==</span> <span class="s2">"msl"</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
     <span class="p">)</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">needed</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">particles</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
@@ -913,7 +913,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; meta = runtraj.particles.particles_metadata(</span>
-<span class="sd">    ...     sim.particles_path</span>
+<span class="sd">    ...     sim.path("particles")</span>
 <span class="sd">    ... )  # doctest: +SKIP</span>
 <span class="sd">    &gt;&gt;&gt; config = stilt.FootprintConfig(</span>
 <span class="sd">    ...     grid=grid, pbl_height="richardson"</span>
@@ -1018,7 +1018,7 @@
     <span class="n">particles</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_computes_foot</span><span class="p">(</span><span class="n">particles</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">particles</span>
-    <span class="n">path</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">particles_path</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">sim</span><span class="o">.</span><span class="n">path</span><span class="p">(</span><span class="s2">"particles"</span><span class="p">)</span>
     <span class="n">met_files</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">particles_metadata</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">met_files</span>
     <span class="n">added_time</span> <span class="o">=</span> <span class="s2">"time"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">particles</span><span class="o">.</span><span class="n">columns</span>
     <span class="k">if</span> <span class="n">added_time</span><span class="p">:</span>

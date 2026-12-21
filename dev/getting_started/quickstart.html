@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -505,7 +505,7 @@ into a folder you choose. This needs <code class="docutils literal notranslate">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">met</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"download"</span><span class="p">:</span> <span class="s2">"hrrr"</span><span class="p">,</span>                   <span class="c1"># which NOAA ARL archive</span>
     <span class="s2">"directory"</span><span class="p">:</span> <span class="s2">"/path/to/download/folder"</span><span class="p">,</span>
-    <span class="s2">"subgrid_enable"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>               <span class="c1"># keep only your region</span>
+    <span class="c1"># keep only your region</span>
     <span class="s2">"subgrid_bounds"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"xmin"</span><span class="p">:</span> <span class="o">-</span><span class="mi">114</span><span class="p">,</span> <span class="s2">"xmax"</span><span class="p">:</span> <span class="o">-</span><span class="mi">110</span><span class="p">,</span> <span class="s2">"ymin"</span><span class="p">:</span> <span class="mi">39</span><span class="p">,</span> <span class="s2">"ymax"</span><span class="p">:</span> <span class="mi">42</span><span class="p">},</span>
 <span class="p">}</span>
 </pre></div>
@@ -529,7 +529,7 @@ the ground on the University of Utah campus, at noon local time (19:00 UTC) on
 <span class="gp">   ...: </span>    <span class="n">time</span><span class="o">=</span><span class="s2">"2021-01-14 19:00"</span><span class="p">,</span>   <span class="c1"># UTC</span>
 <span class="gp">   ...: </span>    <span class="n">longitude</span><span class="o">=-</span><span class="mf">111.848</span><span class="p">,</span>
 <span class="gp">   ...: </span>    <span class="n">latitude</span><span class="o">=</span><span class="mf">40.766</span><span class="p">,</span>
-<span class="gp">   ...: </span>    <span class="n">altitude</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>               <span class="c1"># meters above ground level</span>
+<span class="gp">   ...: </span>    <span class="n">height</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>               <span class="c1"># meters above ground level</span>
 <span class="gp">   ...: </span><span class="p">)</span>
 <span class="gp">   ...: </span>
 </pre></div>
@@ -782,7 +782,7 @@ add the <code class="docutils literal notranslate"><span class="pre">directory</
 </div>
 <p>Add your release to <code class="docutils literal notranslate"><span class="pre">my_first_project/releases.csv</span></code> below the header
 line, so the file reads:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,altitude
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>time,longitude,latitude,height
 2021-01-14 19:00:00,-111.848,40.766,10
 </pre></div>
 </div>

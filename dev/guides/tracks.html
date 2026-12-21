@@ -42,7 +42,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=44ee1cb8"></script>
+    <script src="../_static/documentation_options.js?v=b62ad131"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.0a33.dev70+g51dfca47e" />
+  <meta name="docsearch:version" content="0.1.0a33.dev72+g41df2341b" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -531,7 +531,7 @@ so after the run you can put the modeled value next to every measurement.</p>
 <section id="from-a-track-to-releases">
 <h2>From a track to releases<a class="headerlink" href="#from-a-track-to-releases" title="Link to this heading">#</a></h2>
 <p>A track is a table with one row per measurement and the columns <code class="docutils literal notranslate"><span class="pre">time</span></code>,
-<code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, and <code class="docutils literal notranslate"><span class="pre">altitude</span></code>
+<code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, and <code class="docutils literal notranslate"><span class="pre">height</span></code>
 (<a class="reference internal" href="../reference/observations.html#stilt.observations.TRACK_SCHEMA" title="stilt.observations.TRACK_SCHEMA"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRACK_SCHEMA</span></code></a>). Other columns, such as the
 measured mole fractions, come along. Here is half an hour of a car driving
 east and then north, measured every second:</p>
@@ -549,7 +549,7 @@ east and then north, measured every second:</p>
 <span class="gp">   ...: </span>    <span class="s2">"time"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">"2024-07-01 18:00"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">1800</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"1s"</span><span class="p">),</span>
 <span class="gp">   ...: </span>    <span class="s2">"longitude"</span><span class="p">:</span> <span class="o">-</span><span class="mf">111.93</span> <span class="o">+</span> <span class="mf">0.0001</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="mi">900</span><span class="p">),</span>
 <span class="gp">   ...: </span>    <span class="s2">"latitude"</span><span class="p">:</span> <span class="mf">40.76</span> <span class="o">+</span> <span class="mf">0.00009</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">seconds</span> <span class="o">-</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-<span class="gp">   ...: </span>    <span class="s2">"altitude"</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span>                  <span class="c1"># inlet height, meters above ground</span>
+<span class="gp">   ...: </span>    <span class="s2">"height"</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span>                    <span class="c1"># inlet height, meters above ground</span>
 <span class="gp">   ...: </span>    <span class="s2">"ch4"</span><span class="p">:</span> <span class="mf">2.0</span> <span class="o">+</span> <span class="mf">0.02</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">1800</span><span class="p">),</span>   <span class="c1"># ppm</span>
 <span class="gp">   ...: </span><span class="p">})</span>
 <span class="gp">   ...: </span>
@@ -623,12 +623,12 @@ or drop the stopped rows first.</p>
 group, so no release stands for measurements from both sides of a break
 in the data.</p>
 </section>
-<section id="altitudes">
-<h2>Altitudes<a class="headerlink" href="#altitudes" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">altitude</span></code> of a vehicle or a ship is the inlet’s height above the
-ground or the water, the default <code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;agl&quot;</span></code>. An aircraft
+<section id="heights">
+<h2>Heights<a class="headerlink" href="#heights" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">height</span></code> of a vehicle or a ship is the inlet’s height above the
+ground or the water, the default <code class="docutils literal notranslate"><span class="pre">height_ref=&quot;agl&quot;</span></code>. An aircraft
 usually records its GPS altitude above sea level, so pass
-<code class="docutils literal notranslate"><span class="pre">altitude_ref=&quot;msl&quot;</span></code> and read <a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">height_ref=&quot;msl&quot;</span></code> and read <a class="reference internal" href="../reference/particles.html#terrain-height"><span class="std std-ref">When the particles need terrain_height</span></a>.</p>
 </section>
 <section id="in-a-project">
 <h2>In a project<a class="headerlink" href="#in-a-project" title="Link to this heading">#</a></h2>
@@ -712,7 +712,7 @@ footprint looks wrong, see <a class="reference internal" href="checking.html"><s
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#from-a-track-to-releases">From a track to releases</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-the-groups">Choosing the groups</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#altitudes">Altitudes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#heights">Heights</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#in-a-project">In a project</a></li>
 </ul>
   </nav></div>
