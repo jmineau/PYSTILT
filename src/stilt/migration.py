@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import dataclasses
 import warnings
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -60,6 +60,9 @@ from stilt.footprint.grid import Grid
 from stilt.footprint.io import _footprint_array, store_empty_footprint, store_footprint
 
 if TYPE_CHECKING:
+    import os
+
+    from runtraj import Bounds
     from runtraj.models.hysplit import ControlFile
 
 #: PYSTILT's names for STILT-R's particle columns: HYSPLIT's codes, renamed
@@ -187,6 +190,14 @@ class StiltRMetConfig(MetConfig):
     def settings(self) -> dict[str, Any]:
         """Return what an imported run records of its met: the directory, as written."""
         return {"met_path": self.met_path}
+
+    def open(
+        self,
+        files: Iterable[str | os.PathLike[str]],
+        bounds: Bounds | None = None,
+    ) -> list[Path]:
+        """Return *files*, the ARL met files a run read, as paths; *bounds* is not used."""
+        return [Path(f) for f in files]
 
 
 class StiltRModel(TransportModel[StiltRConfig]):
