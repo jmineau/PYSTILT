@@ -26,6 +26,7 @@ Methods
 .. autosummary::
    :toctree:
 
+   ~StiltRMetConfig.open
    ~StiltRMetConfig.settings
 
 

@@ -1,0 +1,5 @@
+stilt.migration.StiltRMetConfig.open
+====================================
+
+.. currentmodule:: stilt.migration
+.. automethod:: StiltRMetConfig.open
