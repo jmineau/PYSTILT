@@ -79,11 +79,11 @@ def scenario_outputs(request, met_dir, rscript, r_stilt_dir, tmp_path_factory) -
     print(f"\n[PROFILE] {scenario.name} PYSTILT sim: {time.perf_counter() - t0:.1f}s")
 
     sim = project.simulation(*scenario.py_sim_id())
-    if not sim.has_particles:
+    if not sim.has("particles"):
         pytest.fail(f"[{scenario.name}] No particles written for {sim.id}")
     if not sim.has_footprint:
         pytest.fail(f"[{scenario.name}] No footprint written for {sim.id}")
-    traj_file = sim.particles_path
+    traj_file = sim.path("particles")
     assert traj_file is not None
     traj_hnf = _with_near_field(
         traj_file, release, scenario, project_dir / "py_traj_hnf.parquet"
@@ -100,7 +100,7 @@ def scenario_outputs(request, met_dir, rscript, r_stilt_dir, tmp_path_factory) -
     error_traj_path = None
     if scenario.error_variant is not None:
         err = project.simulation(*scenario.py_sim_id(scenario.error_variant))
-        error_traj_path = err.particles_path if err.has_particles else None
+        error_traj_path = err.path("particles") if err.has("particles") else None
     error_traj_hnf = (
         None
         if error_traj_path is None
@@ -133,8 +133,8 @@ def scenario_outputs(request, met_dir, rscript, r_stilt_dir, tmp_path_factory) -
     r_traj_path = project_dir / "r_traj.parquet"
     r_work_dir = project_dir / "r_run"
 
-    # Derive kmsl from the scenario's altitude_ref.
-    kmsl = 0 if scenario.altitude_ref == "agl" else 1
+    # Derive kmsl from the scenario's height_ref.
+    kmsl = 0 if scenario.height_ref == "agl" else 1
 
     # WINDERR args: pass "" when unused so calc_trajectory.r can detect absence.
     winderr_args = [
@@ -158,7 +158,7 @@ def scenario_outputs(request, met_dir, rscript, r_stilt_dir, tmp_path_factory) -
             scenario.time.strftime("%Y-%m-%dT%H:%M:%S"),
             _csv(scenario.longitude),
             _csv(scenario.latitude),
-            _csv(scenario.altitude),
+            _csv(scenario.height),
             str(scenario.n_hours),
             str(scenario.numpar),
             str(scenario.krand),

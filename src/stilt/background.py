@@ -172,7 +172,7 @@ def background(
     release : Release, optional
         The release (``sim.release``), for the transforms. An averaging
         kernel read from a table needs it, and pressure weighting reads its
-        ``altitude_ref``.
+        ``height_ref``.
     directory : str or Path, optional
         Where a kernel table's relative path starts (``project.directory``).
 

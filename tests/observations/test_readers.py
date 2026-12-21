@@ -153,12 +153,12 @@ def test_tropomi_recipe_to_releases_and_kernels(tropomi):
                 zenith=r.zenith,
                 azimuth=r.azimuth,
             ),
-            altitude_ref="msl",
+            height_ref="msl",
         )
         for r in df.itertuples()
     ]
     assert all(
-        rc.altitudes[0] == pytest.approx(a, abs=1.0)
+        rc.heights[0] == pytest.approx(a, abs=1.0)
         for rc, a in zip(releases, df.surface_altitude, strict=True)
     )
     table = averaging_kernel_table(releases, levels=df.ak_pressure, values=df.ak)
@@ -167,7 +167,7 @@ def test_tropomi_recipe_to_releases_and_kernels(tropomi):
 
     # releases_from_soundings is that recipe.
     made, kernels = releases_from_soundings(df, "slant", top=3000)
-    assert [r.altitudes for r in made] == [r.altitudes for r in releases]
+    assert [r.heights for r in made] == [r.heights for r in releases]
     assert [r.attrs["sounding_id"] for r in made] == list(df.sounding_id)
     pd.testing.assert_frame_equal(
         kernels.drop(columns="release"), table.drop(columns="release")
@@ -267,7 +267,7 @@ def test_tccon_slant_releases_start_at_the_station():
     r = df.iloc[0]
     assert r.altitude_levels[0] < r.surface_altitude
     (release,), _ = releases_from_soundings(df, "slant", top=3000)
-    alts = np.asarray(release.altitudes)
+    alts = np.asarray(release.heights)
     assert alts[0] == r.surface_altitude and np.all(alts[1:] > r.surface_altitude)
     assert (release.longitudes[0], release.latitudes[0]) == (r.longitude, r.latitude)
     # each point is (altitude - station) * tan(zenith) from the station
@@ -339,9 +339,9 @@ def test_oco2_recipe_with_pressure_altitudes():
     release = stilt.Release.from_points(
         r.time,
         slant_points(r.longitude, r.latitude, alts, zenith=r.zenith, azimuth=r.azimuth),
-        altitude_ref="msl",
+        height_ref="msl",
     )
-    assert release.altitudes[0] == pytest.approx(r.surface_altitude)
+    assert release.heights[0] == pytest.approx(r.surface_altitude)
 
 
 # -- GGG2020: EM27/SUN .oof and private netCDF ---------------------------------
@@ -410,7 +410,7 @@ def test_ggg_oof_slant_recipe_windows():
     points = slant_points(
         w.longitude, w.latitude, alts, zenith=w.zenith, azimuth=w.azimuth
     )
-    release = stilt.Release.from_points(windows.index[0], points, altitude_ref="msl")
+    release = stilt.Release.from_points(windows.index[0], points, height_ref="msl")
     assert len(release.coords()) == 20
     # morning at ~15 UT in Salt Lake City: the sun is east, so the path leans east
     assert release.longitudes[-1] > release.longitudes[0]
@@ -518,8 +518,8 @@ def test_coccon_geoms_to_slant_releases():
     # the synthetic levels are 3 km apart, so go high enough for a line
     releases, kernels = releases_from_soundings(df, "slant", top=8000)
     assert len(releases) == 4 and kernels is not None
-    assert all(len(r.altitudes) > 1 for r in releases)
-    assert all(r.altitudes[0] == pytest.approx(1450.0) for r in releases)
+    assert all(len(r.heights) > 1 for r in releases)
+    assert all(r.heights[0] == pytest.approx(1450.0) for r in releases)
     assert kernels.release.nunique() == 4
 
 
@@ -578,4 +578,4 @@ def test_proffast_to_slant_releases():
     df = df[df.good]
     releases, kernels = releases_from_soundings(df, "slant", top=8000)
     assert len(releases) == 4 and kernels is not None
-    assert all(r.altitudes[0] == pytest.approx(1450.0) for r in releases)
+    assert all(r.heights[0] == pytest.approx(1450.0) for r in releases)

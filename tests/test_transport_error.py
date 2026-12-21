@@ -11,7 +11,7 @@ from stilt import TransportError
 from stilt import transport_error as _transport_error
 from stilt.footprint import correct_near_field
 
-POINT = PointRelease(time="2023-01-01", longitude=-111.0, latitude=41.0, altitude=5.0)
+POINT = PointRelease(time="2023-01-01", longitude=-111.0, latitude=41.0, height=5.0)
 
 
 def transport_error(*args, **kwargs):

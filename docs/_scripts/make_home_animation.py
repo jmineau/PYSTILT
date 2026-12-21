@@ -68,13 +68,11 @@ def init(project: Path, met_dir: Path | None) -> None:
         met = {
             "directory": "met",
             "download": "hrrr",
-            "subgrid_enable": True,
             "subgrid_bounds": crop,
         }
     else:
         met = {
             "directory": str(met_dir),
-            "subgrid_enable": True,
             "subgrid_bounds": crop,
             "subgrid_dir": "met_crop",
         }
@@ -82,7 +80,7 @@ def init(project: Path, met_dir: Path | None) -> None:
         time=pd.Timestamp(TIME),
         longitude=TOWER_LON,
         latitude=TOWER_LAT,
-        altitude=INLET_M,
+        height=INLET_M,
     )
     stilt.Project.init(
         project,

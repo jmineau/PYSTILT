@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import xarray as xr
-from runtraj.models.hysplit.build import find_hycs_std
+from runtraj.models.hysplit import find_program
 from runtraj.models.hysplit.driver import setup_seed
 
 from ..fixtures.r_stilt_reference import (
@@ -161,7 +161,7 @@ def _sha256_file(path: Path) -> str:
 
 
 def _assert_hysplit_binary_matches_r(r_stilt_dir: Path) -> None:
-    py_hycs = find_hycs_std()
+    py_hycs = find_program("hycs_std")
     r_hycs = r_stilt_dir / "exe" / "hycs_std"
     assert py_hycs.exists(), f"PYSTILT hycs_std not found: {py_hycs}"
     assert r_hycs.exists(), f"STILT-R hycs_std not found: {r_hycs}"
@@ -195,9 +195,9 @@ def _trajectory_compare_columns(scenario: ReferenceScenario) -> tuple[str, ...]:
         # column/line and assigns xhgt across the particle index range.  The
         # raw HYSPLIT trajectory and uncorrected foot still match exactly, but
         # HNF-corrected foot intentionally differs because PYSTILT maps
-        # particles to their actual multipoint release altitudes.
+        # particles to their actual multipoint release heights.
         return tuple(c for c in scenario.compare_columns if c != "flux_sensitivity")
-    if scenario.altitude_ref == "msl" and scenario.hnf_plume:
+    if scenario.height_ref == "msl" and scenario.hnf_plume:
         # STILT-R starts the near-field plume at the release's height as
         # given, here above sea level, so over WBB's 1330 m of terrain its
         # correction never applies. PYSTILT starts it at the ground (#287),
@@ -332,7 +332,7 @@ def test_hysplit_binary_matches_r(r_stilt_dir: Path) -> None:
     _assert_hysplit_binary_matches_r(r_stilt_dir)
 
 
-@_only(lambda s: s.altitude_ref == "msl" and s.hnf_plume)
+@_only(lambda s: s.height_ref == "msl" and s.hnf_plume)
 def test_msl_hnf_foot_intentionally_differs_from_r(
     scenario_outputs: dict,
     r_stilt_dir: Path,

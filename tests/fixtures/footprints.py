@@ -56,7 +56,7 @@ def make_footprint(
         time=release_time,
         longitude=-111.85,
         latitude=40.77,
-        altitude=5.0,
+        height=5.0,
     )
     grid = Grid(
         xmin=-114.0,

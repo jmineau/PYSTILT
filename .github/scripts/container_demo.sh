@@ -27,7 +27,7 @@ variants:
   hrrr: {}
 EOF
 cat > "$project/releases.csv" <<'EOF'
-time,longitude,latitude,altitude
+time,longitude,latitude,height
 2021-01-15 10:00,-111.848,40.766,10
 EOF
 

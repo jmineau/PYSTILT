@@ -130,7 +130,7 @@ a pod by its exit code (`Exit codes`_): 3 up to three times per task, 1 and
 4 fail that task, 2 fails the Job. ``stilt status`` counts the simulations
 and lists the project's Jobs. ``stilt schedule`` runs the project every
 hour instead, for the sites in a ``sites.csv`` (one row each with a longitude, latitude
-and altitude; :ref:`runtraj:kubernetes-schedule`), which suits towers. Run
+and height; :ref:`runtraj:kubernetes-schedule`), which suits towers. Run
 ``stilt fetch`` before a Job whose pods share a met volume with
 ``download`` (`Fetching before the Job starts`_).
 

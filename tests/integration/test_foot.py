@@ -57,7 +57,7 @@ def _run(
     met_dir: Path, workdir: Path, time: dt.datetime, kmixd: int = 3
 ) -> tuple[ModelRun, PointRelease]:
     """Run HYSPLIT from the WBB tower for 6 hours, writing the columns foot is made from."""
-    release = PointRelease(time=time, longitude=-112.0, latitude=40.5, altitude=5.0)
+    release = PointRelease(time=time, longitude=-112.0, latitude=40.5, height=5.0)
     config = HysplitConfig(
         n_hours=-6,
         numpar=200,

@@ -116,7 +116,7 @@ def test_releases_are_listed_when_the_run_would_stop_for_a_missing_file(
             mets={"hrrr": config}, variants={"hrrr": {}}, n_hours=n_hours, grid=GRID
         ),
     )
-    met = Met("hrrr", project.variants["hrrr"].met_config)
+    met = Met(project.variants["hrrr"].met_config)
 
     def fails(release) -> bool:
         window = run_window(release.time, n_hours)
@@ -143,7 +143,6 @@ _CROP = {"xmin": -111.9, "xmax": -111.5, "ymin": 40.5, "ymax": 41.0}
 def _cropped(tmp_path, **met) -> dict[str, Any]:
     return {
         "directory": str(tmp_path / "met"),
-        "subgrid_enable": True,
         "subgrid_bounds": _CROP,
         "subgrid_dir": str(tmp_path / "crops"),
         **met,
@@ -164,20 +163,10 @@ def test_a_release_outside_the_crop_box_is_listed(tmp_path):
     assert "outside subgrid_bounds" in table["message"].iloc[0]
 
 
-def test_the_crop_box_is_not_checked_when_the_crop_is_off(tmp_path):
-    met = _cropped(tmp_path, subgrid_enable=False)
-    project = _project(
-        tmp_path, [make_release_at(12, longitude=-111.95)], met=met, grid=None
-    )
-
-    assert project.check().empty
-
-
 def test_a_downloaded_met_is_checked_for_its_crop_only(tmp_path):
     met = {
         "directory": str(tmp_path / "later"),
         "download": "hrrr",
-        "subgrid_enable": True,
         "subgrid_bounds": _CROP,
     }
     west = make_release_at(12, longitude=-111.95)
@@ -278,7 +267,7 @@ def test_a_column_or_multipoint_release_with_a_point_outside_is_listed_once(tmp_
         time=NOON,
         longitudes=(-111.5, -110.0, -109.0),
         latitudes=(40.5, 40.6, 40.7),
-        altitudes=(10.0, 20.0, 30.0),
+        heights=(10.0, 20.0, 30.0),
     )
     project = _project(tmp_path, [column, multi])
 
@@ -434,34 +423,34 @@ def _above_sea_level_point() -> PointRelease:
         time=NOON,
         longitude=-111.85,
         latitude=40.77,
-        altitude=1500.0,
-        altitude_ref="msl",
+        height=1500.0,
+        height_ref="msl",
     )
 
 
 def _multipoint(
-    altitude_ref: str,
-    altitudes: tuple[float, ...] = (1500.0, 2200.0, 3000.0),
+    height_ref: str,
+    heights: tuple[float, ...] = (1500.0, 2200.0, 3000.0),
     step: float = 0.005,
 ) -> MultiPointRelease:
     """Return a multipoint release whose points are *step* degrees (about 425 m for 0.005) apart."""
     return MultiPointRelease(
         time=NOON,
-        longitudes=tuple(-111.50 - i * step for i in range(len(altitudes))),
-        latitudes=(40.5,) * len(altitudes),
-        altitudes=altitudes,
-        altitude_ref=altitude_ref,
+        longitudes=tuple(-111.50 - i * step for i in range(len(heights))),
+        latitudes=(40.5,) * len(heights),
+        heights=heights,
+        height_ref=height_ref,
     )
 
 
-def _column(altitude_ref: str) -> ColumnRelease:
+def _column(height_ref: str) -> ColumnRelease:
     return ColumnRelease(
         time=NOON,
         longitude=-111.5,
         latitude=40.5,
         bottom=1500.0,
         top=3000.0,
-        altitude_ref=altitude_ref,
+        height_ref=height_ref,
     )
 
 
@@ -494,7 +483,7 @@ def test_a_multipoint_release_above_sea_level_needs_zsfc_to_match_its_heights(
 
     message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
-    assert "less than 1 km apart at different altitudes" in message
+    assert "less than 1 km apart at different heights" in message
     assert "near-field" not in message
 
 
@@ -516,7 +505,7 @@ def test_a_slant_release_from_soundings_is_one_the_check_finds(tmp_path):
     points = slant_points(
         -111.5, 40.5, [1500.0, 2200.0, 3000.0], zenith=40.0, azimuth=120.0
     )
-    slant = Release.from_points(NOON, points, altitude_ref="msl")
+    slant = Release.from_points(NOON, points, height_ref="msl")
     project = _project(tmp_path, [slant], variants={"hrrr": _WEIGHTING})
 
     message = " ".join(_found(project.check(), "terrain_height")["message"])
@@ -531,27 +520,27 @@ def test_a_slant_release_alone_is_found_by_its_release_heights(tmp_path):
     points = slant_points(
         -111.5, 40.5, [1500.0, 2200.0, 3000.0], zenith=40.0, azimuth=120.0
     )
-    slant = Release.from_points(NOON, points, altitude_ref="msl")
+    slant = Release.from_points(NOON, points, height_ref="msl")
     project = _project(tmp_path, [slant], hnf_plume=False)
 
     message = _found(project.check(), "terrain_height")["message"].iloc[0]
 
-    assert "less than 1 km apart at different altitudes" in message
+    assert "less than 1 km apart at different heights" in message
     assert "near-field" not in message
     assert "pressure_weighting" not in message
 
 
-def test_a_multipoint_release_with_one_altitude_does_not_need_zsfc(tmp_path):
-    level = _multipoint("msl", altitudes=(2000.0, 2000.0, 2000.0))
+def test_a_multipoint_release_with_one_height_does_not_need_zsfc(tmp_path):
+    level = _multipoint("msl", heights=(2000.0, 2000.0, 2000.0))
     project = _project(tmp_path, [level], hnf_plume=False)
 
     assert _found(project.check(), "terrain_height").empty
 
 
-def test_a_multipoint_release_with_two_points_at_one_altitude_does_not_need_zsfc(
+def test_a_multipoint_release_with_two_points_at_one_height_does_not_need_zsfc(
     tmp_path,
 ):
-    shared = _multipoint("msl", altitudes=(1500.0, 1500.0, 3000.0))
+    shared = _multipoint("msl", heights=(1500.0, 1500.0, 3000.0))
     project = _project(tmp_path, [shared], hnf_plume=False)
 
     assert _found(project.check(), "terrain_height").empty
@@ -564,10 +553,10 @@ def test_a_multipoint_release_with_points_far_apart_does_not_need_zsfc(tmp_path)
     assert _found(project.check(), "terrain_height").empty
 
 
-def test_a_multipoint_release_with_one_altitude_still_needs_zsfc_for_the_rest(
+def test_a_multipoint_release_with_one_height_still_needs_zsfc_for_the_rest(
     tmp_path,
 ):
-    level = _multipoint("msl", altitudes=(2000.0, 2000.0, 2000.0))
+    level = _multipoint("msl", heights=(2000.0, 2000.0, 2000.0))
     project = _project(tmp_path, [level], variants={"hrrr": _WEIGHTING})
 
     message = _found(project.check(), "terrain_height")["message"].iloc[0]

@@ -96,8 +96,7 @@ stop on it.
        point off grid"). The grid is read from a file's header.
      - Use met files whose domain holds the release, or move the release.
    * - ``met_crop``
-     - With ``subgrid_enable`` on, a release lies outside
-       ``subgrid_bounds``, where HYSPLIT cannot start particles.
+     - A release lies outside ``subgrid_bounds``, where HYSPLIT cannot start particles.
      - Widen ``subgrid_bounds`` to hold the whole run, not only the
        footprint grid.
    * - ``met_periods``
@@ -126,7 +125,7 @@ stop on it.
    * - ``terrain_height``
      - The transport model is not asked for ``terrain_height`` (HYSPLIT's
        ``zsfc``), and a release given above sea level
-       (``altitude_ref="msl"``) needs it for the near-field correction or
+       (``height_ref="msl"``) needs it for the near-field correction or
        pressure weighting (one row, from the footprint), or for the release
        heights of a multipoint release (one row, from runtraj). Each row
        says why.
@@ -303,7 +302,7 @@ The time
 
 The release height
    Altitudes are above ground unless the release says
-   ``altitude_ref="msl"``. A tower inlet given above sea level as if above
+   ``height_ref="msl"``. A tower inlet given above sea level as if above
    ground starts the particles high above the boundary layer, so the
    footprint is weak and far away.
 

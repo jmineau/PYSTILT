@@ -24,7 +24,7 @@ REFERENCE_TIME = dt.datetime(2021, 1, 15, 6, 0)
 REFERENCE_SUMMER_TIME = dt.datetime(2021, 7, 15, 6, 0)
 REFERENCE_LONGITUDE = -112.0
 REFERENCE_LATITUDE = 40.5
-REFERENCE_ALTITUDE = 5.0
+REFERENCE_HEIGHT = 5.0
 
 REFERENCE_N_HOURS = -6
 REFERENCE_NUMPAR = 1000
@@ -131,9 +131,9 @@ class ReferenceScenario:
         ``"point"`` | ``"column"`` | ``"multipoint"``.
     longitude, latitude
         Scalar for point/column releases; tuple for multipoint.
-    altitude
+    height
         Scalar for point; ``(bottom, top)`` tuple for column;
-        tuple of per-point altitudes for multipoint.
+        tuple of per-point heights for multipoint.
     n_hours, numpar, krand, seed
         Transport controls passed to :class:`~runtraj.config.ProjectConfig`.
     hnf_plume
@@ -159,7 +159,7 @@ class ReferenceScenario:
     release_type: Literal["point", "column", "multipoint"] = "point"
     longitude: float | tuple[float, ...] = REFERENCE_LONGITUDE
     latitude: float | tuple[float, ...] = REFERENCE_LATITUDE
-    altitude: float | tuple[float, ...] = REFERENCE_ALTITUDE
+    height: float | tuple[float, ...] = REFERENCE_HEIGHT
     n_hours: int = REFERENCE_N_HOURS
     numpar: int = REFERENCE_NUMPAR
     krand: int = REFERENCE_KRAND
@@ -184,7 +184,7 @@ class ReferenceScenario:
     # Footprint grid projection (PROJ string); "+proj=longlat" is geographic lon/lat.
     projection: str = field(default="+proj=longlat")
     # Release vertical reference: "agl" (default) or "msl".
-    altitude_ref: str = field(default="agl")
+    height_ref: str = field(default="agl")
     # Particle columns PYSTILT asks HYSPLIT for beyond REFERENCE_VARSIWANT
     # (STILT-R's run keeps its own varsiwant).
     extra_varsiwant: tuple[str, ...] = field(default=())
@@ -207,25 +207,25 @@ class ReferenceScenario:
                 time=self.time,
                 longitude=float(self.longitude),  # type: ignore[arg-type]
                 latitude=float(self.latitude),  # type: ignore[arg-type]
-                altitude=float(self.altitude),  # type: ignore[arg-type]
-                altitude_ref=self.altitude_ref,  # type: ignore[arg-type]
+                height=float(self.height),  # type: ignore[arg-type]
+                height_ref=self.height_ref,  # type: ignore[arg-type]
             )
         if self.release_type == "column":
-            bottom, top = self.altitude  # type: ignore[misc]
+            bottom, top = self.height  # type: ignore[misc]
             return ColumnRelease(
                 time=self.time,
                 longitude=float(self.longitude),  # type: ignore[arg-type]
                 latitude=float(self.latitude),  # type: ignore[arg-type]
                 bottom=float(bottom),
                 top=float(top),
-                altitude_ref=self.altitude_ref,  # type: ignore[arg-type]
+                height_ref=self.height_ref,  # type: ignore[arg-type]
             )
         return MultiPointRelease(
             time=self.time,
             longitudes=list(self.longitude),  # type: ignore[arg-type]
             latitudes=list(self.latitude),  # type: ignore[arg-type]
-            altitudes=list(self.altitude),  # type: ignore[arg-type]
-            altitude_ref=self.altitude_ref,  # type: ignore[arg-type]
+            heights=list(self.height),  # type: ignore[arg-type]
+            height_ref=self.height_ref,  # type: ignore[arg-type]
         )
 
     def make_grid(self):
@@ -332,7 +332,7 @@ COLUMN = ReferenceScenario(
     name="column",
     description="Column release (0–1000 m AGL), 6 h backward, hnf_plume=True",
     release_type="column",
-    altitude=(0.0, 1000.0),  # (bottom, top)
+    height=(0.0, 1000.0),  # (bottom, top)
 )
 
 #: Three-location multipoint release spread across the SLV.
@@ -342,7 +342,7 @@ MULTIPOINT = ReferenceScenario(
     release_type="multipoint",
     longitude=(-112.0, -111.5, -111.0),
     latitude=(40.5, 41.0, 41.5),
-    altitude=(0.0, 500.0, 1000.0),
+    height=(0.0, 500.0, 1000.0),
     xmax=-110.5,
     ymax=42.0,
 )
@@ -437,7 +437,7 @@ SUMMER_MULTIPOINT = ReferenceScenario(
     release_type="multipoint",
     longitude=(-112.0, -111.5, -111.0),
     latitude=(40.5, 41.0, 41.5),
-    altitude=(0.0, 500.0, 1000.0),
+    height=(0.0, 500.0, 1000.0),
     xmax=-110.5,
     ymax=42.0,
     time=REFERENCE_SUMMER_TIME,
@@ -449,7 +449,7 @@ SUMMER_MULTIPOINT = ReferenceScenario(
 LOW_AGL = ReferenceScenario(
     name="low_agl",
     description="Point release at zagl=0.5 m — near-surface HNF stress",
-    altitude=0.5,
+    height=0.5,
 )
 
 #: Release 0.2° from western and 0.1° from southern edge of the bbox-cropped
@@ -517,15 +517,15 @@ PROJECTED_CRS = ReferenceScenario(
 )
 
 #: MSL-altitude release — WBB sits at ~1330 m MSL; 5 m AGL = 1335 m MSL.
-#: Setting altitude_ref="msl" sets kmsl=1 in SETUP.CFG so HYSPLIT interprets
+#: Setting height_ref="msl" sets kmsl=1 in SETUP.CFG so HYSPLIT interprets
 #: the release height as MSL.  Trajectory should be nearly identical to POINT
 #: (negligible height difference) but validates the kmsl pathway. PYSTILT also
 #: asks for zsfc, which its near-field correction of an MSL release needs.
 MSL_ALTITUDE = ReferenceScenario(
     name="msl_altitude",
-    description="Point release at 1335 m MSL (altitude_ref='msl', kmsl=1) — tests kmsl pathway",
-    altitude=1335.0,
-    altitude_ref="msl",
+    description="Point release at 1335 m MSL (height_ref='msl', kmsl=1) — tests kmsl pathway",
+    height=1335.0,
+    height_ref="msl",
     extra_varsiwant=("zsfc",),
 )
 

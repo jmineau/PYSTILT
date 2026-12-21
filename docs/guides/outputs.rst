@@ -168,7 +168,7 @@ Particles
 
 .. ipython:: python
 
-   sim.has_particles           # True once the particle file exists
+   sim.has("particles")        # True once the particle file exists
    particles = sim.particles   # raises FileNotFoundError before that
 
 ``sim.particles`` is a pandas DataFrame with one row per particle per time
@@ -316,7 +316,7 @@ A simulation whose result does not exist yet is left out. Loading
 particles takes 10 to 20 MB per simulation. For thousands of simulations,
 read the ``particles/`` folder of the output directory with pyarrow,
 DuckDB, or polars instead. To find a single file, use
-``sim.footprint_path`` or ``sim.particles_path``.
+``sim.footprint_path`` or ``sim.path("particles")``.
 
 To work with one simulation of a selection, look it up by its row:
 

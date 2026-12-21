@@ -43,7 +43,7 @@ How STILT works, in three steps
 
    docs_cwd = docs_examples.temp_workdir()
    release = stilt.PointRelease(
-       time="2021-01-14 19:00", longitude=-111.848, latitude=40.766, altitude=10
+       time="2021-01-14 19:00", longitude=-111.848, latitude=40.766, height=10
    )
    particles = stilt.run_trajectories(
        release, docs_examples.met(), model="hysplit", n_hours=-12, numpar=200, krand=2, seed=42

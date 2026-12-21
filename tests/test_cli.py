@@ -33,7 +33,7 @@ def _write_minimal_config(tmp_path):
     )
     cfg.to_yaml(tmp_path / "config.yaml")
     (tmp_path / "releases.csv").write_text(
-        "time,longitude,latitude,altitude\n2023-01-01 12:00:00,-111.85,40.77,5.0\n"
+        "time,longitude,latitude,height\n2023-01-01 12:00:00,-111.85,40.77,5.0\n"
     )
 
 
@@ -77,16 +77,16 @@ def test_commands_report_invalid_config_yaml(tmp_path, command):
     ("table", "message"),
     [
         (
-            "time,longitude,latitude,altitude\n2024-07-01 12:00:00,-111.85,140.77,10\n",
+            "time,longitude,latitude,height\n2024-07-01 12:00:00,-111.85,140.77,10\n",
             "Error: row 0: latitude must be a number within [-90, 90].",
         ),
         (
-            "time,longitude,latitude,altitude\nyesterday,-111.85,40.77,10\n",
+            "time,longitude,latitude,height\nyesterday,-111.85,40.77,10\n",
             "Error: ",
         ),
         (
             "time,longitude,latitude\n2024-07-01 12:00:00,-111.85,40.77\n",
-            "Error: The release table has no altitude column",
+            "Error: The release table has no height column",
         ),
     ],
     ids=["latitude", "time", "columns"],
@@ -223,7 +223,7 @@ def _write_checkable_config(tmp_path, n_releases=1, files=True):
         dt.datetime(2023, 1, 1, 12) + dt.timedelta(hours=h) for h in range(n_releases)
     ]
     (tmp_path / "releases.csv").write_text(
-        "time,longitude,latitude,altitude\n"
+        "time,longitude,latitude,height\n"
         + "".join(f"{t:%Y-%m-%d %H:%M:%S},-111.85,40.77,5.0\n" for t in times)
     )
     if files:
@@ -264,7 +264,7 @@ def test_check_exits_1_for_a_release_above_sea_level_without_zsfc(tmp_path):
     }
     config.write_text(yaml.safe_dump(settings))
     (tmp_path / "releases.csv").write_text(
-        "time,longitude,latitude,altitude,altitude_ref\n"
+        "time,longitude,latitude,height,height_ref\n"
         "2023-01-01 12:00:00,-111.85,40.77,1500.0,msl\n"
     )
 
@@ -410,7 +410,7 @@ def test_init_releases_csv_reads_after_appending_a_row(tmp_path):
         f.write("2023-01-01 12:00:00,-111.85,40.77,5\n")
     releases = read_releases(csv)
     assert len(releases) == 1
-    assert releases[0].altitude == 5
+    assert releases[0].height == 5
 
 
 def test_init_aborts_when_config_exists(tmp_path):
