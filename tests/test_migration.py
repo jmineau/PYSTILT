@@ -793,6 +793,14 @@ def test_stilt_r_is_a_model_named_by_import_path_that_cannot_run(point_release):
     assert caught.value.reason == "NOT_RUNNABLE"
 
 
+def test_stilt_r_met_opens_its_files_as_arl_paths(tmp_path):
+    # footprint_particles hands these to sampling; runtraj's base open is not
+    # an ARL met's any more
+    assert "open" in vars(StiltRMetConfig)
+    met = StiltRMetConfig(met_path=str(tmp_path))
+    assert met.open([str(tmp_path / "hrrr.arl")]) == [tmp_path / "hrrr.arl"]
+
+
 def test_stilt_r_settings_have_no_defaults():
     settings = HysplitConfig(n_hours=-24).settings()
     with pytest.raises(ValueError, match="missing: numpar"):
