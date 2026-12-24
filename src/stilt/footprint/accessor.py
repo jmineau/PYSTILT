@@ -407,7 +407,8 @@ class FootprintAccessor:
         TypeError
             If ``time_bins`` is not a :class:`pandas.IntervalIndex`.
         ValueError
-            If ``time_bins`` is not closed on the left, or a bin is shorter
-            than the footprint's layers (use a shorter ``tres``).
+            If ``time_bins`` is not closed on the left, not in increasing
+            order, or overlapping, or a bin is shorter than the footprint's
+            layers (use a shorter ``tres``).
         """
         return aggregate(self._foot, target, time_bins)

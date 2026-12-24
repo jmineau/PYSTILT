@@ -40,7 +40,8 @@ def _bin_edges(time_bins: pd.IntervalIndex) -> tuple[np.ndarray, np.ndarray]:
         If *time_bins* is not a :class:`pandas.IntervalIndex`, such as a
         frequency string.
     ValueError
-        If the bins are not closed on the left.
+        If the bins are not closed on the left, are not in increasing order,
+        or overlap.
     """
     if not isinstance(time_bins, pd.IntervalIndex):
         raise TypeError(
@@ -55,6 +56,18 @@ def _bin_edges(time_bins: pd.IntervalIndex) -> tuple[np.ndarray, np.ndarray]:
             "the layers that start in it. Build the bins with "
             "closed='left', for example "
             "pd.interval_range(start, end, freq='1h', closed='left')."
+        )
+    if not time_bins.is_monotonic_increasing:
+        raise ValueError(
+            "time_bins must be in increasing order, since each layer is put "
+            "in a bin by searching the bins' left edges. Sort the bins, for "
+            "example time_bins.sort_values()."
+        )
+    if time_bins.is_overlapping:
+        raise ValueError(
+            "time_bins must not overlap, since a layer goes in one bin only. "
+            "Use bins that end where the next one starts, as "
+            "pd.interval_range gives them."
         )
     return _naive_utc_ns(time_bins.left), _naive_utc_ns(time_bins.right)
 
@@ -398,8 +411,9 @@ def jacobian(
     TypeError
         If *time_bins* is not a :class:`pandas.IntervalIndex`.
     ValueError
-        If *time_bins* is not closed on the left, or a bin is shorter than
-        the footprints' layers (use a shorter ``tres``).
+        If *time_bins* is not closed on the left, not in increasing order, or
+        overlapping, or a bin is shorter than the footprints' layers (use a
+        shorter ``tres``).
     """
     cells = _by_release(table)
     none = table.schema.empty_table()
@@ -432,7 +446,7 @@ def _jacobian(
     footprint at a time; the rows come back in *releases* order.
     """
     workers = _threads(workers)
-    edges = _bin_edges(time_bins)  # raises for bins not closed on the left
+    edges = _bin_edges(time_bins)  # refuses bins the layer search cannot use
     _check_steps_hold_layers(time_bins, config.tres_minutes, "time bins")
     grid = config.grid
     if grid is None:
@@ -502,7 +516,7 @@ def aggregate(
     The body of ``foot.stilt.aggregate``, which documents it. :func:`jacobian`
     does the same for many footprints at once.
     """
-    edges = _bin_edges(time_bins)  # raises for bins not closed on the left
+    edges = _bin_edges(time_bins)  # refuses bins the layer search cannot use
     y_dim, x_dim = horizontal_dims(foot)
     _require_geometry(target)
     if "time" not in foot.dims:
