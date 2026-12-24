@@ -37,6 +37,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from runtraj.stages import Stage
 
 from stilt._optional import import_optional
+from stilt._paths import atomic_path
 
 from .io import read_footprint
 
@@ -155,7 +156,8 @@ class MapStage(Stage[MapConfig]):
             raise FileNotFoundError(f"{sim} has no footprint to draw.")
         foot = read_footprint(footprint)
         entry = map_entry(sim.release, foot, config)
-        path.write_text(json.dumps(entry))
+        with atomic_path(path) as target:
+            target.write_text(json.dumps(entry))
 
 
 def mercator_y(lat: Any) -> Any:
