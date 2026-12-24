@@ -193,8 +193,8 @@ def _sample_regular(polygon: Polygon, n: int) -> list[tuple[float, float]]:
         ys = [miny + (j + 0.5) * (maxy - miny) / resolution for j in range(resolution)]
         points = [(x, y) for y in ys for x in xs if polygon.covers(Point(x, y))]
         if len(points) >= n:
-            # Every k-th point of the row-by-row list, not the first n, which
-            # all lie at the south end.
+            # Evenly spaced positions in the row-by-row list, so every part of
+            # the polygon contributes.
             keep = np.linspace(0, len(points) - 1, n).round().astype(int)
             return [points[i] for i in keep]
         resolution += 1
@@ -245,7 +245,8 @@ def jitter_points(
         Number of points.
     method : {"regular", "random"}, default "regular"
         ``"regular"`` places the points on a grid clipped to the polygon and
-        keeps ``n`` of them, evenly through the grid.
+        keeps ``n`` of them, at evenly spaced positions in the
+        grid's row-by-row order, so they reach every side of the polygon.
         ``"random"`` draws them uniformly.
     seed : int, optional
         Random seed for ``method="random"``.

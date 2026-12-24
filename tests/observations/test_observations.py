@@ -248,6 +248,10 @@ def test_jitter_points_cover_the_whole_pixel_for_any_n(corners, n):
     # The points average to about the pixel's center, so none of its sides is left out.
     assert abs(mean[0] - outline.centroid.x) < 0.12 * (maxx - minx)
     assert abs(mean[1] - outline.centroid.y) < 0.12 * (maxy - miny)
+    if n > 1:  # and they reach both the north and the south, not only the south
+        ys = [p[1] for p in points]
+        assert max(ys) > miny + 0.6 * (maxy - miny)
+        assert min(ys) < miny + 0.4 * (maxy - miny)
 
 
 def test_jitter_points_random_is_seeded_and_accepts_shapely():
