@@ -103,6 +103,22 @@ def test_the_map_file_holds_the_image_and_where_it_goes(tmp_path):
     assert base64.b64decode(data).startswith(b"\x89PNG")
 
 
+def test_a_write_that_stops_part_way_leaves_no_map_file(tmp_path, monkeypatch):
+    sim = _sim(tmp_path)
+    _run(FootprintStage(), sim.variant.stages["footprint"], sim)
+    path = sim.output.make_path("map", sim.variant, sim.release.id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def half_write(self, text, *args, **kwargs):
+        self.write_bytes(text.encode()[: len(text) // 2])
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(type(path), "write_text", half_write)
+    with pytest.raises(KeyboardInterrupt):
+        MapStage().run(MapConfig(), sim, path)
+    assert list(path.parent.iterdir()) == []
+
+
 def test_an_empty_footprint_gets_a_map_file_with_no_image(tmp_path):
     from stilt.footprint.io import store_empty_footprint
 
