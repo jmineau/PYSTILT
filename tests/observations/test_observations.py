@@ -227,6 +227,29 @@ def test_jitter_points_regular_grid_inside_polygon():
     ]
 
 
+@pytest.mark.parametrize("n", range(1, 13))
+@pytest.mark.parametrize(
+    "corners",
+    [
+        [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
+        [(0.0, 0.0), (1.0, 0.2), (1.3, 1.1), (0.2, 0.9)],  # a tilted pixel
+    ],
+    ids=["square", "tilted"],
+)
+def test_jitter_points_cover_the_whole_pixel_for_any_n(corners, n):
+    outline = Polygon(corners)
+    points = jitter_points(corners, n)
+
+    assert len(points) == n
+    assert len(set(points)) == n
+    assert all(outline.covers(Point(p)) for p in points)
+    minx, miny, maxx, maxy = outline.bounds
+    mean = np.mean(points, axis=0)
+    # The points average to about the pixel's center, so none of its sides is left out.
+    assert abs(mean[0] - outline.centroid.x) < 0.12 * (maxx - minx)
+    assert abs(mean[1] - outline.centroid.y) < 0.12 * (maxy - miny)
+
+
 def test_jitter_points_random_is_seeded_and_accepts_shapely():
     outline = Polygon(_PIXEL)
 

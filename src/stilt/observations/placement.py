@@ -183,17 +183,20 @@ def pressure_altitudes(
 
 
 def _sample_regular(polygon: Polygon, n: int) -> list[tuple[float, float]]:
-    """Return ``n`` points on a regular grid inside a polygon."""
+    """Return ``n`` points spread over a regular grid clipped to a polygon."""
     minx, miny, maxx, maxy = polygon.bounds
     if polygon.area <= 0:
         raise ValueError("Cannot jitter within a zero-area polygon.")
-    resolution = max(2, math.ceil(math.sqrt(n)))
+    resolution = math.ceil(math.sqrt(n))
     for _ in range(12):
         xs = [minx + (i + 0.5) * (maxx - minx) / resolution for i in range(resolution)]
         ys = [miny + (j + 0.5) * (maxy - miny) / resolution for j in range(resolution)]
         points = [(x, y) for y in ys for x in xs if polygon.covers(Point(x, y))]
         if len(points) >= n:
-            return points[:n]
+            # Every k-th point of the row-by-row list, not the first n, which
+            # all lie at the south end.
+            keep = np.linspace(0, len(points) - 1, n).round().astype(int)
+            return [points[i] for i in keep]
         resolution += 1
     raise ValueError("Unable to generate enough regular jitter points inside polygon.")
 
@@ -241,7 +244,8 @@ def jitter_points(
     n : int
         Number of points.
     method : {"regular", "random"}, default "regular"
-        ``"regular"`` places the points on a grid clipped to the polygon.
+        ``"regular"`` places the points on a grid clipped to the polygon and
+        keeps ``n`` of them, evenly through the grid.
         ``"random"`` draws them uniformly.
     seed : int, optional
         Random seed for ``method="random"``.
