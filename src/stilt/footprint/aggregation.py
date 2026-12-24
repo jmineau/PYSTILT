@@ -412,8 +412,8 @@ def jacobian(
         If *time_bins* is not a :class:`pandas.IntervalIndex`.
     ValueError
         If *time_bins* is not closed on the left, not in increasing order, or
-        overlapping, or a bin is shorter than
-        the footprints' layers (use a shorter ``tres``).
+        overlapping, or a bin is shorter than the footprints' layers (use a
+        shorter ``tres``).
     """
     cells = _by_release(table)
     none = table.schema.empty_table()
@@ -446,7 +446,7 @@ def _jacobian(
     footprint at a time; the rows come back in *releases* order.
     """
     workers = _threads(workers)
-    edges = _bin_edges(time_bins)  # refuses bins that would sum wrongly
+    edges = _bin_edges(time_bins)  # refuses bins the layer search cannot use
     _check_steps_hold_layers(time_bins, config.tres_minutes, "time bins")
     grid = config.grid
     if grid is None:
@@ -516,7 +516,7 @@ def aggregate(
     The body of ``foot.stilt.aggregate``, which documents it. :func:`jacobian`
     does the same for many footprints at once.
     """
-    edges = _bin_edges(time_bins)  # refuses bins that would sum wrongly
+    edges = _bin_edges(time_bins)  # refuses bins the layer search cannot use
     y_dim, x_dim = horizontal_dims(foot)
     _require_geometry(target)
     if "time" not in foot.dims:

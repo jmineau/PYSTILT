@@ -157,6 +157,8 @@ def test_aggregate_rejects_overlapping_bins():
 def test_aggregate_takes_bins_with_a_gap_between_them():
     foot = make_footprint(n_times=3)
     start = pd.Timestamp("2023-01-01 12:00")
+    for hours, value in enumerate([1e-4, 2e-4, 3e-4]):
+        foot.loc[start + pd.Timedelta(hours=hours), 39.05, -113.95] = value
     bins = pd.IntervalIndex.from_arrays(
         [start, start + pd.Timedelta(hours=2)],
         [start + pd.Timedelta(hours=1), start + pd.Timedelta(hours=3)],
@@ -166,6 +168,8 @@ def test_aggregate_takes_bins_with_a_gap_between_them():
     result = foot.stilt.aggregate(target=_one_cell(-113.95, 39.05, 0.1), time_bins=bins)
 
     assert list(result.columns) == list(bins.left)
+    assert result.iloc[0, 0] == pytest.approx(1e-4)  # the layer in the gap is dropped
+    assert result.iloc[0, 1] == pytest.approx(3e-4)
 
 
 def test_time_bins_given_as_a_frequency_say_what_to_pass():

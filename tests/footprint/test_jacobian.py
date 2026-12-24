@@ -202,6 +202,12 @@ def test_jacobian_with_no_footprints_is_empty(tmp_path):
     assert list(H.releases) == []
 
 
+def test_jacobian_refuses_time_bins_out_of_order(tmp_path):
+    table = Output(tmp_path / "output").table("footprint", FEET)
+    with pytest.raises(ValueError, match="increasing order"):
+        jacobian(table, FEET.stages.get("footprint"), GRID, six_hour_bins()[::-1], [])
+
+
 def test_jacobian_to_xarray_holds_the_matrix(written_footprints, monkeypatch):
     out, feet_by_id, empty_id = written_footprints
     target = Mesh.from_windows([(-111.85, 40.75), (-111.65, 40.9)], (0.3, 0.3))
