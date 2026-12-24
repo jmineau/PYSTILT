@@ -131,6 +131,43 @@ def test_aggregate_rejects_bins_not_closed_on_the_left(closed):
         foot.stilt.aggregate(target=_one_cell(-113.95, 39.05, 0.1), time_bins=bins)
 
 
+def test_aggregate_rejects_bins_that_are_not_in_increasing_order():
+    """Reversed bins found no layer's bin and summed to zeros, silently."""
+    foot = make_footprint(n_times=2)
+    bins = _hour_bins(2)[::-1]
+
+    with pytest.raises(ValueError, match="increasing order"):
+        foot.stilt.aggregate(target=_one_cell(-113.95, 39.05, 0.1), time_bins=bins)
+
+
+def test_aggregate_rejects_overlapping_bins():
+    """A layer in two bins went to the second one only."""
+    foot = make_footprint(n_times=4)
+    start = pd.Timestamp("2023-01-01 12:00")
+    bins = pd.IntervalIndex.from_arrays(
+        [start, start + pd.Timedelta(hours=1)],
+        [start + pd.Timedelta(hours=2), start + pd.Timedelta(hours=3)],
+        closed="left",
+    )
+
+    with pytest.raises(ValueError, match="overlap"):
+        foot.stilt.aggregate(target=_one_cell(-113.95, 39.05, 0.1), time_bins=bins)
+
+
+def test_aggregate_takes_bins_with_a_gap_between_them():
+    foot = make_footprint(n_times=3)
+    start = pd.Timestamp("2023-01-01 12:00")
+    bins = pd.IntervalIndex.from_arrays(
+        [start, start + pd.Timedelta(hours=2)],
+        [start + pd.Timedelta(hours=1), start + pd.Timedelta(hours=3)],
+        closed="left",
+    )
+
+    result = foot.stilt.aggregate(target=_one_cell(-113.95, 39.05, 0.1), time_bins=bins)
+
+    assert list(result.columns) == list(bins.left)
+
+
 def test_time_bins_given_as_a_frequency_say_what_to_pass():
     """A string had raised a bare AttributeError (#192)."""
     foot = make_footprint(n_times=2)

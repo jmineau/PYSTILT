@@ -531,8 +531,8 @@ class Project(project.Project):
         ValueError
             If the selection holds more or fewer than one variant, or
             several realizations of an ensemble, the variant has no footprint
-            stage or no footprints yet, ``time_bins`` is not closed on the left, or a
-            bin is shorter than the footprints' layers (use a shorter
+            stage or no footprints yet, ``time_bins`` is not closed on the left, not in
+            increasing order, or overlapping, or a bin is shorter than the footprints' layers (use a shorter
             ``tres``).
         """
         frame = self._selected(sel)
