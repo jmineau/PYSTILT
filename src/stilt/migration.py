@@ -595,11 +595,14 @@ def _axis(centers: np.ndarray, name: str, path: Path) -> tuple[float, float, flo
     if centers.size < 2:
         raise ValueError(f"{path}: the footprint needs two {name} cells or more.")
     res = float((centers[-1] - centers[0]) / (centers.size - 1))
-    return (
-        round(float(centers[0]) - res / 2, 10),
-        round(float(centers[-1]) + res / 2, 10),
-        round(res, 10),
-    )
+    low = round(float(centers[0]) - res / 2, 10)
+    high = round(float(centers[-1]) + res / 2, 10)
+    # Keep short decimals such as 0.025 exact in the settings. For a cell
+    # of 1/60 degree, rounding each step would move the far edge.
+    res = round(res, 10)
+    if round(low + centers.size * res, 10) != high:
+        res = (high - low) / centers.size
+    return low, high, res
 
 
 def _footprint(
@@ -615,7 +618,8 @@ def _footprint(
     STILT-R writes ``foot`` with dimensions ``lon``, ``lat``, and ``time``
     (seconds since 1970-01-01 UTC), at cell centers. The grid is rebuilt from
     the centers and checked against them, so the footprint has the
-    coordinates of a PYSTILT footprint on the same grid. A backward
+    coordinates of a PYSTILT footprint on the same grid. Cell sizes can
+    be fractions of a degree, such as one arc minute (1/60°). A backward
     footprint STILT-R summed over time has one layer, at the release time;
     it becomes one layer of *n_hours*, layer -1, which starts where the run
     ends.
