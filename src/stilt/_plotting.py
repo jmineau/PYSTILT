@@ -106,7 +106,9 @@ def _extent(lons, lats, pad: float) -> tuple[float, float, float, float]:
 
 def _bounds_extent(bounds: Bounds, pad: float) -> tuple[float, float, float, float]:
     """Return the ``(west, east, south, north)`` box of *bounds*, widened by *pad* degrees."""
-    return _extent([bounds.xmin, bounds.xmax], [bounds.ymin, bounds.ymax], pad)
+    # Across the dateline, 170 to -170 runs east from 170 to 190.
+    east = bounds.xmax + 360.0 if bounds.xmax < bounds.xmin else bounds.xmax
+    return bounds.xmin - pad, east + pad, bounds.ymin - pad, bounds.ymax + pad
 
 
 def _release_points(release: Release) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -128,10 +130,11 @@ def _draw_bounds_box(
     """Draw the outline of ``bounds`` on ``ax``."""
     from matplotlib.patches import Rectangle
 
+    west, east, south, north = _bounds_extent(bounds, pad=0)
     rect = Rectangle(
-        (bounds.xmin, bounds.ymin),
-        bounds.xmax - bounds.xmin,
-        bounds.ymax - bounds.ymin,
+        (west, south),
+        east - west,
+        north - south,
         linewidth=linewidth,
         edgecolor=edgecolor,
         facecolor="none",

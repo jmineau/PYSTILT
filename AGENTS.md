@@ -266,6 +266,9 @@ machine-written, is "Writing documentation" in `CONTRIBUTING.md`. Words:
 The reasons are in `docs/development/architecture.rst` ("Implementation notes");
 runtraj's `AGENTS.md` has the ones about runs, met files, HYSPLIT and the worker pool.
 
+- **A grid across 180** can end at -170 or 190. Keep the east edge in
+  `_plotting._bounds_extent` in step with `footprint.grid._east_edge`.
+  The plotting layer cannot import the footprint layer.
 - **Results are plain data**: `sim.particles` a DataFrame, `sim.footprint` a
   DataArray, with `.stilt` accessors; no wrapper classes. A missing result
   raises `FileNotFoundError` (not cached); `None` is only for final states, so
