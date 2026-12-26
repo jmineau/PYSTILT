@@ -128,6 +128,17 @@ def test_a_grid_refuses_a_crs_pyproj_cannot_read():
         Grid(xmin=4e5, xmax=5e5, ymin=4.4e6, ymax=4.5e6, xres=1e3, yres=1e3, crs="nope")
 
 
+def test_a_grid_refuses_a_rotated_pole():
+    """EURO-CORDEX degrees are relative to a rotated pole (#713)."""
+    crs = "+proj=ob_tran +o_proj=longlat +o_lat_p=39.25 +o_lon_p=0 +lon_0=18 +ellps=sphere"
+    with pytest.raises(ValueError, match="rotated pole"):
+        Grid(
+            xmin=-28.4, xmax=18.2, ymin=-23.4, ymax=21.9, xres=0.44, yres=0.44, crs=crs
+        )
+    assert not _is_longlat(crs)
+    assert not _same_crs(crs, "EPSG:4326")
+
+
 # ---------------------------------------------------------------------------
 # Grid as a geometry
 # ---------------------------------------------------------------------------
@@ -148,6 +159,7 @@ def test_one_longlat_test_for_grids_and_meshes():
         crs="EPSG:4326",
     )
     assert _is_longlat("EPSG:4326") and _is_longlat("+proj=longlat")
+    assert _is_longlat("EPSG:4269") and _is_longlat("+proj=latlong")
     assert not _is_longlat("EPSG:32612")
     assert grid.is_longlat
     assert list(grid.index.names) == ["lon", "lat"]

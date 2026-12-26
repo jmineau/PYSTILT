@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 @functools.lru_cache(maxsize=64)
 def _is_longlat(crs: str) -> bool:
     """
-    Return whether ``crs`` is geographic (longitude/latitude degrees).
+    Return whether ``crs`` uses unrotated longitude and latitude.
 
     This is the one test for grids, meshes, and plots alike.
     ``+proj=longlat`` and the common names are read by eye; every other form,
@@ -35,7 +35,8 @@ def _is_longlat(crs: str) -> bool:
     try:
         from pyproj import CRS
 
-        return bool(CRS.from_user_input(crs).is_geographic)
+        parsed = CRS.from_user_input(crs)
+        return bool(parsed.is_geographic and not parsed.is_derived)
     except Exception:  # not a CRS pyproj can read
         return False
 
@@ -220,6 +221,10 @@ class Grid(Bounds):
     projection, such as pyproj's ``Transformer.transform_bounds`` returns, or
     let :meth:`stilt.Mesh.to_grid` pick the grid for a mesh.
 
+    A rotated pole changes the coordinates of a point. ``Grid`` refuses
+    derived geographic coordinates. To sum a footprint over those cells,
+    supply their polygons as a :class:`stilt.Mesh`.
+
     A projected grid whose four bounds could all be degrees (``xmin`` and
     ``xmax`` within 360 of 0, ``ymin`` and ``ymax`` within 90) is refused,
     because a grid that small is almost always a longitude/latitude box
@@ -262,7 +267,8 @@ class Grid(Bounds):
         description=(
             "Coordinate reference system of the grid, such as a PROJ "
             "string or ``EPSG:32612``. The bounds and resolution are in its "
-            "units, and particles are projected to it before gridding."
+            "units, and particles are projected to it before gridding. "
+            "A grid with a rotated pole is unsupported."
         ),
     )
 
@@ -286,12 +292,18 @@ class Grid(Bounds):
         from pyproj.exceptions import CRSError
 
         try:
-            CRS.from_user_input(self.crs)
+            crs = CRS.from_user_input(self.crs)
         except CRSError as error:
             raise ValueError(
                 f"crs={self.crs!r} is not a coordinate reference system pyproj "
                 f"can read ({error})."
             ) from None
+        if crs.is_geographic and crs.is_derived:
+            raise ValueError(
+                "Grid does not support a rotated pole or other derived geographic "
+                f"CRS (crs={self.crs!r}). Use a longitude/latitude or projected "
+                "grid, or sum the footprint over the model cells with stilt.Mesh."
+            )
         edges = (self.xmin, self.xmax, self.ymin, self.ymax)
         written = (
             f"xmin={self.xmin:g}, xmax={self.xmax:g}, ymin={self.ymin:g}, "
