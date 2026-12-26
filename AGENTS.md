@@ -270,6 +270,9 @@ runtraj's `AGENTS.md` has the ones about runs, met files, HYSPLIT and the worker
   DataArray, with `.stilt` accessors; no wrapper classes. A missing result
   raises `FileNotFoundError` (not cached); `None` is only for final states, so
   test with `has_particles` / `has_footprint`.
+- **A rotated pole changes the coordinates.** pyproj reports a rotated
+  grid as geographic. Use `_is_longlat` for the test shared by grids, meshes
+  and plots. `Grid` refuses derived geographic coordinate systems.
 - **Empty footprints are successes.** `calc_footprint` raises `EmptyFootprint`
   and the footprint stage writes a no-row file marked `stilt:empty`: complete, with
   `sim.footprint` `None` and a listing in `project.footprints().attrs["empty"]`.
