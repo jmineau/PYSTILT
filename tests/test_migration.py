@@ -314,6 +314,26 @@ def test_a_projected_footprint_raises(copy):
         _read(copy)
 
 
+def test_footprint_with_arcminute_cells(copy):
+    """Rounding the cell size can drop the last column or shift the last row (#716)."""
+    path = copy / POINT / f"{POINT}_foot.nc"
+    time = _raw_foot(POINT)["time"]
+    lon = -113 + (np.arange(300) + 0.5) / 60
+    lat = 40 + (np.arange(300) + 0.5) / 120
+    values = np.arange(time.size * lat.size * lon.size).reshape(
+        time.size, lat.size, lon.size
+    )
+    xr.Dataset(
+        {"foot": (("time", "lat", "lon"), values)},
+        coords={"time": time, "lat": lat, "lon": lon},
+    ).to_netcdf(path)
+
+    _, _, foot = _read(copy)[POINT]
+    np.testing.assert_allclose(foot["lon"], lon, rtol=0, atol=1e-10)
+    np.testing.assert_allclose(foot["lat"], lat, rtol=0, atol=1e-10)
+    np.testing.assert_array_equal(foot.to_numpy(), values)
+
+
 def test_uneven_footprint_cells_raise(copy):
     path = copy / POINT / f"{POINT}_foot.nc"
     with xr.open_dataset(path, decode_times=False) as ds:

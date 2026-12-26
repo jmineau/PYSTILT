@@ -279,6 +279,9 @@ runtraj's `AGENTS.md` has the ones about runs, met files, HYSPLIT and the worker
   (`stilt:footprint`, `stilt:layers`, `stilt:empty`, `stilt:pystilt`).
 - **A stage's `config_class` reads back what its `settings` wrote**: a stored
   folder is found that way (`runtraj.stages.check_stage` in the stage's tests).
+- **STILT-R cell sizes can repeat in decimal.** In `migration._axis`, rounding
+  1/60° to ten places costs a column on a 300-cell grid. Keep a rounded
+  step only when it still reaches the far edge.
 - **Two depths**: HYSPLIT's `flux_sensitivity` uses `veght`; the footprint stage computes
   its own (`footprint_depth`, `pbl_height`) when it needs one and stores it
   nowhere. On HYSPLIT's `flux_sensitivity`, `resolve` takes `veght` as `footprint_depth`.
