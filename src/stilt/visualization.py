@@ -308,6 +308,11 @@ class SimulationPlotAccessor:
         Returns
         -------
         Axes
+
+        Notes
+        -----
+        Across the dateline, a grid from 170 to -170 degrees fits the
+        same map and has the same outline as one from 170 to 190.
         """
         sim = self._sim
         foot = sim.footprint if sim.has_footprint else None

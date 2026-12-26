@@ -456,10 +456,11 @@ def test_simulation_map_multipoint_release_has_one_height_colorbar(multi_release
 
 
 @pytest.fixture
-def dateline_footprint():
+def dateline_footprint(request):
     """A footprint on a grid from 170 to 190 degrees east, written with the grid's own longitudes."""
     release = make_release(longitude=-179.5, latitude=45.0)
-    grid = Grid(xmin=170.0, xmax=190.0, ymin=40.0, ymax=50.0, xres=1.0, yres=1.0)
+    east = getattr(request, "param", 190.0)
+    grid = Grid(xmin=170.0, xmax=east, ymin=40.0, ymax=50.0, xres=1.0, yres=1.0)
     lons = np.arange(170.5, 190.0, 1.0)
     lats = np.arange(40.5, 50.0, 1.0)
     data = xr.DataArray(
@@ -476,6 +477,7 @@ def _width_of_map(ax):
     return east - west
 
 
+@pytest.mark.parametrize("dateline_footprint", [190.0, -170.0], indirect=True)
 def test_footprint_map_across_180_shows_only_the_grid(dateline_footprint):
     import cartopy.crs as ccrs
 
@@ -483,6 +485,8 @@ def test_footprint_map_across_180_shows_only_the_grid(dateline_footprint):
 
     assert isinstance(ax.projection, ccrs.PlateCarree)
     assert ax.projection.proj4_params["pm"] == pytest.approx(180.0)
+    (outline,) = [p for p in ax.patches if p.get_label() == "Domain"]
+    assert outline.get_width() == 20.0
     assert 19.0 <= _width_of_map(ax) < 25.0  # the grid, not the globe's 360
 
 
@@ -517,6 +521,7 @@ def test_release_map_across_180_fits_the_domain(dateline_footprint):
     assert star.get_transform() is not ax.transData
 
 
+@pytest.mark.parametrize("dateline_footprint", [190.0, -170.0], indirect=True)
 def test_simulation_map_across_180_fits_the_footprint(dateline_footprint):
     particles = pd.DataFrame(
         {
@@ -532,4 +537,6 @@ def test_simulation_map_across_180_fits_the_footprint(dateline_footprint):
     ax = SimulationPlotAccessor(sim).map()
 
     assert ax.projection.proj4_params["pm"] == pytest.approx(180.0)
+    (outline,) = [p for p in ax.patches if p.get_label() == "Domain"]
+    assert outline.get_width() == 20.0
     assert 20.0 <= _width_of_map(ax) < 25.0
